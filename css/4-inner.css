@@ -1,0 +1,107 @@
+/* Block: notice (kh3-notice) */
+.kh3-notice{display:block;background:var(--warm);border-bottom:1px solid var(--edge-line);padding:1.25rem var(--edge);text-align:center;text-decoration:none}
+.kh3-notice>span{display:block}
+.kh3-notice>span:first-child{font:italic 400 1.5rem/1.35 var(--serif);font-size:min(1.5rem,9vw);font-variant-numeric:lining-nums;text-wrap:balance}
+.kh3-notice .kh3-fact{margin-top:.35rem;text-wrap:balance}
+/* On a phone day and name always take two lines, whichever typeface is there first. So nothing below moves. */
+@media(max-width:29.99em){.kh3-notice .kh3-fact{max-width:22em;margin-inline:auto}}
+
+/* Block: page head (kh3-head) with the letterhead (kh3-letterhead) */
+.kh3-head{max-width:80rem;margin:0 auto;padding:3rem var(--edge) 5rem}
+.kh3-letterhead{font-size:1rem;line-height:1.5;color:var(--ink-70)}
+.kh3-letterhead p{text-wrap:pretty}
+.kh3-letterhead .kh3-name{font:500 1em/1.5 var(--sans);color:var(--ink);margin-top:.15rem}
+@media(max-width:47.99em){.kh3-letterhead .who{display:none}}
+/* With large type on a phone the name alone is enough there: the way to help must not slip down. The foot says it in full. */
+@media(max-width:19.99em){.kh3-letterhead .long{display:none}}
+/* On every phone the place takes its own line, whichever typeface is there first. */
+@media(max-width:29.99em){.kh3-letterhead p{max-width:21.5rem}}
+.kh3-head h1{font-size:var(--display);line-height:1.15;text-indent:var(--pull,0)}
+.kh3-head h1 em{display:block;font-size:var(--second);line-height:1.3;color:var(--ink-50);margin-top:.35rem;text-indent:var(--pull,0)}
+.kh3-head .words>.kh3-label{margin-top:1rem}
+@media(max-width:29.99em){.kh3-head .kh3-label{letter-spacing:.24em}}
+.kh3-head .words>:not(h1,.kh3-letterhead,.kh3-pages){max-width:38rem}
+.kh3-head .words>p:not([class]){font-weight:300;color:var(--ink-80)}
+.kh3-head .words>.kh3-reach~p:not([class]){font-weight:400}
+.kh3-head .words>*+*{margin-top:1.25rem}
+.kh3-head .words>.kh3-letterhead+h1{margin-top:2.25rem}
+.kh3-head .words>.kh3-pages{margin-top:3.5rem}
+.kh3-head .words>h1+:not(.kh3-label),.kh3-head .words>.kh3-label+*,.kh3-head .words>.kh3-reach+p{margin-top:2rem}
+@media(min-width:48em){.kh3-head{padding:4rem var(--edge) 7rem}.kh3-head .words>.kh3-letterhead+h1{margin-top:3.5rem}.kh3-notice~.kh3-head{padding-top:6rem}}
+/* Name and question stand at the left edge, the answer where all words of the page stand. */
+@media(min-width:64em){.kh3-head:not(.kh3-head--plate) .words>:not(h1,.kh3-letterhead,h1+.kh3-label,.kh3-pages){margin-inline-start:var(--axis)}}
+
+/* Block: plate (kh3-plate), the picture beside the head of a page: a photo, or until there is one the field of colour with the one fact
+   of the page, set like the last lines of the opening */
+.kh3-plate{margin-top:3.5rem}
+.kh3-plate .pane{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:4/5;background:var(--paper)}
+/* The field is as wide as the column and 5/8 as high. With large type it grows with its words. */
+.kh3-plate--field{container-type:inline-size}
+.kh3-plate--field .pane{aspect-ratio:auto;min-height:14rem;min-height:62.5cqi;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;padding-inline:min(1.5rem,8cqi);text-align:center}
+/* The words keep room on both sides, so that no line looks as if it only just fitted. */
+.kh3-plate .kh3-voice{font:italic 400 1.75rem/1.2 var(--serif);font-size:clamp(1.75rem,10cqi,3rem);max-width:min(80cqi,100%);font-variant-numeric:lining-nums;text-wrap:balance;margin-bottom:.35em}
+.kh3-plate .kh3-fact{color:var(--ink)}
+/* With very large type the small lines stop growing where the street would no longer fit on one. */
+.kh3-plate--field .kh3-fact{font-size:min(.8125rem,6.4cqi)}
+.kh3-plate .pane img{width:100%;height:100%;object-fit:cover;filter:grayscale(.2);background:var(--frame)}
+.kh3-plate--mint{--at:translate(-7%,-10%)}
+.kh3-plate--rose{--at:translate(-46%,-40%)}
+.kh3-plate--both{--at:translate(-30%,-30%)}
+.kh3-plate figcaption{margin-top:.75rem}
+@media(min-width:48em) and (max-width:63.99em){.kh3-plate .pane{aspect-ratio:4/3}.kh3-plate--field .pane{aspect-ratio:auto;min-height:50cqi}}
+@media(min-width:64em){
+/* Its left edge is the one the second column of all rows further down has. */
+.kh3-head--plate{display:grid;grid-template-columns:minmax(0,1fr) calc((100% - 6rem)*2/3 - 15.5rem);column-gap:clamp(4rem,6.67vw,6rem);align-items:start}
+.kh3-plate{margin-top:0}
+.kh3-plate .pane{aspect-ratio:4/5;width:100%;max-height:max(24rem,calc(100svh - 17rem))}
+.kh3-plate--field .pane{aspect-ratio:auto;max-height:none;min-height:min(125cqi,max(24rem,100svh - 17rem))}
+.kh3-notice~.kh3-head--plate{padding-top:4rem}
+}
+
+/* Block: section (kh3-section): heading left, words right */
+.kh3-section,.kh3-short{border-top:1px solid var(--edge-line)}
+.kh3-section .in,.kh3-short .in,.kh3-closing .in{max-width:80rem;margin:0 auto;padding:4.5rem var(--edge)}
+.kh3-section h2{font-size:var(--h2);line-height:1.25}
+.kh3-section .body{margin-top:1.5rem;color:var(--ink-80)}
+.body>*{max-width:38rem}
+.kh3-head p,.body p,.body li{text-wrap:pretty}
+.body>*+*{margin-top:1.25em}
+.body>.kh3-go,.kh3-head .words>.kh3-go{margin-top:.75rem}
+.body>.kh3-go+.kh3-go,.kh3-head .words>.kh3-go+.kh3-go{margin-top:0}
+.body>.kh3-go+:not(.kh3-go){margin-top:.75rem}
+.body>h3,.kh3-verbatim h3{font-size:1.5rem;line-height:1.33;color:var(--ink);margin-top:3rem}
+.body>:first-child{margin-top:0}
+/* Block: short answers (kh3-short): a question that is answered in a line or two needs no stage of its own */
+.kh3-short section{padding:1.5rem 0;border-bottom:1px solid var(--hair)}
+.kh3-short .in{padding-top:2rem}
+.kh3-short h2{font-size:1.5rem;line-height:1.33}
+.kh3-short .body{margin-top:.35rem;color:var(--ink-80)}
+.kh3-short .body>*+*{margin-top:.5rem}
+.kh3-short .body>:is(p:not([class])+p:not([class]),p+ul,ul+p){margin-top:1rem}
+.kh3-short .body>.kh3-account{margin-top:.75rem}
+.kh3-closing{border-top:1px solid var(--edge-line)}
+.kh3-closing .in>*+*{margin-top:3rem}
+.kh3-closing+.kh3-closing{border-top:0}
+.kh3-closing .in>p:not([class*=kh3]){max-width:38rem;color:var(--ink-70)}
+@media(min-width:48em){.kh3-section .in,.kh3-short .in,.kh3-closing .in{padding-block:6rem}.kh3-short .in{padding-top:3rem}}
+/* A closing that a date takes away later is a part of its own; both read as one. */
+.kh3-closing:has(+.kh3-closing) .in{padding-bottom:0}
+.kh3-closing+.kh3-closing .in{padding-top:3rem}
+@media(min-width:64em){
+.kh3-section .in,.kh3-short section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:6rem;align-items:start}
+.kh3-section .body,.kh3-short .body{margin-top:.2rem}
+.kh3-short .body>.kh3-account{margin-top:.2rem}
+/* A link that stands alone has air above it for the thumb. Where the words begin with one, they begin that much higher. */
+.kh3-section .body:has(>.kh3-go:first-child,>ul:first-child>.kh3-go:first-child){margin-top:-.3rem}
+.kh3-short .body>.kh3-go:first-child{margin-top:-.5rem}
+.kh3-short .body:has(>ul:first-child>.kh3-go:first-child){margin-top:-.3rem}
+.kh3-closing .in>*{margin-inline-start:var(--axis)}
+}
+
+/* When something bad has happened, the way to help comes before everything else. */
+.quiet .kh3-head{padding-top:1rem;padding-bottom:4rem}
+.quiet .words>.kh3-letterhead+h1{margin-top:1.25rem}
+.quiet .kh3-head h1{font-size:min(10.6vw,var(--display))}
+.quiet .kh3-head .words>h1+:not(.kh3-label){margin-top:1rem}
+.quiet .kh3-head .kh3-reach{margin-top:1.25rem}
+@media(min-width:48em){.quiet .kh3-head{padding-top:2rem;padding-bottom:6rem}.quiet .words>.kh3-letterhead+h1{margin-top:3rem}.quiet .kh3-head .words>h1+:not(.kh3-label){margin-top:1.75rem}}

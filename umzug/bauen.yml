@@ -1,0 +1,40 @@
+# Vorbereitet, noch nicht ausprobiert. Zum Einschalten nach .github/workflows/bauen.yml kopieren.
+# Danach baut und prüft GitHub die Website selbst, wenn jemand im Browser etwas im Ordner content ändert.
+# Findet das Programm einen Fehler, bleibt die Website, wie sie ist, und GitHub meldet den Fehler.
+name: Website bauen
+on:
+  push:
+    branches: [main]
+    paths: ['content/**', 'site.json', 'css/**', 'js/**', 'build/**', 'build.mjs', 'umzug/weiterleitungen.json']
+  schedule:
+    - cron: '17 3 * * 1' # jeden Montag, damit die nächsten Termine auch ohne JavaScript stimmen
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: website-bauen
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build.mjs
+      - run: node --test check.mjs
+      - name: Speichern und veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Nichts zu ändern."; exit 0; fi
+          git config user.name "Website bauen"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Website neu gebaut"
+          git push
+          # Ein Commit von hier stößt GitHub Pages nicht von selbst an.
+          gh api --method POST "repos/${{ github.repository }}/pages/builds"

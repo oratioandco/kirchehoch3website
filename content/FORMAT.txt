@@ -1,0 +1,154 @@
+HOW THE CONTENT FILES WORK
+For whoever builds the site from them. Not a page.
+
+facts.json        every fact that can change or stands in more than one place, once
+_rahmen.de.md     words around every German page: header, menu, foot, notices, dates, buttons, shared block
+_rahmen.en.md     the same for the English page
+all other .md     one page each
+
+FRONT MATTER
+path, language, title, description, updated   as named. Title and description hold placeholders too.
+                  "updated" is the day the words of the page were last read through. A page that shows something from
+                  facts.json that can grow old carries the later one of "updated" and of "stand" in facts.json.
+area              the header word that is underlined (path of that page), empty if none
+letterhead        full = name, time and address, with the line about a day without a service. On a phone the name steps back.
+                  legal = the same, and the name stays on a phone too (Impressum, Datenschutz)
+                  name = only the name of the church
+                  none = no letterhead, the notice and the first paragraph say it all
+notice            true = the warm band under the header while an exception applies
+switch            where "English" (or "Deutsch") leads
+show_date         true = "Stand: ..." from "updated" at the end of the page
+
+PLACEHOLDERS
+{{a.b.c}}         the value from facts.json. On an English page a_en is taken if it exists.
+                  A date is written out:  3. Januar 2027 / 3 January 2027
+                  A time is written out:  11 Uhr, 21:30 Uhr / 11 am, 9:30 pm
+                  An address of a mailbox and the phone number become links (mailto:, tel: with telefon_link),
+                  the emergency numbers under "notruf" as well (tel:110, tel:112).
+                  A value may itself hold a placeholder (gast.text).
+                  Inside the words of a link a value stays plain: [Notruf wählen: {{notruf.rettung}}](tel:{{notruf.rettung}})
+                  A line that is only a link, an address or a number stands alone and is large enough for a thumb.
+                  A line in **bold** without a full stop is a name above such lines.
+                  In the texts of "offen" a phone number that is typed out becomes a link as well.
+                  Worked out by the build, not in the file: gemeinde.telefon_en (+49 ...), gemeinde.telefon_link, anfahrt.karte.
+{{x|tag}}         only the day: "6." / "6"
+{{x|ohne_jahr}}   3. Januar / 3 January
+{{x|zahl}}        a time without its word: "18"
+{{x|gross}}       first letter in capitals
+Hard spaces       are set by the build, not in these files: between a number and its word (11 Uhr, 155 Euro, Kapitel 6),
+                  in dates (3. Januar), before a house number (Eichenstraße 61), in "e. V.", "Dr. Rainer",
+                  "LEGO® Steine". In English: 11 am, 3 January, Eichenstraße 61.
+{{x|liste}}       a list of dates, grouped by year: 2027: 3. Januar, 7. Februar
+{{x|und}}         the same dates in a sentence: 3. Januar, 7. Februar, 7. März und 4. April 2027.
+                  A value with commas works too: "107, 124, 155" becomes 107, 124 und 155
+{{x|wochentag}}   the day of the week of a date: Donnerstag / Thursday
+{{block.anfahrt}} the shared block of that name from _rahmen (also block.termin, block.seiten = the page list of the foot)
+                  Inside a table the bar of a filter is written \|
+Worked out from the lists, never typed (build, then again by the script in the browser, Berlin time):
+{{ausfall.datum}}     first date in "ausfaelle" that is not over
+{{ausfall.um}}        empty. Only if a special service stands on the same date: "um 11 Uhr " (blank behind it),
+                      in English " at 11 am" (blank before it). The time is gottesdienst.uhrzeit.
+                      So the site never says "no service" on a day with a service at the lake.
+                      {{eintrag.um}} is the same for an entry of "ausfaelle"
+{{ausfall.weiterer}}  the next date in "ausfaelle", if it is at most 7 days after that one
+{{danach.datum}} {{danach.uhrzeit}} {{danach.name}} {{danach.ort}}   first named date after it (brunch or special
+                      service), only if it is at most 7 days later. A special service on the same day counts too,
+                      a brunch on the same day does not. "ort" is empty unless the special service has a place
+                      of its own; a line that holds only an empty placeholder is left out.
+                      A later one is not named here: ordinary Sundays lie between.
+{{brunch.kommend}}    first brunch date that is not over
+{{seite.stand}}       "updated" of the page
+{{website.adresse}}   the address of the real website, from site.json, also while this one is a draft
+
+TEXT
+#  headline. The line directly below it is the second line:
+   *in asterisks* = the grey italic voice,  `in backticks` = small spaced capitals
+`in backticks`    always means small spaced capitals (write normally, the style sheet does the rest)
+## Heading {#id}  section with its address
+> at the start of a line   a note for the builder, not text of the page
+[words](/path/)   inside links start at the root of the site; the build makes them relative
+![words](id)      picture; the id is the number of the photo at images.unsplash.com, saved in the own site.
+                  In the head of a page it becomes the plate beside the headline.
+Short sections    Neighbouring sections of at most 300 characters each, without a box, share one block: rows between
+                  hairlines instead of a stage for every line. The build counts, nothing is marked here.
+                  On a legal page (letterhead: legal) every section is such a row: a short text there is not less important.
+Small words       "Fragen zum Glauben": the build keeps small words of a headline with their neighbour, as long as the line has
+                  room for both. A short end of a sentence behind a comma stays whole too ("ob es schlimm genug ist?"), up to 24
+                  letters, and so do the brackets behind a name.
+
+PARTS, from "::: name" to ":::" (they can stand inside each other)
+band              a running band of the start page (schlicht = paper, warm = warm ground)
+frame warm        the frame without a photo in the row of pictures
+contact           upright line: name, mailbox, phone. "contact big" sets them large (Kontakt)
+rows              rows between hairlines; each begins with ###, then `facts` and text.
+                  "rows stacked" = the text below its heading, for long texts; "rows whole" = the whole row is the link
+each LIST         one row for every entry of the list that is not over; {{eintrag}} is the entry,
+                  "each LIST spaeter" leaves out those the notice at the top already names;
+                  {{eintrag.name}} a field of it. A line whose field is empty is left out.
+                  "ort" of a special service is filled only if it is held somewhere else, and then
+                  the address of the church is not shown with it. The structured data of such a service
+                  and its calendar file take this place too.
+photo-note        one small grey line directly under a photo or a row of photos, in normal letters.
+                  It goes when the church's own photo arrives.
+jump              jump links. If they need more than one line, they share the lines out evenly.
+plate COLOUR      mint, rose or both: the light field of colour beside the headline, with the one fact of the page in it.
+                  Stands before the first section: *the fact* large, below it lines `in backticks`.
+                  A picture in the head of the page takes its place, with the photo-note below it as its line.
+                  A page without the box has none (pages for a hard moment, legal pages).
+account NAME      account number with the copy button
+button            the one framed link, with the sentence that says where it leads
+next-step         the one next step, set apart by the upright line
+also-asked        at most two links to neighbours
+verbatim          the church's own words. Do not edit.
+lang en           words in another language (the 404 page); becomes lang="en"
+when CONDITION    shown while it holds; "::: else" gives the other case.
+                  Without an empty line between it and the text above or below, it belongs to the same paragraph.
+slot NAME         a closed place from "offen" in facts.json; shows its text as soon as there is one.
+                  While the text is empty it shows nothing, or what stands after "::: else":
+                  the sentence that says whom to ask. It never says that something is missing on this page.
+                  Without an empty line between it and the text above or below, it belongs to the same paragraph, like "when".
+                  Then it holds sentences only.
+
+A brunch whose date also stands in "ausfaelle" is cancelled: it is not named anywhere, not even in the lists.
+
+CONDITIONS
+ausfall           a date in "ausfaelle" is not over and at most 8 days away
+danach            a brunch lies at most 7 days after that date, or a special service on that day or at most 7 days after it
+ausfall-weiter    the next date in "ausfaelle" lies at most 7 days after that date
+brunch-kommt      a date in "brunch.termine" is not over
+fruehpreis        until and including freizeit.fruehpreis_bis
+freizeit-vorbei   after freizeit.ende
+besondere-kommt   a date in "besondere_gottesdienste" is not over
+termine NAME      a date in NAME.termine is not over
+ehekurs-termin    kurse.ehekurs.beginn is filled in and not over
+alpha-termin      kurse.alpha.beginn, uhrzeit and ort are all filled in, and beginn is not over
+alpha-wann        kurse.alpha.beginn is empty, and until and including kurse.alpha.wann_gilt_bis
+gast              gast.text is filled in and gast.bis is not over
+predigtjahr 2027  predigten.2027.thema and predigten.2027.ganzes_jahr are both filled in
+vertrauen-telefon-fehlt   offen.vertrauen_telefon.text is still empty
+entwurf           site.json says "entwurf": true
+The delivered HTML shows the state of the day it was built. Every sentence stays true if nobody builds again;
+the script hides what is over, changes from "when" to "else" on the day this is due and moves the coming date forward.
+
+FACTS.JSON
+Everything whose name begins with an underscore (hints, examples, proposals) is for people: never put it on a page
+and never send it to the browser. If the file cannot be read, the build stops and says in German in which line
+and what is probably missing (a comma, straight quotation marks); the pages that are online stay as they are.
+It stops in the same way, in German and with the line,
+  if a date is not written like 2027-01-03 or a time not like 11:00,
+  if a date in "ausfaelle" is not a Sunday or a date in "brunch.termine" is not the first Sunday of a month,
+  if a special service has no name, no date or no time,
+  if a name or an announcement ("besondere_gottesdienste", "gast") contains LEGO, in any spelling: it is a brand,
+  if only one or two of the three fields beginn, uhrzeit and ort of the Alpha course are filled in,
+  if an account number has a wrong check digit,
+  if a mail address, the phone number or the postcode cannot be right,
+  if a field is empty that stands in a sentence or behind a link, or a link does not begin with https://,
+  if the retreat does not run from a Thursday to the Sunday after it, if the later price does not begin on the day after
+  the early one ends, or if the example that adds up the prices is wrong.
+It does not stop, but says so in German,
+  if there is only one brunch date left in "brunch.termine", or none,
+  if "text" is filled in and "text_en" is empty. The English page then goes on asking the reader to write or call,
+  which is still true,
+  if only one of "thema" and "ganzes_jahr" is filled in for a year of sermons. The year is not shown until both are,
+  if a special service lies on a Sunday that is not in "ausfaelle", at another hour or another place than usual:
+  "Findet der Gottesdienst um 11 Uhr trotzdem statt?"

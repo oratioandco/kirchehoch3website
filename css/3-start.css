@@ -1,0 +1,94 @@
+/* Block: opening (kh3-opening) */
+.kh3-opening{position:relative;isolation:isolate;min-height:100svh;display:flex;flex-direction:column;text-align:center;overflow:hidden;color:#fff}
+/* The whole way from mint to rose and back. It greets in mint, both colours stand together after a few seconds, then it turns rose.
+   A browser that knows it has scripts begins at the first paint, so nothing jumps when they arrive; an older one waits for them. */
+.moves .kh3-opening .mesh{animation:kh3-drift 12s -3s ease-in-out infinite alternate}
+@media(scripting:enabled) and (prefers-reduced-motion:no-preference){.kh3-opening .mesh{animation:kh3-drift 12s -3s ease-in-out infinite alternate}}
+@keyframes kh3-drift{from{transform:none}to{transform:translate(-50%,-50%)}}
+.kh3-opening .middle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(64px,12svh,120px) 1rem 0}
+.kh3-opening .middle svg{width:clamp(72px,min(25vw,29svh),280px);margin-bottom:clamp(.5rem,2.5svh,2.5rem);filter:drop-shadow(0 1px 2px rgba(26,26,26,.22)) drop-shadow(0 2px 9px rgba(26,26,26,.25))}
+.kh3-opening h1{font-weight:400;font-size:clamp(2.3rem,min(12vw,17svh),9.5rem);line-height:1.05;letter-spacing:-.02em;text-shadow:0 1px 3px rgba(26,26,26,.22),0 2px 14px rgba(26,26,26,.3)}
+/* A trace tighter, so the bars of the two f meet. */
+.kh3-opening h1 em{letter-spacing:-.03em}
+/* The box cuts off the line while it rises. It is wider than the letters, so it does not cut their shadow. */
+.kh3-opening .line{display:block;overflow:hidden;padding:.3em .3em .4em;margin:-.24em -.2em -.3em}
+.kh3-opening .line+.line{margin-top:-.54em}
+.kh3-opening .line>*{display:block;animation:kh3-line 1.4s .4s cubic-bezier(.165,.84,.44,1) backwards}
+.kh3-opening .line+.line>*{animation-delay:.6s}
+@keyframes kh3-line{from{transform:translateY(140%);opacity:0}}
+@media(prefers-contrast:more){.kh3-opening{color:var(--ink)}.kh3-opening h1{text-shadow:none}.kh3-opening .middle svg{filter:none}}
+.kh3-opening .kh3-label{color:var(--ink);margin-top:clamp(.25rem,2svh,1.5rem)}
+.kh3-opening .kh3-label,.kh3-opening .when{animation:kh3-fade 1.2s .9s ease backwards}
+@keyframes kh3-fade{from{opacity:0}}
+.kh3-opening .when{display:block;align-self:center;color:var(--ink);text-decoration:none;padding:.75rem 1rem clamp(1rem,3.5svh,2.5rem)}
+.kh3-opening .when strong{display:block;font:italic 400 clamp(1.25rem,3svh,1.5rem)/1.3 var(--serif);font-variant-numeric:lining-nums;text-wrap:balance;margin-bottom:.35rem}
+.kh3-opening .when>span{display:block;font:400 .8125rem/1.65 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+/* The line that names where the link leads to is the one underlined. */
+.to{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:var(--stroke)}
+a:hover>.to{text-decoration-color:var(--ink)}
+@media(max-width:23.4em){.kh3-opening .when>span{letter-spacing:.1em}}
+@media(max-width:16em){.kh3-opening .when{padding-inline:0}.kh3-opening .when>span{letter-spacing:.04em}}
+@media(max-height:30em){.kh3-opening .middle svg{display:none}}
+
+/* Block: running band (kh3-band) */
+.kh3-band{display:flex;justify-content:center;overflow:hidden;white-space:nowrap;padding:1.25rem 0;border-block:1px solid var(--edge-line);font:italic 400 1.5rem/1.7 var(--serif);letter-spacing:.15em}
+.kh3-band--warm{background:var(--warm)}
+.kh3-band p{flex:none;display:flex}
+.kh3-band span{padding:0 1rem}
+.moves .kh3-band{justify-content:flex-start}
+.moves .kh3-band p{animation:kh3-band 20s linear infinite}
+@keyframes kh3-band{to{transform:translateX(-50%)}}
+@media(min-width:48em){.kh3-band{font-size:1.875rem}.kh3-band span{padding:0 1.5rem}}
+.still *,.still ::before,.still ::after{animation-play-state:paused!important}
+
+/* Block: questions (kh3-questions) */
+.kh3-questions{position:relative;max-width:64rem;margin:0 auto;padding:var(--section) var(--edge) 7rem;text-align:center}
+.kh3-still{position:absolute;top:.5rem;inset-inline-end:calc(var(--edge) - .5rem)}
+@media(min-width:64em){.kh3-still{inset-inline-end:max(calc((64rem - 100vw)/2 + var(--edge) - .5rem),-30rem)}}
+.kh3-still button{font-size:.8125rem;line-height:44px;padding:0 .5rem;color:var(--ink-70)}
+.kh3-questions h2{font-size:var(--second);line-height:1.3}
+.kh3-questions h2 em{display:block;color:var(--ink-50)}
+.kh3-questions>div>p{font-weight:300;color:var(--ink-80);max-width:40rem;margin:2.5rem auto 0;text-wrap:pretty}
+.kh3-more{margin-top:2rem}
+.kh3-more a{display:inline-flex;flex-direction:column;align-items:center;gap:.5rem;font:400 .75rem/44px var(--sans);letter-spacing:.3em;text-transform:uppercase;text-decoration:none;color:var(--ink-80);margin-bottom:1rem}
+.kh3-more a::after{content:"";width:1px;height:3rem;background:var(--stroke);transform-origin:top;transition:transform .5s ease,background .5s ease}
+.kh3-more a:hover::after{transform:scaleY(1.333);background:var(--ink)}
+.kh3-questions>.kh3-label{margin-top:4rem}
+.kh3-questions .kh3-rows{text-align:start;margin-top:2rem}
+@media(min-width:64em){.kh3-questions h2{font-size:3.75rem}.kh3-questions{padding-bottom:9rem}}
+
+/* Block: people (kh3-people), the strip of photos that runs off both edges */
+.kh3-people{border-block:1px solid var(--edge-line);padding:4rem 0 6rem}
+.kh3-people>div:first-child{padding:0 var(--edge)}
+.kh3-people h2,.kh3-services h2{font-size:var(--display);line-height:1.15}
+.kh3-people .kh3-label{margin-top:1rem}
+.strip{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:3rem}
+.strip::-webkit-scrollbar{display:none}
+.strip:focus-visible{outline-offset:-2px}
+.strip ul{display:flex;gap:1.5rem;width:max-content;padding:0 var(--edge)}
+.strip li{flex:none;width:80vw;aspect-ratio:10/13;overflow:hidden;background:var(--frame)}
+.strip img{width:100%;height:100%;object-fit:cover;transition:transform 1.5s cubic-bezier(.16,1,.3,1)}
+.strip li:hover img{transform:scale(1.04)}
+.strip .words{display:flex;align-items:center;justify-content:center;text-align:center;background:var(--warm);padding:2rem;font:400 1.875rem/1.3 var(--serif)}
+.kh3-people .below{padding:1.25rem var(--edge) 0;display:grid;justify-items:start}
+.kh3-people .below .kh3-photo-note{margin-bottom:.75rem}
+@media(min-width:48em){.kh3-people{padding:6rem 0 7rem}.strip ul{gap:3rem}.strip li{width:45vw}.strip .words{font-size:2.25rem}}
+@media(min-width:64em){.strip li{width:30vw}}
+
+/* Block: services (kh3-services) */
+.kh3-services .in{max-width:80rem;margin:0 auto;padding:6rem var(--edge) 8rem;display:grid;grid-template-columns:minmax(0,1fr);gap:4rem}
+.kh3-services figure{order:-1}
+.kh3-services img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;filter:grayscale(.2);background:var(--frame)}
+.kh3-services figcaption{margin-top:.75rem}
+@media(min-width:48em) and (max-width:63.99em){.kh3-services img{aspect-ratio:4/3}}
+.kh3-services .words>div>p{font-weight:300;color:var(--ink-80);max-width:34rem}
+.kh3-services .words>div>p+p{margin-top:1.25rem}
+.kh3-services .words>div:nth-child(2){margin-top:2rem}
+.kh3-services .words>div:has(.kh3-reach){margin-top:3rem}
+.kh3-services .words>div:has(.kh3-reach)+div{margin-top:2rem}
+.kh3-services .words p.kh3-go{font-weight:400;margin-top:2.5rem}
+@media(min-width:64em){.kh3-services .in{grid-template-columns:repeat(2,minmax(0,1fr));gap:6rem;align-items:center;padding-block:8rem}.kh3-services figure{order:0}.kh3-services h2{font-size:clamp(3rem,5vw,4.5rem)}}
+
+/* Things rise a little, once, and come to rest. The script hides only what lies below the first screen. */
+.rise.waits{opacity:0;transform:translateY(32px)}
+.rise.comes{transition:opacity 1.4s cubic-bezier(.16,1,.3,1),transform 1.4s cubic-bezier(.16,1,.3,1)}

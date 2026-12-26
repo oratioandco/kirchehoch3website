@@ -1,0 +1,122 @@
+---
+path: /gottesdienst/
+language: de
+title: "Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in Berlin-Pankow – Kirchehoch3"
+description: "Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. So läuft ein Sonntag ab, und so kommst du hin."
+updated: 2026-12-26
+area: /gottesdienst/
+letterhead: none
+notice: true
+switch: /english/#sunday
+show_date: true
+---
+
+# Gottesdienst.
+*Kann ich einfach kommen?*
+
+Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal eine Kirche besuchst.
+
+::: jump
+- [So läuft ein Sonntag ab](#ablauf)
+- [So kommst du hin](#anfahrt)
+:::
+
+::: plate both
+*{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
+`{{gemeinde.strasse}}`
+`{{gemeinde.plz}} {{gemeinde.ort}}`
+:::
+
+::: when besondere-kommt
+## Besondere Gottesdienste {#besondere}
+
+::: rows
+::: each besondere_gottesdienste
+### {{eintrag.name}}
+`{{eintrag.datum}}, {{eintrag.uhrzeit}}`
+`{{eintrag.ort}}`
+{{eintrag.text}}
+
+:::
+:::
+
+[In den Kalender übernehmen (Datei)](/termine/besondere.ics)
+:::
+
+## So läuft ein Sonntag ab {#ablauf}
+
+::: when brunch-kommt
+Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am gleichen Ort, zum Beispiel am {{brunch.kommend}}. Dann läuft der Vormittag anders. An den übrigen Sonntagen gehört das hier dazu:
+::: else
+Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am gleichen Ort. Dann läuft der Vormittag anders. An den übrigen Sonntagen gehört das hier dazu:
+:::
+
+::: each ausfaelle spaeter
+`{{eintrag.datum}}: {{eintrag.um}}kein Gottesdienst`
+
+:::
+
+> Der nächste Ausfall steht im Band ganz oben. Hier stehen nur die, die noch weiter weg sind.
+
+::: rows
+### Lieder
+`Im Gottesdienst`
+Wir machen Musik und singen Lieder, die Gott loben.
+
+### Predigt
+`Im Gottesdienst`
+Jemand spricht darüber, was die Bibel mit unserem Leben heute zu tun hat.
+
+### Abendmahl
+`Mindestens einmal im Monat`
+Wir teilen Brot und Kelch, wie Jesus es am Abend vor seinem Tod mit seinen Freunden getan hat, und erinnern uns so an ihn.
+
+### Gebet und Segen
+`Danach, wenn du möchtest`
+Du sagst, was dich beschäftigt, und jemand betet mit dir. Segen heißt: Jemand spricht dir Gutes von Gott zu.
+
+### Kaffee
+`Danach`
+Wir trinken ihn im Stehen. Du kannst das Gehörte in Ruhe verdauen oder jemanden kennenlernen.
+
+::: slot buechertisch
+:::
+:::
+
+> Platz für ein eigenes Foto: ein Sonntag in unserem Raum, von hinten gesehen, bei Tageslicht. Beschreibung dann zum Beispiel: Menschen sitzen in Reihen, vorn steht jemand am Mikrofon.
+
+## Muss ich mitmachen? {#mitmachen}
+
+Nein. Es geht entspannt und ungezwungen zu, und du kannst einfach dabeisitzen und zuhören. Auch Abendmahl und Gebet sind Angebote. Zum Abendmahl sind alle eingeladen, die verbindlich mit Jesus Christus leben möchten. Wenn das für dich nicht passt oder du dir nicht sicher bist, musst du nichts nehmen. Du bist genauso willkommen.
+
+Der Gottesdienst ist offen für alle, die neu sind, zweifeln oder Gott suchen. Komm allein, zu zweit oder mit deinen Kindern.
+
+::: slot sprache
+:::
+
+::: slot dauer_kollekte
+::: else
+Wenn du vorher wissen möchtest, wie lange der Gottesdienst dauert oder ob Geld gesammelt wird, ruf an oder schreib uns: {{gemeinde.telefon}} oder {{kontakte.alles}}.
+:::
+
+## Und die Kinder? {#kinder}
+
+Während des Gottesdienstes haben die Kinder ihr eigenes Programm, mit qualifizierter Betreuung. Beim Brunch spielen sie mit Bausteinen. [Mehr für Eltern](/kinder/)
+
+## Kann ich vorher reinhören? {#predigten}
+
+Die meisten Predigten nehmen wir auf. [Hör dir eine der letzten drei an](/predigtarchiv/)
+
+## So kommst du hin {#anfahrt}
+
+{{block.anfahrt}}
+
+::: next-step
+Such dir einen Sonntag aus und schau nach dem Weg.
+[Route öffnen (Google Maps)]({{anfahrt.karte}})
+:::
+
+::: also-asked
+- [Was machen meine Kinder?](/kinder/)
+- [Was passiert beim Brunch?](/brunch/)
+:::

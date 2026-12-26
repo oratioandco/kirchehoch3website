@@ -1,0 +1,357 @@
+{
+  "_lies_mich": [
+    "Hier stehen alle Angaben, die sich ändern können, jede genau einmal. Die Texte holen sie sich von hier.",
+    "Ein Datum sieht so aus: 2027-01-03 (Jahr-Monat-Tag). Eine Uhrzeit sieht so aus: 11:00.",
+    "Ein Sonntag fällt aus? Trag sein Datum bei ausfaelle ein. Gleich darunter steht ein Beispiel mit zwei Terminen zum Kopieren.",
+    "Zwischen zwei Einträgen steht ein Komma, nach dem letzten keines.",
+    "Nimm die geraden Anführungszeichen wie in jeder Zeile hier. Das Handy macht daraus gern runde, und dann lässt sich die Datei nicht mehr lesen.",
+    "Schau danach auf die Startseite. Fällt der Sonntag in den nächsten acht Tagen aus, steht es dort. Auf den Seiten Gottesdienst und English steht der Ausfall sofort. War an diesem Sonntag Brunch, verschwindet der Brunch-Termin von selbst.",
+    "Zeilen, die mit einem Unterstrich beginnen, sind Hinweise, Beispiele und Vorschläge. Sie erscheinen nicht auf der Website.",
+    "Einträge, die auf _en enden, sind die englische Fassung."
+  ],
+
+  "_hinweis_stand": "Der Tag, an dem jemand die Angaben in dieser Datei zuletzt durchgesehen hat. Er steht unten auf den Seiten. Änderst du hier etwas oder hast du alles geprüft, trag das Datum von heute ein.",
+  "stand": "2026-12-26",
+
+  "gemeinde": {
+    "_hinweis": "Ändert sich Adresse oder Telefon, ändert ihr nur diese Zeilen. Der Link zur Karte und die Nummer mit +49 entstehen daraus von selbst.",
+    "name": "Kirchehoch3",
+    "zusatz": "Freie evangelische Gemeinde Berlin-Pankow",
+    "zusatz_en": "Free Evangelical Church Berlin-Pankow",
+    "bund": "Bund Freier evangelischer Gemeinden",
+    "seit": 2005,
+    "strasse": "Eichenstraße 61",
+    "plz": "13156",
+    "stadt": "Berlin",
+    "ort": "Berlin-Pankow",
+    "dort_seit": "Sommer 2026",
+    "dort_seit_en": "summer 2026",
+    "telefon": "030 / 40 39 48 06"
+  },
+
+  "gottesdienst": {
+    "tag": "sonntags",
+    "tag_en": "Sundays",
+    "uhrzeit": "11:00"
+  },
+
+  "ausfaelle": [
+    { "datum": "2026-12-27" }
+  ],
+  "_beispiel_zwei_ausfaelle": [
+    { "datum": "JJJJ-MM-TT" },
+    { "datum": "JJJJ-MM-TT" }
+  ],
+
+  "brunch": {
+    "_hinweis": "Nur Termine eintragen, die feststehen. Vergangene verschwinden von selbst.",
+    "uhrzeit": "11:00",
+    "termine": ["2027-01-03", "2027-02-07", "2027-03-07", "2027-04-04"]
+  },
+
+  "_hinweis_besondere_gottesdienste": "Zum Beispiel Karfreitag oder Heiligabend. Im Namen steht das Wort Gottesdienst oder Andacht, damit jeder weiß, was da stattfindet. Der Termin erscheint 14 Tage vorher ganz oben auf der Startseite, und sofort weiter unten auf der Startseite, auf der Seite Gottesdienst und auf der Seite English. Danach verschwindet er von selbst. Schreib Brunch, nicht LEGO Brunch: LEGO ist eine Marke.",
+  "_hinweis_ort": "Bei ort nur dann etwas eintragen, wenn ihr woanders feiert, mit Straße. Dann steht dieser Ort statt unserer Adresse da. Fällt dafür der Gottesdienst um 11 Uhr aus, trag das Datum auch bei ausfaelle ein. Dann steht überall: um 11 Uhr kein Gottesdienst, und daneben der besondere.",
+  "besondere_gottesdienste": [],
+  "_beispiel_besondere_gottesdienste": [
+    {
+      "name": "Gottesdienst an Heiligabend",
+      "name_en": "Christmas Eve service",
+      "datum": "JJJJ-MM-TT",
+      "uhrzeit": "SS:MM",
+      "ort": "",
+      "text": "Ein Satz dazu.",
+      "text_en": "One sentence about it."
+    }
+  ],
+
+  "gast": {
+    "_hinweis": "Eine einzige Ankündigung auf der Startseite. Nach dem Tag bei \"bis\" verschwindet sie. Ist nichts anzukündigen, bleibt \"text\" leer. Schreib Brunch, nicht LEGO Brunch: LEGO ist eine Marke.",
+    "text": "Vier Tage zusammen wegfahren: Himmelfahrt-Freizeit, {{freizeit.beginn|tag}} bis {{freizeit.ende}}",
+    "seite": "/freizeit/",
+    "bis": "2027-05-09"
+  },
+
+  "freizeit": {
+    "beginn": "2027-05-06",
+    "ende": "2027-05-09",
+    "anreise_bis": "17:00",
+    "abreise_gegen": "12:00",
+    "anmeldung_ab": "Januar 2027",
+    "fruehpreis_bis": "2027-03-31",
+    "spaeter_ab": "2027-04-01",
+    "bezahlt_bis": "2027-04-30",
+    "haus": "Helmut-Gollwitzer-Haus",
+    "haus_strasse": "Adlershorststraße 5",
+    "haus_ort": "15806 Zossen, Ortsteil Wünsdorf",
+    "preise": {
+      "einzelzimmer": { "frueh": 190, "spaeter": 205 },
+      "mehrbett_eigenes_bad": { "frueh": 165, "spaeter": 180 },
+      "mehrbett_gemeinschaftsbad": { "frueh": 155, "spaeter": 170 },
+      "kinder_6_bis_18": { "frueh": 120, "spaeter": 130 },
+      "kinder_2_bis_5": { "frueh": 70, "spaeter": 80 }
+    },
+    "beispiel": {
+      "_hinweis": "Zwei Erwachsene im Mehrbettzimmer mit Bad, Kinder von 4 und 8 Jahren. Ändert sich ein Preis, müssen diese Summen neu gerechnet werden. Die Anzahlung ist die Hälfte.",
+      "frueh": { "summe": 520, "anzahlung": 260 },
+      "spaeter": { "summe": 570, "anzahlung": 285 }
+    }
+  },
+
+  "gruppen": {
+    "_hinweis": "Termine so eintragen: [\"2027-01-15\", \"2027-01-29\"]. Sie erscheinen auf der Seite Gruppen bei der Gruppe, vergangene verschwinden von selbst. Danach auch angaben_vom ändern.",
+    "angaben_vom": "September 2026",
+    "musikteam": { "tag": "montags", "von": "19:00", "ort": "Pankow-Niederschönhausen", "termine": [] },
+    "hauskreis": { "tag": "voraussichtlich mittwochs", "von": "19:00", "ort": "Pankow", "termine": [] },
+    "psalmengebet": { "tag": "mittwochs", "von": "20:00", "ort": "online über Zoom", "termine": [] },
+    "teenagerkreis": { "tag": "freitags", "von": "18:00", "bis": "21:30", "ort": "Panketal", "termine": [] },
+    "karow": {
+      "angaben_vom": "März 2025",
+      "von": "16:00",
+      "bis": "18:00",
+      "ort": "Gemeindehof der Stadtmission Karow"
+    }
+  },
+
+  "kurse": {
+    "alpha": {
+      "_hinweis": "Stehen Tag, Uhrzeit und Ort fest, hier alle drei eintragen: beginn, uhrzeit und ort. Dann nennen die Seiten Fragen zum Glauben und English den Termin statt des Satzes bei wann. Hat der Kurs begonnen, steht dort, dass der nächste Termin noch nicht feststeht. Ist wieder einer in Sicht: beginn, uhrzeit und ort leeren, wann und wann_gilt_bis neu schreiben.",
+      "beginn": "",
+      "uhrzeit": "",
+      "ort": "",
+      "wann": "voraussichtlich im Frühjahr 2027",
+      "wann_en": "probably in spring 2027",
+      "wann_gilt_bis": "2027-05-31",
+      "_hinweis_wann_gilt_bis": "Nach diesem Tag steht auf den Seiten, dass der nächste Termin noch nicht feststeht.",
+      "treffen": "zehn",
+      "treffen_en": "ten"
+    },
+    "ehekurs": {
+      "_hinweis": "Sobald der Termin feststeht, hier bei \"beginn\" eintragen. Dann nennen die Seiten Paare und English den Termin. Nach diesem Tag verschwindet er von selbst.",
+      "beginn": "",
+      "abende": "sieben",
+      "abende_en": "seven",
+      "preis_von": 90,
+      "preis_bis": 160,
+      "anzahlung": 50,
+      "paare_mindestens": "fünf"
+    }
+  },
+
+  "anfahrt": {
+    "tram": "M1, 50",
+    "bus": "107, 124, 155, 250, 255, N53",
+    "bvg": "https://www.bvg.de/"
+  },
+
+  "konten": {
+    "bank": "Spar- und Kreditbank eG, Witten",
+    "bic": "GENODEM1BFG",
+    "gemeinde": {
+      "zweck": "Spenden für die Gemeinde",
+      "inhaber": "FeG Berlin-Pankow",
+      "iban": "DE51 4526 0475 0011 9837 00"
+    },
+    "veranstaltungen": {
+      "zweck": "Beiträge für Freizeit und Veranstaltungen",
+      "inhaber": "Veranstaltungen FeG Berlin-Pankow",
+      "iban": "DE67 4526 0475 0011 9837 03"
+    },
+    "karow": {
+      "zweck": "Spenden für Karow und Buch",
+      "inhaber": "FeG Pankow",
+      "iban": "DE40 4526 0475 0011 9837 04"
+    }
+  },
+
+  "kontakte": {
+    "alles": "info@kirchehoch3.berlin",
+    "kinderschutz": "kinder-vertrauensperson@kirchehoch3.berlin",
+    "heimlich": "ehekurs@kirchehoch3.berlin",
+    "ehekurs": "ehekurs@kirchehoch3.berlin",
+    "lin": "lin.banczyk.li@kirchehoch3.berlin",
+    "alpha": "alphakurs@kirchehoch3.berlin",
+    "leitung": "gemeindeleitung@kirchehoch3.berlin",
+    "gruppen": "gemeinderat@kirchehoch3.berlin",
+    "karow": "hoffnungsstifter-karow-buch@kirchehoch3.berlin",
+    "buecher": "buecher@kirchehoch3.berlin"
+  },
+
+  "personen": {
+    "pastor": "Dr. Rainer Schacke",
+    "pastor_kurz": "Rainer Schacke",
+    "aelteste_1": "Steffen Weißbach",
+    "aelteste_2": "Robert Kühltau",
+    "gemeinderat": "Lin Banczyk-Li, David Banczyk, Katharina Bastian, Manuela Heimlich, Timo Heimlich und Christine Schacke",
+    "gemeinderat_zeit": "2026 bis 2028",
+    "vertrauen": "Maria Rücker und David Banczyk",
+    "vertrauen_en": "Maria Rücker and David Banczyk",
+    "paarberatung_1": "Manuela und Timo Heimlich",
+    "paarberatung_1_en": "Manuela and Timo Heimlich",
+    "paarberatung_2": "Lin Banczyk-Li",
+    "ehekurs": "Manuela und Timo Heimlich",
+    "ehekurs_en": "Manuela and Timo Heimlich"
+  },
+
+  "beratung": {
+    "_hinweis": "Diese Sätze stehen auf den Seiten Paare, Reden und English. Ist Lins Studium fertig, hier alle ändern, auch das Datum.",
+    "lin_angaben_vom": "April 2026",
+    "lin_ausbildung": "Lin studiert in Friedensau psychologische Beratung (Counseling). Auch die Gespräche mit Paaren und Einzelnen gehören zum Studium, und jemand vom Fach begleitet sie. Das nennt man Supervision. In der Seelsorge, also in Gesprächen über Sorgen und Glauben, sammelt Lin seit 2015 Erfahrung. Dazu kommt die Lizenz für Prepare/Enrich.",
+    "lin_kurz": "Das gehört zu Lins Studium der psychologischen Beratung, und jemand vom Fach begleitet die Gespräche (Stand: {{beratung.lin_angaben_vom}})",
+    "lin_kurz_en": "as part of a degree in counseling and under supervision (as of {{beratung.lin_angaben_vom}})"
+  },
+
+  "notruf": {
+    "_hinweis": "Die öffentlichen Notrufnummern in Deutschland. Nicht ändern.",
+    "polizei": "110",
+    "rettung": "112"
+  },
+
+  "predigten": {
+    "_hinweis": "Neues Jahr: Bei 2027 das Thema, einen Satz dazu und den Link zum Ordner eintragen. Stehen Thema und Link da, erscheint das Jahr auf der Seite Predigten ganz oben. Für 2028 und alles danach muss jemand, der die Website baut, einen neuen Abschnitt anlegen.",
+    "letzte_drei": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgBKjpElEipvRpfKvSYdPohKAZsmqV6Wgbf5EoKtbOc5d9M&e=L79KmD",
+    "2027": {
+      "thema": "",
+      "satz": "",
+      "ganzes_jahr": ""
+    },
+    "2026": {
+      "thema": "Jesus mutig nachfolgen",
+      "ganzes_jahr": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgBDinMDNqCDQ5PT9QYGgHaIAVqfurXeKiMdm0Ua1GScsgg&e=FwuhJL",
+      "apostelgeschichte": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgDmoB8sWTX3R7M6NrYXaR5kAcin64H7fB8PYBP9Cu_fGz8&e=gwAcVb",
+      "einzelne": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgDLX7p9qC-KSYpWL9mNWr9cAXOHIcI3FGEgtD2NMSt9WkQ&e=MyN0hx"
+    },
+    "2025": {
+      "thema": "Heiliger Geist",
+      "ganzes_jahr": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/ElpKo4snFVxCjOV-du_6s04Bx3hEBB-nQfYVJaq4IF_c3Q?e=vbVeg7",
+      "heiliger_geist": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EkHv_aj8C5JEvD2Sxrzx9NEBsV_jmEil4Q4NSl73jQP8Xw?e=Wc6tu5"
+    },
+    "2024": {
+      "thema": "Auf Sendung",
+      "ganzes_jahr": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/Etm-s3YMK0dNnCrqgm8TmuwBHPTznB5ZiHwBjjs_-VXygA?e=UwaFEs",
+      "bergpredigt": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EhmqcoxgT_BJgxCJRdxw9T0BrrKHARGVMeAX1s8kYWwS-Q?e=ja1Uab",
+      "gottes_gegenwart": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EsHl1vLqIdBOk2WUuhQ2wesB1GZCkvg4wWJQGQ3Sz1i3dw?e=kSmNoQ",
+      "auf_sendung": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EuvAX5wRQ4VOkg_uopQ5OWUBLEzCgGbYm91f2G501mbRVw",
+      "einzelne": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EnNhjEctvDdLqrKjpyCdtlQBWD55sr98fXUcjww6kwe4aA?e=FDlKFy"
+    }
+  },
+
+  "links": {
+    "app": "https://kirchehoch3.communiapp.de/",
+    "instagram": "https://www.instagram.com/kirchehoch3/",
+    "facebook": "https://www.facebook.com/kirchehoch3/",
+    "taufformular": "https://forms.office.com/e/PhPDPURRKw",
+    "freizeitformular": "https://forms.office.com/Pages/ResponsePage.aspx?id=WqXQcN7mmEiaAiSLJjy02-VsXWNmpdlIur8rGAwjfslUOVJMUkVFM1pOWTMyR0hPVjFWN0xKOVU0Vy4u",
+    "spendenportal": "https://www.skbwitten-spendenportal.de/organisation-checkout.html?id=52",
+    "spendenprojekte": "https://www.skbwitten-spendenportal.de/organisation-einbettung.html?id=52",
+    "prepare_enrich": "https://prepareenrich.eu/",
+    "freizeithaus": "https://helmut-gollwitzer-haus.de/",
+    "nina": "https://nina-info.de/",
+    "missbrauchsbeauftragte": "https://beauftragte-missbrauch.de/",
+    "kein_raum": "https://www.kein-raum-fuer-missbrauch.de/",
+    "handout_kinderschutz": "https://kirchehoch3.berlin/wp-content/uploads/2026/04/Handout-Kinderschutz-in-der-Kh3_mit-Gesetzen-2026.docx.pdf",
+    "broschuere_feg": "https://jugend.feg.de/wp-content/uploads/Broschuere_Schuetzen_und_Begleiten_2020_web.pdf",
+    "sgb8": "https://www.sozialgesetzbuch-sgb.de/sgbviii/",
+    "stgb": "https://www.gesetze-im-internet.de/stgb/",
+    "feg": "https://feg.de/",
+    "oekumenischer_rat": "https://www.oerbb.de/",
+    "gemeinsam_fuer_berlin": "https://www.gfberlin.de/"
+  },
+
+  "website": {
+    "_hinweis": "Wer die Website ausliefert. Steht auf der Seite Datenschutz. Beim Umzug auf den eigenen Server ändern.",
+    "anbieter": "GitHub Pages, einem Dienst der Firma GitHub",
+    "anbieter_kurz": "GitHub"
+  },
+
+  "offen": {
+    "_hinweis": "Plätze für Angaben, die noch fehlen. Solange text leer ist, erscheint nichts oder der Satz, wen man fragen kann. Bitte immer beides ausfüllen, text auf Deutsch und text_en auf Englisch, sonst schickt die englische Seite die Leute weiter zum Nachfragen. Steht ein _vorschlag dabei: prüfen, dann nach text kopieren. Steht ein _beispiel dabei: die Lücken füllen, streichen, was nicht stimmt, auch die Klammern, dann nach text kopieren. Eine Telefonnummer wird von selbst ein Link. Steht sie in einer eigenen Zeile (\\n davor), ist sie auch mit dem Daumen gut zu treffen.",
+    "nachts": {
+      "wo": "Reden, ganz oben. English, Someone to talk to. Fehlerseite.",
+      "_vorschlag": "Brauchst du jetzt jemanden, auch mitten in der Nacht? Die TelefonSeelsorge hört dir zu, Tag und Nacht, kostenlos und anonym:\n0800 111 0 111\n0800 111 0 222\n116 123",
+      "_vorschlag_en": "Do you need someone right now, even in the middle of the night? TelefonSeelsorge listens day and night, free of charge, and you do not have to give your name:\n0800 111 0 111\n0800 111 0 222\n116 123",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat. Vorher Nummern und Sprechzeiten bei den Anbietern prüfen.",
+      "text": "",
+      "text_en": ""
+    },
+    "gewalt": {
+      "wo": "Paare, vor der Sprungliste. Reden, Geht es um eure Beziehung oder um Gewalt. English, Can someone help us as a couple.",
+      "_vorschlag": "Hilfetelefon Gewalt gegen Frauen, kostenlos und anonym, Tag und Nacht:\n116 016\n\nHilfetelefon Gewalt an Männern, kostenlos und anonym, montags bis donnerstags von 8 bis 20 Uhr, freitags von 8 bis 15 Uhr:\n0800 123 99 00",
+      "_vorschlag_en": "Helpline for women who experience violence, free, anonymous, day and night:\n116 016\n\nHelpline for men, free and anonymous, Mondays to Thursdays 8 am to 8 pm, Fridays 8 am to 3 pm:\n0800 123 99 00",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat. Vorher Nummern und Sprechzeiten bei den Anbietern prüfen.",
+      "text": "",
+      "text_en": ""
+    },
+    "hilfetelefon": {
+      "wo": "Kinder schützen, bei Hilfe außerhalb der Gemeinde. English, Has someone harmed you or a child.",
+      "_vorschlag": "Lieber anrufen? Beides ist kostenlos, und du musst deinen Namen nicht sagen.\n\nHilfe-Telefon Sexueller Missbrauch, montags, mittwochs und freitags von 9 bis 14 Uhr, dienstags und donnerstags von 15 bis 20 Uhr:\n0800 22 55 530\n\nNummer gegen Kummer, für Kinder und Jugendliche, montags bis samstags von 14 bis 20 Uhr:\n116 111",
+      "_vorschlag_en": "Would you rather call? Both are free, and you do not have to give your name.\n\nHelpline for sexual abuse, Mondays, Wednesdays and Fridays 9 am to 2 pm, Tuesdays and Thursdays 3 pm to 8 pm:\n0800 22 55 530\n\nNummer gegen Kummer, for children and teenagers, Mondays to Saturdays 2 pm to 8 pm:\n116 111",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat. Vorher Nummern und Sprechzeiten bei den Anbietern prüfen, auch für Feiertage.",
+      "text": "",
+      "text_en": ""
+    },
+    "vertrauen_telefon": {
+      "wo": "Kinder schützen, unter der E-Mail-Adresse der Vertrauenspersonen. English, Has someone harmed you or a child. Eine Nummer, die öffentlich sein darf. Steht sie hier, verschwindet der Satz, dass Telefonnummern folgen.",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "text": "",
+      "text_en": ""
+    },
+    "sprache": {
+      "wo": "Gottesdienst, Muss ich mitmachen. English, Will I understand it.",
+      "_beispiel": "Der Gottesdienst ist auf Deutsch. … übersetzt für dich ins Englische. (Eine Übersetzung gibt es nicht.)",
+      "_beispiel_en": "The service is in German. … can translate for you. (There is no translation.) Do you have a question? Write to us in English: {{kontakte.alles}}. You are welcome either way.",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "text": "",
+      "text_en": ""
+    },
+    "reden_vertraulich": {
+      "wo": "Reden, Ein Satz genügt. English, Someone to talk to.",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "text": "",
+      "text_en": ""
+    },
+    "kinder_alter": {
+      "wo": "Kinder, Vor dem ersten Mal. English, What about my children. Alter, Raum, ob Eltern dabeibleiben können.",
+      "_beispiel": "Ihr könnt einfach kommen. Das Programm ist für Kinder von … bis … Jahren. Es findet … statt. Du kannst (nicht) dabeibleiben.",
+      "_beispiel_en": "You can just come. The program is for children from … to … years old. It takes place … You can (not) stay with your child.",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "text": "",
+      "text_en": ""
+    },
+    "kinder_brunch": {
+      "wo": "Kinder, Und beim Brunch. English, What about my children. Ob das Kinderprogramm auch dann läuft.",
+      "_beispiel": "Das Kinderprogramm läuft auch an diesem Vormittag. (An diesem Vormittag gibt es kein eigenes Kinderprogramm.)",
+      "_beispiel_en": "The children’s program runs on that morning too. (There is no separate children’s program on that morning.)",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "text": "",
+      "text_en": ""
+    },
+    "brunch_praktisch": {
+      "wo": "Brunch, Essen, Anmeldung, Kosten. English, What is the brunch.",
+      "_beispiel": "Komm einfach, wie du bist. Alle bringen etwas zu essen mit. Bist du zum ersten Mal da, bring bitte … mit (musst du nichts mitbringen). Anmelden musst du dich (nicht). Der Brunch kostet … Euro (nichts). Er dauert etwa bis … Uhr.",
+      "_beispiel_en": "Come just as you are. If this is your first time, please bring … (you do not need to bring anything). You (do not) need to sign up. The brunch costs … euros (nothing). It ends at about …",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "_beispiel_hinweis": "Weißt du erst einen Teil, dann schreib für den Rest dazu, wen man fragen kann. Zum Beispiel: Was der Brunch kostet, erfährst du unter {{gemeinde.telefon}}.",
+      "text": "",
+      "text_en": ""
+    },
+    "beratung_praktisch": { "wo": "Paare, am Ende von Wie läuft die Beratung ab.", "text": "" },
+    "tuer": {
+      "wo": "Gottesdienst, Brunch und Kontakt, So kommst du hin. English, Getting here. Steht hier etwas, verschwindet die Frage nach Stufen und Kinderwagen.",
+      "_beispiel": "Der Eingang ist … Es gibt (keine) Stufen. Den Kinderwagen stellst du … ab. Die Toilette ist … Parken kannst du …",
+      "_beispiel_en": "The entrance is … There are (no) steps. You can leave a stroller … The toilet is … You can park …",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "text": "",
+      "text_en": ""
+    },
+    "dauer_kollekte": { "wo": "Gottesdienst, Muss ich mitmachen. Wie lange der Gottesdienst dauert und ob Geld gesammelt wird.", "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.", "text": "" },
+    "buechertisch": { "wo": "Gottesdienst, letzte Zeile im Ablauf.", "text": "" },
+    "buecher_bestellen": {
+      "wo": "Kontakt, letzte Zeile in Wem du schreibst.",
+      "_vorschlag": "### Bücher bestellen\n{{kontakte.buecher}}",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "text": ""
+    },
+    "bildungsspender": { "wo": "Spenden, letzter Abschnitt.", "text": "" },
+    "newsletter": { "wo": "Kontakt, App.", "text": "" }
+  }
+}
