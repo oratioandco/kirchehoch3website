@@ -138,7 +138,7 @@ const SMALL = [/\[0-9a-f\]\{40\}/g, /\[a-z0-9-\]\+/g, /\(\\\.\[A-Za-z0-9_-\]\+\)
 // Why a line opens more than one thing. Three rounds of forbidding single paths left a hole each time. So nothing here may be wide.
 function tooWide(line) {
   if (/^"(GET|POST|PUT) (\/[\w.-]+)+" ja$/.test(line)) return '';
-  const [, method, path] = /^~\^(\w+) (\/.*)\$ ja$/.exec(line) ?? [];
+  const [, method, path] = /^"~\^(\w+) (\/.*)\$" ja$/.exec(line) ?? [];
   if (!['GET', 'PUT'].includes(method)) return 'weder eine feste Zeile noch ein Muster mit Anfang, Ende und einer Methode';
   if (/[^\w/-]/.test(SMALL.reduce((p, re) => p.replace(re, 'x'), path))) return 'ein Stern oder ein Muster, das zu viel trifft';
   const fixed = path.split(/[[(\\]/)[0];
@@ -153,9 +153,9 @@ test('Server: unter /git/ ist nur offen, was einzeln in der Liste steht', () => 
   // Everything else is refused before Gitea sees it, also a path in other letters.
   assert.match(caddy, /@zu expression `\{offen\} != "ja" \|\| \{uri\}\.matches\("\^\[\^\?\]\*%"\)`\n\s*respond @zu 404\n[^]*?reverse_proxy 127\.0\.0\.1:3000/);
   assert.equal(caddy.match(/reverse_proxy/g).length, 1);
-  for (const l of ['~^GET /api/v1/repos/gemeinde/website/.*$ ja', '~^GET /api/v1/repos/gemeinde/website/[a-z0-9-]+$ ja', '"GET /api/v1/*" ja', '~^(GET|POST) /user/login$ ja', '~^PUT /api/v1/repos/gemeinde/website/contents/[^/]+$ ja', '~GET /assets/ ja', '"DELETE /api/v1/repos/gemeinde/website" ja', '~^GET /api/v1/repos/[a-z0-9-]+/website/raw/x$ ja', '"GET /user/login" ja nein']) assert.notEqual(tooWide(l), '', l);
+  for (const l of ['"~^GET /api/v1/repos/gemeinde/website/.*$" ja', '"~^GET /api/v1/repos/gemeinde/website/[a-z0-9-]+$" ja', '"GET /api/v1/*" ja', '"~^(GET|POST) /user/login$" ja', '"~^PUT /api/v1/repos/gemeinde/website/contents/[^/]+$" ja', '"~GET /assets/" ja', '"DELETE /api/v1/repos/gemeinde/website" ja', '"~^GET /api/v1/repos/[a-z0-9-]+/website/raw/x$" ja', '"GET /user/login" ja nein']) assert.notEqual(tooWide(l), '', l);
 
-  const free = (ask) => list.some((l) => (l.startsWith('~') ? new RegExp(l.slice(1, -3)).test(ask) : ask === l.slice(1, -4)));
+  const free = (ask) => list.some((l) => (l.startsWith('"~') ? new RegExp(l.slice(2, -4)).test(ask) : ask === l.slice(1, -4)));
   const [store, sha] = ['/api/v1/repos/gemeinde/website', '0123456789abcdef0123456789abcdef01234567'];
   for (const ask of ['GET /user/login', 'POST /user/settings/change_password', 'POST /login/oauth/grant', 'POST /login/oauth/access_token', 'GET /assets/css/index.DleUJaOD.css', 'GET /assets/js/runtime-core.esm-bundler.BCIfMFaf.js', 'GET /api/v1/user', `GET ${store}`,
     `GET ${store}/git/trees/${sha}`, `POST ${store}/contents`, `POST ${store}/file-contents`, `GET ${store}/raw/content/facts.json`, `PUT ${store}/contents/content/wer-wir-sind.md`, `GET ${store}/raw/images/foto-brunch-abcdefgh-544.jpg`]) assert.ok(free(ask), ask);

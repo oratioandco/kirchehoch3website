@@ -19,7 +19,7 @@ beispiel.de {
 			"GET /login/oauth/authorize" ja
 			"POST /login/oauth/grant" ja
 			"POST /login/oauth/access_token" ja
-			~^GET /assets/(css|js|img|fonts)/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$ ja
+			"~^GET /assets/(css|js|img|fonts)/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$" ja
 			# Wer bin ich, und was kann diese Ablage?
 			"GET /api/v1/user" ja
 			"GET /api/v1/version" ja
@@ -27,17 +27,17 @@ beispiel.de {
 			"GET /api/v1/repos/gemeinde/website" ja
 			"GET /api/v1/repos/gemeinde/website/branches/main" ja
 			# Texte, Termine und Fotos lesen
-			~^GET /api/v1/repos/gemeinde/website/git/trees/[0-9a-f]{40}$ ja
-			~^GET /api/v1/repos/gemeinde/website/commits/[0-9a-f]{40}/status$ ja
+			"~^GET /api/v1/repos/gemeinde/website/git/trees/[0-9a-f]{40}$" ja
+			"~^GET /api/v1/repos/gemeinde/website/commits/[0-9a-f]{40}/status$" ja
 			"POST /api/v1/repos/gemeinde/website/file-contents" ja
-			~^GET /api/v1/repos/gemeinde/website/raw/images/foto-[a-z0-9-]+\.jpg$ ja
+			"~^GET /api/v1/repos/gemeinde/website/raw/images/foto-[a-z0-9-]+\.jpg$" ja
 			# Speichern
 			"POST /api/v1/repos/gemeinde/website/contents" ja
 			# „Letzte Änderungen“ und rückgängig machen
 			"GET /api/v1/repos/gemeinde/website/commits" ja
-			~^GET /api/v1/repos/gemeinde/website/raw/content/[a-z0-9-]+\.(md|json)$ ja
-			~^GET /api/v1/repos/gemeinde/website/contents/content/[a-z0-9-]+\.(md|json)$ ja
-			~^PUT /api/v1/repos/gemeinde/website/contents/content/[a-z0-9-]+\.(md|json)$ ja
+			"~^GET /api/v1/repos/gemeinde/website/raw/content/[a-z0-9-]+\.(md|json)$" ja
+			"~^GET /api/v1/repos/gemeinde/website/contents/content/[a-z0-9-]+\.(md|json)$" ja
+			"~^PUT /api/v1/repos/gemeinde/website/contents/content/[a-z0-9-]+\.(md|json)$" ja
 			default nein
 		}
 		# Verschlüsselt geschriebene Zeichen im Pfad braucht hier niemand. Sie könnten für Gitea etwas anderes heißen als für diese Liste.
