@@ -246,8 +246,8 @@ function unsaid(html, facts, day) {
   const needs = {
     'index.html': [time, g.strasse, g.telefon, k.alles], 'gottesdienst/index.html': [time, g.strasse],
     'brunch/index.html': [formatTime(facts.brunch.uhrzeit, 'de'), g.strasse], 'kinder/index.html': [time, g.strasse], 'kontakt/index.html': [time, g.strasse],
-    'english/index.html': [timeEn, g.strasse, k.alles, k.kinderschutz], 'reden/index.html': [p.pastor_kurz, k.alles], 'paare/index.html': [p.paarberatung_1, p.paarberatung_2],
-    'taufe/index.html': [p.pastor_kurz, k.leitung], 'alphakurs/index.html': [k.alles, k.alpha], 'kinder-schuetzen/index.html': [k.kinderschutz], 'gruppen/index.html': [k.gruppen],
+    'english/index.html': [timeEn, g.strasse, k.alles, k.kinderschutz], 'reden/index.html': [k.alles], 'paare/index.html': [p.paarberatung_1, p.paarberatung_2],
+    'taufe/index.html': [k.leitung], 'alphakurs/index.html': [k.alles, k.alpha], 'kinder-schuetzen/index.html': [k.kinderschutz], 'gruppen/index.html': [k.gruppen],
     ...(day <= z.ende ? { 'freizeit/index.html': [formatDate(z.ende, 'de'), z.haus, 'Euro'] } : {}),
   };
   const faults = [];

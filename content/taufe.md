@@ -3,7 +3,7 @@ path: /taufe/
 language: de
 title: "Taufe in Berlin-Pankow: am See oder drinnen – Kirchehoch3"
 description: "Taufe am See oder drinnen: Kirchehoch3 in Berlin-Pankow tauft Menschen, die selbst an Jesus glauben. Säuglinge taufen wir nicht, aber wir segnen sie gern."
-updated: 2026-12-26
+updated: 2026-12-29
 area: ""
 letterhead: full
 notice: false
@@ -40,7 +40,7 @@ Die Taufe ist ein Zeichen. Sie steht für das Ende eines Lebens in eigener Regie
 
 Nein, denn zur Taufe gehören für uns der eigene Glaube und das eigene Bekenntnis. Das nennt man Gläubigentaufe. Wir segnen euer Kind und euch als Eltern gern. Schreibt an {{kontakte.leitung}}.
 
-Du bist selbst als Baby getauft worden und fragst dich, was das für dich heißt? Darüber kannst du mit unserem Pastor {{personen.pastor_kurz}} reden: {{kontakte.leitung}}.
+Du bist selbst als Baby getauft worden und fragst dich, was das für dich heißt? Darüber kannst du mit der Gemeindeleitung reden: {{kontakte.leitung}}.
 
 ## Wer begleitet mich? {#begleitung}
 
@@ -56,7 +56,7 @@ Im [Formular]({{links.taufformular}}) kannst du dich anmelden oder erst einmal F
 :::
 
 ::: next-step
-Du möchtest wissen, wann die nächste Taufe ist, oder lieber erst mit jemandem reden? Unseren Pastor {{personen.pastor_kurz}} erreichst du über das Postfach der Gemeindeleitung.
+Du möchtest wissen, wann die nächste Taufe ist, oder lieber erst mit jemandem reden? Schreib an die Gemeindeleitung.
 {{kontakte.leitung}}
 :::
 

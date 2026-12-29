@@ -3,7 +3,7 @@ path: /paare/
 language: de
 title: "Paarberatung und Ehekurs in Berlin-Pankow – Kirchehoch3"
 description: "Paar- und Eheberatung bei Kirchehoch3 in Berlin-Pankow, vor der Hochzeit und danach, mit und ohne kirchlichen Hintergrund. Eine kurze E-Mail genügt."
-updated: 2026-12-26
+updated: 2026-12-29
 area: ""
 letterhead: full
 notice: false
@@ -34,7 +34,7 @@ Bei Kirchehoch3 in Berlin-Pankow könnt ihr euch als Paar beraten lassen, vor de
 ::: rows stacked
 ### {{personen.paarberatung_1}}
 `Paare`
-Die beiden arbeiten mit Prepare/Enrich, einer Beratung mit Fragebogen und Gesprächen. Ihre erste Schulung dafür haben sie 2002 gemacht. Vor allem Timo hat damit Paare auf ihre Hochzeit vorbereitet, kirchliche und nicht kirchliche. Manuela und Timo sind seit 1997 verheiratet. In Chicago haben sie Theologie studiert und dazu das Fach Urban und Family Ministry: Gemeindearbeit in der Großstadt und mit Familien. Danach wurde Timo Pastor im Bund Freier evangelischer Gemeinden, und zusammen haben sie unsere Gemeinde aufgebaut. Heute ist {{personen.pastor_kurz}} unser Pastor.
+Die beiden arbeiten mit Prepare/Enrich, einer Beratung mit Fragebogen und Gesprächen. Ihre erste Schulung dafür haben sie 2002 gemacht. Vor allem Timo hat damit Paare auf ihre Hochzeit vorbereitet, kirchliche und nicht kirchliche. Manuela und Timo sind seit 1997 verheiratet. In Chicago haben sie Theologie studiert und dazu das Fach Urban und Family Ministry: Gemeindearbeit in der Großstadt und mit Familien. Danach wurde Timo Pastor im Bund Freier evangelischer Gemeinden, und zusammen haben sie unsere Gemeinde aufgebaut.
 {{kontakte.heimlich}}
 
 ### {{personen.paarberatung_2}}

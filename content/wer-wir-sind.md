@@ -3,7 +3,7 @@ path: /wer-wir-sind/
 language: de
 title: "Wer wir sind: Freikirche in Berlin-Pankow seit {{gemeinde.seit}} – Kirchehoch3"
 description: "Kirchehoch3 ist die Freie evangelische Gemeinde (FeG) in Berlin-Pankow: eine Freikirche seit {{gemeinde.seit}}, unabhängig vom Staat und ohne Kirchensteuer."
-updated: 2026-12-26
+updated: 2026-12-29
 area: /wer-wir-sind/
 letterhead: full
 notice: false
@@ -83,12 +83,9 @@ Nach mehreren anderen Orten im Stadtteil feiern wir jetzt Gottesdienst in der {{
 
 ## Wer Verantwortung trägt {#leitung}
 
-Die Gemeindeversammlung wählt die Ältesten. Zusammen mit dem Pastor sind sie die Gemeindeleitung.
+Die Gemeindeversammlung wählt die Ältesten. Sie gehören zur Gemeindeleitung.
 
 ::: rows
-### {{personen.pastor}}
-`Pastor`
-
 ### {{personen.aelteste_1}}
 `Ältester`
 
@@ -96,9 +93,9 @@ Die Gemeindeversammlung wählt die Ältesten. Zusammen mit dem Pastor sind sie d
 `Ältester`
 :::
 
-Alle drei erreichst du unter {{kontakte.leitung}}.
+Beide erreichst du unter {{kontakte.leitung}}.
 
-Zusammen mit den Diakoninnen und Diakonen bilden die drei den Gemeinderat. Diakonin oder Diakon ist bei uns, wer berufen wurde, für eine Aufgabe in der Gemeinde Verantwortung zu tragen. Von {{personen.gemeinderat_zeit}} sind das {{personen.gemeinderat}}.
+Zusammen mit den Diakoninnen und Diakonen bilden sie den Gemeinderat. Diakonin oder Diakon ist bei uns, wer berufen wurde, für eine Aufgabe in der Gemeinde Verantwortung zu tragen. Von {{personen.gemeinderat_zeit}} sind das {{personen.gemeinderat}}.
 
 ## Mit wem wir arbeiten {#partner}
 

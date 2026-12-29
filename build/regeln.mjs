@@ -36,6 +36,6 @@ export function grown(text) {
 export const NEEDED = {
   start: ['gottesdienst.uhrzeit', 'gemeinde.strasse', 'gemeinde.telefon', 'kontakte.alles'], gottesdienst: ['gottesdienst.uhrzeit', 'gemeinde.strasse'], brunch: ['brunch.uhrzeit', 'gemeinde.strasse'],
   kinder: ['gottesdienst.uhrzeit', 'gemeinde.strasse'], kontakt: ['gottesdienst.uhrzeit', 'gemeinde.strasse'], english: ['gottesdienst.uhrzeit', 'gemeinde.strasse', 'kontakte.alles', 'kontakte.kinderschutz'],
-  reden: ['personen.pastor', 'kontakte.alles'], paare: ['personen.paarberatung_1', 'personen.paarberatung_2'], taufe: ['personen.pastor', 'kontakte.leitung'], alphakurs: ['kontakte.alles', 'kontakte.alpha'],
+  reden: ['kontakte.alles'], paare: ['personen.paarberatung_1', 'personen.paarberatung_2'], taufe: ['kontakte.leitung'], alphakurs: ['kontakte.alles', 'kontakte.alpha'],
   gruppen: ['kontakte.gruppen'], freizeit: ['freizeit.ende', 'freizeit.haus'],
 };

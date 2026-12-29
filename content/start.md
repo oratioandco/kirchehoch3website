@@ -3,7 +3,7 @@ path: /
 language: de
 title: "Kirchehoch3 – Freie evangelische Gemeinde in Berlin-Pankow"
 description: "Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow. Gottesdienst: {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}. Komm, wie du bist, Christ oder nicht."
-updated: 2026-12-26
+updated: 2026-12-29
 area: ""
 letterhead: none
 notice: false
@@ -42,7 +42,7 @@ Drei Leute aus unserer Gemeinde. Einen kirchlichen Hintergrund braucht ihr dafü
 Zu zweit im Gespräch oder mit anderen im Alpha-Kurs.
 
 ### [Wer hört mir zu?](/reden/)
-Unser Pastor oder jemand, der bei uns mitarbeitet. Schreib uns einen Satz.
+Jemand aus unserer Gemeinde. Schreib uns einen Satz.
 :::
 
 ## Menschen. {#community}
