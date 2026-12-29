@@ -89,6 +89,8 @@ test('Formular: Fehler heißen auf Deutsch, was zu tun ist', () => {
   const faults = (make) => { const f = structuredClone(old); make(f); return Object.values(factFaults(complete(old, f), old, '2027-01-04')).join(' '); };
   assert.match(faults((f) => { f.ausfaelle = [{ datum: '2027-01-11' }]; }), /Montag, 11\. Januar 2027 ist kein Sonntag\. Meinst du Sonntag, 10\. Januar 2027/);
   assert.notEqual(faults((f) => { f.gottesdienst.uhrzeit = ''; }), '');
+  assert.match(faults((f) => { f.offen.tuer.text = 'Am Eingang sind keine Stufen.Parken geht an der Straße.'; }), /Fehlt hier ein Leerzeichen\? „Stufen\.Parken“/);
+  assert.equal(faults((f) => { f.offen.tuer.text = 'Fragt gern in der WhatsApp-Gruppe, wir sind ab 10:30 Uhr da.'; }), '');
   assert.match(faults((f) => { f.gemeinde.plz = '13187'; }), /„13187“ gehört zu einer alten Adresse/);
   const [name, text] = pages.find(([n]) => n === 'brunch');
   const p = places(text).find((x) => x.kind === 'absatz');

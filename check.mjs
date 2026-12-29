@@ -15,7 +15,7 @@ import { FactsError, readFacts } from './build/facts.mjs';
 import { addDays, changeDays } from './build/days.mjs';
 import { formatDate, formatTime } from './build/render.mjs';
 import { berlinTime } from './build/files.mjs';
-import { byHand, mobiles, outOfDate } from './build/regeln.mjs';
+import { byHand, grown, mobiles, outOfDate } from './build/regeln.mjs';
 
 // The server that publishes the church's changes checks the pages only. The form is part of the program and was checked before it came there.
 if (!process.env.NUR_SEITEN) await import('./check-formular.mjs');
@@ -223,13 +223,10 @@ test('the skeleton of every page is right: language, one h1, no skipped heading,
 });
 
 test('no two words are grown together for whoever reads only the text', () => {
-  const names = /Kirchehoch3|kirchehoch3|Kh3|GitHub|SharePoint|TelefonSeelsorge|YouTube|MStV|KdöR|StGB/g;
-  const bad = /\p{Ll}\p{Lu}\p{Ll}|\p{Ll}\d{1,2}\. ?\p{Lu}|\d{4}\p{Lu}|[.!?]\p{Lu}\p{Ll}|[.!?]\d|[.,;:!?]\p{L}{3,}/u;
   each((file, html) => {
     for (const part of [noScripts(html), waiting(html)]) {
-      const bare = decode(part.replace(/^[\s\S]*<body/, '<body').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ''))
-        .replace(/[\w.+-]+@[\w.-]+|\b[\w-]+(\.[\w-]+)*\.(de|eu|berlin|com)\b(\/\w+)?/g, '').replace(/\d{1,2}:\d\d|e\.\s?V\.|o\.g\./g, '').replace(names, '');
-      assert.ok(!bad.test(bare), `${file}: Hier sind zwei Worte zusammengewachsen, meist fehlt ein Leerzeichen: "${bare.slice(Math.max(0, bad.exec(bare)?.index - 25), bad.exec(bare)?.index + 25)}"`);
+      const spot = grown(decode(part.replace(/^[\s\S]*<body/, '<body').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '')));
+      assert.ok(spot === undefined, `${file}: Hier sind zwei Worte zusammengewachsen, meist fehlt ein Leerzeichen: "${spot}"`);
     }
   });
 });

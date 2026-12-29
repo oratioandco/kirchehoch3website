@@ -19,3 +19,12 @@ export const mobiles = (s, released = '') => {
 // Addresses and times that were right once. They stand in old flyers and come back by copying.
 export const OLD = [/Breite Str/i, /Florastr/i, /Hadlichstr/i, /Berliner Str/i, /Postfach \d/i, /\b13187\b/, /cafeimpuls/i, /sonntags,? (um )?16/i];
 export const outOfDate = (s) => OLD.map((re) => re.exec(s)?.[0]).find(Boolean);
+
+// Two words grown together, because a space is missing: the spot, or undefined. Names that are written like that are none.
+const NAMES = /Kirchehoch3|kirchehoch3|Kh3|GitHub|SharePoint|TelefonSeelsorge|YouTube|WhatsApp|PayPal|LinkedIn|TikTok|iPhones?|iPads?|iCloud|MStV|KdöR|StGB/g;
+const GROWN = /\p{Ll}\p{Lu}\p{Ll}|\p{Ll}\d{1,2}\. ?\p{Lu}|\d{4}\p{Lu}|[.!?]\p{Lu}\p{Ll}|[.!?]\d|[.,;:!?]\p{L}{3,}/u;
+export function grown(text) {
+  const bare = text.replace(/[\w.+-]+@[\w.-]+|\b[\w-]+(\.[\w-]+)*\.(de|eu|berlin|com)\b(\/\w+)?/g, '').replace(/\d{1,2}:\d\d|e\.\s?V\.|o\.g\./g, '').replace(NAMES, '');
+  const at = GROWN.exec(bare)?.index;
+  return at === undefined ? undefined : bare.slice(Math.max(0, at - 25), at + 25);
+}

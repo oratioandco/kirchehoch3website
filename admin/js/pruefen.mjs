@@ -2,10 +2,11 @@
 // rule of the build (build/facts.mjs, check.mjs). The build itself has the last word, here and again on the server.
 
 import { readFacts } from '../../build/facts.mjs';
-import { byHand, mobiles, outOfDate } from '../../build/regeln.mjs';
+import { byHand, grown, mobiles, outOfDate } from '../../build/regeln.mjs';
 import { places, today } from './text.mjs';
 
 const notAnyMore = (s) => `„${outOfDate(s)}“ gehört zu einer alten Adresse oder Uhrzeit der Gemeinde und kommt nicht auf die Website. Stimmt es doch wieder, melde dich bei der Person, die eure Website betreut.`;
+const noSpace = (s) => `Fehlt hier ein Leerzeichen? „${grown(s).trim().split(/\s+/).find((w) => grown(w)) ?? grown(s).trim()}“`;
 const DATE = /^\d{4}-\d\d-\d\d$/;
 const day = (d) => new Date(`${d}T00:00:00Z`);
 const say = (d) => new Intl.DateTimeFormat('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(day(d));
@@ -99,7 +100,11 @@ export function factFaults(f, old = f, now = today()) {
     }
   }
   const before = JSON.stringify(old);
-  const walk = (o, path) => { for (const [k, v] of Object.entries(o ?? {})) { if (v && typeof v === 'object') walk(v, [...path, k]); else if (typeof v === 'string' && !k.startsWith('_') && outOfDate(v) && !before.includes(JSON.stringify(v))) no([...path, k].join('.'), notAnyMore(v)); } };
+  const walk = (o, path) => { for (const [k, v] of Object.entries(o ?? {})) { if (v && typeof v === 'object') walk(v, [...path, k]); else if (typeof v === 'string' && !k.startsWith('_') && !/https:/.test(v) && !before.includes(JSON.stringify(v))) {
+    const key = [...path, k].join('.');
+    if (outOfDate(v)) no(key, notAnyMore(v));
+    if (grown(v)) no(key, noSpace(v));
+  } } };
   walk(f, []);
   if (mobiles(JSON.stringify({ ...f, offen: { ...f.offen, vertrauen_telefon: '' } }), JSON.stringify(f.offen.vertrauen_telefon)).length) no('', 'Hier steht eine Handynummer. Auf die Website kommt nur die Nummer der Gemeinde. Nimm die Handynummer bitte wieder heraus.');
   if (Object.keys(out).length) return out;
@@ -127,7 +132,7 @@ export function pageFaults(source, old = source) {
     if (outOfDate(seen)) out.push([p.line, notAnyMore(seen)]);
     const hand = byHand(p.text);
     if (hand) out.push([p.line, `„${hand.words.trim()}“ bitte nicht in den Text schreiben, sonst steht es irgendwann falsch da. ${/Datum|Uhrzeit/.test(hand.what) ? 'Einen Termin trägst du unter „Termine und Angaben“ ein. Für etwas Einmaliges gibt es dort die Ankündigung.' : 'Das steht schon unter „Termine und Angaben“.'}`]);
-    if (/(\p{Ll}[.!?]\p{Lu}|[,;:!?]\p{L}{3,})/u.test(seen)) out.push([p.line, `Hinter einem Satzzeichen fehlt ein Leerzeichen: „${/\S*(?:\p{Ll}[.!?]\p{Lu}|[,;:!?]\p{L}{3,})\S*/u.exec(seen)?.[0]}“`]);
+    if (grown(seen)) out.push([p.line, noSpace(seen)]);
   }
   const lego = places(source).filter((p) => p.pre !== undefined && !before.has(p.text));
   if (brand(source) > brand(old)) out.push([lego.find((p) => /lego/i.test(p.text))?.line ?? 0, 'LEGO ist eine Marke und steht auf der Seite schon dort, wo es nötig ist. Schreib hier: Bausteine.']);
