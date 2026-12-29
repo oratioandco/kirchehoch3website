@@ -6,7 +6,10 @@ beispiel.de {
 	header @innen X-Robots-Tag "noindex, nofollow"
 
 	handle_path /git/* {
-		reverse_proxy 127.0.0.1:3000
+		# Gitea glaubt dieser Zeile. Sie sagt, wer wirklich fragt, sonst sperrt fail2ban die falsche Adresse.
+		reverse_proxy 127.0.0.1:3000 {
+			header_up X-Real-IP {remote_host}
+		}
 	}
 	handle /admin/stand.json {
 		root * /srv/website/stand

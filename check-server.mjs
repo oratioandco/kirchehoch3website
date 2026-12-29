@@ -115,6 +115,11 @@ test('Server: die Vorlage für den Webserver hat einen festen Platz für jede Da
   assert.match(read('umzug/BEARBEITEN.md'), /\/srv\/website\/dateien/);
 });
 
+test('Server: wer Passwörter rät, kann keine fremde Adresse vorschieben', () => {
+  // Gitea believes X-Real-IP first, and Caddy hands on what a visitor has written into it.
+  assert.match(read('umzug/server/Caddyfile'), /reverse_proxy 127\.0\.0\.1:3000 \{\s*header_up X-Real-IP \{remote_host\}\s*\}/);
+});
+
 test('Server: Raten von Passwörtern wird gebremst, und kein Name einer Betreuung ist öffentlich', () => {
   assert.match(read('umzug/server/app.ini'), /^ENABLE_BASIC_AUTHENTICATION = false$/m);
   assert.match(read('umzug/server/app.ini'), /^MAX_CREATION_LIMIT = 0$/m);
