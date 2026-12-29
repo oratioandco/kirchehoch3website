@@ -332,6 +332,8 @@ export function account(ctx, name) {
 export function picture(ctx, id, alt, { widths = [432, 864], ratio = [10, 13], sizes, first = false } = {}) {
   const src = (w, type) => `${ctx.asset(`images/${id}-${w}.${type}`)}`;
   const [small, big] = widths;
+  // A photo from the form in admin/ comes as two JPG files: no browser can write AVIF.
+  if (!ctx.has(`images/${id}-${small}.avif`)) return `<picture><img srcset="${src(small, 'jpg')} ${small}w, ${src(big, 'jpg')} ${big}w" sizes="${sizes}" src="${src(big, 'jpg')}" alt="${attr(alt)}" width="${big}" height="${Math.round((big * ratio[1]) / ratio[0])}"${first ? '' : ' loading="lazy" decoding="async"'}></picture>`;
   return `<picture><source type="image/avif" srcset="${src(small, 'avif')} ${small}w, ${src(big, 'avif')} ${big}w" sizes="${sizes}"><img src="${src(big, 'jpg')}" alt="${attr(alt)}" width="${big}" height="${Math.round((big * ratio[1]) / ratio[0])}"${first ? '' : ' loading="lazy" decoding="async"'}></picture>`;
 }
 

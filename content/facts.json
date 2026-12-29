@@ -29,11 +29,7 @@
     "telefon": "030 / 40 39 48 06"
   },
 
-  "gottesdienst": {
-    "tag": "sonntags",
-    "tag_en": "Sundays",
-    "uhrzeit": "11:00"
-  },
+  "gottesdienst": { "tag": "sonntags", "tag_en": "Sundays", "uhrzeit": "11:00" },
 
   "ausfaelle": [
     { "datum": "2026-12-27" }
@@ -104,12 +100,7 @@
     "hauskreis": { "tag": "voraussichtlich mittwochs", "von": "19:00", "ort": "Pankow", "termine": [] },
     "psalmengebet": { "tag": "mittwochs", "von": "20:00", "ort": "online über Zoom", "termine": [] },
     "teenagerkreis": { "tag": "freitags", "von": "18:00", "bis": "21:30", "ort": "Panketal", "termine": [] },
-    "karow": {
-      "angaben_vom": "März 2025",
-      "von": "16:00",
-      "bis": "18:00",
-      "ort": "Gemeindehof der Stadtmission Karow"
-    }
+    "karow": { "angaben_vom": "März 2025", "von": "16:00", "bis": "18:00", "ort": "Gemeindehof der Stadtmission Karow" }
   },
 
   "kurse": {
@@ -137,30 +128,18 @@
     }
   },
 
-  "anfahrt": {
-    "tram": "M1, 50",
-    "bus": "107, 124, 155, 250, 255, N53",
-    "bvg": "https://www.bvg.de/"
-  },
+  "anfahrt": { "tram": "M1, 50", "bus": "107, 124, 155, 250, 255, N53", "bvg": "https://www.bvg.de/" },
 
   "konten": {
     "bank": "Spar- und Kreditbank eG, Witten",
     "bic": "GENODEM1BFG",
-    "gemeinde": {
-      "zweck": "Spenden für die Gemeinde",
-      "inhaber": "FeG Berlin-Pankow",
-      "iban": "DE51 4526 0475 0011 9837 00"
-    },
+    "gemeinde": { "zweck": "Spenden für die Gemeinde", "inhaber": "FeG Berlin-Pankow", "iban": "DE51 4526 0475 0011 9837 00" },
     "veranstaltungen": {
       "zweck": "Beiträge für Freizeit und Veranstaltungen",
       "inhaber": "Veranstaltungen FeG Berlin-Pankow",
       "iban": "DE67 4526 0475 0011 9837 03"
     },
-    "karow": {
-      "zweck": "Spenden für Karow und Buch",
-      "inhaber": "FeG Pankow",
-      "iban": "DE40 4526 0475 0011 9837 04"
-    }
+    "karow": { "zweck": "Spenden für Karow und Buch", "inhaber": "FeG Pankow", "iban": "DE40 4526 0475 0011 9837 04" }
   },
 
   "kontakte": {
@@ -200,31 +179,9 @@
     "lin_kurz_en": "as part of a degree in counseling and under supervision (as of {{beratung.lin_angaben_vom}})"
   },
 
-  "notruf": {
-    "_hinweis": "Die öffentlichen Notrufnummern in Deutschland. Nicht ändern.",
-    "polizei": "110",
-    "rettung": "112"
-  },
+  "notruf": { "_hinweis": "Die öffentlichen Notrufnummern in Deutschland. Nicht ändern.", "polizei": "110", "rettung": "112" },
 
   "predigten": {
-    "_hinweis": "Neues Jahr: Bei 2027 das Thema, einen Satz dazu und den Link zum Ordner eintragen. Stehen Thema und Link da, erscheint das Jahr auf der Seite Predigten ganz oben. Für 2028 und alles danach muss jemand, der die Website baut, einen neuen Abschnitt anlegen.",
-    "letzte_drei": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgBKjpElEipvRpfKvSYdPohKAZsmqV6Wgbf5EoKtbOc5d9M&e=L79KmD",
-    "2027": {
-      "thema": "",
-      "satz": "",
-      "ganzes_jahr": ""
-    },
-    "2026": {
-      "thema": "Jesus mutig nachfolgen",
-      "ganzes_jahr": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgBDinMDNqCDQ5PT9QYGgHaIAVqfurXeKiMdm0Ua1GScsgg&e=FwuhJL",
-      "apostelgeschichte": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgDmoB8sWTX3R7M6NrYXaR5kAcin64H7fB8PYBP9Cu_fGz8&e=gwAcVb",
-      "einzelne": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgDLX7p9qC-KSYpWL9mNWr9cAXOHIcI3FGEgtD2NMSt9WkQ&e=MyN0hx"
-    },
-    "2025": {
-      "thema": "Heiliger Geist",
-      "ganzes_jahr": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/ElpKo4snFVxCjOV-du_6s04Bx3hEBB-nQfYVJaq4IF_c3Q?e=vbVeg7",
-      "heiliger_geist": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EkHv_aj8C5JEvD2Sxrzx9NEBsV_jmEil4Q4NSl73jQP8Xw?e=Wc6tu5"
-    },
     "2024": {
       "thema": "Auf Sendung",
       "ganzes_jahr": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/Etm-s3YMK0dNnCrqgm8TmuwBHPTznB5ZiHwBjjs_-VXygA?e=UwaFEs",
@@ -232,7 +189,21 @@
       "gottes_gegenwart": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EsHl1vLqIdBOk2WUuhQ2wesB1GZCkvg4wWJQGQ3Sz1i3dw?e=kSmNoQ",
       "auf_sendung": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EuvAX5wRQ4VOkg_uopQ5OWUBLEzCgGbYm91f2G501mbRVw",
       "einzelne": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EnNhjEctvDdLqrKjpyCdtlQBWD55sr98fXUcjww6kwe4aA?e=FDlKFy"
-    }
+    },
+    "2025": {
+      "thema": "Heiliger Geist",
+      "ganzes_jahr": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/ElpKo4snFVxCjOV-du_6s04Bx3hEBB-nQfYVJaq4IF_c3Q?e=vbVeg7",
+      "heiliger_geist": "https://kirchehoch3-my.sharepoint.com/:f:/g/personal/technik_kirchehoch3_berlin1/EkHv_aj8C5JEvD2Sxrzx9NEBsV_jmEil4Q4NSl73jQP8Xw?e=Wc6tu5"
+    },
+    "2026": {
+      "thema": "Jesus mutig nachfolgen",
+      "ganzes_jahr": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgBDinMDNqCDQ5PT9QYGgHaIAVqfurXeKiMdm0Ua1GScsgg&e=FwuhJL",
+      "apostelgeschichte": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgDmoB8sWTX3R7M6NrYXaR5kAcin64H7fB8PYBP9Cu_fGz8&e=gwAcVb",
+      "einzelne": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgDLX7p9qC-KSYpWL9mNWr9cAXOHIcI3FGEgtD2NMSt9WkQ&e=MyN0hx"
+    },
+    "2027": { "thema": "", "satz": "", "ganzes_jahr": "" },
+    "_hinweis": "Neues Jahr: Bei 2027 das Thema, einen Satz dazu und den Link zum Ordner eintragen. Stehen Thema und Link da, erscheint das Jahr auf der Seite Predigten ganz oben. Für 2028 und alles danach muss jemand, der die Website baut, einen neuen Abschnitt anlegen.",
+    "letzte_drei": "https://kirchehoch3-my.sharepoint.com/personal/technik_kirchehoch3_berlin1/_layouts/15/guestaccess.aspx?share=IgBKjpElEipvRpfKvSYdPohKAZsmqV6Wgbf5EoKtbOc5d9M&e=L79KmD"
   },
 
   "links": {
@@ -343,7 +314,11 @@
       "text": "",
       "text_en": ""
     },
-    "dauer_kollekte": { "wo": "Gottesdienst, Muss ich mitmachen. Wie lange der Gottesdienst dauert und ob Geld gesammelt wird.", "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.", "text": "" },
+    "dauer_kollekte": {
+      "wo": "Gottesdienst, Muss ich mitmachen. Wie lange der Gottesdienst dauert und ob Geld gesammelt wird.",
+      "_vorher": "Erst eintragen, wenn die Gemeinde es bestätigt hat.",
+      "text": ""
+    },
     "buechertisch": { "wo": "Gottesdienst, letzte Zeile im Ablauf.", "text": "" },
     "buecher_bestellen": {
       "wo": "Kontakt, letzte Zeile in Wem du schreibst.",

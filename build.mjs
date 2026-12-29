@@ -81,6 +81,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
         return `${up}${path.slice(1)}${hash ?? ''}` || './';
       },
       asset: (p) => `${up}${p}`,
+      has: (p) => existsSync(join(ROOT, p)),
       now: () => '<!--today-->',
       include(ctx, name) {
         if (name === 'seiten') return page.pageList(ctx, 'h2');

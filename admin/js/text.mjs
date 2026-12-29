@@ -1,0 +1,114 @@
+// A page of content/ as the form shows it: a list of its places, in the order of the page. What a volunteer may not touch is marked,
+// what is no text (notes, jump links) is left out. Every place knows its line, so a change touches this line and nothing else.
+
+const WHEN = {
+  ausfall: 'ein Sonntag ausfällt', danach: 'danach etwas Besonderes kommt', 'brunch-kommt': 'ein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis gilt',
+  'freizeit-vorbei': 'die Freizeit vorbei ist', 'besondere-kommt': 'ein besonderer Gottesdienst eingetragen ist', 'ehekurs-termin': 'der Beginn des Ehekurses eingetragen ist',
+  'alpha-termin': 'der Beginn des Alpha-Kurses eingetragen ist', 'alpha-wann': 'der Alpha-Kurs erst ungefähr feststeht', gast: 'eine Ankündigung eingetragen ist',
+  'vertrauen-telefon-fehlt': 'noch keine Telefonnummer eingetragen ist', entwurf: 'die Website noch ein Entwurf ist', termine: 'Termine eingetragen sind', predigtjahr: 'das Jahr eingetragen ist',
+};
+const NOT = { 'brunch-kommt': 'kein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis vorbei ist', 'freizeit-vorbei': 'die Freizeit noch kommt', 'alpha-termin': 'kein Beginn des Alpha-Kurses eingetragen ist', 'ehekurs-termin': 'kein Beginn des Ehekurses eingetragen ist' };
+const SILENT = new Set(['jump', 'also-asked', 'band', 'account']);
+const CHIP = /\{\{[^}]*\}\}/g;
+const onlyChips = (s) => !/\p{L}{2}/u.test(s.replace(CHIP, ''));
+const LINE = [
+  ['ueberschrift', /^(#{2,3} \[)(.*)(\]\([^)]*\)(?:\s*\{#[\w-]+\})?)$/], ['ueberschrift', /^(#{2,3} )(.*?)(\s*\{#[\w-]+\})?$/], ['punkt', /^(- \[)([^\]]*)(\]\([^)]*\))$/], ['punkt', /^(- |\d+\. )(.*)()$/],
+  ['klein', /^(`)([^`]*)(`)$/], ['gross', /^(\*)([^*]+)(\*)$/], ['link', /^(\[)([^\]]*)(\]\([^)]*\))$/],
+];
+
+export function places(source) {
+  const lines = source.split('\n');
+  const out = [];
+  const open = [];
+  let from = lines.indexOf('---', 1) + 1;
+  let table = false;
+  const inside = (name) => open.some((b) => b.name === name);
+  const when = () => open.filter((b) => (b.name === 'when' || b.name === 'slot')).map((b) => {
+    const [cond] = b.arg.split(' ');
+    if (b.name === 'slot') return b.other ? 'die Angabe noch fehlt' : null;
+    return b.other ? NOT[cond] : WHEN[cond];
+  }).filter(Boolean).at(-1) ?? '';
+  const fixed = (line, what, form) => { if (out.at(-1)?.what !== what || out.at(-1).kind !== 'fest') out.push({ kind: 'fest', line, what, form, text: '' }); };
+  for (let i = from; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (!line.startsWith('|')) table = false;
+    if (!line.trim() || line.startsWith('>')) continue;
+    if (line === '::: else') { open.at(-1).other = true; continue; }
+    if (line === ':::') { open.pop(); continue; }
+    const box = /^::: ([\w-]+)\s*(.*)$/.exec(line);
+    if (box) {
+      open.push({ name: box[1], arg: box[2] });
+      if (box[1] === 'each') fixed(i, 'Diese Liste entsteht von selbst.', /ausfaelle|besondere|brunch/.test(box[2]) ? 'termine' : '');
+      if (box[1] === 'account') fixed(i, 'Hier steht die Kontonummer.', 'konto');
+      if (box[1] === 'plate') out.push({ kind: 'flaeche', line: i, ziel: 'kopf' });
+      if (box[1] === 'verbatim') { const end = lines.indexOf(':::', i); out.push({ kind: 'fest', line: i, what: 'Das ist euer gemeinsam beschlossener Wortlaut. Er lässt sich hier nicht ändern.', form: '', text: lines.slice(i + 1, end).join('\n') }); }
+      continue;
+    }
+    if (inside('verbatim') || inside('each') || inside('photo-note') || inside('plate') || [...SILENT].some(inside)) continue;
+    if (line.startsWith('|')) { if (!table) fixed(i, 'Hier steht eine Tabelle.', /freizeit/.test(lines[i + 2] ?? '') ? 'freizeit' : ''); table = true; continue; }
+    if (/^\{\{block\./.test(line)) { fixed(i, line.includes('anfahrt') ? 'Hier stehen Adresse und Anfahrt.' : 'Hier steht der nächste Termin. Er kommt von selbst.', line.includes('anfahrt') ? 'zeiten' : 'termine'); continue; }
+    const photo = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
+    if (photo) { out.push({ kind: 'foto', line: i, alt: photo[1], id: photo[2] }); continue; }
+    if (/^# /.test(line)) { out.push({ kind: 'titel', line: i, text: line.slice(2) }); continue; }
+    if (out.length === 1 && out[0].kind === 'titel' && /^[*`]/.test(line)) { out[0].unter = line.slice(1, -1); continue; }
+    if (/^LEGO® /.test(line)) { fixed(i, 'Hier steht der Hinweis auf die Marke LEGO. Er muss so bleiben.', ''); continue; }
+    const [kind, m] = LINE.map(([k, re]) => [k, re.exec(line)]).find(([, x]) => x) ?? ['absatz', ['', '', line, '']];
+    if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2] }); continue; }
+    out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when() });
+  }
+  return out;
+}
+
+// The words of one place, taken apart: plain words, facts that come by themselves, links, bold and slanted words.
+export function pieces(text) {
+  const out = [];
+  const re = /(\{\{[^}]*\}\})|\[([^\]]*)\]\(([^)]*)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+  let at = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > at) out.push({ t: 'text', text: text.slice(at, m.index) });
+    if (m[1]) out.push({ t: 'fact', raw: m[1] });
+    else if (m[2] !== undefined) out.push({ t: 'link', to: m[3], in: pieces(m[2]) });
+    else out.push({ t: m[4] !== undefined ? 'bold' : 'slant', in: pieces(m[4] ?? m[5]) });
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) out.push({ t: 'text', text: text.slice(at) });
+  return out;
+}
+const joinPieces = (list) => list.map((p) => {
+  if (p.t === 'text') return clean(p.text);
+  if (p.t === 'fact') return p.raw;
+  const words = joinPieces(p.in);
+  if (!words.trim()) return words;
+  return p.t === 'link' ? `[${words}](${p.to})` : p.t === 'bold' ? `**${words}**` : `*${words}*`;
+}).join('');
+// Signs that mean something in the files. Typed by a person they are only signs.
+export const clean = (s) => s.replace(/\[/g, '(').replace(/\]/g, ')').replace(/[*`{}|]/g, '').replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ');
+// At the beginning of a line a sign would turn the sentence into something else, or hide it.
+const begin = (s) => s.replace(/^\s*(?:[>#]+\s*|:::\s*|!(?=\[))+/, '').replace(/^\s*[-–•]\s+/, '– ').replace(/^(\d+\.) /, '$1\u00a0');
+export const words = (list, kind = 'absatz') => { const s = joinPieces(list).trim(); return kind === 'absatz' ? begin(s) : s; };
+export const chipsOf = (s) => s.match(CHIP) ?? [];
+
+const at = (source, change) => { const lines = source.split('\n'); change(lines); return lines.join('\n'); };
+export const change = (source, place, text) => at(source, (l) => { l[place.line] = `${place.pre}${text}${place.post}`; });
+export const addAfter = (source, place) => at(source, (l) => (place.kind === 'punkt' ? l.splice(place.line + 1, 0, '- Neu') : l.splice(place.line + 1, 0, '', 'Neuer Absatz.')));
+export const remove = (source, place) => at(source, (l) => {
+  l.splice(place.line, 1);
+  // Two empty lines in a row are one too many.
+  if (!(l[place.line - 1] ?? '').trim() && !(l[place.line] ?? '').trim()) l.splice(place.line, 1);
+});
+export const today = (now = new Date()) => now.toLocaleDateString('sv', { timeZone: 'Europe/Berlin' });
+export const stamp = (source, day = today()) => source.replace(/^updated: .*$/m, `updated: ${day}`);
+
+// ----- photos
+
+// Which cut a photo needs, by the place it stands in: tall beside a headline and at the services, a little taller in the row of the start page and in the middle of a text.
+export function shapeOf(source, line) {
+  const lines = source.split('\n');
+  const start = /^path: \/$/m.test(source);
+  const section = lines.slice(0, line).filter((l) => l.startsWith('## ')).at(-1) ?? '';
+  const big = start ? section.includes('#gatherings') : !section;
+  return big ? { widths: [544, 1088], ratio: [4, 5] } : { widths: [432, 864], ratio: [10, 13] };
+}
+export const setPhoto = (source, line, id, alt) => at(source, (l) => { l[line] = `![${clean(alt).trim()}](${id})`; });
+// Before the field of colour. The build shows the photo in its place, and the field comes back when the photo goes.
+export const addPhoto = (source, line, id, alt) => at(source, (l) => l.splice(line, 0, `![${clean(alt).trim()}](${id})`, ''));

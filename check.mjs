@@ -15,6 +15,8 @@ import { FactsError, readFacts } from './build/facts.mjs';
 import { addDays, changeDays } from './build/days.mjs';
 import { formatDate, formatTime } from './build/render.mjs';
 import { berlinTime } from './build/files.mjs';
+import { byHand, mobiles } from './build/regeln.mjs';
+import './check-formular.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -99,15 +101,12 @@ test('every link inside the website leads somewhere, today and on every later da
 });
 
 test('no fact is written by hand: times, dates, prices, addresses, numbers and links stand in facts.json only', () => {
-  const month = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|January|February|March|May|June|July|October|December';
-  const byHand = [/\d{1,2}([:.]\d\d)? ?(Uhr|am|pm)\b/, /[\w.-]+@[\w-]+\.\w+/, /\b\d{5} [A-ZÄÖÜ]/, /\b[A-ZÄÖÜ]\w+(straße|str\.) \d/, /\bDE\d\d ?\d{4}/, /\b0\d{2,4} ?[/ ] ?\d/, /\+49/,
-    new RegExp(`\\d{1,2}\\.? (${month})\\b`), /\d ?(Euro|€)/, /https?:\/\//, /\d{4}-\d\d-\d\d/];
   for (const n of readdirSync(join(ROOT, 'content')).filter((x) => x.endsWith('.md'))) {
     read(`content/${n}`).split('\n').forEach((line, i) => {
       if (line.startsWith('>') || /^updated: /.test(line)) return;
       // The address of the federation stands once, in the Impressum, and belongs to nobody else.
       if (n === 'impressum.md' && line === '58452 Witten') return;
-      for (const re of byHand) assert.ok(!re.test(line), `content/${n}, Zeile ${i + 1}: „${re.exec(line)?.[0]}“ gehört in facts.json, nicht in den Text. Hier steht dann der Platzhalter, zum Beispiel {{gottesdienst.uhrzeit}} (README, Teil 1, „Regeln für Texte“).`);
+      assert.ok(!byHand(line), `content/${n}, Zeile ${i + 1}: „${byHand(line)?.words}“ gehört in facts.json, nicht in den Text. Hier steht dann der Platzhalter, zum Beispiel {{gottesdienst.uhrzeit}} (README, Teil 1, „Regeln für Texte“).`);
     });
   }
   const values = [facts.gemeinde.strasse, facts.gemeinde.telefon, facts.gemeinde.telefon_link, facts.gemeinde.plz, facts.konten.gemeinde.iban, ...Object.values(facts.kontakte)];
@@ -139,10 +138,6 @@ test('a changed fact changes everywhere, also in the structured data and the cal
 });
 
 // Mobile numbers in every way people write them, but for those the church has released for the public.
-const mobiles = (s, released = '') => {
-  const plain = (x) => x.replace(/[\s\u00a0()/.\u2010-\u2015-]+/g, '');
-  return [...plain(s).matchAll(/(?:\+|00)49(?:0)?1[5-7]\d{8,9}|(?<!\d)01[5-7]\d{8,9}/g)].map((m) => m[0]).filter((n) => !plain(released).replace(/\+490?/g, '0').includes(n.replace(/^(\+|00)490?/, '0')));
-};
 
 test('old addresses, old times and private numbers appear nowhere', () => {
   for (const n of ['0151 23456789', '0151/23456789', '0151-234 567 89', '0 151 2345678', '(0151) 23 45 67 89', '+49 151 23456789', '+49 (0)151 2345678', '0049 151 23456789', '+49151\u00a023456789']) {

@@ -1,0 +1,75 @@
+// One page as one field of the form: it reads like the page, and whoever taps a sentence can change it.
+
+import { addAfter, addPhoto, change, places, remove, setPhoto, shapeOf, today } from './text.mjs';
+import { pageFaults } from './pruefen.mjs';
+import { askPhoto } from './foto.mjs';
+import { chip, el, hintFor, wordBox } from './satz.mjs';
+import { TABS } from './felder.mjs';
+import { pieces } from './text.mjs';
+
+const WHERE = { konto: 'Sie ändert, wer eure Website betreut.' };
+const comes = (form) => { const t = TABS.find((x) => x.name === form); return t ? ` Ändern: „Termine und Angaben“, Reiter „${t.label}“.` : ` ${WHERE[form] ?? ''}`; };
+const show = (text, lang) => pieces(text).map((p) => (p.t === 'text' ? p.text : p.t === 'fact' ? chip(p.raw, lang) : el('span', { class: p.t === 'link' ? 'link' : '' }, ...show(p.in, lang))));
+
+export function pageField(root, { value, onChange, addFile, name, path, reason }) {
+  let { text, neu = {} } = value;
+  const first = text;
+  const lang = /^language: en$/m.test(text) ? 'en' : 'de';
+  const locked = Boolean(reason);
+  const emit = (again) => { onChange({ text, neu }); if (again) draw(again); };
+  const src = (id, w) => neu[id]?.[w] ?? `../images/${id}-${w}.jpg`;
+
+  async function photo(place, isNew) {
+    const shape = shapeOf(text, place.line);
+    const got = await askPhoto({ shape, first: isNew });
+    if (!got) return;
+    const id = `foto-${name}-${today()}-${Math.random().toString(36).slice(2, 6)}`;
+    const urls = {};
+    for (const [w, blob] of got.files) urls[w] = await addFile(blob, { name: `${id}-${w}.jpg`, replace: true });
+    neu = { ...neu, [id]: urls };
+    text = isNew ? addPhoto(text, place.line, id, got.alt) : setPhoto(text, place.line, id, got.alt);
+    emit(place.line);
+  }
+
+  function one(p) {
+    const hint = el('p', { class: 'hinweis', role: 'status' });
+    const tell = (s) => { hint.textContent = s; };
+    const button = (label, onclick) => el('button', { type: 'button', class: 'leise', onclick }, label);
+    if (p.kind === 'titel') return el('div', { class: 'titel' }, el('strong', {}, p.text.replace(/\*/g, '')), p.unter ? el('div', {}, ...show(p.unter, lang)) : null);
+    if (p.kind === 'fest') return el('div', { class: 'fest' }, `${p.what}${comes(p.form)}`, p.text ? el('details', {}, el('summary', {}, 'Lesen'), ...p.text.split('\n').filter(Boolean).map((l) => el('p', {}, l.replace(/\*/g, '')))) : null);
+    if (p.kind === 'wert') {
+      const box = el('div', { class: 'fest wert' }, ...show(p.text, lang));
+      box.addEventListener('click', (e) => { const c = e.target.closest('.angabe'); if (c) tell(hintFor(c.dataset.raw, lang)); });
+      return el('div', {}, box, hint);
+    }
+    if (p.kind === 'flaeche') return locked || places(text).some((x) => x.kind === 'foto' && !/^## /m.test(text.split('\n').slice(0, x.line).join('\n'))) ? null
+      : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
+    if (p.kind === 'foto') {
+      const w = shapeOf(text, p.line).widths;
+      return el('figure', { class: 'foto' }, el('img', { src: src(p.id, w[1]), alt: p.alt, loading: 'lazy' }), el('figcaption', {}, p.alt, locked ? null : button('Anderes Foto nehmen', () => photo(p, false))));
+    }
+    const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked, onHint: tell,
+      onChange: (s) => { text = change(text, p, s); tell(''); emit(); mark(); } });
+    const more = locked || !['absatz', 'punkt'].includes(p.kind) ? null : el('div', { class: 'mehr' }, button('Absatz dazu', () => { text = addAfter(text, p); emit(p.line + (p.kind === 'punkt' ? 1 : 2)); }), button('Entfernen', () => {
+      if (!window.confirm('Diesen Text von der Seite nehmen?')) return;
+      text = remove(text, p);
+      emit(p.line);
+    }));
+    return el('div', { class: 'stelle', 'data-line': p.line }, p.when ? el('p', { class: 'wann' }, `Nur zu sehen, wenn ${p.when}:`) : null, box, el('p', { class: 'fehler', role: 'alert' }), hint, more);
+  }
+  function mark() {
+    const faults = locked ? [] : pageFaults(text, first);
+    for (const d of root.querySelectorAll('.stelle')) { const f = faults.find(([line]) => String(line) === d.dataset.line); d.querySelector('.fehler').textContent = f?.[1] ?? ''; d.classList.toggle('falsch', Boolean(f)); }
+  }
+  function draw(focus) {
+    root.replaceChildren(
+      reason ? el('p', { class: 'gesperrt' }, reason) : el('p', { class: 'erklaerung' }, 'Tipp auf einen Text, um ihn zu ändern. Was farbig hinterlegt ist, kommt von selbst: Tipp darauf, dann steht da, wo du es änderst.'),
+      el('p', {}, el('a', { href: `..${path}`, target: '_blank', rel: 'noopener' }, 'Die Seite ansehen, wie sie jetzt online ist')),
+      ...places(text).map(one).filter(Boolean),
+      ...(lang === 'de' && !reason ? [el('p', { class: 'erklaerung' }, 'Die englische Seite ändert sich nicht mit. Ist die Änderung auch dort wichtig, ändere sie unter „English“.')] : []));
+    mark();
+    if (typeof focus === 'number') { const d = root.querySelector(`[data-line="${focus}"] .worte`); d?.focus(); if (d && /^Neu(er Absatz\.)?$/.test(d.textContent)) getSelection().selectAllChildren(d); d?.scrollIntoView({ block: 'center' }); }
+  }
+  draw();
+  return { update(v) { if (v && v.text !== text) { ({ text, neu = {} } = v); draw(); } } };
+}

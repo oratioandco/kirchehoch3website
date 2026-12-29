@@ -1,0 +1,17 @@
+// Rules for the texts that two programs need: the check of the finished website, and the form in admin/, which says no before anything
+// is saved. Nothing in here may need Node.
+
+const MONTH = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|January|February|March|May|June|July|October|December';
+// What belongs into facts.json and never into the text of a page.
+export const BY_HAND = [
+  ['Uhrzeit', /\d{1,2}([:.]\d\d)? ?(Uhr|am|pm)\b/], ['E-Mail-Adresse', /[\w.-]+@[\w-]+\.\w+/], ['Adresse', /\b\d{5} [A-ZÄÖÜ]/], ['Adresse', /\b[A-ZÄÖÜ]\w+(straße|str\.) \d/],
+  ['Kontonummer', /\bDE\d\d ?\d{4}/], ['Telefonnummer', /\b0\d{2,4} ?[/ ] ?\d/], ['Telefonnummer', /\+49/], ['Datum', new RegExp(`\\d{1,2}\\.? (${MONTH})\\b`)],
+  ['Preis', /\d ?(Euro|€)/], ['Internetadresse', /https?:\/\//], ['Datum', /\d{4}-\d\d-\d\d/],
+];
+export const byHand = (line) => { for (const [what, re] of BY_HAND) { const m = re.exec(line); if (m) return { what, words: m[0] }; } return null; };
+
+// Numbers of mobile phones, in any spelling, except those the church has released.
+export const mobiles = (s, released = '') => {
+  const plain = (x) => x.replace(/[\s\u00a0()/.\u2010-\u2015-]+/g, '');
+  return [...plain(s).matchAll(/(?:\+|00)49(?:0)?1[5-7]\d{8,9}|(?<!\d)01[5-7]\d{8,9}/g)].map((m) => m[0]).filter((n) => !plain(released).replace(/\+490?/g, '0').includes(n.replace(/^(\+|00)490?/, '0')));
+};
