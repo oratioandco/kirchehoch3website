@@ -12,12 +12,12 @@ export const placeOf = (hash) => /^#\/collections\/_singletons\/entries\/([\w-]+
 
 // here: the page that is open. can: whether it can be saved. asks: the editor is just asking something. since: how long nothing is open.
 // was: what this visit has seen there already. "can": it was open, so now it is saved or thrown away. "asks": the question was answered.
-const WAIT = { can: 0, asks: 1500 };
 export function after(list, { here, can, asks, since, was = '' }) {
   if (!here) return list;
   if (can) return list.includes(here) ? list : [...list, here];
-  // On opening, the editor needs a moment until it asks whether to go on with what was kept.
-  return !asks && since >= (WAIT[was] ?? 4000) ? list.filter((n) => n !== here) : list;
+  // On opening, the editor needs a moment until it asks whether to go on with what was kept. The question before throwing away needs
+  // a moment to disappear, and nobody waits for that.
+  return was === 'can' || (!asks && since >= (was === 'asks' ? 1500 : 4000)) ? list.filter((n) => n !== here) : list;
 }
 let [clean, visit, was, open] = [0, '', '', ''];
 export function unsaved(now = Date.now()) {

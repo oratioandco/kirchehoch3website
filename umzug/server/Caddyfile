@@ -22,6 +22,7 @@ beispiel.de {
 			"~^GET /assets/(css|js|img|fonts)/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$" ja
 			# Wer bin ich, und was kann diese Ablage?
 			"GET /api/v1/user" ja
+			"~^GET /avatars/[0-9a-f]{32}$" ja
 			"GET /api/v1/version" ja
 			"GET /api/v1/settings/api" ja
 			"GET /api/v1/repos/gemeinde/website" ja

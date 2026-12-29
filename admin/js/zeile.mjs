@@ -16,7 +16,7 @@ export function sentence(s, open, expected) {
     if (s.zustand === 'stoerung') return ['prueft', strong('Die letzte Änderung ist gespeichert, aber noch nicht online.'), ' Auf dem Server klemmt gerade etwas. Er versucht es von selbst noch einmal. Steht das morgen immer noch hier, melde dich bei der Person, die eure Website betreut.', ...also];
     const now = open.here ? [] : [` Auf der Website steht weiter die Fassung von ${clock(s.online)}.`];
     const todo = open.here ? [] : ['Öffne die Stelle noch einmal, verbessere sie und speichere. Oder mach die Änderung rückgängig. Dann geht alles zusammen online.'];
-    return ['abgelehnt', strong('Die letzte Änderung ist gespeichert, aber nicht online.'), ...now, ...(open.here ? also : []), { list: s.gruende }, ...todo, ...(open.here ? [] : also)];
+    return [open.here ? 'abgelehnt kurz' : 'abgelehnt', strong('Die letzte Änderung ist gespeichert, aber nicht online.'), ...now, ...(open.here ? also : []), { list: s.gruende }, ...todo, ...(open.here ? [] : also)];
   }
   if (open.here) return ['offen', strong('Noch nicht gespeichert.'), ' Tipp auf „Speichern“.'];
   if (expected || s.zustand === 'prueft') return ['prueft', strong('Gespeichert.'), ' In etwa einer Minute ist es online.'];

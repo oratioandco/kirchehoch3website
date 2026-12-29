@@ -134,7 +134,7 @@ test('Server: wer Passwörter rät, kann keine fremde Adresse vorschieben', () =
 
 // The list in the Caddyfile: every line one method and one path, or a path with a small variable part.
 const listed = (caddy) => /map "\{method\} \{path\}" \{offen\} \{\n([^]*?)\n\s*default nein\n/.exec(caddy)[1].split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-const SMALL = [/\[0-9a-f\]\{40\}/g, /\[a-z0-9-\]\+/g, /\(\\\.\[A-Za-z0-9_-\]\+\)\+/g, /\[A-Za-z0-9_-\]\+/g, /\((\w+\|)+\w+\)/g, /\\\./g];
+const SMALL = [/\[0-9a-f\]\{(32|40)\}/g, /\[a-z0-9-\]\+/g, /\(\\\.\[A-Za-z0-9_-\]\+\)\+/g, /\[A-Za-z0-9_-\]\+/g, /\((\w+\|)+\w+\)/g, /\\\./g];
 // Why a line opens more than one thing. Three rounds of forbidding single paths left a hole each time. So nothing here may be wide.
 function tooWide(line) {
   if (/^"(GET|POST|PUT) (\/[\w.-]+)+" ja$/.test(line)) return '';
@@ -142,7 +142,7 @@ function tooWide(line) {
   if (!['GET', 'PUT'].includes(method)) return 'weder eine feste Zeile noch ein Muster mit Anfang, Ende und einer Methode';
   if (/[^\w/-]/.test(SMALL.reduce((p, re) => p.replace(re, 'x'), path))) return 'ein Stern oder ein Muster, das zu viel trifft';
   const fixed = path.split(/[[(\\]/)[0];
-  return /^\/(assets\/|api\/v1\/repos\/gemeinde\/website\/[\w-]+\/)/.test(fixed) ? '' : 'zu weit oben im Pfad offen';
+  return /^\/(assets\/|avatars\/|api\/v1\/repos\/gemeinde\/website\/[\w-]+\/)/.test(fixed) ? '' : 'zu weit oben im Pfad offen';
 }
 
 test('Server: unter /git/ ist nur offen, was einzeln in der Liste steht', () => {
@@ -157,7 +157,7 @@ test('Server: unter /git/ ist nur offen, was einzeln in der Liste steht', () => 
 
   const free = (ask) => list.some((l) => (l.startsWith('"~') ? new RegExp(l.slice(2, -4)).test(ask) : ask === l.slice(1, -4)));
   const [store, sha] = ['/api/v1/repos/gemeinde/website', '0123456789abcdef0123456789abcdef01234567'];
-  for (const ask of ['GET /user/login', 'POST /user/settings/change_password', 'POST /login/oauth/grant', 'POST /login/oauth/access_token', 'GET /assets/css/index.DleUJaOD.css', 'GET /assets/js/runtime-core.esm-bundler.BCIfMFaf.js', 'GET /api/v1/user', `GET ${store}`,
+  for (const ask of ['GET /user/login', 'POST /user/settings/change_password', 'POST /login/oauth/grant', 'POST /login/oauth/access_token', 'GET /assets/css/index.DleUJaOD.css', 'GET /assets/js/runtime-core.esm-bundler.BCIfMFaf.js', 'GET /api/v1/user', 'GET /avatars/0123456789abcdef0123456789abcdef', `GET ${store}`,
     `GET ${store}/git/trees/${sha}`, `POST ${store}/contents`, `POST ${store}/file-contents`, `GET ${store}/raw/content/facts.json`, `PUT ${store}/contents/content/wer-wir-sind.md`, `GET ${store}/raw/images/foto-brunch-abcdefgh-544.jpg`]) assert.ok(free(ask), ask);
   for (const ask of ['POST /api/v1/user/applications/oauth2', 'POST /api/v1/users/anna/tokens', 'POST /api/v1/user/keys', 'GET /api/v1/users/search', 'POST /api/v1/orgs', 'POST /api/v1/user/repos', 'GET /api/v1/admin/users', `POST ${store}/forks`, `DELETE ${store}`, `PATCH ${store}`, `POST ${store}/hooks`,
     `POST ${store}/branches`, `GET ${store}/branch_protections`, `PUT ${store}/collaborators/eva`, `GET ${store}/archive/main.zip`, `DELETE ${store}/contents/content/facts.json`, `PUT ${store}/contents/build.mjs`, `PUT ${store}/contents/content/../build.mjs`, 'GET /', 'GET /org/create', 'POST /org/create',
@@ -172,6 +172,8 @@ test('Server: auch ohne die Liste legt ein Konto nichts Eigenes an, und es läss
   // Whatever belongs to the account goes with it. Otherwise a copy of the store keeps it open, and with it every sign-in.
   // But never the account the store itself belongs to: only a clear "404, not a member" lets it through.
   assert.match(sh, /^weg\)\n[^]*?orgs\/\$\{store%\/\*\}\/members\/\$2"\)\n\s+\[ "\$member" = 404 \] \|\| \{ echo [^\n]*exit 1; \}\n\s+\$GITEA admin user delete --purge --username "\$2"/m);
+  // The list lets the form save, and with the same request one could start a branch of one's own.
+  assert.match(sh, /^protect\(\) \{[^]*?"rule_name":"\*\*","enable_push":false[^]*?\n\}/m);
   assert.match(guide, /einrichten\.sh weg NAME/);
   // A new password alone leaves every sign-in that somebody else already has.
   assert.doesNotMatch(guide, /change-password/);

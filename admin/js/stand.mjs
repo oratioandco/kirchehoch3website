@@ -40,7 +40,7 @@ function draw() {
   show(kind, ...parts.map(part));
 }
 // Whoever throws something away and leaves at once must not read afterwards that it is still open.
-document.addEventListener('click', () => { for (const ms of [50, 250]) setTimeout(draw, ms); }, true);
+document.addEventListener('click', () => { draw(); for (const ms of [50, 250]) setTimeout(draw, ms); }, true);
 
 export async function look() {
   const s = await fetch('stand.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);

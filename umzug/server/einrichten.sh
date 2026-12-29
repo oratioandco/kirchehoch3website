@@ -15,6 +15,8 @@ api() { curl -sS --fail-with-body -X "$1" -H "Authorization: token $(cat "$key")
 as_owner() { git -c http.extraHeader="Authorization: token $(cat "$key")" "$@"; }
 protect() {
   api POST "/repos/$store/branch_protections" '{"rule_name":"main","enable_push":true,"enable_force_push":false,"protected_file_patterns":"*.mjs;*.md;*.json;*.html;.*;admin/**;build/**;css/**;fonts/**;js/**;umzug/**;content/impressum.md;content/datenschutz.md;content/kinder-schuetzen.md;content/404.md;content/_*.md;content/FORMAT.txt"}' > /dev/null
+  # Und keine Zweige neben dem einen, aus dem die Website entsteht.
+  api POST "/repos/$store/branch_protections" '{"rule_name":"**","enable_push":false}' > /dev/null
 }
 
 case "${1:-}" in
@@ -40,7 +42,7 @@ abgleich)
   git -C "$work" -c user.name=Betreuung -c user.email=betreuung@example.invalid commit -qm 'Von der Betreuung geändert'
   # Die geschützten Dateien darf niemand ändern, auch die Betreuung nicht. Der Schutz ist nur für diesen einen Schritt weg.
   trap protect EXIT
-  api DELETE "/repos/$store/branch_protections/main"
+  for rule in main %2A%2A; do api DELETE "/repos/$store/branch_protections/$rule"; done
   as_owner -C "$work" push -q origin HEAD:main
   rm -rf "$work"
   echo "Abgeglichen. In einer Minute ist es online."

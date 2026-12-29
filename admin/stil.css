@@ -52,12 +52,13 @@ html,body{margin:0;height:100%}
 #stand.prueft,#stand.offen{background:#fdf3d3;border-color:#dcc67f}
 #stand.abgelehnt{background:#fbe9e7;border-color:#d9a19b}
 #stand .gesagt{max-height:40vh;overflow:auto}
-#stand.offen .gesagt{max-height:22vh}
+#stand:is(.offen,.kurz) .gesagt{max-height:22vh}
 #stand nav{display:flex;gap:0 14px;justify-content:space-between;max-width:26rem}
 #stand :is(a,button){font:inherit;color:#1f5446;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #stand nav :is(a,button){line-height:44px}
 #stand ul{margin:6px 0;padding-left:20px}
 #stand p{margin:6px 0 0}
+#stand :is(p,li){font:inherit}
 .kh3 .aenderung{border:1px solid #d9d5cc;border-radius:10px;padding:12px 16px;margin:12px 0;background:#fff}
 .kh3 .aenderung h3{margin:0;font-size:18px}
 .kh3 .aenderung dl{margin:8px 0}
@@ -91,11 +92,17 @@ body:has(:is(.hilfe-fenster,.foto-fenster)[open]) .sui.toast-base{display:none}
 [role=toolbar][aria-label="Primär"] .sui.button.back+*{flex:auto}
 [role=toolbar][aria-label="Primär"] .inner>.spacer:first-of-type::before{content:var(--ort,"");font:600 17px/1.2 var(--sui-font-family-body);color:#2b2a28}
 /* The start on a phone: whose website it is, then what is used most, then the pages. */
-.primary-sidebar>header{display:block!important;padding:20px 20px 12px!important;height:auto!important}
-.primary-sidebar>header::before{content:"Kirchehoch3";display:block;font-size:15px;line-height:32px;margin-bottom:20px;padding-left:44px;color:#55524d;background:url(../images/icon.svg) left center/32px no-repeat}
+.primary-sidebar>header{display:block!important;padding:24px 20px 12px!important;height:auto!important}
+.primary-sidebar>header::before{content:"Kirchehoch3";display:block;font-size:15px;line-height:32px;margin-bottom:28px;padding-left:44px;color:#55524d;background:url(../images/icon.svg) left center/32px no-repeat}
+.primary-sidebar>header h2{margin:0;padding:0!important;font-size:24px}
 .primary-sidebar .option-group>.label{display:none}
-.primary-sidebar [data-label="Termine und Angaben"]{background:#fff;border:1px solid #8a867f;border-radius:8px;min-height:60px;display:flex;align-items:center;font-weight:600}
-.primary-sidebar .wrapper:first-child+.divider{height:auto;background:none;border:0;margin:24px 0 4px;&::after{content:"Seiten";display:block;padding:0 8px;font-size:15px;color:#55524d}}
+.primary-sidebar [data-label="Termine und Angaben"]{background:#fff;border:1px solid #8a867f;border-radius:8px;padding-block:6px;font-weight:600}
+.primary-sidebar .option-group .wrapper:first-child+.sui.divider{height:auto;background:none;border:0;margin:24px 0 4px;&::after{content:"Seiten";display:block;padding:0 8px;font-size:15px;color:#55524d}}
+/* On a computer: the same, in a row at the top. A list beside the list, with one entry, is only in the way. */
+button[aria-label="Website ansehen"]:has(>.logo){width:auto!important;padding-inline:8px!important;gap:10px;&::after{content:"Kirchehoch3";font-size:15px;color:#55524d}}
+.resizable-pane:has(>.primary-sidebar:not(:has(>header))),.resizable-pane:has(>.primary-sidebar:not(:has(>header)))+[role=separator]{display:none!important}
+.grid[aria-label="Seiten"]>.grid-row:first-child{font-weight:600}
+[role=menu] .divider:has(+.divider){display:none}
 /* A question before something is thrown away: both answers in sight, the harmless one big. */
 .sui.dialog .footer{flex-wrap:wrap;gap:8px!important;& .spacer{display:none}& .sui.button{min-height:44px;height:auto;flex:1 1 auto}}
 .sui.dialog .footer .sui.button[data-label="Nein, behalten"]{order:-1;background:#1f5446;color:#fff;border-color:#1f5446}

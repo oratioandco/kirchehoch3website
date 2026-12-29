@@ -290,6 +290,7 @@ test('Formular: solange etwas nicht gespeichert ist, sagt die Zeile unten das', 
   assert.deepEqual(after(['brunch', 'kinder'], { ...open, can: false, since: 5000 }), ['kinder']);
   // It was open in this visit and is not any more: saved, or thrown away. Whoever leaves right then reads nothing false.
   assert.deepEqual(after(['brunch'], { ...open, can: false, since: 0, was: 'can' }), []);
+  assert.deepEqual(after(['brunch'], { ...open, can: false, asks: true, since: 0, was: 'can' }), []);
   assert.deepEqual(after(['brunch'], { ...open, can: false, since: 500, was: 'asks' }), ['brunch']);
   assert.equal(placeOf('#/collections/_singletons/entries/wer-wir-sind'), 'wer-wir-sind');
 });
@@ -300,7 +301,7 @@ test('Formular: eine Änderung, die nicht online kam, steht in der Zeile unten i
   const say = (...a) => { const [kind, first, ...more] = sentence(...a); return [kind, first.strong ?? first, JSON.stringify(more)]; };
   for (const open of [nothing, left, here]) {
     const [kind, first, more] = say(s('abgelehnt'), open, false);
-    assert.deepEqual([kind, first], ['abgelehnt', 'Die letzte Änderung ist gespeichert, aber nicht online.']);
+    assert.deepEqual([kind.split(' ')[0], first], ['abgelehnt', 'Die letzte Änderung ist gespeichert, aber nicht online.']);
     assert.match(more, /Grund\./);
     assert.match(say(s('stoerung'), open, false)[1], /gespeichert, aber noch nicht online/);
   }
