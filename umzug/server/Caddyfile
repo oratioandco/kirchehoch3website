@@ -8,7 +8,8 @@ beispiel.de {
 	handle_path /git/* {
 		# Unter /git/ ist alles zu, was nicht in dieser Liste steht: Methode und Pfad, wie das Formular sie wirklich braucht.
 		# Wer ein fremdes Passwort kennt, kann damit nur, was das Formular auch kann: keinen Schlüssel anlegen, keine Anwendung,
-		# keine Kopie der Ablage. Braucht ein neues Gitea mehr, kommt genau diese eine Zeile dazu, nie ein Stern über alles
+		# keinen Klon. Lesen kann jedes Konto alles, was in der Ablage liegt, darum gehört dort nie ein Passwort oder Schlüssel hinein.
+		# Braucht ein neues Gitea mehr, kommt genau diese eine Zeile dazu, nie ein Stern über alles
 		# (check-server.mjs passt darauf auf). Was die Betreuung tut, geht auf dem Server selbst, an dieser Tür vorbei.
 		map "{method} {path}" {offen} {
 			# Anmelden, das erste eigene Passwort, „Fast geschafft“, die Anmeldung erneuern
@@ -32,7 +33,7 @@ beispiel.de {
 			"~^GET /api/v1/repos/gemeinde/website/commits/[0-9a-f]{40}/status$" ja
 			"POST /api/v1/repos/gemeinde/website/file-contents" ja
 			"~^GET /api/v1/repos/gemeinde/website/raw/images/foto-[a-z0-9-]+\.jpg$" ja
-			# Speichern
+			# Speichern. Welche Dateien es trifft, steht in der Anfrage und nicht im Pfad. Darüber wacht die Tür der Ablage (tuer.mjs).
 			"POST /api/v1/repos/gemeinde/website/contents" ja
 			# „Letzte Änderungen“ und rückgängig machen
 			"GET /api/v1/repos/gemeinde/website/commits" ja

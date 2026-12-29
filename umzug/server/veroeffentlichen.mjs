@@ -10,9 +10,9 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { write } from '../../admin/js/fakten.mjs';
 import { builtAnew, fixedFacts, onlyOffered } from '../../admin/js/fest.mjs';
-import { PAGES } from '../../admin/js/felder.mjs';
 import { plainPhoto } from './foto.mjs';
 import { clean, reasonsOf } from './gruende.mjs';
+import { OFFERED, PHOTO } from './wege.mjs';
 
 const run = promisify(execFile);
 const set = JSON.parse(readFileSync(process.argv[2], 'utf8'));
@@ -21,8 +21,6 @@ const { ablage, programm, ordner, zweig = 'main', alle = 5, behalten = 5 } = set
 const [releases, work, live, stateDir] = ['fassungen', 'arbeit', 'live', 'stand'].map((n) => resolve(ordner, n));
 for (const d of [releases, stateDir]) mkdirSync(d, { recursive: true });
 
-// From the store come the texts and the photos of the form. Every other picture belongs to the program and comes from there.
-const PHOTO = /^images\/foto-[\w-]+-\d+\.jpg$/;
 const git = (...a) => execFileSync('git', ['-c', 'safe.directory=*', '--git-dir', ablage, ...a], { maxBuffer: 2 ** 28 });
 const berlin = () => new Date().toLocaleDateString('sv', { timeZone: 'Europe/Berlin' });
 const stateFile = join(stateDir, 'stand.json');
@@ -39,13 +37,10 @@ class Refused extends Error { constructor(reasons) { super(reasons.join('\n')); 
 const BACK = 'Mach die Änderung unter „Letzte Änderungen“ rückgängig. Warst du es nicht, melde dich bei der Person, die eure Website betreut: Vielleicht kennt jemand ein Passwort, der es nicht kennen soll.';
 const beyond = (what) => new Refused([`${what} Das geht im Formular nicht, und darum kommt es nicht online. ${BACK}`]);
 
-// The rights in the store protect whole files only. What the form does not offer inside a file is compared with the owner's own folder.
+// What the form does not offer inside a file is compared with the owner's own folder. The door of the store (tuer.mjs) has looked already.
 // Gives back what goes on to the build: of the facts it is put together anew, so that nothing gets there which this comparison did not see.
 function allowed(path, now) {
-  const own = join(programm, path);
-  const label = PAGES.find(([name]) => path === `content/${name}.md`)?.[1];
-  if (!existsSync(own)) throw beyond(`Diese Datei gehört nicht auf die Website: ${path}.`);
-  const before = readFileSync(own, 'utf8');
+  const before = readFileSync(join(programm, path), 'utf8');
   if (path === 'content/facts.json') {
     let facts;
     try { facts = JSON.parse(now); } catch { return now; } // The build says what is wrong with it, and where.
@@ -53,24 +48,21 @@ function allowed(path, now) {
     if (names.length) throw beyond(`In „Termine und Angaben“ ist etwas anders, das fest ist: ${names.join(', ')}.`);
     return write(onlyOffered(JSON.parse(before), facts));
   }
-  if (label) {
-    if (builtAnew(before, now)) throw beyond(`Auf der Seite „${label}“ ist etwas anders, das fest ist: der Aufbau, oder wohin ein Link führt.`);
-  } else if (now !== before) throw beyond(`Eine Seite, die sich nur lesen lässt, ist anders: ${clean(path)}.`);
+  if (builtAnew(before, now)) throw beyond(`Auf der ${clean(path)} ist etwas anders, das fest ist: der Aufbau, oder wohin ein Link führt.`);
   return now;
 }
+const filesAt = (sha, ...paths) => new Map(git('ls-tree', '-r', '-z', '--full-tree', sha, ...paths).toString().split('\0').filter(Boolean).map((l) => /^(\d+) \w+ (\w+)\t(.*)$/s.exec(l).slice(1)).filter(([mode]) => /^100(644|755)$/.test(mode)).map(([, blob, path]) => [path, blob]));
+// A page nobody can take away in the form. Is it gone all the same, it stays online as it was last.
+const lastOf = (sha, path) => { for (const c of git('log', '--format=%H', sha, '--', path).toString().split('\n').filter(Boolean)) { const blob = filesAt(c, path).get(path); if (blob) return blob; } throw new Error(`${path} war nie in der Ablage.`); };
 function collect(sha) {
   rmSync(work, { recursive: true, force: true });
   cpSync(programm, work, { recursive: true, filter: (p) => !/\/(\.git|node_modules)$/.test(p) });
-  const files = git('ls-tree', '-r', '-z', '--full-tree', sha, 'content', 'images').toString().split('\0').filter(Boolean).map((l) => /^(\d+) (\w+) (\w+)\t(.*)$/s.exec(l).slice(1));
-  const texts = [];
-  const photos = [];
-  for (const [mode, , blob, path] of files) {
-    if (path.startsWith('images/') && !PHOTO.test(path)) continue;
-    if (!/^100(644|755)$/.test(mode)) throw beyond(`Diese Datei gehört nicht auf die Website: ${path}.`);
-    const bytes = git('cat-file', 'blob', blob);
-    if (PHOTO.test(path)) photos.push([path, bytes]);
-    else { const text = allowed(path, bytes.toString()); texts.push(text); writeFileSync(join(work, path), text); }
-  }
+  const files = filesAt(sha, 'content', 'images');
+  // Only what somebody can undo in the form is ever refused. Everything else in the store is left lying there and stops nobody.
+  const strange = [...files].filter(([path, blob]) => path.startsWith('content/') && !OFFERED.includes(path) && !(existsSync(join(programm, path)) && git('cat-file', 'blob', blob).equals(readFileSync(join(programm, path))))).map(([path]) => path);
+  if (strange.length) console.log(`Achtung, in der Ablage anders als im eigenen Ordner, und darum nicht genommen: ${strange.join(', ')}`);
+  const texts = OFFERED.map((path) => { const text = allowed(path, git('cat-file', 'blob', files.get(path) ?? lastOf(sha, path)).toString()); writeFileSync(join(work, path), text); return text; });
+  const photos = [...files].filter(([path]) => PHOTO.test(path)).map(([path, blob]) => [path, git('cat-file', 'blob', blob)]);
   // A photo that was exchanged goes offline too. Somebody may have changed their mind about being on it.
   const used = (path) => texts.some((t) => t.includes(`(${path.slice(7).replace(/-\d+\.\w+$/, '')})`));
   for (const n of readdirSync(join(work, 'images'))) if (PHOTO.test(`images/${n}`)) rmSync(join(work, 'images', n));
@@ -113,6 +105,7 @@ async function publish(sha, day) {
   }
 }
 
+if (set.zugang && !existsSync(join(ablage, 'hooks/pre-receive.d/formular'))) console.log('Achtung, vor der Ablage fehlt die Tür. Ruf auf: sh umzug/server/einrichten.sh tuer');
 // Files that lie on the server only (umzug/BEARBEITEN.md). A page links to them, and nothing else would notice that one is missing.
 const own = JSON.parse(readFileSync(join(programm, 'site.json'), 'utf8')).adresse;
 for (const u of Object.values(JSON.parse(readFileSync(join(programm, 'content/facts.json'), 'utf8')).links)) if (u.startsWith(own) && !existsSync(join(ordner, 'dateien', decodeURIComponent(u.slice(own.length))))) console.log(`Achtung, diese Datei fehlt: ${join(ordner, 'dateien', decodeURIComponent(u.slice(own.length)))}`);

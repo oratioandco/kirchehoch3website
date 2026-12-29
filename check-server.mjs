@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -72,16 +72,32 @@ test('Server: was das Formular erlaubt, geht online, alles andere nicht', async 
     const [spenden, taufe] = [read('content/spenden.md'), read('content/taufe.md')];
     for (const files of [
       { 'content/taufe.md': taufe.replace(/^path: .*$/m, 'path: /../../woanders/') }, { 'content/spenden.md': spenden.replace(/^::: account gemeinde\n:::\n/m, '') }, { 'content/spenden.md': `${spenden}\n[Spenden](/taufe/)\n` },
-      { 'content/spenden.md': spenden.replace(/\{\{links\.spendenportal\}\}/, '{{links.feg}}') }, { 'content/impressum.md': `${read('content/impressum.md')}\nNoch ein Satz.\n` }, { 'content/neu.md': taufe.replace('/taufe/', '/neu/') },
+      { 'content/spenden.md': spenden.replace(/\{\{links\.spendenportal\}\}/, '{{links.feg}}') },
     ]) {
       const [[p, s]] = Object.entries(files);
-      assert.notEqual(s, existsSync(join(ROOT, p)) ? read(p) : '', p);
+      assert.notEqual(s, read(p), p);
       const said = save(files);
       assert.equal(said.zustand, 'abgelehnt', `${p}: ${said.log}`);
-      assert.match(said.gruende.join(), /^(Auf der Seite „(Taufe|Spenden)“ ist etwas anders|Eine Seite, die sich nur lesen lässt, ist anders: Seite „Impressum“|Diese Datei gehört nicht auf die Website: content\/neu\.md)/);
+      assert.match(said.gruende.join(), /^Auf der Seite „(Taufe|Spenden)“ ist etwas anders/);
       git('reset', '-q', '--hard', 'HEAD~1');
     }
     assert.ok(!existsSync(join(dir, 'woanders')) && !existsSync(join(ordner, 'woanders')));
+  });
+
+  await t.test('was niemand im Formular zurücknehmen kann, hält auch niemanden auf: fremde Dateien, eine Leseseite, eine gelöschte Seite', () => {
+    const taufe = read('content/taufe.md');
+    const p = places(taufe).find((x) => x.kind === 'absatz');
+    // The page as it was last is not the one of the owner's folder: that one is as old as the day the form was set up.
+    writeFileSync(join(store, 'content/taufe.md'), change(taufe, p, `${p.text} Das letzte Wort.`));
+    git('commit', '-qam', 'Im Formular geändert');
+    rmSync(join(store, 'content/taufe.md'));
+    const s = save({ 'content/neu.md': taufe.replace('/taufe/', '/neu/'), 'content/x.txt': 'x', 'images/evil.svg': '<svg/>', evilroot: 'x', 'content/impressum.md': `${read('content/impressum.md')}\nNoch ein Satz.\n` });
+    assert.equal(s.zustand, 'online', s.log);
+    assert.match(live('taufe/index.html'), /Das letzte Wort\./);
+    assert.doesNotMatch(live('impressum/index.html'), /Noch ein Satz/);
+    for (const n of ['neu', 'evilroot', 'images/evil.svg', 'content/x.txt']) assert.ok(!existsSync(join(ordner, 'live', n)), n);
+    assert.match(s.log, /Achtung, in der Ablage anders[^\n]*content\/impressum\.md, content\/neu\.md/);
+    git('reset', '-q', '--hard', 'HEAD~2');
   });
 
   await t.test('eine Datei, die nur wie ein Foto heißt, kommt nicht auf die Seite', () => {
@@ -105,6 +121,63 @@ test('Server: was das Formular erlaubt, geht online, alles andere nicht', async 
     assert.equal(again.zustand, 'online', again.log);
     assert.match(live('kinder/index.html'), /Bringt gern alle mit\./);
   });
+});
+
+test('Server: die Tür vor der Ablage nimmt von den Konten nur, was das Formular ändert', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'tuer-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const [bare, work] = ['ablage.git', 'arbeit'].map((n) => join(dir, n));
+  const git = (...a) => execFileSync('git', ['-C', work, '-c', 'user.name=Probe', '-c', 'user.email=probe@example.invalid', '-c', 'commit.gpgsign=false', ...a], { stdio: 'pipe' }).toString().trim();
+  mkdirSync(work);
+  for (const d of ['content', 'images']) cpSync(join(ROOT, d), join(work, d), { recursive: true });
+  writeFileSync(join(work, 'build.mjs'), 'x');
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-qm', 'Anfang');
+  execFileSync('git', ['clone', '-q', '--bare', work, bare]);
+  // The same call as einrichten.sh writes into the store.
+  writeFileSync(join(bare, 'hooks/pre-receive'), `#!/bin/sh\nexec "${process.execPath}" "${join(ROOT, 'umzug/server/tuer.mjs')}" "betreuung-7"\n`, { mode: 0o755 });
+  const start = git('rev-parse', 'HEAD');
+  const push = (make, { who = 'anna', message = 'Im Formular geändert: x', to = 'main' } = {}) => {
+    git('reset', '-q', '--hard', start);
+    git('clean', '-qfd');
+    make();
+    git('add', '-A');
+    git('commit', '-qm', message, '--allow-empty');
+    const r = spawnSync('git', ['-C', work, 'push', '-q', bare, `HEAD:refs/heads/${to}`], { encoding: 'utf8', env: { ...process.env, GITEA_PUSHER_NAME: who } });
+    if (!r.status) execFileSync('git', ['--git-dir', bare, 'update-ref', ...(to === 'main' ? ['refs/heads/main', start] : ['-d', `refs/heads/${to}`])]);
+    return r.status ? /Nicht angenommen: (.*)/.exec(r.stderr)?.[1]?.trim() ?? r.stderr : 'ja';
+  };
+  const put = (p, s) => () => writeFileSync(join(work, p), s);
+  const facts = (make) => { const f = JSON.parse(read('content/facts.json')); make(f); return put('content/facts.json', write(f)); };
+  const taufe = read('content/taufe.md');
+  const p = places(taufe).find((x) => x.kind === 'absatz');
+  const photo = readFileSync(join(ROOT, 'images', '1587654780291-39c9404d746b-1088.jpg'));
+
+  for (const [name, make, more] of [
+    ['Worte', put('content/taufe.md', change(taufe, p, `${p.text} Kommt gern.`))], ['Termin', facts((f) => { f.brunch.termine = ['2027-05-02']; }), { message: 'Im Formular zurückgeholt: x' }],
+    ['Foto und Seite zusammen', () => { for (const w of [544, 1088]) put(`images/foto-brunch-abcdefgh-${w}.jpg`, photo)(); }],
+  ]) assert.equal(push(make, more), 'ja', name);
+  for (const [name, make, more] of [
+    ['neue Datei', put('content/evil-note.md', 'x')], ['neue Datei oben', put('evilroot', 'x')], ['anderes Bild', put('images/evil.svg', '<svg/>')], ['kein Foto', put('images/foto-brunch-abcdefgh-544.jpg', '%PDF-1.4')],
+    ['Seite gelöscht', () => rmSync(join(work, 'content/brunch.md'))], ['Angaben gelöscht', () => rmSync(join(work, 'content/facts.json'))], ['Seite verschoben', () => renameSync(join(work, 'content/brunch.md'), join(work, 'content/evil.md'))],
+    ['Seite als Verweis', () => { rmSync(join(work, 'content/brunch.md')); symlinkSync('/etc/passwd', join(work, 'content/brunch.md')); }],
+    ['Leseseite', put('content/impressum.md', 'x')], ['Programm', put('build.mjs', 'y')], ['Aufbau', put('content/taufe.md', taufe.replace(/^path: .*$/m, 'path: /weg/'))], ['kein Text', put('content/taufe.md', Buffer.from([0xff, 0xfe, 0]))],
+    ['Konto', facts((f) => { f.konten.gemeinde.iban = 'DE89 3704 0044 0532 0130 00'; })], ['keine Angaben', put('content/facts.json', '{')], ['falsche Art', facts((f) => { f.brunch.termine = 'x'; })],
+    ['fremde Worte dazu', put('content/taufe.md', change(taufe, p, 'Neu.')), { message: 'Von der Betreuung geändert' }], ['zweiter Zweig', put('content/taufe.md', change(taufe, p, 'Neu.')), { to: 'evil' }],
+  ]) assert.notEqual(push(make, more), 'ja', name);
+  // Two changes at once, the first of them hidden behind the second.
+  assert.notEqual(push(() => { put('evilroot', 'x')(); git('add', '-A'); git('commit', '-qm', 'Im Formular geändert: x'); rmSync(join(work, 'evilroot')); }), 'ja');
+  assert.equal(push(put('content/impressum.md', 'x'), { who: 'betreuung-7', message: 'Von der Betreuung geändert' }), 'ja');
+  assert.notEqual(push(put('content/impressum.md', 'x'), { who: '' }), 'ja');
+});
+
+test('Server: einrichten.sh stellt die Tür auf, bevor es ein Konto gibt, und kein Abbruch nimmt den Schutz weg', () => {
+  const sh = read('umzug/server/einrichten.sh');
+  assert.match(sh, /^put_door\(\) \{[^]*?umzug\/server\/tuer\.mjs[^]*?chmod 755 "\$door"\n\}/m);
+  assert.match(sh, /^anfang\)\n[^]*?\n {2}put_door\n {2}protect\n/m);
+  assert.match(sh, /^konto\)\n {2}\[ -x "\$door" \] \|\| \{[^\n]*exit 1; \}/m);
+  assert.match(sh, /^abgleich\)\n[^]*?put_door\n {2}trap protect EXIT\n {2}trap 'exit 1' HUP INT TERM\n {2}for rule/m);
 });
 
 test('Server: ein Foto verliert alles, was nicht Bild ist, auch wenn es am Formular vorbei kam', () => {
