@@ -27,7 +27,7 @@
   "save_conflict.modified_by": "{$name} hat hier am {$date} etwas geändert, während du geschrieben hast.",
   "save_conflict.modified": "Jemand hat hier etwas geändert, während du geschrieben hast.",
   "save_conflict.deleted": "Jemand hat das hier entfernt, während du geschrieben hast.",
-  "save_conflict.overwrite_warning": "Speicherst du trotzdem, geht die andere Änderung verloren. Besser: abbrechen, die Seite neu laden und deine Änderung noch einmal eintragen.",
+  "save_conflict.overwrite_warning": "Speicherst du trotzdem, geht die andere Änderung verloren. Besser: Brich ab, tipp oben auf „Eintrag neu laden“ und trag deine Änderung noch einmal ein.",
   "save_conflict.save_anyway": "Trotzdem speichern, die andere Änderung geht verloren",
   "save_conflict.branch_moved": "Gerade hat noch jemand gespeichert. Tipp bitte noch einmal auf „Speichern“.",
   "entry_sidebar.revisions.title": "Frühere Fassungen von „{$title}“",
@@ -54,5 +54,8 @@
   "work_with_local_repo": "Ohne Server ausprobieren (nur für die Betreuung)",
   "work_with_local_repo_description": "Dieser Knopf erscheint nur auf dem Rechner der Betreuung.",
   "entry_saved": "Gespeichert.",
-  "entry_saved_and_published": "Gespeichert."
+  "entry_saved_and_published": "Gespeichert.",
+  "view_on_live_site": "Auf der Website ansehen",
+  "entry_sidebar.slug.title": "Name der Datei",
+  "entry_sidebar.slug.unavailable": "Der Name steht fest."
 }

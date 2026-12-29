@@ -1,0 +1,107 @@
+// Checks for the form under /admin/. check.mjs runs them together with those for the pages.
+
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import test from 'node:test';
+import { rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
+import { complete, write } from './admin/js/fakten.mjs';
+import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
+import { factFaults, pageFaults } from './admin/js/pruefen.mjs';
+import { photoId } from './admin/js/seite.mjs';
+import { change, chipsOf, pieces, places } from './admin/js/text.mjs';
+import { withPhotoNotes } from './build/fotos.mjs';
+import { readPage } from './build/parse.mjs';
+
+const ROOT = import.meta.dirname;
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+const filesIn = (dir) => readdirSync(join(ROOT, dir), { recursive: true }).map(String).filter((p) => statSync(join(ROOT, dir, p)).isFile()).map((p) => `${dir}/${p}`);
+const source = read('content/facts.json');
+const facts = JSON.parse(source);
+const pages = [...PAGES, ...LOCKED].map(([name]) => [name, read(`content/${name}.md`)]);
+const FOREIGN = /\b(commit|repository|repo|slug|frontmatter|branch|markdown|token)\b/i;
+
+test('Formular: jede Seite steht darin, zum Ändern oder zum Lesen', () => {
+  const all = readdirSync(join(ROOT, 'content')).filter((n) => /^[^_].*\.md$/.test(n) && n !== '404.md').map((n) => n.slice(0, -3)).sort();
+  assert.deepEqual(pages.map(([n]) => n).sort(), all);
+  for (const [name, , , reason] of LOCKED) assert.match(reason, /bitte vorher mit .* absprechen/, name);
+});
+
+test('Formular: wer nichts ändert, ändert auch in der Datei nichts', () => {
+  assert.equal(write(JSON.parse(source)), source);
+  for (const [name, text] of pages) {
+    for (const p of places(text)) if (p.pre !== undefined && p.text !== undefined) assert.equal(change(text, p, p.text), text, `${name}, Zeile ${p.line + 1}`);
+    assert.deepEqual(pageFaults(text, text), [], name);
+  }
+  assert.deepEqual(factFaults(facts, facts), {});
+});
+
+test('Formular: Platzhalter sind nie als Code zu sehen', () => {
+  setFacts(facts);
+  const flat = (list) => list.flatMap((p) => (p.in ? flat(p.in) : [p]));
+  for (const [name, text] of pages) {
+    for (const p of places(text)) {
+      for (const s of [p.text, p.unter].filter((x) => typeof x === 'string')) {
+        assert.doesNotMatch(flat(pieces(s)).filter((x) => x.t === 'text').map((x) => x.text).join(' '), /\{\{|\}\}/, `${name}, Zeile ${p.line + 1}`);
+        for (const c of chipsOf(s)) assert.doesNotMatch(valueOf(c, name === 'english' ? 'en' : 'de'), /[{}]|undefined|kommt von selbst/, `${name}: ${c}`);
+      }
+    }
+  }
+  assert.equal(homeOf('gottesdienst.uhrzeit').name, 'zeiten');
+  assert.equal(rawFacts().gottesdienst.uhrzeit, facts.gottesdienst.uhrzeit);
+});
+
+test('Formular: Fehler heißen auf Deutsch, was zu tun ist', () => {
+  const old = { ...structuredClone(facts), ausfaelle: [] };
+  const faults = (make) => { const f = structuredClone(old); make(f); return Object.values(factFaults(complete(old, f), old, '2027-01-04')).join(' '); };
+  assert.match(faults((f) => { f.ausfaelle = [{ datum: '2027-01-11' }]; }), /Montag, 11\. Januar 2027 ist kein Sonntag\. Meinst du Sonntag, 10\. Januar 2027/);
+  assert.notEqual(faults((f) => { f.gottesdienst.uhrzeit = ''; }), '');
+  const [name, text] = pages.find(([n]) => n === 'brunch');
+  const p = places(text).find((x) => x.kind === 'absatz');
+  const [[, said]] = pageFaults(change(text, p, `${p.text} Beginn ist um 10 Uhr.`), text);
+  assert.match(said, /„10 Uhr“ bitte nicht in den Text schreiben/, name);
+  assert.notDeepEqual(pageFaults(change(text, p, `${p.text} ${'Wort '.repeat(400)}`), text), []);
+});
+
+test('Formular: der Hinweis auf Beispielfotos geht mit dem letzten Beispielfoto', () => {
+  const words = Object.fromEntries(['foto-eines', 'foto-eines-davon', 'foto-einige', 'nachweis-eines', 'nachweis-mehrere'].map((k) => [k, `${k} {Seiten}`]));
+  const parsed = pages.map(([name, text]) => readPage(text, name));
+  const has = (list, name) => JSON.stringify(list).includes(`"name":"${name}"`);
+  const still = withPhotoNotes(parsed, () => true, words);
+  assert.ok(has(still, 'photo-note'));
+  assert.match(JSON.stringify(still), /nachweis-mehrere der Startseite/);
+  const own = withPhotoNotes(parsed, () => false, words);
+  assert.ok(!has(own, 'photo-note') && !has(own, 'bildnachweis'));
+});
+
+test('Formular: nichts von fremden Servern, nicht in Suchmaschinen, nicht auf den Seiten', () => {
+  const html = read('admin/index.html');
+  assert.match(html, /name="robots" content="noindex,nofollow"/);
+  assert.match(html, /default-src 'self'/);
+  assert.doesNotMatch(html, /(src|href)="(https?:)?\/\//);
+  for (const p of filesIn('admin/js')) assert.doesNotMatch(read(p), /https?:\/\/(?!…)[\w-]+\.\w/, p);
+  // The addresses the editor would fetch parts of itself from.
+  for (const p of filesIn('admin/editor').filter((n) => n.endsWith('.js'))) assert.doesNotMatch(read(p), /unpkg\.com\/(@sveltia\/cms@|\$\{)|jsdelivr\.net\/|fonts\.g(oogleapis|static)\.com/, p);
+  const built = [...filesIn('css'), ...filesIn('js'), 'index.html', 'sitemap.xml', ...pages.map(([, text]) => /^path: (.*)$/m.exec(text)?.[1]).filter((p) => p && p !== '/').map((p) => `${p.replace(/^\/|\/$/g, '')}/index.html`)];
+  for (const p of built) if (existsSync(join(ROOT, p))) assert.doesNotMatch(read(p), /admin\//, p);
+});
+
+test('Formular: der Name eines neuen Fotos sieht nicht aus wie ein Datum', () => {
+  for (let i = 0; i < 200; i += 1) assert.match(photoId('brunch'), /^foto-brunch-[a-z]{8}$/);
+});
+
+test('Formular: der Editor bleibt klein genug, und seine Lizenzen liegen dabei', () => {
+  const size = filesIn('admin/editor').reduce((n, p) => n + statSync(join(ROOT, p)).size, 0);
+  assert.ok(size < 4.5e6, `${(size / 1e6).toFixed(1)} MB`);
+  assert.ok(filesIn('admin/editor').filter((p) => /LICEN[CS]E|OFL|LIZENZ/i.test(p)).length >= 3);
+});
+
+test('Formular: keine Fachwörter', () => {
+  const own = JSON.stringify([TABS, PAGES, LOCKED], (k, v) => (['name', 'widget', 'summary', 'field', 'value_type'].includes(k) && typeof v === 'string' ? undefined : v));
+  assert.doesNotMatch(own, FOREIGN);
+  assert.doesNotMatch(read('admin/js/hilfe.mjs').replace(/^(import|export|\/\/).*$/gm, ''), FOREIGN);
+  for (const [key, text] of Object.entries(JSON.parse(read('umzug/editor/worte.json')))) {
+    assert.doesNotMatch(text.replace(/\{\$\w+\}/g, ''), FOREIGN, key);
+    assert.doesNotMatch(text, /\b(Ihnen|Ihre?[nmrs]?)\b/, key);
+  }
+});

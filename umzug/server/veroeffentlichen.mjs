@@ -7,6 +7,7 @@
 import { execFile, execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
@@ -33,7 +34,10 @@ const node = (args) => run(process.execPath, args, { cwd: work, env, timeout: 5 
 
 class Refused extends Error { constructor(reasons) { super(reasons.join('\n')); this.reasons = reasons; } }
 // Out of the messages of the build and the checks: the sentences for people. The rest stays in the log.
-const clean = (s) => s.replace(/content\/facts\.json(,)? hat .*?Fehler\.\s*/g, '').replace(/content\/([\w-]+)\.md/g, 'Seite $1').replace(/content\/facts\.json/g, 'Termine und Angaben').replace(/Es wurde nichts geschrieben.*/g, '').replace(/Zeile \d+: /g, '').trim();
+const { LOCKED, PAGES } = await import(pathToFileURL(resolve(programm, 'admin/js/felder.mjs')));
+const label = Object.fromEntries([...PAGES, ...LOCKED].map(([name, words]) => [name, words]));
+const clean = (s) => s.replace(/content\/([\w-]+)\.md/g, (m, n) => (label[n] ? `Seite „${label[n]}“` : m)).replace(/“ gehört in facts\.json, nicht in den Text\..*/g, '“ steht im Text. Tage, Uhrzeiten und Preise gehören unter „Termine und Angaben“, dann stimmen sie überall.').replace(/\s*\(README[^)]*\)/g, '')
+  .replace(/content\/facts\.json(,)? hat .*?Fehler\.\s*/g, '').replace(/(content\/)?facts\.json/g, '„Termine und Angaben“').replace(/Es wurde nichts geschrieben.*/g, '').replace(/Zeile \d+: /g, '').replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, (m, y, mo, d) => `${Number(d)}.${Number(mo)}.${y}`).replace(/bei ausfaelle\b/g, 'bei „Ein Sonntag fällt aus“').trim();
 function reasonsOf(text) {
   const failed = [...text.matchAll(/^\s*error: (?:\|-\n([\s\S]*?)\n\s*(?:code|name):|'([\s\S]*?)'\n|"([\s\S]*?)"\n|(.*)\n)/gm)].map((m) => clean((m[1] ?? m[2] ?? m[3] ?? m[4]).replace(/^\s+/gm, '').replace(/''/g, "'").split('\n+ actual')[0]));
   const said = [...new Set(failed)].filter((s) => /[a-zäöü]{3} [a-zäöüA-ZÄÖÜ]/.test(s));
@@ -50,6 +54,9 @@ function collect(sha) {
   rmSync(join(work, 'content'), { recursive: true });
   mkdirSync(join(work, 'content'));
   for (const [, , blob, path] of files) writeFileSync(join(work, path), git('cat-file', 'blob', blob));
+  // A photo that was exchanged goes offline too. Somebody may have changed their mind about being on it.
+  const texts = readdirSync(join(work, 'content')).map((n) => readFileSync(join(work, 'content', n), 'utf8')).join('\n');
+  for (const n of readdirSync(join(work, 'images'))) if (/^foto-/.test(n) && !texts.includes(`(${n.replace(/-\d+\.\w+$/, '')})`)) rmSync(join(work, 'images', n));
 }
 
 async function publish(sha, day) {

@@ -1,12 +1,13 @@
 // One page as one field of the form: it reads like the page, and whoever taps a sentence can change it.
 
-import { addAfter, addPhoto, change, places, remove, setPhoto, shapeOf, today } from './text.mjs';
+import { addAfter, addPhoto, change, places, remove, setPhoto, shapeOf } from './text.mjs';
 import { pageFaults } from './pruefen.mjs';
 import { askPhoto } from './foto.mjs';
 import { chip, el, hintFor, wordBox } from './satz.mjs';
 import { TABS } from './felder.mjs';
 import { pieces } from './text.mjs';
 
+export const photoId = (name) => `foto-${name}-${[...crypto.getRandomValues(new Uint8Array(8))].map((n) => String.fromCharCode(97 + (n % 26))).join('')}`;
 const WHERE = { konto: 'Sie ändert, wer eure Website betreut.' };
 const comes = (form) => { const t = TABS.find((x) => x.name === form); return t ? ` Ändern: „Termine und Angaben“, Reiter „${t.label}“.` : ` ${WHERE[form] ?? ''}`; };
 const CLASS = { link: 'link', bold: 'fett', slant: 'schraeg' };
@@ -25,7 +26,8 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
     const shape = shapeOf(text, place.line);
     const got = await askPhoto({ shape, first: isNew });
     if (!got) return;
-    const id = `foto-${name}-${today()}-${Math.random().toString(36).slice(2, 6)}`;
+    // Letters only: the checks of the site take digits in a text for a date typed by hand.
+    const id = photoId(name);
     const urls = {};
     for (const [w, blob] of got.files) urls[w] = await addFile(blob, { name: `${id}-${w}.jpg`, replace: true });
     neu = { ...neu, [id]: urls };

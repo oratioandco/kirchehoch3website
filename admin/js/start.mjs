@@ -41,7 +41,7 @@ for (const [name] of [...PAGES, ...LOCKED]) {
     toFile: ({ inhalt }) => { originals[name] = stamp(inhalt.text); return originals[name]; },
   });
   CMS.registerValidator({ collection: '_singletons', file: name, validate: ({ data }) => {
-    const faults = pageFaults(data.inhalt.text, originals[name]);
+    const faults = pageFaults(data.inhalt?.text ?? '', originals[name]);
     return faults.length ? { inhalt: faults.map(([, s]) => s) } : null;
   } });
 }

@@ -1,0 +1,17 @@
+# Vorlage für /etc/systemd/system/website.service. Noch nicht auf einem echten Server ausprobiert.
+[Unit]
+Description=Prüft und veröffentlicht, was im Formular gespeichert wurde
+After=network.target
+
+[Service]
+User=git
+ExecStart=/usr/bin/node /srv/website/programm/umzug/server/veroeffentlichen.mjs /srv/website/einstellungen.json
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/website
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

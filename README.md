@@ -89,9 +89,8 @@ So geht es:
 
 1. Speichere das neue Foto unter den alten Dateinamen. **Tausch immer alle drei Dateien aus.** Fast alle Browser zeigen eine der beiden AVIF-Dateien. Ist nur das JPG neu, sehen die Besucher weiter das alte Bild.
 2. Pass die Bildbeschreibung im Text an. Das ist der Satz in eckigen Klammern hinter dem Ausrufezeichen.
-3. Zeigen alle Fotos auf der Seite eure Gemeinde? Dann streich dort den Satz darunter. Er steht zwischen `::: photo-note` und `:::` und beginnt mit „Dieses Foto ist von Unsplash“, „Diese Fotos sind von Unsplash“ oder, beim zweiten Foto der Startseite, mit „Auch dieses Foto“.
-4. Streich dann auch die Seite im Impressum bei den Bildnachweisen (`content/impressum.md`).
-5. Bauen und prüfen (Teil 2). Die Prüfung erkennt am Inhalt der Dateien, wo noch ein Beispielbild steht. Sie sagt, welche Datei noch die alte ist und welcher Satz fehlt oder zu viel ist.
+3. Der Satz „Dieses Foto ist von Unsplash“ unter den Fotos verschwindet von selbst, sobald dort keine Beispielbilder mehr stehen. Der Bildnachweis im Impressum ändert sich mit.
+4. Bauen und prüfen (Teil 2). Die Prüfung erkennt am Inhalt der Dateien, wo noch ein Beispielbild steht. Sie sagt, welche Datei noch die alte ist und welcher Satz fehlt oder zu viel ist.
 
 ### Farbfläche oder eigenes Foto oben auf einer Seite
 
@@ -142,9 +141,11 @@ Die Prüfung findet unter anderem: tote Links, von Hand getippte Angaben, alte A
 
 ### Ändern im Browser, ohne ein Programm
 
-Heute geht das noch nicht. Dafür liegt `umzug/bauen.yml` bereit: Wer die Datei nach `.github/workflows/bauen.yml` kopiert, lässt GitHub nach jeder Änderung im Ordner `content` und jeden Montag selbst bauen, prüfen und veröffentlichen. Dann reicht es, `facts.json` auf github.com zu öffnen, auf den Stift zu tippen, das Datum einzutragen und zu speichern.
+Unter `/admin/` liegt ein Formular für Termine, Texte und Fotos. Es fragt nach Name und Passwort, sagt vor dem Speichern, was nicht stimmt, und zeigt danach, ob alles online ist. Wie man damit umgeht, steht dort unter „So geht’s“.
 
-Das ist **noch nicht ausprobiert**, denn es lässt sich erst nach dem ersten Hochladen zeigen. Bitte dann gemeinsam ein Datum im Browser ändern und zusehen, bis es auf der Website steht. Erst danach darf sich jemand darauf verlassen.
+**Es ist noch nicht eingeschaltet.** Es braucht einen Server, der die Konten verwaltet und die Seiten nach jeder Änderung baut und prüft. Auf einem Rechner ist das ausprobiert, im Internet noch nicht. `umzug/BEARBEITEN.md` beschreibt die Einrichtung.
+
+Ohne diesen Server gibt es einen zweiten Weg, der noch nicht ausprobiert ist: Wer `umzug/bauen.yml` nach `.github/workflows/bauen.yml` kopiert, lässt GitHub nach jeder Änderung im Ordner `content` und jeden Montag selbst bauen, prüfen und veröffentlichen.
 
 ---
 
@@ -219,7 +220,8 @@ Diese ziehen um:
 | `site.json` | Schalter Entwurf oder echt, Adressen |
 | `content/` | Texte und Angaben. `FORMAT.txt` erklärt die Schreibweise |
 | `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete |
-| `check.mjs` | die Prüfungen |
+| `check.mjs`, `check-formular.mjs` | die Prüfungen für die Seiten und für das Formular |
+| `admin/` | das Formular. `editor/` ist Sveltia CMS mit seinen Lizenzen, etwa 4 MB. Keine öffentliche Seite lädt etwas daraus |
 | `css/` | Gestaltung, ein Abschnitt je Block. Steht nach dem Bau in jeder Seite |
 | `images/` | Fotos, Zeichen, Vorschaubild. `vorschau.json` merkt sich, welche Eröffnung das Vorschaubild zeigt, `beispielbilder.json`, welche Fotos nur Beispiele sind |
 | `js/today.js` | wählt den Text, der zum heutigen Datum passt |
@@ -227,7 +229,7 @@ Diese ziehen um:
 | `js/start.js` | Bewegung der Startseite, lädt GSAP erst bei der Fotoreihe |
 | `fonts/` | Playfair Display und Inter als kleine Auszüge, mit ihren Lizenzen. In den Auszügen heißen sie „KH3 Serif“ und „KH3 Sans“, weil die Lizenz den Namen Playfair für veränderte Dateien schützt |
 | `termine/` | Kalenderdateien, vom Bau erzeugt |
-| `umzug/` | Weiterleitungen und die Vorbereitung für das Ändern im Browser |
+| `umzug/` | Weiterleitungen, der Server für das Formular und das Programm, das den Editor holt |
 
 - **Kein Kontakt zu fremden Servern**, bis jemand auf einen Link tippt. Keine Cookies, kein Speicher im Browser.
 - **Ohne JavaScript und ohne Bewegung** ist jeder Inhalt sichtbar.
