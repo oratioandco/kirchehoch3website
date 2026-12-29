@@ -1,0 +1,19 @@
+{{/* Kommt einmal je Person, nach der ersten Anmeldung. Ersetzt die Seite „Anwendung autorisieren“ von Gitea 1.27.3; die versteckten Felder sind dieselben. */}}
+{{template "base/head" .}}
+<div role="main" aria-label="Fast geschafft" class="page-content oauth2-authorize-application-box">
+	<div class="ui container tw-max-w-[500px]">
+		<h3 class="ui top attached header">Fast geschafft</h3>
+		<div class="ui attached segment">
+			<p>Du bist angemeldet. Was du im Formular änderst, wird unter deinem Namen gespeichert.</p>
+			<form method="post" action="{{AppSubUrl}}/login/oauth/grant">
+				<input type="hidden" name="client_id" value="{{.Application.ClientID}}">
+				<input type="hidden" name="state" value="{{.State}}">
+				<input type="hidden" name="scope" value="{{.Scope}}">
+				<input type="hidden" name="nonce" value="{{.Nonce}}">
+				<input type="hidden" name="redirect_uri" value="{{.RedirectURI}}">
+				<button type="submit" id="authorize-app" name="granted" value="true" class="ui primary button">Weiter zum Formular</button>
+			</form>
+		</div>
+	</div>
+</div>
+{{template "base/footer" .}}

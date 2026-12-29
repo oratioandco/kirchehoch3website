@@ -41,3 +41,10 @@ html,body{margin:0;height:100%}
 #stand.prueft{background:#fdf6e3;border-color:#e3d3a3}
 #stand.abgelehnt{background:#fbe9e7;border-color:#d9a19b;max-height:45vh;overflow:auto}
 #stand ul{margin:6px 0;padding-left:20px}
+.kh3 .aenderung{border:1px solid #d9d5cc;border-radius:10px;padding:12px 16px;margin:12px 0;background:#fff}
+.kh3 .aenderung h3{margin:0;font-size:18px}
+.kh3 .aenderung dl{margin:8px 0}
+.kh3 .aenderung dt{font-weight:600;margin-top:8px}
+.kh3 .aenderung dd{margin:4px 0;overflow-wrap:anywhere}
+.kh3 .aenderung .vorher{color:#55524d}
+.kh3 .aenderung dd span{font-weight:600}

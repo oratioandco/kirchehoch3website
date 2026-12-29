@@ -27,9 +27,14 @@ export async function look() {
   last = s;
   return s;
 }
+// After something was undone the editor has to read everything anew. What was online before is remembered over that.
+const KEY = 'kh3-warten';
+export function afterReload() { sessionStorage.setItem(KEY, last?.fassung ?? ''); location.reload(); }
 export function watch(saved = false) {
-  if (saved) { expected = last?.fassung ?? ''; until = Date.now() + 5 * 60e3; show('prueft', 'Gespeichert. Die Website wird gleich geprüft und neu gebaut …'); }
+  const waiting = sessionStorage.getItem(KEY);
+  sessionStorage.removeItem(KEY);
+  if (saved || waiting) { expected = waiting || (last?.fassung ?? ''); until = Date.now() + 5 * 60e3; show('prueft', 'Gespeichert. Die Website wird gleich geprüft und neu gebaut …'); }
   clearTimeout(timer);
   const again = async () => { const s = await look(); timer = setTimeout(again, s?.zustand === 'prueft' || expected || Date.now() < until ? 3000 : 30000); };
-  timer = setTimeout(again, saved ? 2000 : 0);
+  timer = setTimeout(again, saved || waiting ? 2000 : 0);
 }

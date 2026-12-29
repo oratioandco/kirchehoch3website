@@ -58,6 +58,23 @@ for (const [from, to] of OWN) {
   if (!main.includes(from)) throw new Error(`Die Adresse ${from} steht nicht mehr im Editor. OWN in dieser Datei anpassen.`);
   main = main.replaceAll(from, to);
 }
+// What nobody needs here, or what can do harm: raw file text beside the page, emptying a whole page, writing over somebody else's words.
+const WEG = [
+  ['Verlauf in Dateitext', '{key:`history`,icon:`history`,disabled:!gF.current?.isGit||r},', ''],
+  ['Slug und Rückverweise', '{key:`slug`,icon:`label`,disabled:!iQ(e)},{key:`backlinks`,icon:`article_shortcut`,disabled:!t||!HJ({collectionName:t,fileName:n}).length},', ''],
+  ['Alles leeren, Standard wiederherstellen', 'pBt=[`revert`,`restore`,`clear`,`unset`]', 'pBt=[`revert`,`clear`]'],
+  ['Alles leeren', 'pBt.filter(e=>e in t.available)', 'pBt.filter(e=>e in t.available&&(e!==`clear`||t.scope===`field`))'],
+  ['Medien', 'if(n&&d.push({key:`assets`', 'if(!1&&d.push({key:`assets`'],
+  ['Eintrag oder Medien anlegen', 'function Yon(e,t){', 'function Yon(e,t){return;'],
+  ['Trotzdem speichern', 't.conflict?.canOverwrite===!1?e(o):e(s,-1)', 'e(o)'],
+  ['Einstellungen', '{let e=k(()=>q(`settings`));su(y,{get label(){return R(e)},onclick:()=>{gz.isSmallScreen?pz(`/settings`,{transitionType:`forwards`}):t.onOpenSettings()}})}', ''],
+  ['Anmelden mit dem Handy', 'ASt.current&&e(C)', '!1&&e(C)'],
+  ['Konto auf dem Server', 'get disabled(){return R(t)},onclick:()=>{QR(gM.account?.profileURL)}', 'disabled:!0'],
+];
+for (const [what, from, to] of WEG) {
+  if (main.split(from).length !== 2) throw new Error(`„${what}“ steht im Editor jetzt anders. WEG in dieser Datei anpassen.`);
+  main = main.replace(from, () => to);
+}
 writeFileSync(join(TO, 'sveltia-cms.js'), main);
 
 for (const d of ['chunks', 'chunks/assets']) {

@@ -8,7 +8,9 @@ import { stamp } from './text.mjs';
 import { pageField } from './seite.mjs';
 import { el, wordBox } from './satz.mjs';
 import { help } from './hilfe.mjs';
-import { watch } from './stand.mjs';
+import { lastChanges } from './letzte.mjs';
+import { setPlace } from './ablage.mjs';
+import { afterReload, watch } from './stand.mjs';
 
 const { CMS, createClass, h } = window;
 
@@ -50,7 +52,9 @@ CMS.registerValidator({ collection: '_singletons', file: 'angaben', validate: ({
   if (faults['']) return faults[''];
   return Object.keys(faults).length ? faults : null;
 } });
-CMS.registerCustomPage({ id: 'so-gehts', label: 'So geht’s', icon: 'help', component: () => h('div', { className: 'kh3 hilfe', ref: (e) => { if (e && !e.firstChild) e.append(...help()); } }) });
+const extra = (id, label, icon, fill) => CMS.registerCustomPage({ id, label, icon, component: () => h('div', { className: 'kh3 hilfe', ref: (e) => { if (e && !e.firstChild) fill(e); } }) });
+extra('aenderungen', 'Letzte Änderungen', 'history', (e) => lastChanges(e, { saved: afterReload }));
+extra('so-gehts', 'So geht’s', 'help', (e) => e.append(...help()));
 CMS.registerEventListener({ name: 'postSave', handler: () => watch(true) });
 
 const page = ([name, label, path, icon], reason) => ({
@@ -81,6 +85,7 @@ const access = await fetch('zugang.json', { cache: 'no-store' }).then((r) => (r.
 if (!access) document.getElementById('nc-root').append(el('div', { class: 'kh3 leer' }, el('h1', {}, 'Website bearbeiten'), el('p', {}, 'Hier könnt ihr später Termine, Texte und Fotos ändern. In diesem Entwurf ist das noch nicht eingeschaltet.'), ...help()));
 else {
   const server = new URL(access.server, location.href).href.replace(/\/$/, '');
+  setPlace({ ...access, server });
   await CMS.init({ config: config({ name: 'gitea', repo: access.ablage, branch: access.zweig ?? 'main', base_url: server, api_root: `${server}/api/v1`, app_id: access.kennung, auth_methods: ['oauth'],
     commit_messages: { create: '{{collection}} „{{slug}}“ angelegt', update: 'Im Formular geändert: {{path}}', uploadMedia: 'Foto dazu: {{path}}' } }) });
   watch();

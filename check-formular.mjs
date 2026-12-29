@@ -10,6 +10,8 @@ import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
 import { change, chipsOf, pieces, places } from './admin/js/text.mjs';
+import { asBefore } from './admin/js/letzte.mjs';
+import { changesIn, nameOf } from './admin/js/unterschied.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { readPage } from './build/parse.mjs';
 
@@ -49,6 +51,35 @@ test('Formular: Platzhalter sind nie als Code zu sehen', () => {
   }
   assert.equal(homeOf('gottesdienst.uhrzeit').name, 'zeiten');
   assert.equal(rawFacts().gottesdienst.uhrzeit, facts.gottesdienst.uhrzeit);
+});
+
+test('Formular: „Letzte Änderungen“ spricht in den Worten der Seite, nie im Text der Datei', () => {
+  setFacts(facts);
+  for (const [name, text] of pages) {
+    // Every place changed once: the worst case, so that every kind of place is said once.
+    const all = places(text).filter((p) => p.pre !== undefined && p.text).reduce((t, p) => change(t, p, `${p.text} Neu dazu.`), text);
+    const said = changesIn(`content/${name}.md`, text, all);
+    if (places(text).some((p) => p.pre !== undefined)) assert.ok(said.length, name);
+    assert.doesNotMatch(JSON.stringify(said), /\{\{|\}\}|\]\(|\*\*|^:::|updated:|path:/m, name);
+  }
+  const more = structuredClone(facts);
+  more.ausfaelle.push({ datum: '2027-01-24' });
+  more.gottesdienst.uhrzeit = '17:15';
+  assert.deepEqual(changesIn('content/facts.json', source, JSON.stringify(more)), [['Ein Sonntag fällt aus', '', 'Sonntag, 24. Januar 2027'], ['Gottesdienst, Uhrzeit', `${facts.gottesdienst.uhrzeit} Uhr`, '17:15 Uhr']]);
+  assert.equal(nameOf('content/brunch.md'), 'Seite „Brunch“');
+  for (const p of ['content/impressum.md', 'build.mjs', 'images/x.jpg']) assert.equal(nameOf(p), '');
+});
+
+test('Formular: rückgängig machen stellt die Datei wieder her, bis auf den Tag der Änderung', () => {
+  const same = (t) => t.replace(/"stand": "[\d-]+"|^updated: .*$/gm, '');
+  assert.equal(same(asBefore('content/facts.json', source)), same(source));
+  for (const [name, text] of pages) assert.equal(same(asBefore(`content/${name}.md`, text)), same(text), name);
+});
+
+test('Formular: der Editor bietet nichts an, was schaden kann', () => {
+  const main = read('admin/editor/sveltia-cms.js');
+  assert.doesNotMatch(main, /key:`history`,icon|key:`slug`,icon|key:`backlinks`,icon|\{get title\(\)\{return R\(i\)\},get okLabel\(\)\{return R\(a\)\},get onOk\(\)\{return t\.onOverwrite\}[^]{0,300}e\(s,-1\)/);
+  assert.match(main, /pBt=\[`revert`,`clear`\]/);
 });
 
 test('Formular: Fehler heißen auf Deutsch, was zu tun ist', () => {

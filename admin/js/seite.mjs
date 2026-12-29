@@ -6,6 +6,7 @@ import { askPhoto } from './foto.mjs';
 import { chip, el, hintFor, wordBox } from './satz.mjs';
 import { TABS } from './felder.mjs';
 import { pieces } from './text.mjs';
+import { photo as stored } from './ablage.mjs';
 
 export const photoId = (name) => `foto-${name}-${[...crypto.getRandomValues(new Uint8Array(8))].map((n) => String.fromCharCode(97 + (n % 26))).join('')}`;
 const WHERE = { konto: 'Sie ändert, wer eure Website betreut.' };
@@ -22,6 +23,12 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
   const emit = (again) => { onChange({ text, neu }); if (again) draw(again); };
   const src = (id, w) => neu[id]?.[w] ?? `../images/${id}-${w}.jpg`;
 
+  // A photo that is saved but not online yet comes from where it was saved.
+  function picture(p, w) {
+    const img = el('img', { src: src(p.id, w), alt: p.alt, loading: 'lazy' });
+    img.addEventListener('error', async () => { const b = await stored(`${p.id}-${w}.jpg`).catch(() => null); if (b) img.src = URL.createObjectURL(b); }, { once: true });
+    return img;
+  }
   async function photo(place, isNew) {
     const shape = shapeOf(text, place.line);
     const got = await askPhoto({ shape, first: isNew });
@@ -50,7 +57,7 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
       : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
     if (p.kind === 'foto') {
       const w = shapeOf(text, p.line).widths;
-      return el('figure', { class: 'foto' }, el('img', { src: src(p.id, w[1]), alt: p.alt, loading: 'lazy' }), el('figcaption', {}, p.alt, locked ? null : button('Anderes Foto nehmen', () => photo(p, false))));
+      return el('figure', { class: 'foto' }, picture(p, w[1]), el('figcaption', {}, p.alt, locked ? null : button('Anderes Foto nehmen', () => photo(p, false))));
     }
     const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked, onHint: tell,
       onChange: (s) => { text = change(text, p, s); tell(''); emit(); mark(); } });
