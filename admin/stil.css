@@ -57,3 +57,5 @@ html,body{margin:0;height:100%}
 .sui.toast-base{margin-bottom:var(--stand,0px)!important}
 /* "Heute" and "Jetzt" beside a day or a time are never what is meant here. */
 [data-field-type=datetime] .sui.button.tertiary{display:none}
+.kh3.hilfe h2{margin:0 0 8px}
+.kh3.hilfe>h3{font-size:19px;margin:22px 0 0}

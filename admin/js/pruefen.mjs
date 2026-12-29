@@ -2,7 +2,7 @@
 // rule of the build (build/facts.mjs, check.mjs). The build itself has the last word, here and again on the server.
 
 import { readFacts } from '../../build/facts.mjs';
-import { byHand, grown, mobiles, outOfDate } from '../../build/regeln.mjs';
+import { NEEDED, byHand, grown, mobiles, outOfDate } from '../../build/regeln.mjs';
 import { places, today } from './text.mjs';
 
 const notAnyMore = (s) => `„${outOfDate(s)}“ gehört zu einer alten Adresse oder Uhrzeit der Gemeinde und kommt nicht auf die Website. Stimmt es doch wieder, melde dich bei der Person, die eure Website betreut.`;
@@ -114,6 +114,15 @@ export function factFaults(f, old = f, now = today()) {
 }
 export const plainWords = (s) => s.replace(/^content\/facts\.json hat .*\n/, '').replace(/content\/facts\.json(, )?/g, 'Die Angaben ').replace(/Zeile \d+: /g, '').replace(/^\s+/gm, '').trim();
 
+// The facts a page has lost from its sentences: they stood in one before, and now in none.
+export function lost(source, old) {
+  const inSentences = (t) => places(t).filter((p) => p.kind === 'absatz' && p.text.replace(/\{\{[^}]*\}\}/g, 'x'.repeat(10)).length > 60).map((p) => p.text).join(' ');
+  const [now, then] = [inSentences(source), inSentences(old)];
+  const name = Object.keys(NEEDED).find((n) => new RegExp(`^path: /${n === 'start' ? '' : `${n}/`}$`, 'm').test(source));
+  return (NEEDED[name] ?? []).filter((f) => then.includes(`{{${f}`) && !now.includes(`{{${f}`));
+}
+export const stays = 'Hier stehen Angaben, die auf dieser Seite in einem ganzen Satz stehen müssen, damit sie auch vorgelesen werden. Schreib den Text um, statt ihn zu entfernen. Die farbigen Worte bleiben dabei von selbst stehen.';
+
 const LONG = { ueberschrift: 60, klein: 60, gross: 60, punkt: 400, link: 80, absatz: 900 };
 // The faults of a page, each with the line it stands in.
 export function pageFaults(source, old = source) {
@@ -134,6 +143,7 @@ export function pageFaults(source, old = source) {
     if (hand) out.push([p.line, `„${hand.words.trim()}“ bitte nicht in den Text schreiben, sonst steht es irgendwann falsch da. ${/Datum|Uhrzeit/.test(hand.what) ? 'Einen Termin trägst du unter „Termine und Angaben“ ein. Für etwas Einmaliges gibt es dort die Ankündigung.' : 'Das steht schon unter „Termine und Angaben“.'}`]);
     if (grown(seen)) out.push([p.line, noSpace(seen)]);
   }
+  if (lost(source, old).length) out.push([places(source).find((p) => p.kind === 'absatz')?.line ?? 0, 'Auf dieser Seite fehlt jetzt ein ganzer Satz mit den farbigen Angaben, die vorher darin standen. Hol ihn über „Alle meine Änderungen verwerfen“ zurück und schreib ihn um, statt ihn zu entfernen oder stark zu kürzen.']);
   const lego = places(source).filter((p) => p.pre !== undefined && !before.has(p.text));
   if (brand(source) > brand(old)) out.push([lego.find((p) => /lego/i.test(p.text))?.line ?? 0, 'LEGO ist eine Marke und steht auf der Seite schon dort, wo es nötig ist. Schreib hier: Bausteine.']);
   if (brand(source) < brand(old)) out.push([lego[0]?.line ?? 0, 'Die Worte „LEGO® Steine“ müssen auf dieser Seite einmal stehen bleiben, so geschrieben. Darauf bezieht sich der Hinweis auf die Marke ganz unten.']);

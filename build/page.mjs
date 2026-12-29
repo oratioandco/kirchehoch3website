@@ -289,7 +289,7 @@ export function startPage(ctx, nodes) {
   const w = ctx.words;
 
   const vision = part('vision', 'community');
-  const [q1, q2] = /^(.*?)\s*\*(.+)\*$/.exec(vision[0].text).slice(1);
+  const [q1, q2] = /^(.*?)\s*\*(.+)\*$/.exec(vision[0].text)?.slice(1) ?? [vision[0].text, ''];
   const people = part('community', 'gatherings').filter((n) => !isBox('band')(n));
   const frames = people.filter((n) => n.t === 'img' || isBox('frame')(n));
   const below = people.slice(people.indexOf(frames.at(-1)) + 1);

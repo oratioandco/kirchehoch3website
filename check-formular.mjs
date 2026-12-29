@@ -9,9 +9,11 @@ import { complete, write } from './admin/js/fakten.mjs';
 import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
-import { change, chipsOf, pieces, places } from './admin/js/text.mjs';
+import { change, chipsOf, pieces, places, remove } from './admin/js/text.mjs';
 import { asBefore } from './admin/js/letzte.mjs';
 import { changesIn, nameOf, spot } from './admin/js/unterschied.mjs';
+import { lost } from './admin/js/pruefen.mjs';
+import { reasonsOf } from './umzug/server/gruende.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { readPage } from './build/parse.mjs';
 
@@ -97,6 +99,19 @@ test('Formular: Fehler heißen auf Deutsch, was zu tun ist', () => {
   const [[, said]] = pageFaults(change(text, p, `${p.text} Beginn ist um 10 Uhr.`), text);
   assert.match(said, /„10 Uhr“ bitte nicht in den Text schreiben/, name);
   assert.notDeepEqual(pageFaults(change(text, p, `${p.text} ${'Wort '.repeat(400)}`), text), []);
+});
+
+test('Formular: ein Satz mit Angaben, die die Seite braucht, lässt sich nicht entfernen', () => {
+  for (const [name, text] of pages.filter(([n]) => ['gottesdienst', 'brunch', 'kinder', 'kontakt'].includes(n))) {
+    assert.notDeepEqual(lost(remove(text, places(text).find((p) => p.kind === 'absatz')), text), [], name);
+    assert.deepEqual(lost(text, text), [], name);
+  }
+});
+
+test('Formular: was die Prüfung ablehnt, kommt als deutscher Satz an', () => {
+  const tap = ["  error: |-", "    Expected values to be strictly deep-equal:", "    + actual - expected", "    ", "    + [", "    +   'gottesdienst/index.html: \"11 Uhr\" steht dort in keinem ganzen Satz mehr.',", "    + ]", "    - []", "    ", "  code: 'ERR_ASSERTION'", ''].join('\n');
+  assert.deepEqual(reasonsOf(tap), ['Seite „Gottesdienst“: "11 Uhr" steht dort in keinem ganzen Satz mehr.']);
+  assert.match(reasonsOf("  error: 'Expected values to be strictly equal'\n")[0], /melde dich bei der Person/);
 });
 
 test('Formular: der Hinweis auf Beispielfotos geht mit dem letzten Beispielfoto', () => {

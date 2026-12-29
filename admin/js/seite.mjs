@@ -1,7 +1,7 @@
 // One page as one field of the form: it reads like the page, and whoever taps a sentence can change it.
 
 import { addAfter, addPhoto, change, places, remove, setPhoto, shapeOf } from './text.mjs';
-import { pageFaults } from './pruefen.mjs';
+import { lost, pageFaults, stays } from './pruefen.mjs';
 import { askPhoto } from './foto.mjs';
 import { chip, el, hintFor, wordBox } from './satz.mjs';
 import { TABS } from './felder.mjs';
@@ -62,6 +62,7 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
     const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked, onHint: tell,
       onChange: (s) => { text = change(text, p, s); tell(''); emit(); mark(); } });
     const more = locked || !['absatz', 'punkt'].includes(p.kind) ? null : el('div', { class: 'mehr' }, button('Absatz dazu', () => { text = addAfter(text, p); emit(p.line + (p.kind === 'punkt' ? 1 : 2)); }), button('Entfernen', () => {
+      if (lost(remove(text, p), text).length) { tell(stays); return; }
       if (!window.confirm('Diesen Text von der Seite nehmen?')) return;
       text = remove(text, p);
       emit(p.line);

@@ -28,3 +28,11 @@ export function grown(text) {
   const at = GROWN.exec(bare)?.index;
   return at === undefined ? undefined : bare.slice(Math.max(0, at - 25), at + 25);
 }
+
+// What a page exists for has to stand in one of its sentences, not only in a box: programs that read a page aloud leave the boxes out.
+export const NEEDED = {
+  start: ['gottesdienst.uhrzeit', 'gemeinde.strasse', 'gemeinde.telefon', 'kontakte.alles'], gottesdienst: ['gottesdienst.uhrzeit', 'gemeinde.strasse'], brunch: ['brunch.uhrzeit', 'gemeinde.strasse'],
+  kinder: ['gottesdienst.uhrzeit', 'gemeinde.strasse'], kontakt: ['gottesdienst.uhrzeit', 'gemeinde.strasse'], english: ['gottesdienst.uhrzeit', 'gemeinde.strasse', 'kontakte.alles', 'kontakte.kinderschutz'],
+  reden: ['personen.pastor', 'kontakte.alles'], paare: ['personen.paarberatung_1', 'personen.paarberatung_2'], taufe: ['personen.pastor', 'kontakte.leitung'], alphakurs: ['kontakte.alles', 'kontakte.alpha'],
+  gruppen: ['kontakte.gruppen'], freizeit: ['freizeit.ende', 'freizeit.haus'],
+};

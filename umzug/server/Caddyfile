@@ -1,4 +1,4 @@
-# Vorlage für den Webserver Caddy. Noch nicht auf einem echten Server ausprobiert.
+# Vorlage für den Webserver Caddy. So ausprobiert mit Caddy 2.11.9 auf einem Testrechner, noch nicht auf einem echten Server.
 # Beide Teile liegen unter derselben Adresse. So braucht die Anmeldung keine Ausnahmen, und https kommt von selbst.
 beispiel.de {
 	encode zstd gzip
