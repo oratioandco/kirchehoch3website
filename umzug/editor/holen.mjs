@@ -19,6 +19,7 @@ const TO = join(HERE, '../../admin/editor');
 const PACKAGES = {
   cms: ['https://registry.npmjs.org/@sveltia/cms/-/cms-5.26.2.tgz', 'TRDnYr1SoACHhDctuCw0dt13LUBqsjdwWO2pSSRNYBTBa9BdpWn2WZGrxl/ewYOYbrHEr45UJtsXaPEJjtoYfQ=='],
   sans: ['https://registry.npmjs.org/@fontsource-variable/source-sans-3/-/source-sans-3-6.0.1.tgz', '5bfe9YT3MvsDi9LvHMcdn3PtMjNrGPrV89g8k0+H39kuEr8n6hRVCd+LI21mY0FiVUKiSyBIOOWQolWzGbA22Q=='],
+  immutable: ['https://registry.npmjs.org/immutable/-/immutable-5.2.1.tgz', 'CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA=='],
   icons: ['https://registry.npmjs.org/@fontsource-variable/material-symbols-outlined/-/material-symbols-outlined-6.0.0.tgz', '57wmY+OeB5EHhNZS4dTMI4B99L9wW4+saPDocFGIHPNT0kEupTSObHFGNOIqZ/Zw9ueASCwptqJcREfJ2O/Bgg=='],
 };
 const OHNE = /^(additions|ai|cloud-storage|config-editor|config-schema|gitlab|map|math|qrcode|toml|webp|live-preview|image-tools|workflow)\.js$|^(Temml|webp_enc|schema-)/;
@@ -34,9 +35,9 @@ const unpack = (name) => {
   return join(work, name);
 };
 
-const [cms, sans, icons] = ['cms', 'sans', 'icons'].map(unpack);
+const [cms, sans, icons, immutable] = ['cms', 'sans', 'icons', 'immutable'].map(unpack);
 rmSync(TO, { recursive: true, force: true });
-for (const d of ['', 'chunks', 'chunks/assets', 'locales', 'schrift']) mkdirSync(join(TO, d), { recursive: true });
+for (const d of ['', 'chunks', 'chunks/assets', 'locales', 'schrift', 'fremd/immutable@5.2.1/dist']) mkdirSync(join(TO, d), { recursive: true });
 
 const FONT = { 'source-sans-3:vf@6.0.1/latin-wght-normal': 'text', 'source-sans-3:vf@6.0.1/latin-wght-italic': 'text-kursiv', 'material-symbols-outlined:vf@5.3.13/latin-wght-normal': 'zeichen' };
 let main = readFileSync(join(cms, 'dist/sveltia-cms.js'), 'utf8');
@@ -48,9 +49,15 @@ for (const [from, to] of Object.entries(FONT)) {
 main = main.replace(/@font-face\{font-family:Noto Sans Mono;[^}]*\}/g, '');
 if (/url\(https?:/.test(main)) throw new Error('Der Editor lädt noch eine Schrift von einem fremden Server.');
 // The words of the surface come from the own folder too.
-const words = 'https://unpkg.com/@sveltia/cms@5.26.2/locales';
-if (!main.includes(words)) throw new Error('Die Adresse der Worte hat sich geändert.');
-main = main.replaceAll(words, 'editor/locales');
+// So do the parts it would fetch elsewhere, and the question whether there is a newer version: the answer is always no.
+const OWN = [
+  ['https://unpkg.com/@sveltia/cms@5.26.2/locales', 'editor/locales'], ['https://unpkg.com/${t}${e?`@${e}`:``}/package.json', 'editor/fassung.json'],
+  ['https://unpkg.com/@sveltia/cms@5.26.2/dist/${n}', '${new URL(`editor/`,document.baseURI)}${n}'], ['https://unpkg.com/${e}', '${new URL(`editor/fremd/`,document.baseURI)}${e}'],
+];
+for (const [from, to] of OWN) {
+  if (!main.includes(from)) throw new Error(`Die Adresse ${from} steht nicht mehr im Editor. OWN in dieser Datei anpassen.`);
+  main = main.replaceAll(from, to);
+}
 writeFileSync(join(TO, 'sveltia-cms.js'), main);
 
 for (const d of ['chunks', 'chunks/assets']) {
@@ -75,6 +82,9 @@ const all = [main, ...readdirSync(join(TO, 'chunks')).filter((n) => n.endsWith('
 const names = join(work, 'names.txt');
 writeFileSync(names, [...new Set([...all.matchAll(/[`"']([a-z][a-z0-9_]{1,40})[`"']/g)].map((m) => m[1]))].join('\n'));
 execFileSync('python3', ['-I', join(HERE, 'zeichen.py'), join(icons, 'files/material-symbols-outlined-icons-wght-normal.woff2'), names, join(TO, 'schrift/zeichen.woff2')], { stdio: 'inherit' });
+writeFileSync(join(TO, 'fassung.json'), '{"version":"5.26.2"}\n');
+copyFileSync(join(immutable, 'dist/immutable.es.js'), join(TO, 'fremd/immutable@5.2.1/dist/immutable.es.js'));
+copyFileSync(join(immutable, 'LICENSE'), join(TO, 'fremd/immutable@5.2.1/LICENSE.txt'));
 copyFileSync(join(cms, 'LICENSE.txt'), join(TO, 'LIZENZ-Sveltia-CMS.txt'));
 copyFileSync(join(sans, 'LICENSE'), join(TO, 'schrift/LIZENZ-Source-Sans.txt'));
 copyFileSync(join(icons, 'LICENSE'), join(TO, 'schrift/LIZENZ-Material-Symbols.txt'));
