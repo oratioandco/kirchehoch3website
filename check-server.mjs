@@ -132,19 +132,51 @@ test('Server: wer Passwörter rät, kann keine fremde Adresse vorschieben', () =
   assert.match(read('umzug/server/Caddyfile'), /reverse_proxy 127\.0\.0\.1:3000 \{\s*header_up X-Real-IP \{remote_host\}\s*\}/);
 });
 
-test('Server: wer ein fremdes Passwort kennt, legt sich keinen eigenen Zugang an, und ein Konto lässt sich ganz schließen', () => {
+// The list in the Caddyfile: every line one method and one path, or a path with a small variable part.
+const listed = (caddy) => /map "\{method\} \{path\}" \{offen\} \{\n([^]*?)\n\s*default nein\n/.exec(caddy)[1].split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+const SMALL = [/\[0-9a-f\]\{40\}/g, /\[a-z0-9-\]\+/g, /\(\\\.\[A-Za-z0-9_-\]\+\)\+/g, /\[A-Za-z0-9_-\]\+/g, /\((\w+\|)+\w+\)/g, /\\\./g];
+// Why a line opens more than one thing. Three rounds of forbidding single paths left a hole each time. So nothing here may be wide.
+function tooWide(line) {
+  if (/^"(GET|POST|PUT) (\/[\w.-]+)+" ja$/.test(line)) return '';
+  const [, method, path] = /^~\^(\w+) (\/.*)\$ ja$/.exec(line) ?? [];
+  if (!['GET', 'PUT'].includes(method)) return 'weder eine feste Zeile noch ein Muster mit Anfang, Ende und einer Methode';
+  if (/[^\w/-]/.test(SMALL.reduce((p, re) => p.replace(re, 'x'), path))) return 'ein Stern oder ein Muster, das zu viel trifft';
+  const fixed = path.split(/[[(\\]/)[0];
+  return /^\/(assets\/|api\/v1\/repos\/gemeinde\/website\/[\w-]+\/)/.test(fixed) ? '' : 'zu weit oben im Pfad offen';
+}
+
+test('Server: unter /git/ ist nur offen, was einzeln in der Liste steht', () => {
   const caddy = read('umzug/server/Caddyfile');
-  const [, shut, open] = /@zu \{\s*path ([^\n]+)\s*not path ([^\n]+)\s*\}\s*respond @zu 404/.exec(caddy);
-  const hits = (list, p) => list.split(' ').some((x) => (x.endsWith('*') ? p.startsWith(x.slice(0, -1)) : p === x));
-  const free = (p) => !hits(shut, p) || hits(open, p);
-  for (const p of ['/api/v1/user/applications/oauth2', '/api/v1/users/anna/tokens', '/api/v1/user/keys', '/api/v1/admin/users', '/api/v1/orgs', '/user/settings/applications', '/user/settings/applications/oauth2', '/user/settings/keys']) assert.equal(free(p), false, p);
-  for (const p of ['/api/v1/user', '/api/v1/version', '/api/v1/settings/api', '/api/v1/repos/gemeinde/website/contents/content/facts.json', '/user/login', '/user/settings/change_password', '/user/settings/security', '/login/oauth/access_token', '/gemeinde/website.git/info/refs']) assert.equal(free(p), true, p);
-  assert.match(read('umzug/server/app.ini'), /^\[oauth2\]\n(?:;.*\n)*DEFAULT_APPLICATIONS =$/m);
-  // A new password alone leaves every sign-in that somebody else already has.
-  assert.match(read('umzug/server/einrichten.sh'), /^weg\)\n\s+\$GITEA admin user delete --username "\$2"/m);
-  const guide = read('umzug/BEARBEITEN.md');
+  const list = listed(caddy);
+  assert.deepEqual(list.map((l) => [l, tooWide(l)]).filter(([, why]) => why), []);
+  assert.ok(list.length <= 25, `${list.length} Zeilen. Jede neue braucht einen Grund.`);
+  // Everything else is refused before Gitea sees it, also a path in other letters.
+  assert.match(caddy, /@zu expression `\{offen\} != "ja" \|\| \{uri\}\.matches\("\^\[\^\?\]\*%"\)`\n\s*respond @zu 404\n[^]*?reverse_proxy 127\.0\.0\.1:3000/);
+  assert.equal(caddy.match(/reverse_proxy/g).length, 1);
+  for (const l of ['~^GET /api/v1/repos/gemeinde/website/.*$ ja', '~^GET /api/v1/repos/gemeinde/website/[a-z0-9-]+$ ja', '"GET /api/v1/*" ja', '~^(GET|POST) /user/login$ ja', '~^PUT /api/v1/repos/gemeinde/website/contents/[^/]+$ ja', '~GET /assets/ ja', '"DELETE /api/v1/repos/gemeinde/website" ja', '~^GET /api/v1/repos/[a-z0-9-]+/website/raw/x$ ja', '"GET /user/login" ja nein']) assert.notEqual(tooWide(l), '', l);
+
+  const free = (ask) => list.some((l) => (l.startsWith('~') ? new RegExp(l.slice(1, -3)).test(ask) : ask === l.slice(1, -4)));
+  const [store, sha] = ['/api/v1/repos/gemeinde/website', '0123456789abcdef0123456789abcdef01234567'];
+  for (const ask of ['GET /user/login', 'POST /user/settings/change_password', 'POST /login/oauth/grant', 'POST /login/oauth/access_token', 'GET /assets/css/index.DleUJaOD.css', 'GET /assets/js/runtime-core.esm-bundler.BCIfMFaf.js', 'GET /api/v1/user', `GET ${store}`,
+    `GET ${store}/git/trees/${sha}`, `POST ${store}/contents`, `POST ${store}/file-contents`, `GET ${store}/raw/content/facts.json`, `PUT ${store}/contents/content/wer-wir-sind.md`, `GET ${store}/raw/images/foto-brunch-abcdefgh-544.jpg`]) assert.ok(free(ask), ask);
+  for (const ask of ['POST /api/v1/user/applications/oauth2', 'POST /api/v1/users/anna/tokens', 'POST /api/v1/user/keys', 'GET /api/v1/users/search', 'POST /api/v1/orgs', 'POST /api/v1/user/repos', 'GET /api/v1/admin/users', `POST ${store}/forks`, `DELETE ${store}`, `PATCH ${store}`, `POST ${store}/hooks`,
+    `POST ${store}/branches`, `GET ${store}/branch_protections`, `PUT ${store}/collaborators/eva`, `GET ${store}/archive/main.zip`, `DELETE ${store}/contents/content/facts.json`, `PUT ${store}/contents/build.mjs`, `PUT ${store}/contents/content/../build.mjs`, 'GET /', 'GET /org/create', 'POST /org/create',
+    'GET /repo/create', 'GET /repo/migrate', 'GET /repo/fork/1', 'GET /user/settings', 'GET /user/settings/applications', 'POST /user/settings/account', 'GET /gemeinde/website', 'GET /gemeinde/website.git/info/refs', 'POST /gemeinde/website.git/git-receive-pack', 'GET /-/admin', 'GET //user/login', 'GET /USER/login', 'HEAD /user/login']) assert.ok(!free(ask), ask);
+});
+
+test('Server: auch ohne die Liste legt ein Konto nichts Eigenes an, und es lässt sich ganz schließen', () => {
+  const [ini, sh, guide] = ['app.ini', 'einrichten.sh', '../BEARBEITEN.md'].map((n) => read(`umzug/server/${n}`));
+  const set = (part, line) => assert.ok(new RegExp(`^\\[${part}\\]\\n((?!\\[).*\\n)*?${line}$`, 'm').test(ini), `${part}: ${line}`);
+  for (const [part, line] of [['oauth2', 'DEFAULT_APPLICATIONS ='], ['repository', 'MAX_CREATION_LIMIT = 0'], ['repository', 'ALLOW_FORK_WITHOUT_MAXIMUM_LIMIT = false'], ['repository', 'DISABLE_MIGRATIONS = true'], ['repository', 'DISABLED_REPO_UNITS = .*repo\\.wiki.*repo\\.actions'],
+    ['admin', 'DISABLE_REGULAR_ORG_CREATION = true'], ['service', 'DEFAULT_ALLOW_CREATE_ORGANIZATION = false'], ['security', 'DISABLE_WEBHOOKS = true'], ['security', 'DISABLE_GIT_HOOKS = true'], ['packages', 'ENABLED = false'], ['actions', 'ENABLED = false']]) set(part, line);
+  // Whatever belongs to the account goes with it. Otherwise a copy of the store keeps it open, and with it every sign-in.
+  // But never the account the store itself belongs to: only a clear "404, not a member" lets it through.
+  assert.match(sh, /^weg\)\n[^]*?orgs\/\$\{store%\/\*\}\/members\/\$2"\)\n\s+\[ "\$member" = 404 \] \|\| \{ echo [^\n]*exit 1; \}\n\s+\$GITEA admin user delete --purge --username "\$2"/m);
   assert.match(guide, /einrichten\.sh weg NAME/);
+  // A new password alone leaves every sign-in that somebody else already has.
   assert.doesNotMatch(guide, /change-password/);
+  // Nothing in the guide needs a door that is shut.
+  assert.doesNotMatch(guide, /https:\/\/beispiel\.de\/git/);
 });
 
 test('Server: Raten von Passwörtern wird gebremst, und kein Name einer Betreuung ist öffentlich', () => {

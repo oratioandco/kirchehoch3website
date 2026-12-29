@@ -2,7 +2,7 @@
 # Richtet die Ablage ein: Konto für die Betreuung, Verzeichnis, Anmeldung für das Formular, Schutz der Programmdateien.
 # Einmal ausführen, wenn Gitea läuft, als derselbe Benutzer wie Gitea. Aufruf und Reihenfolge stehen in umzug/BEARBEITEN.md.
 #   export GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=http://127.0.0.1:3000
-#   sh einrichten.sh anfang NAME        NAME: dein eigenes Konto. Nimm einen, den niemand errät, er steht nirgends öffentlich.
+#   sh einrichten.sh anfang NAME        NAME: das Konto der Betreuung. Nimm einen, den niemand errät, er steht nirgends öffentlich.
 #   sh einrichten.sh konto NAME E-MAIL  je Person, die das Formular benutzt
 #   sh einrichten.sh weg NAME           schließt ein Konto. Alle seine Anmeldungen gelten sofort nicht mehr
 #   sh einrichten.sh abgleich           nachdem du in content/ geändert hast, was nicht im Formular steht
@@ -24,7 +24,11 @@ konto)
   echo "Das Passwort oben gilt nur für die erste Anmeldung."
   ;;
 weg)
-  $GITEA admin user delete --username "$2"
+  # Mit --purge gehen auch Ablagen und Gruppen des Kontos weg, sonst ließe sich das Schließen damit aufhalten.
+  # Gehörte ihm die Website selbst, ginge sie mit. Darum nie das Konto der Betreuung, und im Zweifel gar nichts.
+  member=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: token $(cat "$key")" "$SERVER/api/v1/orgs/${store%/*}/members/$2")
+  [ "$member" = 404 ] || { echo "Nichts geschlossen: $2 ist das Konto der Betreuung, oder Gitea antwortet nicht ($member)."; exit 1; }
+  $GITEA admin user delete --purge --username "$2"
   echo "Das Konto ist zu, und jede Anmeldung damit gilt nicht mehr. Was es geändert hat, bleibt."
   ;;
 abgleich)

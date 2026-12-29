@@ -6,12 +6,42 @@ beispiel.de {
 	header @innen X-Robots-Tag "noindex, nofollow"
 
 	handle_path /git/* {
-		# Offen ist nur, was Anmeldung, Formular und git brauchen. Wer ein fremdes Passwort kennt, kann sich so keinen eigenen
-		# Schlüssel und keine eigene Anwendung anlegen, die ein neues Passwort überleben. Alles andere geht nur auf dem Server selbst.
-		@zu {
-			path /api/* /user/settings/applications* /user/settings/keys*
-			not path /api/v1/user /api/v1/version /api/v1/settings/api /api/v1/repos/gemeinde/website /api/v1/repos/gemeinde/website/*
+		# Unter /git/ ist alles zu, was nicht in dieser Liste steht: Methode und Pfad, wie das Formular sie wirklich braucht.
+		# Wer ein fremdes Passwort kennt, kann damit nur, was das Formular auch kann: keinen Schlüssel anlegen, keine Anwendung,
+		# keine Kopie der Ablage. Braucht ein neues Gitea mehr, kommt genau diese eine Zeile dazu, nie ein Stern über alles
+		# (check-server.mjs passt darauf auf). Was die Betreuung tut, geht auf dem Server selbst, an dieser Tür vorbei.
+		map "{method} {path}" {offen} {
+			# Anmelden, das erste eigene Passwort, „Fast geschafft“, die Anmeldung erneuern
+			"GET /user/login" ja
+			"POST /user/login" ja
+			"GET /user/settings/change_password" ja
+			"POST /user/settings/change_password" ja
+			"GET /login/oauth/authorize" ja
+			"POST /login/oauth/grant" ja
+			"POST /login/oauth/access_token" ja
+			~^GET /assets/(css|js|img|fonts)/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$ ja
+			# Wer bin ich, und was kann diese Ablage?
+			"GET /api/v1/user" ja
+			"GET /api/v1/version" ja
+			"GET /api/v1/settings/api" ja
+			"GET /api/v1/repos/gemeinde/website" ja
+			"GET /api/v1/repos/gemeinde/website/branches/main" ja
+			# Texte, Termine und Fotos lesen
+			~^GET /api/v1/repos/gemeinde/website/git/trees/[0-9a-f]{40}$ ja
+			~^GET /api/v1/repos/gemeinde/website/commits/[0-9a-f]{40}/status$ ja
+			"POST /api/v1/repos/gemeinde/website/file-contents" ja
+			~^GET /api/v1/repos/gemeinde/website/raw/images/foto-[a-z0-9-]+\.jpg$ ja
+			# Speichern
+			"POST /api/v1/repos/gemeinde/website/contents" ja
+			# „Letzte Änderungen“ und rückgängig machen
+			"GET /api/v1/repos/gemeinde/website/commits" ja
+			~^GET /api/v1/repos/gemeinde/website/raw/content/[a-z0-9-]+\.(md|json)$ ja
+			~^GET /api/v1/repos/gemeinde/website/contents/content/[a-z0-9-]+\.(md|json)$ ja
+			~^PUT /api/v1/repos/gemeinde/website/contents/content/[a-z0-9-]+\.(md|json)$ ja
+			default nein
 		}
+		# Verschlüsselt geschriebene Zeichen im Pfad braucht hier niemand. Sie könnten für Gitea etwas anderes heißen als für diese Liste.
+		@zu expression `{offen} != "ja" || {uri}.matches("^[^?]*%")`
 		respond @zu 404
 		# Gitea glaubt dieser Zeile. Sie sagt, wer wirklich fragt, sonst sperrt fail2ban die falsche Adresse.
 		reverse_proxy 127.0.0.1:3000 {

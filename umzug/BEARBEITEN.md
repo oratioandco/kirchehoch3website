@@ -22,9 +22,9 @@ Aus der Ablage kommen nur Texte, Angaben und Fotos. Das Programm nimmt der Serve
 3. Das Handout zum Kinderschutz von der alten Website holen und unter seinem alten Pfad ablegen: `/srv/website/dateien/wp-content/uploads/2026/04/…`. Fehlt es, steht das im Protokoll von `website.service`.
 4. Als Benutzer von Gitea, vor jedem Aufruf von `einrichten.sh`:
    `export GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=http://127.0.0.1:3000`
-   Dann `sh umzug/server/einrichten.sh anfang NAME`. NAME ist dein eigenes Konto: ein Name, den niemand errät. Schalte dort die Zwei-Faktor-Authentifizierung ein.
+   Dann `sh umzug/server/einrichten.sh anfang NAME`. NAME ist das Konto der Betreuung: ein Name, den niemand errät. Es arbeitet nur auf dem Server selbst, sein Schlüssel liegt in `~/.website-betreuung`. Das Passwort brauchst du nicht.
 5. `einstellungen.beispiel.json` als `/srv/website/einstellungen.json` speichern, bei `zugang` die Zeile aus Schritt 4 eintragen und `website.service` starten.
-6. Je Person ein Konto: `sh umzug/server/einrichten.sh konto NAME E-MAIL`. Das Passwort gilt nur für die erste Anmeldung.
+6. Je Person ein Konto, auch für dich: `sh umzug/server/einrichten.sh konto NAME E-MAIL`. Das Passwort gilt nur für die erste Anmeldung.
 7. Selbst ein Datum ändern, bis es online ist. Zehnmal ein falsches Passwort eingeben, bis fail2ban sperrt.
 
 ## Was nur du änderst
@@ -32,6 +32,10 @@ Aus der Ablage kommen nur Texte, Angaben und Fotos. Das Programm nimmt der Serve
 Bankverbindung, feste Links, Vertrauenspersonen, Notrufnummern, Impressum, Datenschutz, „Kinder schützen“ und der Aufbau der Seiten. Ändere es in `/srv/website/programm/content` und führ dann `sh umzug/server/einrichten.sh abgleich` aus. Die Texte und Termine der Gemeinde bleiben, wie sie sind.
 
 Steht davon in der Ablage etwas anderes als in deinem Ordner, geht es nicht online, und das Formular sagt, was es ist. **Warst du es nicht, kennt vielleicht jemand ein fremdes Passwort:** Schließ das Konto mit `sh umzug/server/einrichten.sh weg NAME`, mach die Änderung rückgängig und leg das Konto mit `konto` neu an. Ein neues Passwort allein genügt nicht: Wer schon angemeldet ist, bliebe es. Genauso schließt du das Konto, wenn jemand aufhört.
+
+## Was von außen offen ist
+
+Unter `/git/` lässt Caddy nur durch, was im `Caddyfile` einzeln in der Liste steht: die Anmeldung und was das Formular liest und speichert. Alles andere von Gitea antwortet mit 404, auch dir. Gitea selbst bedienst du auf dem Server mit `$GITEA` und `einrichten.sh`.
 
 ## Kosten
 
@@ -43,12 +47,12 @@ Jede Nacht `gitea dump` ausführen und die Datei mit `/srv/website/einstellungen
 
 ## Aufhören oder umziehen
 
-Die Website besteht aus gewöhnlichen Dateien. `git clone https://beispiel.de/git/gemeinde/website.git` holt sie mit allen Fassungen (Name: dein Konto, Passwort: der Schlüssel in `~/.website-betreuung`). `node build.mjs --out=../fertig` baut daraus Seiten für jeden Webhoster. Ohne `zugang.json` ist das Formular aus, und die Texte lassen sich von Hand ändern, wie es im README steht.
+Die Website besteht aus gewöhnlichen Dateien. Auf dem Server holt `git clone http://127.0.0.1:3000/gemeinde/website.git` sie mit allen Fassungen (Name: das Konto der Betreuung, Passwort: der Schlüssel in `~/.website-betreuung`). `node build.mjs --out=../fertig` baut daraus Seiten für jeden Webhoster. Ohne `zugang.json` ist das Formular aus, und die Texte lassen sich von Hand ändern, wie es im README steht.
 
 ## Gut zu wissen
 
 - **Programm erneuern:** wenn im Formular „Alles ist online“ steht. Dateien in `/srv/website/programm` ersetzen, `website.service` neu starten.
-- **Gitea erneuern:** Klemmt danach die erste Anmeldung, lösch `grant.tmpl` aus `custom`. Sie gehört zu Gitea 1.27.3.
+- **Gitea erneuern:** Klemmt danach die erste Anmeldung, lösch `grant.tmpl` aus `custom`. Sie gehört zu Gitea 1.27.3. Zeigt der Browser im Formular (F12, Netzwerk) eine Antwort 404 unter `/git/`, fehlt im `Caddyfile` eine Zeile in der Liste.
 - **Editor erneuern:** Fassung und Prüfsumme in `umzug/editor/holen.mjs` ändern und die Datei ausführen.
 - **Ein Foto muss ganz weg:** Getauschte Fotos gehen offline, bleiben aber in den früheren Fassungen und Sicherungen. Dort musst du sie selbst löschen.
 - **„Auf dem Server klemmt gerade etwas“:** Der Text ist in Ordnung, der Server nicht, zum Beispiel ist die Festplatte voll. Er versucht es von selbst wieder. Den Grund nennt das Protokoll von `website.service`.
