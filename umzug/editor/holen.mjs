@@ -71,6 +71,9 @@ const WEG = [
   ['Anmelden mit dem Handy', 'ASt.current&&e(C)', '!1&&e(C)'],
   // The browser would want to slide from the form to the sign-in, and Gitea reports that as an error.
   ['Übergang zwischen den Seiten', '@view-transition{navigation:auto}', ''],
+  // A folded row shows its day in words (summary in admin/js/felder.mjs), and the editor knows only English ones there.
+  ['Wochentage und Monate', 'weekdays:`Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday`.split(`_`),months:`January_February_March_April_May_June_July_August_September_October_November_December`',
+    'weekdays:`Sonntag_Montag_Dienstag_Mittwoch_Donnerstag_Freitag_Samstag`.split(`_`),months:`Januar_Februar_März_April_Mai_Juni_Juli_August_September_Oktober_November_Dezember`'],
   ['Konto auf dem Server', 'get disabled(){return R(t)},onclick:()=>{QR(gM.account?.profileURL)}', 'disabled:!0'],
 ];
 for (const [what, from, to] of WEG) {

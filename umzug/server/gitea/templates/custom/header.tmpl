@@ -6,6 +6,8 @@ body:has(.page-content.signin, .oauth2-authorize-application-box) {
 	.page-content { padding-top: 32px; font-size: 17px; }
 	input { font-size: 17px; }
 	.ui.button { font-size: 17px; min-height: 44px; }
+	.page-content > .ui.container { width: auto !important; max-width: min(500px, 100vw - 32px) !important; }
+	.ui.checkbox:has([name="remember"]) label { font-size: 0; &::after { content: "Angemeldet bleiben"; font-size: 17px; position: static; } }
 	.ui.primary.button { background: #1f5446; color: #fff; }
 	.signin form[action$="/login"]::after { content: "Passwort vergessen? Melde dich bei der Person, die eure Website betreut."; display: block; margin-top: 16px; color: #55524d; }
 	form[action$="/change_password"]::before { content: "Denk dir ein eigenes Passwort aus, mindestens zwölf Zeichen lang. Gut zu merken sind drei oder vier Worte hintereinander. Damit meldest du dich ab jetzt an."; display: block; margin-bottom: 16px; }

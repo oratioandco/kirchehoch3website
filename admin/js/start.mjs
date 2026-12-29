@@ -11,6 +11,7 @@ import { help } from './hilfe.mjs';
 import { lastChanges } from './letzte.mjs';
 import { setPlace } from './ablage.mjs';
 import { afterReload, watch } from './stand.mjs';
+import { ways } from './wege.mjs';
 
 const { CMS, createClass, h } = window;
 
@@ -26,8 +27,8 @@ CMS.registerFieldType('seite', field((root, props, onChange) => pageField(root, 
 CMS.registerFieldType('satz', field((root, props, onChange) => {
   const lang = props.field.get('name').endsWith('_en') ? 'en' : 'de';
   let now = props.value ?? '';
-  const hint = el('p', { class: 'hinweis', role: 'status' });
-  const draw = () => root.replaceChildren(wordBox({ text: now, lang, lines: Boolean(props.field.get('mehrzeilig')), label: props.field.get('label'), onHint: (s) => { hint.textContent = s; }, onChange: (s) => { now = s; onChange(s); } }), hint);
+  const hint = el('div', { class: 'hinweis', role: 'status' });
+  const draw = () => root.replaceChildren(wordBox({ text: now, lang, lines: Boolean(props.field.get('mehrzeilig')), label: props.field.get('label'), onHint: (...s) => hint.replaceChildren(...s), onChange: (s) => { now = s; onChange(s); } }), hint);
   draw();
   return { update(v) { if ((v ?? '') !== now) { now = v ?? ''; draw(); } } };
 }));
@@ -60,7 +61,6 @@ CMS.registerValidator({ collection: '_singletons', file: 'angaben', validate: ({
 } });
 const extra = (id, label, icon, fill) => CMS.registerCustomPage({ id, label, icon, component: () => h('div', { className: 'kh3 hilfe', ref: (e) => { if (e && !e.firstChild) fill(e); } }) });
 extra('aenderungen', 'Letzte Änderungen', 'history', (e) => lastChanges(e, { saved: afterReload }));
-extra('so-gehts', 'So geht’s', 'help', (e) => e.append(...help()));
 CMS.registerEventListener({ name: 'postSave', handler: () => watch(true) });
 
 const page = ([name, label, path, icon], reason) => ({
@@ -77,7 +77,7 @@ const config = (backend) => ({
   public_folder: '/images',
   asset_library: { readonly: true },
   editor: { preview: false, assistant: false, second_pane: false },
-  theme: { border_radius: 8 },
+  theme: { colors: { accent: '#1f5446', neutral: '#8a8478', background: '#fdfcfa' }, border_radius: 8 },
   singletons: [
     { name: 'angaben', label: 'Termine und Angaben', icon: 'event', file: 'content/facts.json', format: 'angaben', editor: { preview: false }, field_groups: TABS.map(({ name, label, fields }) => ({ name, label, fields })) },
     { divider: true },
@@ -94,5 +94,6 @@ else {
   setPlace({ ...access, server });
   await CMS.init({ config: config({ name: 'gitea', repo: access.ablage, branch: access.zweig ?? 'main', base_url: server, api_root: `${server}/api/v1`, app_id: access.kennung, auth_methods: ['oauth'],
     commit_messages: { create: '{{collection}} „{{slug}}“ angelegt', update: 'Im Formular geändert: {{path}}', uploadMedia: 'Foto dazu: {{path}}' } }) });
+  ways();
   watch();
 }

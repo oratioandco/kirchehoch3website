@@ -4,6 +4,7 @@
 import { chipsOf, pieces, words } from './text.mjs';
 import { valueOf } from './angaben.mjs';
 import { homeOf } from './felder.mjs';
+import { wayTo } from './wege.mjs';
 
 export const el = (tag, props = {}, ...children) => {
   const e = document.createElement(tag);
@@ -13,9 +14,11 @@ export const el = (tag, props = {}, ...children) => {
 };
 const pathOf = (raw) => raw.replace(/^\{\{|\}\}$/g, '').split('|')[0];
 export const chip = (raw, lang) => el('span', { class: 'angabe', contenteditable: 'false', 'data-raw': raw, title: 'Kommt von selbst' }, valueOf(raw, lang));
+// What a fact is, and the way to the place where it is changed.
 export function hintFor(raw, lang) {
-  const tab = homeOf(pathOf(raw));
-  return `„${valueOf(raw, lang)}“ kommt von selbst. ${tab ? `Ändern kannst du es unter „Termine und Angaben“, Reiter „${tab.label}“.` : 'Das ändert, wer eure Website betreut.'}`;
+  const path = pathOf(raw);
+  const value = valueOf(raw, lang);
+  return [`${value ? `„${value}“` : 'Das'} kommt von selbst. ${homeOf(path) ? 'Hier änderst du es für alle Seiten zugleich:' : 'Das ändert, wer eure Website betreut.'}`, ...[wayTo(path)].filter(Boolean)];
 }
 
 const toNodes = (list, lang) => list.map((p) => {
@@ -58,12 +61,12 @@ export function wordBox({ text, kind = 'absatz', lang = 'de', label, lines = fal
     if (chipsOf(now).sort().join() !== needed) {
       const gone = chipsOf(last).find((c) => !chipsOf(now).includes(c)) ?? chipsOf(last)[0];
       box.replaceChildren(...fill(last));
-      onHint?.(`Das bleibt stehen: ${hintFor(gone, lang)}`);
+      onHint?.('Das bleibt stehen: ', ...hintFor(gone, lang));
       return;
     }
     last = now;
     onChange?.(now);
   });
-  box.addEventListener('click', (e) => { const c = e.target.closest?.('.angabe'); if (c) onHint?.(hintFor(c.dataset.raw, lang)); });
+  box.addEventListener('click', (e) => { const c = e.target.closest?.('.angabe'); if (c) onHint?.(...hintFor(c.dataset.raw, lang)); });
   return box;
 }

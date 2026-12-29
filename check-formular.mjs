@@ -5,7 +5,9 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { putBack, setPlace } from './admin/js/ablage.mjs';
-import { rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
+import { listOf, rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
+import { after, placeOf } from './admin/js/offen.mjs';
+import { partOf } from './admin/js/wege.mjs';
 import { complete, inOrder, write } from './admin/js/fakten.mjs';
 import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, otherSundays, pageFaults } from './admin/js/pruefen.mjs';
@@ -265,6 +267,35 @@ test('Formular: der Editor bleibt klein genug, und seine Lizenzen liegen dabei',
   const size = filesIn('admin/editor').reduce((n, p) => n + statSync(join(ROOT, p)).size, 0);
   assert.ok(size < 4.5e6, `${(size / 1e6).toFixed(1)} MB`);
   assert.ok(filesIn('admin/editor').filter((p) => /LICEN[CS]E|OFL|LIZENZ/i.test(p)).length >= 3);
+});
+
+test('Formular: der Editor spricht mit den Worten aus worte.json', () => {
+  const said = JSON.parse(read('admin/editor/locales/de.json'));
+  for (const [key, text] of Object.entries(JSON.parse(read('umzug/editor/worte.json')))) assert.equal(key.split('.').reduce((o, k) => o?.[k], said), text, key);
+});
+
+test('Formular: solange etwas nicht gespeichert ist, sagt die Zeile unten das', () => {
+  const open = { here: 'brunch', can: true, asks: false, since: 0 };
+  assert.deepEqual(after([], open), ['brunch']);
+  // Left without saving, opened again, asked whether to go on: it stays open until it is saved or thrown away.
+  assert.deepEqual(after(['brunch'], { here: '', can: false, asks: false, since: 9e4 }), ['brunch']);
+  assert.deepEqual(after(['brunch'], { ...open, can: false, asks: true, since: 9e4 }), ['brunch']);
+  assert.deepEqual(after(['brunch'], { ...open, can: false, since: 300 }), ['brunch']);
+  assert.deepEqual(after(['brunch', 'kinder'], { ...open, can: false, since: 5000 }), ['kinder']);
+  assert.equal(placeOf('#/collections/_singletons/entries/wer-wir-sind'), 'wer-wir-sind');
+});
+
+test('Formular: jede Angabe, die man ändern kann, hat einen Weg dorthin, und jede leere Liste einen Knopf', () => {
+  for (const [name, text] of pages) for (const p of places(text)) if (p.list) assert.ok(homeOf(p.list), `${name}: ${p.list}`);
+  assert.deepEqual(['ausfall.datum', 'brunch.kommend', 'brunch.regel', 'gast.text', 'gottesdienst.uhrzeit'].map(partOf), ['ausfaelle', 'brunch', 'brunch', 'gast.text', 'gottesdienst.uhrzeit']);
+  setFacts({ ...facts, ausfaelle: [] });
+  assert.match(valueOf('{{ausfall.datum}}'), /^\d+\. \p{L}+ \d{4}$/u);
+  assert.equal(listOf('ausfaelle'), 'Gerade ist keiner eingetragen.');
+  setFacts(facts);
+  // The only button of an empty list stands in the row above it. Hidden, nobody could ever enter a first special service.
+  const css = read('admin/stil.css');
+  assert.match(css, /\.group:has\(\.item-wrapper\) \.toolbar\.top\{display:none\}/);
+  assert.doesNotMatch(css, /\.toolbar\.top>\.actions\{display:none/);
 });
 
 test('Formular: keine Fachwörter', () => {

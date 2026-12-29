@@ -8,6 +8,7 @@ const WHEN = {
   'vertrauen-telefon-fehlt': 'noch keine Telefonnummer eingetragen ist', entwurf: 'die Website noch ein Entwurf ist', termine: 'Termine eingetragen sind', predigtjahr: 'das Jahr eingetragen ist',
 };
 const NOT = { 'brunch-kommt': 'kein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis vorbei ist', 'freizeit-vorbei': 'die Freizeit noch kommt', 'alpha-termin': 'kein Beginn des Alpha-Kurses eingetragen ist', 'ehekurs-termin': 'kein Beginn des Ehekurses eingetragen ist' };
+const LISTS = { 'brunch.termine': 'Hier stehen die Brunch-Termine:', ausfaelle: 'Hier stehen die Sonntage ohne Gottesdienst:', besondere_gottesdienste: 'Hier stehen die besonderen Gottesdienste:' };
 const SILENT = new Set(['jump', 'also-asked', 'band', 'account']);
 const CHIP = /\{\{[^}]*\}\}/g;
 const onlyChips = (s) => !/\p{L}{2}/u.test(s.replace(CHIP, ''));
@@ -28,7 +29,7 @@ export function places(source) {
     if (b.name === 'slot') return b.other ? 'die Angabe noch fehlt' : null;
     return b.other ? NOT[cond] : WHEN[cond];
   }).filter(Boolean).at(-1) ?? '';
-  const fixed = (line, what, form) => { if (out.at(-1)?.what !== what || out.at(-1).kind !== 'fest') out.push({ kind: 'fest', line, what, form, text: '' }); };
+  const fixed = (line, what, form, list) => { if (out.at(-1)?.what !== what || out.at(-1).kind !== 'fest') out.push({ kind: 'fest', line, what, form, list, text: '' }); };
   for (let i = from; i < lines.length; i += 1) {
     const line = lines[i];
     if (!line.startsWith('|')) table = false;
@@ -38,7 +39,7 @@ export function places(source) {
     const box = /^::: ([\w-]+)\s*(.*)$/.exec(line);
     if (box) {
       open.push({ name: box[1], arg: box[2] });
-      if (box[1] === 'each') fixed(i, 'Diese Liste entsteht von selbst.', /ausfaelle|besondere|brunch/.test(box[2]) ? 'termine' : '');
+      if (box[1] === 'each') { const [list] = box[2].split(' '); fixed(i, LISTS[list] ?? 'Diese Liste entsteht von selbst.', '', list in LISTS ? list : undefined); }
       if (box[1] === 'account') fixed(i, 'Hier steht die Kontonummer.', 'konto');
       if (box[1] === 'plate') out.push({ kind: 'flaeche', line: i, ziel: 'kopf' });
       if (box[1] === 'verbatim') { const end = lines.indexOf(':::', i); out.push({ kind: 'fest', line: i, what: 'Das ist euer gemeinsam beschlossener Wortlaut. Er lässt sich hier nicht ändern.', form: '', text: lines.slice(i + 1, end).join('\n') }); }

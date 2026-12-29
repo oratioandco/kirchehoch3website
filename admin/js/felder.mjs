@@ -6,6 +6,7 @@ const time = (name, label, more = {}) => ({ name, label, widget: 'datetime', typ
 const part = (name, label, fields, more = {}) => ({ name, label, widget: 'object', fields, ...more });
 const words = (name, label, more = {}) => ({ name, label, widget: 'satz', ...more });
 const free = { required: false };
+const DAY = (name) => `{{fields.${name} | date('dddd, D. MMMM YYYY')}}`;
 const euro = (name, label) => part(name, label, [f('frueh', 'Frühbucher, in Euro', { widget: 'number', value_type: 'int' }), f('spaeter', 'Danach, in Euro', { widget: 'number', value_type: 'int' })], { collapsed: true, summary: '{{fields.frueh}} Euro, danach {{fields.spaeter}} Euro' });
 
 export const PAGES = [
@@ -28,13 +29,13 @@ const year = (y) => part(y, `Jahr ${y}`, [f('thema', 'Thema des Jahres', free), 
 
 export const TABS = [
   { name: 'termine', label: 'Termine', fields: [
-    { name: 'ausfaelle', label: 'Sonntage ohne Gottesdienst', label_singular: 'Sonntag', widget: 'list', required: false, hint: 'Der Gottesdienst fällt aus? Trag hier den Sonntag ein. War an dem Tag Brunch, verschwindet der Brunch von selbst.', summary: '{{fields.datum | date(\'D. MMMM YYYY\')}}', fields: [date('datum', 'Sonntag')] },
-    part('brunch', 'Brunch', [{ name: 'termine', label: 'Brunch-Termine', label_singular: 'Termin', widget: 'list', required: false, hint: 'Meist der erste Sonntag im Monat. Ein anderer Sonntag geht auch. Vergangene Termine verschwinden von selbst.', field: date('tag', 'Tag') }, time('uhrzeit', 'Uhrzeit beim Brunch')]),
-    { name: 'besondere_gottesdienste', label: 'Besondere Gottesdienste', label_singular: 'Gottesdienst', widget: 'list', required: false, hint: 'Zum Beispiel Heiligabend, oder ein einzelner Sonntag zu einer anderen Uhrzeit. 14 Tage vorher steht er ganz oben auf der Startseite.', summary: '{{fields.name}}', fields: [
+    { name: 'ausfaelle', label: 'Sonntage ohne Gottesdienst', label_singular: 'Sonntag', widget: 'list', required: false, hint: 'Der Gottesdienst fällt aus? Trag hier den Sonntag ein. War an dem Tag Brunch, verschwindet der Brunch von selbst.', collapsed: true, summary: DAY('datum'), fields: [date('datum', 'Sonntag')] },
+    part('brunch', 'Brunch', [{ name: 'termine', label: 'Brunch-Termine', label_singular: 'Termin', widget: 'list', required: false, hint: 'Meist der erste Sonntag im Monat. Ein anderer Sonntag geht auch. Vergangene Termine verschwinden von selbst.', collapsed: true, summary: DAY('tag'), field: date('tag', 'Tag') }, time('uhrzeit', 'Uhrzeit beim Brunch')]),
+    { name: 'besondere_gottesdienste', label: 'Besondere Gottesdienste', label_singular: 'Gottesdienst', widget: 'list', required: false, hint: 'Zum Beispiel Heiligabend, oder ein einzelner Sonntag zu einer anderen Uhrzeit. 14 Tage vorher steht er ganz oben auf der Startseite.', collapsed: true, summary: `${DAY('datum')}: {{fields.name}}`, fields: [
       f('name', 'Name', { hint: 'Zum Beispiel: Gottesdienst an Heiligabend' }), date('datum', 'Tag'), time('uhrzeit', 'Uhrzeit'),
-      { name: 'sonntag', label: 'Wenn es ein Sonntag ist: Was ist mit dem gewöhnlichen Gottesdienst?', widget: 'select', required: false, options: [{ label: 'Er fällt dafür aus', value: 'entfaellt' }, { label: 'Er findet auch statt', value: 'bleibt' }] }, f('ort', 'Anderer Ort', { ...free, hint: 'Nur wenn ihr woanders feiert, mit Straße.' }),
+      { name: 'sonntag', label: 'Wenn es ein Sonntag ist: Was ist mit dem gewöhnlichen Gottesdienst?', widget: 'select', required: false, options: [{ label: 'Es ist kein Sonntag', value: '' }, { label: 'Er fällt dafür aus', value: 'entfaellt' }, { label: 'Er findet auch statt', value: 'bleibt' }] }, f('ort', 'Anderer Ort', { ...free, hint: 'Nur wenn ihr woanders feiert, mit Straße.' }),
       f('text', 'Ein Satz dazu', { ...free, widget: 'text' }), f('name_en', 'Name auf Englisch', free), f('text_en', 'Der Satz auf Englisch', { ...free, widget: 'text' })] },
-    part('gast', 'Ankündigung auf der Startseite', [words('text', 'Text', { ...free, hint: 'Ein Satz. Ist nichts anzukündigen, lass das Feld leer.' }),
+    part('gast', 'Ankündigung auf der Startseite', [words('text', 'Text', { ...free, hint: 'Ein Satz. Ist nichts anzukündigen, lass das Feld leer. Steht ein Tag im Satz, stell unten ein, dass er danach verschwindet.' }),
       { name: 'seite', label: 'Wohin führt sie?', widget: 'select', options: PAGES.filter(([n]) => n !== 'start').map(([, label, value]) => ({ label: `Seite ${label}`, value })) }, date('bis', 'Zu sehen bis', { ...free, hint: 'Danach verschwindet sie von selbst.' })]),
   ] },
   { name: 'zeiten', label: 'Zeit, Adresse, Telefon', fields: [
@@ -64,6 +65,6 @@ export const TABS = [
     open('buechertisch', 'Büchertisch', 'Letzte Zeile im Ablauf auf der Seite Gottesdienst.', false), open('newsletter', 'Newsletter', 'Steht auf der Seite Kontakt.', false)], { hint: 'Trag nur ein, was die Gemeinde bestätigt hat. Solange ein Feld leer ist, steht auf der Website, wen man fragen kann. Bitte immer auch den englischen Satz ausfüllen.' })] },
 ];
 // Where a fact is changed that comes by itself in a sentence: the beginning of its name, the tab. Without a tab: not in this form.
-const HOME = [[/^(brunch\.(termine|kommend|regel)|ausfall|danach|eintrag|gast|besondere)/, 'termine'], [/^brunch\.uhrzeit/, 'termine'], [/^(gottesdienst\.uhrzeit|gemeinde\.(strasse|plz|ort|telefon)|anfahrt\.(tram|bus))/, 'zeiten'], [/^freizeit\./, 'freizeit'],
+const HOME = [[/^(brunch\.(termine|kommend|regel)|ausfall|ausfaelle|danach|eintrag|gast|besondere)/, 'termine'], [/^brunch\.uhrzeit/, 'termine'], [/^(gottesdienst\.uhrzeit|gemeinde\.(strasse|plz|ort|telefon)|anfahrt\.(tram|bus))/, 'zeiten'], [/^freizeit\./, 'freizeit'],
   [/^(gruppen\.|kurse\.(alpha\.(wann|beginn|uhrzeit|ort)|ehekurs\.beginn))/, 'gruppen'], [/^(personen\.(?!vertrauen)|kontakte\.(?!kinderschutz))/, 'menschen'], [/^predigten\.(letzte_drei|2027)/, 'predigten']];
 export const homeOf = (path) => TABS.find((t) => t.name === HOME.find(([re]) => re.test(path))?.[1]);

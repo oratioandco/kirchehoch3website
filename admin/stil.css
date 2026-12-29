@@ -24,9 +24,15 @@ html,body{margin:0;height:100%}
 .kh3 .titel div{font-size:16px}
 .kh3 .foto{margin:16px 0}
 .kh3 .foto img{display:block;width:min(100%,220px);height:auto;border-radius:8px;background:#e7e3da}
-.kh3 button,.foto-fenster button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #2f6f5e;background:#fff;color:#1f5446;cursor:pointer}
+.kh3 button,.foto-fenster button,.foto-fenster .waehlen{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #2f6f5e;background:#fff;color:#1f5446;cursor:pointer}
 .kh3 button.leise{font-size:15px;border-color:#c9c4ba}
-.foto-fenster button.haupt{background:#1f5446;color:#fff}
+.foto-fenster button.haupt,.foto-fenster .waehlen:not(.leise),.kh3 button.haupt{background:#1f5446;color:#fff}
+.foto-fenster .waehlen{text-align:center;font-weight:400;margin:16px 0}
+.foto-fenster input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0}
+.foto-fenster input[type=file]:focus-visible+.waehlen{outline:3px solid #2f6f5e;outline-offset:2px}
+.kh3 button.weg{display:block;margin-top:8px}
+.kh3 .jetzt{color:#2b2a28}
+.kh3 .angabe:empty{display:none}
 .kh3 .mehr,.foto-fenster .knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .kh3 figcaption button{display:block;margin-top:8px}
 .foto-fenster{font:17px/1.5 system-ui,sans-serif;color:#2b2a28;background:#fff;border:0;border-radius:12px;padding:20px;width:min(94vw,26rem);max-height:92vh;overflow:auto;box-sizing:border-box}
@@ -38,9 +44,14 @@ html,body{margin:0;height:100%}
 .foto-fenster .haken{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .foto-fenster .haken input{width:24px;height:24px;flex:none}
 .kh3.hilfe,.kh3.leer{padding:24px;margin:0 auto}
-#stand{position:fixed;inset:auto 0 0;z-index:900;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font:16px/1.45 system-ui,sans-serif;color:#2b2a28;background:#eef4f0;border-top:1px solid #bcd3c8}
-#stand.prueft{background:#fdf6e3;border-color:#e3d3a3}
-#stand.abgelehnt{background:#fbe9e7;border-color:#d9a19b;max-height:45vh;overflow:auto}
+/* Two rows on a phone: what is, and where to go. */
+#stand{position:fixed;inset:auto 0 0;z-index:900;padding:8px 14px calc(2px + env(safe-area-inset-bottom));font:16px/1.4 system-ui,sans-serif;color:#2b2a28;background:#eef4f0;border-top:1px solid #bcd3c8}
+#stand.prueft,#stand.offen{background:#fdf3d3;border-color:#dcc67f}
+#stand.abgelehnt{background:#fbe9e7;border-color:#d9a19b}
+#stand .gesagt{max-height:40vh;overflow:auto}
+#stand nav{display:flex;gap:0 14px;justify-content:space-between;max-width:26rem}
+#stand :is(a,button){font:inherit;color:#1f5446;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#stand nav :is(a,button){line-height:44px}
 #stand ul{margin:6px 0;padding-left:20px}
 .kh3 .aenderung{border:1px solid #d9d5cc;border-radius:10px;padding:12px 16px;margin:12px 0;background:#fff}
 .kh3 .aenderung h3{margin:0;font-size:18px}
@@ -49,14 +60,47 @@ html,body{margin:0;height:100%}
 .kh3 .aenderung dd{margin:4px 0;overflow-wrap:anywhere}
 .kh3 .aenderung .vorher{color:#55524d}
 .kh3 .aenderung dd span{font-weight:600}
-#stand a{display:inline-block;padding:4px 0;margin-right:14px}
 .kh3 mark{background:#d9ebe3;color:inherit;border-radius:4px;padding:0 3px}
 .kh3 .vorher mark{background:#f6e3df}
 /* Small menus beside every field and signs for copying: nobody needs them here, and they stand in the way of the thumb. */
-[aria-label="Feldoptionen anzeigen"],[aria-label="Inhaltsoptionen anzeigen"],[aria-label="Optionen für das Listenelement"],[aria-label="Element einfügen"],[aria-label="Nach oben"],[aria-label="Nach unten"],.toolbar.top>.actions{display:none!important}
+[aria-label="Feldoptionen anzeigen"],[aria-label="Inhaltsoptionen anzeigen"],[aria-label="Optionen für das Listenelement"],[aria-label="Element einfügen"],[aria-label="Nach oben"],[aria-label="Nach unten"]{display:none!important}
 /* The short "Gespeichert." must not cover the line that says more. */
 .sui.toast-base{margin-bottom:var(--stand,0px)!important}
 /* "Heute" and "Jetzt" beside a day or a time are never what is meant here. */
 [data-field-type=datetime] .sui.button.tertiary{display:none}
 .kh3.hilfe h2{margin:0 0 8px}
 .kh3.hilfe>h3{font-size:19px;margin:22px 0 0}
+.hilfe-fenster{border:0;border-radius:12px;padding:0;width:min(94vw,40rem);max-height:88vh;overflow:auto;background:#fff}
+.hilfe-fenster::backdrop{background:#0008}
+.kh3.hilfe button.haupt{width:100%;margin-top:20px}
+
+/* ---- the screens of the editor ----
+   Its colours are set in start.mjs (theme). The parts drawn here are light, so the editor stays light as well. */
+:root{color-scheme:only light!important}
+/* The name of what is open stands beside the arrow. The empty row under it goes. */
+[role=toolbar][aria-label="Sekundär"]{display:none!important}
+[role=toolbar][aria-label="Primär"] .sui.button.back+*{flex:auto}
+[role=toolbar][aria-label="Primär"] .inner>.spacer:first-of-type::before{content:var(--ort,"");font:600 17px/1.2 var(--sui-font-family-body);color:#2b2a28}
+/* The two signs at the lower edge say what they are. */
+[aria-label="Seite wechseln"] button{width:auto!important;padding:0 14px!important;gap:6px;white-space:nowrap}
+[aria-label="Seite wechseln"] button::after{content:attr(aria-label);font-size:15px}
+/* Termine und Angaben: headings, rows and white space, no boxes in boxes. */
+.field .required{display:none}
+.field{border-bottom:0!important}
+.sui.button.primary:not([disabled]){background:#1f5446;color:#fff}
+.field>header h4{font-size:16px;color:#2b2a28}
+.field:not([data-key-path*="."])>header h4{font-size:21px}
+section.field:not([data-key-path*="."]):not(:first-child){margin-top:20px;border-top:1px solid #e4dfd5;padding-top:20px}
+[data-field-type=seite]>header,[data-key-path="brunch.termine"]>header{display:none!important}
+/* What is always open needs no bar for folding. Prices, groups and open answers keep theirs, with their summary in it. */
+.field[data-field-type=object]:not([data-key-path^="gruppen."],[data-key-path^="offen."],[data-key-path^="freizeit.preise."])>.field-wrapper>.wrapper{border:0;&>.header{display:none}&>.item-list{padding:0}}
+.field[data-field-type=object]>.field-wrapper>.wrapper{border-color:#e4dfd5;&>.header{background:#f3f1ec;min-height:48px}}
+/* A list: every day is a row with its own words. The row with the number of entries is there only while it holds the one button. */
+.field[data-field-type=list] .group:has(.item-wrapper) .toolbar.top{display:none}
+.field[data-field-type=list] .toolbar.top>.label{display:none}
+.field[data-field-type=list] .item{border:0;border-bottom:1px solid #e4dfd5;border-radius:0;&>.header{background:none;min-height:52px;font-size:17px}}
+.field[data-field-type=list] .item .position{display:none}
+.field[data-field-type=list] .item{position:relative}
+.field[data-field-type=list] .item>.header .start{flex:auto;& button{width:100%;min-height:52px;justify-content:flex-start;&[aria-expanded=true]::after{content:attr(aria-label);font-size:15px;color:#55524d}}}
+.field[data-field-type=list] .item>.item-body:has(>.summary){position:absolute;inset:0 48px 0 40px;padding:0;display:flex;align-items:center;pointer-events:none;font-size:17px}
+.field[data-field-type=list] .toolbar.bottom{position:static;justify-content:flex-start}

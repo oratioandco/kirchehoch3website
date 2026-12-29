@@ -16,6 +16,7 @@ export function askPhoto({ shape, alt = '', first = false }) {
     const view = el('canvas', { width: W * 2, height: H * 2, style: `width:${W}px;height:${H}px`, tabindex: '0', role: 'img', 'aria-label': 'Ausschnitt des Fotos. Mit den Pfeiltasten verschieben.' });
     const say = el('p', { class: 'fehler', role: 'alert' });
     const pick = el('input', { type: 'file', accept: 'image/*', id: 'foto-datei' });
+    const choose = el('label', { class: 'waehlen', for: 'foto-datei' }, 'Foto auswählen');
     const slide = el('input', { type: 'range', min: '1', max: '3', step: '0.01', value: '1', id: 'foto-zoom' });
     const text = el('textarea', { rows: '3', maxlength: '200', id: 'foto-text' });
     const agreed = el('input', { type: 'checkbox', id: 'foto-ja' });
@@ -30,7 +31,7 @@ export function askPhoto({ shape, alt = '', first = false }) {
     const step2 = el('div', { hidden: true },
       el('p', {}, 'Schieb das Foto, bis das Wichtige im Rahmen ist.'), view, el('label', { for: 'foto-zoom' }, 'Näher heran'), slide,
       el('label', { for: 'foto-text' }, 'Was ist auf dem Foto zu sehen?'), el('p', { class: 'klein' }, 'Ein kurzer Satz. Er wird Menschen vorgelesen, die das Bild nicht sehen. Zum Beispiel: Kinder und Erwachsene bauen an einem Tisch mit bunten Steinen.'), text,
-      el('label', { class: 'haken', for: 'foto-ja' }, agreed, el('span', {}, 'Alle, die man erkennt, sind einverstanden, bei Kindern die Eltern.')));
+      el('label', { class: 'haken', for: 'foto-ja' }, agreed, el('span', {}, 'Niemand ist zu erkennen, oder alle sind einverstanden, bei Kindern die Eltern.')));
     pick.addEventListener('change', async () => {
       say.textContent = '';
       const file = pick.files[0];
@@ -40,6 +41,8 @@ export function askPhoto({ shape, alt = '', first = false }) {
       [zoom, x, y] = [1, 0.5, 0.5];
       slide.value = '1';
       step2.hidden = false;
+      choose.textContent = 'Ein anderes Foto auswählen';
+      choose.classList.add('leise');
       draw();
     });
     // What was asked for is done: the red sentence goes.
@@ -57,7 +60,7 @@ export function askPhoto({ shape, alt = '', first = false }) {
       const said = text.value.trim();
       if (said.length < 16) { say.textContent = 'Beschreib das Foto bitte in einem kurzen Satz.'; text.focus(); return; }
       if (/https?:|\.(jpe?g|png|heic)\b|\d{8}/i.test(said)) { say.textContent = 'Beschreib, was zu sehen ist, nicht wie die Datei heißt.'; text.focus(); return; }
-      if (!agreed.checked) { say.textContent = 'Setz den Haken, wenn alle einverstanden sind, die man erkennt. Fehlt noch jemand, nimm ein anderes Foto oder frag erst.'; agreed.focus(); return; }
+      if (!agreed.checked) { say.textContent = 'Setz den Haken, wenn niemand zu erkennen ist oder alle einverstanden sind. Fehlt noch jemand, nimm ein anderes Foto oder frag erst.'; agreed.focus(); return; }
       const files = [];
       for (const w of widths) {
         const c = canvas(w, Math.round((w * ratio[1]) / ratio[0]));
@@ -69,7 +72,7 @@ export function askPhoto({ shape, alt = '', first = false }) {
       close({ alt: said, files });
     };
     const dialog = el('dialog', { class: 'foto-fenster', 'aria-labelledby': 'foto-kopf' }, el('h2', { id: 'foto-kopf' }, first ? 'Eigenes Foto zeigen' : 'Anderes Foto nehmen'),
-      el('label', { for: 'foto-datei' }, 'Foto auswählen'), pick, step2, say,
+      pick, choose, step2, say,
       el('div', { class: 'knoepfe' }, el('button', { type: 'button', class: 'haupt', onclick: take }, 'Foto übernehmen'), el('button', { type: 'button', onclick: () => close(null) }, 'Abbrechen')));
     dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
     document.body.append(dialog);
