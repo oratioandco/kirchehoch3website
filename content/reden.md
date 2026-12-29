@@ -2,8 +2,8 @@
 path: /reden/
 language: de
 title: "Seelsorge und Gebet: jemand zum Reden in Pankow – Kirchehoch3"
-description: "Bei Kirchehoch3 in Berlin-Pankow kannst du ein Gespräch vereinbaren, mit unserem Pastor oder jemandem, der bei uns mitarbeitet. Ein Satz per E-Mail genügt."
-updated: 2026-12-26
+description: "Bei Kirchehoch3 in Berlin-Pankow kannst du ein Gespräch mit jemandem vereinbaren, der bei uns mitarbeitet. Ein Satz per E-Mail genügt."
+updated: 2026-12-29
 area: ""
 letterhead: name
 notice: false
@@ -14,7 +14,7 @@ show_date: false
 # Reden.
 *Wer hört mir zu?*
 
-Bei Kirchehoch3 in Berlin-Pankow kannst du ein Gespräch vereinbaren, mit unserem Pastor {{personen.pastor_kurz}} oder mit jemandem, der bei uns mitarbeitet. Schreib uns einen Satz an {{kontakte.alles}}. Wir verabreden einen Termin.
+Bei Kirchehoch3 in Berlin-Pankow kannst du ein Gespräch mit jemandem vereinbaren, der bei uns mitarbeitet. Schreib uns einen Satz an {{kontakte.alles}}. Wir verabreden einen Termin.
 
 ::: slot nachts
 :::

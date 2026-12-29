@@ -3,7 +3,7 @@ path: /kontakt/
 language: de
 title: "Kontakt und Anfahrt: {{gemeinde.strasse}}, Berlin-Pankow – Kirchehoch3"
 description: "Du erreichst Kirchehoch3 unter {{gemeinde.telefon}} und {{kontakte.alles}}. Gottesdienst ist {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.ort}}."
-updated: 2026-12-26
+updated: 2026-12-29
 area: /kontakt/
 letterhead: none
 notice: true
@@ -67,7 +67,7 @@ Mit anderen über Glauben reden, auch wenn du selbst nicht glaubst.
 {{kontakte.alpha}}
 
 ### Taufe und Leitung
-Hier erreichst du unseren Pastor {{personen.pastor}} und die Gemeindeleitung.
+Hier erreichst du die Gemeindeleitung.
 {{kontakte.leitung}}
 
 ### Gruppen

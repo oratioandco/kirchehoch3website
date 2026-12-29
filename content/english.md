@@ -3,7 +3,7 @@ path: /english/
 language: en
 title: "Church in Berlin-Pankow, {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}} – Kirchehoch3"
 description: "Kirchehoch3 is a Free Evangelical Church in Berlin-Pankow. Our service is on {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}} at {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}."
-updated: 2026-12-26
+updated: 2026-12-29
 area: ""
 letterhead: none
 notice: true
@@ -145,7 +145,7 @@ Do you need step-free access, or are you coming with a stroller? Ask us what the
 ::: slot nachts
 :::
 
-Yes: our pastor, {{personen.pastor_kurz}}, or someone else who works in our church. Write us one sentence, and we will arrange a time: {{kontakte.alles}}.
+Yes, with someone who works in our church. Write us one sentence, and we will arrange a time: {{kontakte.alles}}.
 
 It may be a while before we answer, especially at night. **If you cannot go on, or are thinking of ending your life, do not wait for us. Call the emergency number.**
 [Emergency number: {{notruf.rettung}}](tel:{{notruf.rettung}})
