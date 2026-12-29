@@ -18,11 +18,38 @@
   };
   // What is spoken large or in small capitals: words that belong together part when their line has no room for both. A word longer than
   // its line gets a hyphen, but the largest ones, and the words in a field of colour, keep whole and become a little smaller.
-  const heads = [...document.querySelectorAll('.inner main :is(h1, h2, h3), .kh3-voice, .kh3-big, .kh3-name, .kh3-fact, .kh3-label, .kh3-next p:first-child, .start section:not(.kh3-opening) :is(h2, h3), .kh3-foot h2')];
+  const large = '.inner main :is(h1, h2, h3), .kh3-opening h1, .kh3-voice, .kh3-big, .kh3-name, .kh3-fact, .kh3-label, .kh3-next p:first-child, .start section:not(.kh3-opening) :is(h2, h3), .kh3-foot h2';
   const shrinks = 'h1, .start h2, .kh3-foot h2, .kh3-plate .kh3-voice';
+  // The headline of the start page stands in lines of its own, and each of them cuts off what is too long.
+  const boxes = (h) => { const lines = h.querySelectorAll('.line > *'); return lines.length ? [...lines] : [h]; };
   // How far the words reach from the left edge of their box, to the fraction of a pixel. The box itself only knows whole ones.
   const words = document.createRange();
-  const reach = (h) => { words.selectNodeContents(h); return words.getBoundingClientRect().right - h.getBoundingClientRect().left; };
+  const reach = (e) => { words.selectNodeContents(e); return words.getBoundingClientRect().right - e.getBoundingClientRect().left; };
+  // part: what makes ordinary spaces of those that hold two words together.
+  const fit = (heads, part) => {
+    const { classList } = document.documentElement;
+    for (const h of heads) { h.classList.remove('loose', 'splits'); if (h.style.fontSize) h.style.fontSize = ''; }
+    const room = new Map(heads.flatMap(boxes).map((e) => [e, parseFloat(getComputedStyle(e).width)]));
+    const wide = (h) => boxes(h).some((e) => reach(e) > room.get(e) + .1);
+    const share = (h) => Math.min(...boxes(h).map((e) => (room.get(e) - 1) / reach(e)));
+    const tight = (list) => {
+      classList.add('whole');
+      const found = list.filter(wide);
+      classList.remove('whole');
+      return found;
+    };
+    const loose = tight(heads);
+    for (const h of loose) h.classList.add('loose');
+    for (const h of loose.length ? tight(loose) : []) {
+      classList.add('whole');
+      const fits = h.matches(shrinks) && share(h) > .6;
+      // Not in every browser do letters become narrower in step with their size. What is still missing comes off as well.
+      for (let i = 0; fits && i < 4 && (!i || wide(h)); i += 1) h.style.fontSize = `${parseFloat(getComputedStyle(h).fontSize) * share(h)}px`;
+      classList.remove('whole');
+      if (!fits) { part(h); h.classList.add('splits'); }
+    }
+  };
+  const heads = [...document.querySelectorAll(large)];
   // Where words may part, the space that held them together becomes an ordinary one. It comes back as soon as the width changes, for
   // example when a phone is turned, and when the own typefaces have arrived.
   const parted = [];
@@ -32,25 +59,6 @@
       else if (n.data.includes('\u00a0')) { const held = n.data; n.data = held.replace(/\u00a0/g, ' '); parted.push([n, held, n.data]); }
     }
   };
-  const fit = () => {
-    for (const h of heads) { h.classList.remove('loose', 'splits'); if (h.style.fontSize) h.style.fontSize = ''; }
-    const room = new Map(heads.map((h) => [h, parseFloat(getComputedStyle(h).width)]));
-    const tight = (list) => {
-      root.classList.add('whole');
-      const found = list.filter((h) => reach(h) > room.get(h) + .1);
-      root.classList.remove('whole');
-      return found;
-    };
-    const loose = tight(heads);
-    for (const h of loose) h.classList.add('loose');
-    for (const h of loose.length ? tight(loose) : []) {
-      root.classList.add('whole');
-      const fits = h.matches(shrinks) ? (room.get(h) - 1) / reach(h) : 0;
-      root.classList.remove('whole');
-      if (fits > .6) h.style.fontSize = `${parseFloat(getComputedStyle(h).fontSize) * fits}px`;
-      else { spaces(h); h.classList.add('splits'); }
-    }
-  };
   let width = 0;
   const measure = () => {
     if (width !== root.clientWidth) {
@@ -58,12 +66,12 @@
       root.classList.remove('grown', 'short');
       for (const [n, held, now] of parted.splice(0).reverse()) if (n.data === now) n.data = held;
     }
-    fit();
+    fit(heads, spaces);
     if (touches()) root.classList.add('short');
     root.classList.add('whole');
     const full = narrow.some((e) => e.scrollWidth > e.clientWidth + 1);
     root.classList.remove('whole');
-    if (full && !root.classList.contains('grown')) { root.classList.add('grown'); spaces(document.body); fit(); }
+    if (full && !root.classList.contains('grown')) { root.classList.add('grown'); spaces(document.body); fit(heads, spaces); }
   };
   new ResizeObserver(measure).observe(document.body);
   document.fonts?.addEventListener('loadingdone', () => { width = 0; measure(); });

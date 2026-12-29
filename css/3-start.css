@@ -8,6 +8,8 @@
 .kh3-opening .middle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(64px,12svh,120px) 1rem 0}
 .kh3-opening .middle svg{width:clamp(72px,min(25vw,29svh),280px);margin-bottom:clamp(.5rem,2.5svh,2.5rem);filter:drop-shadow(0 1px 2px rgba(26,26,26,.22)) drop-shadow(0 2px 9px rgba(26,26,26,.25))}
 .kh3-opening h1{font-weight:400;font-size:clamp(2.3rem,min(12vw,17svh),9.5rem);line-height:1.05;letter-spacing:-.02em;text-shadow:0 1px 3px rgba(26,26,26,.22),0 2px 14px rgba(26,26,26,.3)}
+/* As wide as the screen, never as wide as its longest word: only then can js/site.js tell that a word has no room. */
+.kh3-opening .middle>h1{align-self:stretch}
 /* A trace tighter, so the bars of the two f meet. */
 .kh3-opening h1 em{letter-spacing:-.03em}
 /* The box cuts off the line while it rises. It is wider than the letters, so it does not cut their shadow. */
