@@ -8,6 +8,7 @@ import { putBack, setPlace } from './admin/js/ablage.mjs';
 import { listOf, rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
 import { after, placeOf } from './admin/js/offen.mjs';
 import { partOf } from './admin/js/wege.mjs';
+import { sentence } from './admin/js/zeile.mjs';
 import { complete, inOrder, write } from './admin/js/fakten.mjs';
 import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, otherSundays, pageFaults } from './admin/js/pruefen.mjs';
@@ -287,7 +288,40 @@ test('Formular: solange etwas nicht gespeichert ist, sagt die Zeile unten das', 
   assert.deepEqual(after(['brunch'], { ...open, can: false, asks: true, since: 9e4 }), ['brunch']);
   assert.deepEqual(after(['brunch'], { ...open, can: false, since: 300 }), ['brunch']);
   assert.deepEqual(after(['brunch', 'kinder'], { ...open, can: false, since: 5000 }), ['kinder']);
+  // It was open in this visit and is not any more: saved, or thrown away. Whoever leaves right then reads nothing false.
+  assert.deepEqual(after(['brunch'], { ...open, can: false, since: 0, was: 'can' }), []);
+  assert.deepEqual(after(['brunch'], { ...open, can: false, since: 500, was: 'asks' }), ['brunch']);
   assert.equal(placeOf('#/collections/_singletons/entries/wer-wir-sind'), 'wer-wir-sind');
+});
+
+test('Formular: eine Änderung, die nicht online kam, steht in der Zeile unten immer zuerst', () => {
+  const s = (zustand) => ({ zustand, seit: '2027-01-04T10:00:00Z', online: '2027-01-03T10:00:00Z', gruende: ['Grund.'] });
+  const [nothing, left, here] = [{ here: false, kept: [] }, { here: false, kept: ['kinder'] }, { here: true, kept: [] }];
+  const say = (...a) => { const [kind, first, ...more] = sentence(...a); return [kind, first.strong ?? first, JSON.stringify(more)]; };
+  for (const open of [nothing, left, here]) {
+    const [kind, first, more] = say(s('abgelehnt'), open, false);
+    assert.deepEqual([kind, first], ['abgelehnt', 'Die letzte Änderung ist gespeichert, aber nicht online.']);
+    assert.match(more, /Grund\./);
+    assert.match(say(s('stoerung'), open, false)[1], /gespeichert, aber noch nicht online/);
+  }
+  for (const z of ['abgelehnt', 'stoerung']) {
+    assert.match(say(s(z), left, false)[2], /„Kinder“ hast du geändert, aber nicht gespeichert.*Weitermachen/);
+    assert.match(say(s(z), here, false)[2], /noch nicht gespeichert/);
+  }
+  // Just saved: what the server says is still about the change before.
+  assert.equal(say(s('abgelehnt'), nothing, true)[1], 'Gespeichert.');
+  assert.equal(say(s('online'), left, false)[1], 'Noch nicht online:');
+  assert.match(say(s('online'), nothing, false)[1], /^Alles ist online, Stand Mo\./);
+});
+
+test('Formular: wer etwas verwirft, wird gefragt, und der große Knopf wirft nichts weg', () => {
+  const main = read('admin/editor/sveltia-cms.js');
+  assert.match(main, /okLabel:`Ja, verwerfen`,cancelLabel:`Nein, behalten`/);
+  assert.match(main, /okLabel:`Ja, neu laden`,cancelLabel:`Nein, behalten`/);
+  const css = read('admin/stil.css');
+  assert.match(css, /\[data-label="Nein, behalten"\]\{order:-1;background:#1f5446/);
+  assert.match(css, /\.sui\.dialog \.footer\{flex-wrap:wrap/);
+  assert.match(css, /body:has\(:is\(\.hilfe-fenster,\.foto-fenster\)\[open\]\) \.sui\.toast-base\{display:none\}/);
 });
 
 test('Formular: jede Angabe, die man ändern kann, hat einen Weg dorthin, und jede leere Liste einen Knopf', () => {

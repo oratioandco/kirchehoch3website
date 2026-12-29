@@ -74,6 +74,11 @@ const WEG = [
   // A folded row shows its day in words (summary in admin/js/felder.mjs), and the editor knows only English ones there.
   ['Wochentage und Monate', 'weekdays:`Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday`.split(`_`),months:`January_February_March_April_May_June_July_August_September_October_November_December`',
     'weekdays:`Sonntag_Montag_Dienstag_Mittwoch_Donnerstag_Freitag_Samstag`.split(`_`),months:`Januar_Februar_März_April_Mai_Juni_Juli_August_September_Oktober_November_Dezember`'],
+  // An empty sheet as long as nothing is wrong. After a fault the message itself leads to it.
+  ['Prüfung im Menü', 'e=>{gz.isSmallScreen&&e(u)});var d=F(o,2)', 'e=>{!1&&e(u)});var d=F(o,2)'],
+  // Two questions where a tap throws words away: the buttons say what happens, and stil.css makes the harmless one the big one.
+  ['Frage vor dem Verwerfen', 'get title(){return R(o)},get okLabel(){return R(o)},onOk:()=>{let e=n.current;', 'get title(){return R(o)},okLabel:`Ja, verwerfen`,cancelLabel:`Nein, behalten`,onOk:()=>{let e=n.current;'],
+  ['Frage vor dem Neuladen', 'get okLabel(){return R(t)},onOk:async()=>{await l()}', 'okLabel:`Ja, neu laden`,cancelLabel:`Nein, behalten`,onOk:async()=>{await l()}'],
   ['Konto auf dem Server', 'get disabled(){return R(t)},onclick:()=>{QR(gM.account?.profileURL)}', 'disabled:!0'],
 ];
 for (const [what, from, to] of WEG) {

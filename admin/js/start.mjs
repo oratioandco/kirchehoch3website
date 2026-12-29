@@ -70,7 +70,7 @@ const page = ([name, label, path, icon], reason) => ({
 const config = (backend) => ({
   load_config_file: false,
   backend,
-  app_title: 'Website bearbeiten',
+  app_title: 'Website von Kirchehoch3',
   logo: { src: '../images/icon.svg' },
   site_url: new URL('..', location.href).href.replace(/\/$/, ''),
   media_folder: 'images',

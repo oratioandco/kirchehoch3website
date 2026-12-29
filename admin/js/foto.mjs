@@ -3,21 +3,24 @@
 
 import { el } from './satz.mjs';
 
+const TAKE = 'Foto übernehmen';
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 const toFile = (c) => new Promise((ok, no) => { c.toBlob((b) => (b ? ok(b) : no(new Error('Das Foto ließ sich nicht verkleinern.'))), 'image/jpeg', 0.8); });
 
-// Returns { alt, files: [[width, blob], …] } or null.
-export function askPhoto({ shape, alt = '', first = false }) {
+// use gets { alt, files: [[width, blob], …] } and puts them into the form. The window closes when that is done.
+export function askPhoto({ shape, use, alt = '', first = false }) {
   const { widths, ratio } = shape;
   return new Promise((done) => {
     let img = null;
     let [zoom, x, y] = [1, 0.5, 0.5];
     const [W, H] = [300, Math.round((300 * ratio[1]) / ratio[0])];
-    const view = el('canvas', { width: W * 2, height: H * 2, style: `width:${W}px;height:${H}px`, tabindex: '0', role: 'img', 'aria-label': 'Ausschnitt des Fotos. Mit den Pfeiltasten verschieben.' });
+    const view = el('canvas', { width: W * 2, height: H * 2, tabindex: '0', role: 'img', 'aria-label': 'Ausschnitt des Fotos. Mit den Pfeiltasten verschieben.' });
     const say = el('p', { class: 'fehler', role: 'alert' });
+    // The message stands right under what it is about, and in sight. On a phone the lower end of the window is often outside.
+    const stop = (under, message, at) => { under.after(say); say.textContent = message; at?.focus({ preventScroll: true }); say.scrollIntoView({ block: 'center' }); };
     const pick = el('input', { type: 'file', accept: 'image/*', id: 'foto-datei' });
     const choose = el('label', { class: 'waehlen', for: 'foto-datei' }, 'Foto auswählen');
-    const ready = el('button', { type: 'button', class: 'haupt', hidden: true, onclick: () => take() }, 'Foto übernehmen');
+    const ready = el('button', { type: 'button', class: 'haupt', hidden: true, onclick: () => take() }, TAKE);
     const slide = el('input', { type: 'range', min: '1', max: '3', step: '0.01', value: '1', id: 'foto-zoom' });
     const text = el('textarea', { rows: '3', maxlength: '200', id: 'foto-text' });
     const agreed = el('input', { type: 'checkbox', id: 'foto-ja' });
@@ -28,17 +31,18 @@ export function askPhoto({ shape, alt = '', first = false }) {
       return [(img.width - w) * x, (img.height - h) * y, w, h];
     };
     const draw = () => { if (img) view.getContext('2d').drawImage(img, ...cut(), 0, 0, W * 2, H * 2); };
-    const move = (dx, dy) => { const [, , w, h] = cut(); const go = (v, d, room) => (room > 0 ? Math.min(1, Math.max(0, v - d / room)) : 0.5); x = go(x, (dx * w) / W, img.width - w); y = go(y, (dy * h) / H, img.height - h); draw(); };
+    const move = (dx, dy) => { const [, , w, h] = cut(); const [W, H] = [view.clientWidth, view.clientHeight]; const go = (v, d, room) => (room > 0 ? Math.min(1, Math.max(0, v - d / room)) : 0.5); x = go(x, (dx * w) / W, img.width - w); y = go(y, (dy * h) / H, img.height - h); draw(); };
+    const tick = el('label', { class: 'haken', for: 'foto-ja' }, agreed, el('span', {}, 'Niemand ist zu erkennen, oder alle sind einverstanden, bei Kindern die Eltern.'));
     const step2 = el('div', { hidden: true },
       el('p', {}, 'Schieb das Foto, bis das Wichtige im Rahmen ist.'), view, el('label', { for: 'foto-zoom' }, 'Näher heran'), slide,
       el('label', { for: 'foto-text' }, 'Was ist auf dem Foto zu sehen?'), el('p', { class: 'klein' }, 'Ein kurzer Satz. Er wird Menschen vorgelesen, die das Bild nicht sehen. Zum Beispiel: Kinder und Erwachsene bauen an einem Tisch mit bunten Steinen.'), text,
-      el('label', { class: 'haken', for: 'foto-ja' }, agreed, el('span', {}, 'Niemand ist zu erkennen, oder alle sind einverstanden, bei Kindern die Eltern.')));
+      tick);
     pick.addEventListener('change', async () => {
       say.textContent = '';
       const file = pick.files[0];
       if (!file) return;
-      try { img = await createImageBitmap(file); } catch { say.textContent = 'Dieses Foto lässt sich hier nicht öffnen. Mach auf dem Handy ein Bildschirmfoto davon und nimm das, oder wähl ein anderes.'; return; }
-      if (Math.min(img.width / ratio[0], img.height / ratio[1]) * ratio[0] < 600) { say.textContent = `Dieses Foto ist zu klein (${img.width} mal ${img.height} Bildpunkte), es würde unscharf. Nimm das Original aus der Fotosammlung, nicht eines aus einem Chat.`; img = null; return; }
+      try { img = await createImageBitmap(file); } catch { stop(choose, 'Dieses Foto lässt sich hier nicht öffnen. Mach auf dem Handy ein Bildschirmfoto davon und nimm das, oder wähl ein anderes.'); return; }
+      if (Math.min(img.width / ratio[0], img.height / ratio[1]) * ratio[0] < 600) { stop(choose, `Dieses Foto ist zu klein (${img.width} mal ${img.height} Bildpunkte), es würde unscharf. Nimm das Original aus der Fotosammlung, nicht eines aus einem Chat.`); img = null; return; }
       [zoom, x, y] = [1, 0.5, 0.5];
       slide.value = '1';
       step2.hidden = false;
@@ -55,28 +59,37 @@ export function askPhoto({ shape, alt = '', first = false }) {
     view.addEventListener('pointermove', (e) => { if (!from) return; move(e.clientX - from[0], e.clientY - from[1]); from = [e.clientX, e.clientY]; });
     for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, () => { from = null; });
     view.addEventListener('keydown', (e) => { const d = { ArrowLeft: [10, 0], ArrowRight: [-10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key]; if (d && img) { e.preventDefault(); move(...d); } });
-    const close = (v) => { dialog.close(); dialog.remove(); img?.close?.(); done(v); };
+    const close = () => { if (!dialog.open) return; dialog.close(); dialog.remove(); img?.close?.(); done(); };
     const take = async () => {
       say.textContent = '';
-      if (!img) { say.textContent = 'Wähl zuerst ein Foto aus.'; return; }
+      if (!img) { stop(choose, 'Wähl zuerst ein Foto aus.'); return; }
       const said = text.value.trim();
-      if (said.length < 16) { say.textContent = 'Beschreib das Foto bitte in einem kurzen Satz.'; text.focus(); return; }
-      if (/https?:|\.(jpe?g|png|heic)\b|\d{8}/i.test(said)) { say.textContent = 'Beschreib, was zu sehen ist, nicht wie die Datei heißt.'; text.focus(); return; }
-      if (!agreed.checked) { say.textContent = 'Setz den Haken, wenn niemand zu erkennen ist oder alle einverstanden sind. Fehlt noch jemand, nimm ein anderes Foto oder frag erst.'; agreed.focus(); return; }
-      const files = [];
-      for (const w of widths) {
-        const c = canvas(w, Math.round((w * ratio[1]) / ratio[0]));
-        const ctx = c.getContext('2d');
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(img, ...cut(), 0, 0, c.width, c.height);
-        files.push([w, await toFile(c)]);
+      if (said.length < 16) { stop(text, 'Beschreib das Foto bitte in einem kurzen Satz.', text); return; }
+      if (/https?:|\.(jpe?g|png|heic)\b|\d{8}/i.test(said)) { stop(text, 'Beschreib, was zu sehen ist, nicht wie die Datei heißt.', text); return; }
+      if (!agreed.checked) { stop(tick, 'Setz den Haken, wenn niemand zu erkennen ist oder alle einverstanden sind. Fehlt noch jemand, nimm ein anderes Foto oder frag erst.', agreed); return; }
+      ready.disabled = true;
+      ready.textContent = 'Einen Moment …';
+      try {
+        const files = [];
+        for (const w of widths) {
+          const c = canvas(w, Math.round((w * ratio[1]) / ratio[0]));
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, ...cut(), 0, 0, c.width, c.height);
+          files.push([w, await toFile(c)]);
+        }
+        if (dialog.open) await use({ alt: said, files });
+        close();
+      } catch {
+        ready.disabled = false;
+        ready.textContent = TAKE;
+        stop(tick, 'Das Foto ließ sich nicht übernehmen. Versuch es noch einmal oder nimm ein anderes.');
       }
-      close({ alt: said, files });
     };
     const dialog = el('dialog', { class: 'foto-fenster', 'aria-labelledby': 'foto-kopf' }, el('h2', { id: 'foto-kopf' }, first ? 'Eigenes Foto zeigen' : 'Anderes Foto nehmen'),
       pick, choose, step2, say,
-      el('div', { class: 'knoepfe' }, ready, el('button', { type: 'button', onclick: () => close(null) }, 'Abbrechen')));
-    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
+      el('div', { class: 'knoepfe' }, ready, el('button', { type: 'button', onclick: close }, 'Abbrechen')));
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
     document.body.append(dialog);
     dialog.showModal();
   });

@@ -31,28 +31,27 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
   }
   async function photo(place, isNew) {
     const shape = shapeOf(text, place.line);
-    const got = await askPhoto({ shape, first: isNew });
-    if (!got) return;
-    // Letters only: the checks of the site take digits in a text for a date typed by hand.
-    const id = photoId(name);
-    const urls = {};
-    for (const [w, blob] of got.files) urls[w] = await addFile(blob, { name: `${id}-${w}.jpg`, replace: true });
-    neu = { ...neu, [id]: urls };
-    text = isNew ? addPhoto(text, place.line, id, got.alt) : setPhoto(text, place.line, id, got.alt);
-    emit(place.line);
+    // The window stays until the photo is in the form. Whoever leaves the page sooner would lose it without a word.
+    await askPhoto({ shape, first: isNew, use: async ({ alt, files }) => {
+      // Letters only: the checks of the site take digits in a text for a date typed by hand.
+      const id = photoId(name);
+      const urls = {};
+      for (const [w, blob] of files) urls[w] = await addFile(blob, { name: `${id}-${w}.jpg`, replace: true });
+      neu = { ...neu, [id]: urls };
+      text = isNew ? addPhoto(text, place.line, id, alt) : setPhoto(text, place.line, id, alt);
+      emit(place.line);
+    } });
   }
 
   function one(p) {
     const hint = el('div', { class: 'hinweis', role: 'status' });
     const tell = (...s) => hint.replaceChildren(...s);
     const button = (label, onclick) => el('button', { type: 'button', class: 'leise', onclick }, label);
-    if (p.kind === 'titel') return el('div', { class: 'titel' }, el('strong', {}, p.text.replace(/\*/g, '')), p.unter ? el('div', {}, ...show(p.unter, lang)) : null);
+    // A value that comes by itself says where it is changed, wherever it stands.
+    const tapped = (box) => { box.addEventListener('click', (e) => { const c = e.target.closest('.angabe'); if (c) tell(...hintFor(c.dataset.raw, lang)); }); return box; };
+    if (p.kind === 'titel') return el('div', {}, tapped(el('div', { class: 'titel' }, el('strong', {}, p.text.replace(/\*/g, '')), p.unter ? el('div', {}, ...show(p.unter, lang)) : null)), hint);
     if (p.kind === 'fest') return el('div', { class: 'fest' }, `${p.what} ${WHERE[p.form] ?? ''}`, ...(p.list ? [el('p', { class: 'jetzt' }, listOf(p.list, lang))] : []), wayTo(p.list ?? p.form), p.text ? el('details', {}, el('summary', {}, 'Lesen'), ...p.text.split('\n').filter(Boolean).map((l) => el('p', {}, l.replace(/\*/g, '')))) : null);
-    if (p.kind === 'wert') {
-      const box = el('div', { class: 'fest wert' }, ...show(p.text, lang));
-      box.addEventListener('click', (e) => { const c = e.target.closest('.angabe'); if (c) tell(...hintFor(c.dataset.raw, lang)); });
-      return el('div', {}, box, hint);
-    }
+    if (p.kind === 'wert') return el('div', {}, tapped(el('div', { class: 'fest wert' }, ...show(p.text, lang))), hint);
     if (p.kind === 'flaeche') return locked || places(text).some((x) => x.kind === 'foto' && !/^## /m.test(text.split('\n').slice(0, x.line).join('\n'))) ? null
       : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
     if (p.kind === 'foto') {

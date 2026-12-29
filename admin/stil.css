@@ -40,7 +40,7 @@ html,body{margin:0;height:100%}
 .foto-fenster input[type=range]{margin-inline:0}
 .foto-fenster [hidden]{display:none}
 .foto-fenster::backdrop{background:#0008}
-.foto-fenster canvas{display:block;border-radius:8px;touch-action:none;cursor:grab;max-width:100%}
+.foto-fenster canvas{display:block;border-radius:8px;touch-action:none;cursor:grab;width:100%;height:auto}
 .foto-fenster label{display:block;font-weight:600;margin-top:14px}
 .foto-fenster textarea,.foto-fenster input[type=range]{font:inherit;width:100%;box-sizing:border-box;min-height:44px}
 .foto-fenster textarea{background:#fff;color:#2b2a28;border:1px solid #8a867f;border-radius:8px;padding:10px 12px}
@@ -57,6 +57,7 @@ html,body{margin:0;height:100%}
 #stand :is(a,button){font:inherit;color:#1f5446;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #stand nav :is(a,button){line-height:44px}
 #stand ul{margin:6px 0;padding-left:20px}
+#stand p{margin:6px 0 0}
 .kh3 .aenderung{border:1px solid #d9d5cc;border-radius:10px;padding:12px 16px;margin:12px 0;background:#fff}
 .kh3 .aenderung h3{margin:0;font-size:18px}
 .kh3 .aenderung dl{margin:8px 0}
@@ -70,6 +71,8 @@ html,body{margin:0;height:100%}
 [aria-label="Feldoptionen anzeigen"],[aria-label="Inhaltsoptionen anzeigen"],[aria-label="Optionen für das Listenelement"],[aria-label="Element einfügen"],[aria-label="Nach oben"],[aria-label="Nach unten"]{display:none!important}
 /* The short "Gespeichert." must not cover the line that says more. */
 .sui.toast-base{margin-bottom:var(--stand,0px)!important}
+/* Nor the buttons of a window of the form. */
+body:has(:is(.hilfe-fenster,.foto-fenster)[open]) .sui.toast-base{display:none}
 .sui.toast-base .alert,.sui.alert{text-align:start}
 .sui.toast-base .toast{width:min(calc(100vw - 32px),30rem);max-width:none}
 /* "Heute" and "Jetzt" beside a day or a time are never what is meant here. */
@@ -87,6 +90,18 @@ html,body{margin:0;height:100%}
 [role=toolbar][aria-label="Sekundär"]{display:none!important}
 [role=toolbar][aria-label="Primär"] .sui.button.back+*{flex:auto}
 [role=toolbar][aria-label="Primär"] .inner>.spacer:first-of-type::before{content:var(--ort,"");font:600 17px/1.2 var(--sui-font-family-body);color:#2b2a28}
+/* The start on a phone: whose website it is, then what is used most, then the pages. */
+.primary-sidebar>header{display:block!important;padding:20px 20px 12px!important;height:auto!important}
+.primary-sidebar>header::before{content:"Kirchehoch3";display:block;font-size:15px;line-height:32px;margin-bottom:20px;padding-left:44px;color:#55524d;background:url(../images/icon.svg) left center/32px no-repeat}
+.primary-sidebar .option-group>.label{display:none}
+.primary-sidebar [data-label="Termine und Angaben"]{background:#fff;border:1px solid #8a867f;border-radius:8px;min-height:60px;display:flex;align-items:center;font-weight:600}
+.primary-sidebar .wrapper:first-child+.divider{height:auto;background:none;border:0;margin:24px 0 4px;&::after{content:"Seiten";display:block;padding:0 8px;font-size:15px;color:#55524d}}
+/* A question before something is thrown away: both answers in sight, the harmless one big. */
+.sui.dialog .footer{flex-wrap:wrap;gap:8px!important;& .spacer{display:none}& .sui.button{min-height:44px;height:auto;flex:1 1 auto}}
+.sui.dialog .footer .sui.button[data-label="Nein, behalten"]{order:-1;background:#1f5446;color:#fff;border-color:#1f5446}
+.sui.dialog .footer .sui.button:is([data-label="Ja, verwerfen"],[data-label="Ja, neu laden"]){background:#fff;color:#a3241c;border:1px solid #a3241c}
+/* On a computer: the strip with one sign that opens an empty sheet comes only with the sheet, after a fault. */
+.sidebar:not(:has(#entry-sidebar-content))>.tabs{display:none!important}
 /* The two signs at the lower edge say what they are. */
 [aria-label="Seite wechseln"] button{width:auto!important;padding:0 14px!important;gap:6px;white-space:nowrap}
 [aria-label="Seite wechseln"] button::after{content:attr(aria-label);font-size:15px}

@@ -11,21 +11,28 @@ export const nameOfPlace = (name) => (name === 'angaben' ? 'Termine und Angaben'
 export const placeOf = (hash) => /^#\/collections\/_singletons\/entries\/([\w-]+)/.exec(hash)?.[1] ?? '';
 
 // here: the page that is open. can: whether it can be saved. asks: the editor is just asking something. since: how long nothing is open.
-export function after(list, { here, can, asks, since }) {
+// was: what this visit has seen there already. "can": it was open, so now it is saved or thrown away. "asks": the question was answered.
+const WAIT = { can: 0, asks: 1500 };
+export function after(list, { here, can, asks, since, was = '' }) {
   if (!here) return list;
   if (can) return list.includes(here) ? list : [...list, here];
   // On opening, the editor needs a moment until it asks whether to go on with what was kept.
-  return !asks && since > 4000 ? list.filter((n) => n !== here) : list;
+  return !asks && since >= (WAIT[was] ?? 4000) ? list.filter((n) => n !== here) : list;
 }
-let clean = 0;
+let [clean, visit, was, open] = [0, '', '', ''];
 export function unsaved(now = Date.now()) {
   const here = placeOf(location.hash);
+  if (here !== visit) [visit, was, clean] = [here, '', now];
   const button = here && document.querySelector('[role=toolbar] button[data-label="Speichern"]');
   const can = Boolean(button) && !button.disabled;
-  if (!button || can) clean = now;
+  const asks = Boolean(document.querySelector('dialog[open], [role=dialog], [role=alertdialog]'));
+  if (!button || can || asks) clean = now;
+  if (can) [was, open] = ['can', here];
+  else if (asks && !was) was = 'asks';
   const old = kept();
-  const list = button ? after(old, { here, can, asks: Boolean(document.querySelector('dialog[open], [role=dialog], [role=alertdialog]')), since: now - clean }) : old;
+  const list = button ? after(old, { here, can, asks, since: now - clean, was }) : old;
   if (list !== old && list.join() !== old.join()) keep(list);
   return { here: can, kept: list.filter((n) => n !== here && nameOfPlace(n)) };
 }
-export const saved = () => keep(kept().filter((n) => n !== placeOf(location.hash)));
+// After saving, the editor may already have gone on to the list. What was open last is what was saved.
+export const saved = () => keep(kept().filter((n) => n !== placeOf(location.hash) && n !== open));

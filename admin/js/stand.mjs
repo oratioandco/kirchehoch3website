@@ -2,11 +2,11 @@
 // stand.json. It holds no names, because anybody can read it.
 
 import { help } from './hilfe.mjs';
-import { nameOfPlace, saved as forget, unsaved } from './offen.mjs';
+import { saved as forget, unsaved } from './offen.mjs';
 import { el } from './satz.mjs';
+import { sentence } from './zeile.mjs';
 
 const bar = document.getElementById('stand');
-const clock = (s) => new Intl.DateTimeFormat('de', { timeZone: 'Europe/Berlin', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 new ResizeObserver(() => document.documentElement.style.setProperty('--stand', `${bar.offsetHeight}px`)).observe(bar);
 let timer = 0;
 let until = 0;
@@ -32,22 +32,15 @@ const show = (kind, ...parts) => {
   if (now !== shown) { shown = now; bar.className = kind; said.replaceChildren(...parts); }
   bar.hidden = false;
 };
-const strong = (s) => el('strong', {}, s);
+const part = (p) => (p.strong ? el('strong', {}, p.strong) : p.list ? el('ul', {}, ...p.list.map((g) => el('li', {}, g))) : p.row ? el('p', {}, ...p.row.map(part)) : p.to ? el('a', { href: `#/collections/_singletons/entries/${p.to}` }, p.text) : p);
 
 function draw() {
-  const s = last;
-  if (!s) { bar.hidden = true; return; }
-  const open = unsaved();
-  const reasons = () => el('ul', {}, ...s.gruende.map((g) => el('li', {}, g)));
-  if (open.here) show('offen', strong('Noch nicht gespeichert.'), ' Tipp auf „Speichern“.', ...(s.zustand === 'abgelehnt' && !expected ? [reasons()] : []));
-  else if (expected || s.zustand === 'prueft') show('prueft', strong('Gespeichert.'), ' In etwa einer Minute ist es online.');
-  else if (open.kept.length) {
-    const [name] = open.kept;
-    show('offen', strong('Noch nicht online:'), ` „${nameOfPlace(name)}“ hast du geändert, aber nicht gespeichert. `, el('a', { href: `#/collections/_singletons/entries/${name}` }, 'Weitermachen'));
-  } else if (s.zustand === 'online') show('online', `Alles ist online, Stand ${clock(s.seit)}.`);
-  else if (s.zustand === 'stoerung') show('prueft', strong('Deine Änderung ist gespeichert, aber noch nicht online.'), ' Auf dem Server klemmt gerade etwas. Er versucht es von selbst noch einmal. Steht das morgen immer noch hier, melde dich bei der Person, die eure Website betreut.');
-  else show('abgelehnt', strong('Die letzte Änderung ist gespeichert, aber nicht online.'), ` Auf der Website steht weiter die Fassung von ${clock(s.online)}.`, reasons(), 'Öffne die Stelle noch einmal, verbessere sie und speichere. Oder mach die Änderung rückgängig. Dann geht alles zusammen online.');
+  if (!last) { bar.hidden = true; return; }
+  const [kind, ...parts] = sentence(last, unsaved(), Boolean(expected));
+  show(kind, ...parts.map(part));
 }
+// Whoever throws something away and leaves at once must not read afterwards that it is still open.
+document.addEventListener('click', () => { for (const ms of [50, 250]) setTimeout(draw, ms); }, true);
 
 export async function look() {
   const s = await fetch('stand.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
