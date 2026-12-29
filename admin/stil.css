@@ -42,7 +42,7 @@ html,body{margin:0;height:100%}
 .foto-fenster::backdrop{background:#0008}
 .foto-fenster canvas{display:block;border-radius:8px;touch-action:none;cursor:grab;max-width:100%}
 .foto-fenster label{display:block;font-weight:600;margin-top:14px}
-.foto-fenster textarea,.foto-fenster input[type=file],.foto-fenster input[type=range]{font:inherit;width:100%;box-sizing:border-box;min-height:44px}
+.foto-fenster textarea,.foto-fenster input[type=range]{font:inherit;width:100%;box-sizing:border-box;min-height:44px}
 .foto-fenster textarea{background:#fff;color:#2b2a28;border:1px solid #8a867f;border-radius:8px;padding:10px 12px}
 .foto-fenster .haken{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .foto-fenster .haken input{width:24px;height:24px;flex:none}
@@ -71,6 +71,7 @@ html,body{margin:0;height:100%}
 /* The short "Gespeichert." must not cover the line that says more. */
 .sui.toast-base{margin-bottom:var(--stand,0px)!important}
 .sui.toast-base .alert,.sui.alert{text-align:start}
+.sui.toast-base .toast{width:min(calc(100vw - 32px),30rem);max-width:none}
 /* "Heute" and "Jetzt" beside a day or a time are never what is meant here. */
 [data-field-type=datetime] .sui.button.tertiary{display:none}
 .kh3.hilfe h2{margin:0 0 8px}
@@ -110,6 +111,6 @@ section.field:not([data-key-path*="."]):not(:first-child){margin-top:20px;border
 :is(.field[data-field-type=list] .item,.field[data-field-type=object]>.field-wrapper>.wrapper)>.header .start{flex:auto;& button{width:100%;min-height:52px;justify-content:flex-start;&[aria-expanded=true]::after{content:attr(aria-label);font-size:15px;color:#55524d}}}
 .field[data-field-type=object]>.field-wrapper>.wrapper{border:0;border-bottom:1px solid #e4dfd5;border-radius:0;&>.header{background:none;padding:0}}
 :is(.item>.item-body,.wrapper>.item-list):has(>.summary){position:absolute;inset:0 48px 0 40px;padding:0;display:flex;align-items:center;pointer-events:none;font-size:17px}
-.field[data-field-type=list] .toolbar.bottom{position:static;justify-content:flex-start;&>.spacer{display:none}}
+.field[data-field-type=list] .toolbar:is(.bottom,.top){position:static;justify-content:flex-start;& .spacer{display:none}}
 .field[data-field-type=list] .toolbar .actions,.field[data-field-type=list] .toolbar.top{justify-content:flex-start}
-.field[data-field-type=list] .item-wrapper{margin-block:0!important;padding-block:0!important}
+.field[data-field-type=list] .item-list{gap:0}

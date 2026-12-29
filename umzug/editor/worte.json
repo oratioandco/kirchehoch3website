@@ -49,7 +49,7 @@
   "contents": "Seiten und Termine",
   "search_placeholder_contents": "Suchen …",
   "collections": "Website",
-  "entry_validation_errors": ".input {$count :integer} .match $count one {{Eine Stelle stimmt noch nicht. Verbessere sie, dann kannst du speichern.}} * {{{$count} Stellen stimmen noch nicht. Verbessere sie, dann kannst du speichern.}}",
+  "entry_validation_errors": ".input {$count :integer} .match $count one {{Eine Stelle stimmt noch nicht.}} * {{{$count} Stellen stimmen noch nicht.}}",
   "offline_notice.local": "Du bist gerade ohne Internet. Speichern geht erst wieder mit Verbindung.",
   "offline_notice.failed": "Der Server antwortet nicht. Du siehst die Texte von deinem letzten Besuch und kannst gerade nicht speichern.",
   "connection_error.offline": "Du bist gerade ohne Internet. Prüf deine Verbindung.",
