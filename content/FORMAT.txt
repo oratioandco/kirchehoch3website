@@ -89,7 +89,9 @@ each LIST         one row for every entry of the list that is not over; {{eintra
                   the address of the church is not shown with it. The structured data of such a service
                   and its calendar file take this place too.
 photo-note        one small grey line directly under a photo or a row of photos, in normal letters.
-                  It goes when the church's own photo arrives.
+                  It goes when the church's own photo arrives, by itself: the build knows the example pictures. If only some of a
+                  row are examples, the words come from "Kleine Worte" in _rahmen.de.md.
+bildnachweis      shown while an example picture stands anywhere; {Bildnachweis} in it names the pages (Impressum)
 jump              jump links. If they need more than one line, they share the lines out evenly.
 plate COLOUR      mint, rose or both: the light field of colour beside the headline, with the one fact of the page in it.
                   Stands before the first section: *the fact* large, below it lines `in backticks`.

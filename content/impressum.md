@@ -48,9 +48,11 @@ Goltenkamp 4
 - [Facebook (facebook.com/kirchehoch3)]({{links.facebook}})
 - [Instagram (instagram.com/kirchehoch3)]({{links.instagram}})
 
+::: bildnachweis
 ## Bildnachweise {#bilder}
 
-Die Fotos auf der Startseite und auf den Seiten Brunch, Gruppen und Freizeit stammen von Unsplash (unsplash.com). Sie zeigen nicht unsere Gemeinde.
+{Bildnachweis}
+:::
 
 ## Haftung für Inhalte {#inhalte}
 

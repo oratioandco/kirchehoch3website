@@ -17,9 +17,10 @@ import { groups, readPage, tableOf } from './build/parse.mjs';
 import { attr, blocks, esc, formatDate, plain } from './build/render.mjs';
 import * as page from './build/page.mjs';
 import * as files from './build/files.mjs';
+import { withPhotoNotes } from './build/fotos.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const ASSETS = ['fonts', 'images', 'js'];
+const ASSETS = ['fonts', 'images', 'js', 'admin', 'build'];
 // The order of the menu: start first, legal pages last.
 const ORDER = ['/', '/gottesdienst/', '/brunch/', '/kinder/', '/wer-wir-sind/', '/kontakt/', '/english/', '/reden/', '/paare/', '/alphakurs/', '/taufe/', '/kinder-schuetzen/', '/gruppen/', '/freizeit/', '/predigtarchiv/', '/spenden/', '/impressum/', '/datenschutz/'];
 // Facts that grow old. A page that shows one of them also shows how old it is.
@@ -37,6 +38,10 @@ const contentFiles = (texts) => readdirSync(join(ROOT, 'content')).filter((n) =>
   return parsed.get(n);
 });
 
+// An example photo, known by its content: an own photo may be saved under the old name. As long as one of its files is the old one, it counts.
+const examples = Object.entries(JSON.parse(read('images/beispielbilder.json')).bilder);
+const isExample = (id) => examples.some(([n, sum]) => n.startsWith(`${id}-`) && existsSync(join(ROOT, 'images', n)) && createHash('sha256').update(readFileSync(join(ROOT, 'images', n))).digest('hex').startsWith(sum));
+
 // Returns every file of the website as { path: text }. Writes nothing. The checks pass other facts, or other texts: { 'start.md': … }.
 export function buildSite({ day = berlinToday(), live, factsText = read('content/facts.json'), texts = {}, ahead = true } = {}) {
   const site = JSON.parse(read('site.json'));
@@ -53,7 +58,8 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
   const sources = contentFiles(texts);
   const frames = Object.fromEntries(sources.filter((s) => s.meta.kind === 'frame').map((s) => [s.meta.language,
     Object.fromEntries(Object.entries(groups(s.nodes)).map(([k, v]) => [k.replace('block-', ''), v]))]));
-  const pages = sources.filter((s) => s.meta.path);
+  const place = (s) => (ORDER.indexOf(s.meta.path) + ORDER.length + 1) % (ORDER.length + 1);
+  const pages = withPhotoNotes(sources.filter((s) => s.meta.path).sort((a, b) => place(a) - place(b)), isExample, plainWords(frames.de));
   const css = squeezeCss(readdirSync(join(ROOT, 'css')).filter((n) => n.endsWith('.css')).sort().map((n) => read(`css/${n}`)).join('\n'));
   const today = squeezeJs(read('js/today.js'));
   const version = (p) => createHash('sha256').update(read(p)).digest('hex').slice(0, 8);

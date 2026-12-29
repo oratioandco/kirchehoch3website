@@ -180,6 +180,11 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 | bewegung-aus | Bewegung anhalten |
 | bewegung-an | Bewegung starten |
 | bilderreihe | Bilderreihe, seitlich zu verschieben |
+| foto-eines | Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde. |
+| foto-eines-davon | Eines dieser Fotos ist von Unsplash und zeigt nicht unsere Gemeinde. |
+| foto-einige | Einige dieser Fotos sind von Unsplash und zeigen nicht unsere Gemeinde. |
+| nachweis-eines | Das Foto auf {Seiten} stammt von Unsplash (unsplash.com). Es zeigt nicht unsere Gemeinde. |
+| nachweis-mehrere | Die Fotos auf {Seiten} stammen von Unsplash (unsplash.com). Sie zeigen nicht unsere Gemeinde. |
 | seite-umgezogen-titel | Diese Seite ist umgezogen – Kirchehoch3 |
 | seite-umgezogen | Diese Seite ist umgezogen. Du findest sie hier: |
 
