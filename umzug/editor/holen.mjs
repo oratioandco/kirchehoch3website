@@ -22,7 +22,7 @@ const PACKAGES = {
   immutable: ['https://registry.npmjs.org/immutable/-/immutable-5.2.1.tgz', 'CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA=='],
   icons: ['https://registry.npmjs.org/@fontsource-variable/material-symbols-outlined/-/material-symbols-outlined-6.0.0.tgz', '57wmY+OeB5EHhNZS4dTMI4B99L9wW4+saPDocFGIHPNT0kEupTSObHFGNOIqZ/Zw9ueASCwptqJcREfJ2O/Bgg=='],
 };
-const OHNE = /^(additions|ai|cloud-storage|config-editor|config-schema|gitlab|map|math|qrcode|toml|webp|live-preview|image-tools|workflow)\.js$|^(Temml|webp_enc|schema-)/;
+const OHNE = /^(additions|ai|cloud-storage|config-editor|config-schema|gitlab|map|math|qrcode|toml|webp|live-preview|image-tools|workflow|revisions)\.js$|^(Temml|webp_enc|schema-)/;
 
 const work = mkdtempSync(join(tmpdir(), 'editor-'));
 const unpack = (name) => {
@@ -69,6 +69,8 @@ const WEG = [
   ['Trotzdem speichern', 't.conflict?.canOverwrite===!1?e(o):e(s,-1)', 'e(o)'],
   ['Einstellungen', '{let e=k(()=>q(`settings`));su(y,{get label(){return R(e)},onclick:()=>{gz.isSmallScreen?pz(`/settings`,{transitionType:`forwards`}):t.onOpenSettings()}})}', ''],
   ['Anmelden mit dem Handy', 'ASt.current&&e(C)', '!1&&e(C)'],
+  // The browser would want to slide from the form to the sign-in, and Gitea reports that as an error.
+  ['Übergang zwischen den Seiten', '@view-transition{navigation:auto}', ''],
   ['Konto auf dem Server', 'get disabled(){return R(t)},onclick:()=>{QR(gM.account?.profileURL)}', 'disabled:!0'],
 ];
 for (const [what, from, to] of WEG) {

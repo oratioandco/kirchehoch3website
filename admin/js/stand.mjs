@@ -10,6 +10,8 @@ let timer = 0;
 let until = 0;
 let expected = '';
 let last = null;
+// Always in sight, because on the phone they are hidden behind a sign.
+const ways = () => [['aenderungen', 'Letzte Änderungen'], ['so-gehts', 'So geht’s']].flatMap(([id, label]) => [' ', el('a', { href: `#/pages/${id}` }, label)]);
 const show = (kind, ...parts) => { bar.hidden = false; bar.className = kind; bar.replaceChildren(...parts); };
 
 export async function look() {
@@ -18,11 +20,11 @@ export async function look() {
   if (expected && s.fassung === expected && s.zustand !== 'prueft') show('prueft', 'Gespeichert. Die Website wird gleich geprüft und neu gebaut …');
   else if (s.zustand === 'prueft') { expected = ''; show('prueft', 'Gespeichert. Die Website wird gerade geprüft und neu gebaut. Das dauert etwa eine Minute.'); } else if (s.zustand === 'online') {
     expected = '';
-    show('online', `Alles ist online. Letzte Änderung: ${clock(s.seit)}. `, el('a', { href: '..', target: '_blank', rel: 'noopener' }, 'Website ansehen'));
+    show('online', `Alles ist online, Stand ${clock(s.seit)}. `, el('a', { href: '..', target: '_blank', rel: 'noopener' }, 'Website ansehen'), ...ways());
   } else {
     expected = '';
     show('abgelehnt', el('strong', {}, 'Die letzte Änderung ist gespeichert, aber nicht online.'), ` Auf der Website steht weiter die Fassung von ${clock(s.online)}.`,
-      el('ul', {}, ...s.gruende.map((g) => el('li', {}, g))), 'Öffne die Stelle noch einmal, verbessere sie und speichere. Dann geht alles zusammen online.');
+      el('ul', {}, ...s.gruende.map((g) => el('li', {}, g))), 'Öffne die Stelle noch einmal, verbessere sie und speichere. Oder mach die Änderung rückgängig. Dann geht alles zusammen online.', ...ways());
   }
   last = s;
   return s;

@@ -58,3 +58,17 @@ export function nameOf(path) {
   return page ? `Seite „${page[1]}“` : '';
 }
 export const changesIn = (path, before, after) => (path.endsWith('.json') ? factChanges : pageChanges)(before, after);
+
+// Only the spot that is different, with a few words around it, so that it is found in a long sentence: [before it, itself, after it].
+const NEAR = 6;
+export function spot(a, b) {
+  const [x, y] = [a.split(' '), b.split(' ')];
+  let from = 0;
+  while (from < Math.min(x.length, y.length) && x[from] === y[from]) from += 1;
+  let end = 0;
+  while (end < Math.min(x.length, y.length) - from && x.at(-1 - end) === y.at(-1 - end)) end += 1;
+  return [x, y].map((w) => {
+    const [pre, post] = [w.slice(0, from), w.slice(w.length - end)];
+    return [`${pre.length > NEAR ? '… ' : ''}${pre.slice(-NEAR).join(' ')}`, w.slice(from, w.length - end).join(' '), `${post.slice(0, NEAR).join(' ')}${post.length > NEAR ? ' …' : ''}`];
+  });
+}

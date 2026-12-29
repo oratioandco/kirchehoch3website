@@ -5,13 +5,14 @@ import { complete, write } from './fakten.mjs';
 import { setFacts, rawFacts } from './angaben.mjs';
 import { el } from './satz.mjs';
 import { stamp } from './text.mjs';
-import { changesIn, nameOf } from './unterschied.mjs';
+import { changesIn, nameOf, spot } from './unterschied.mjs';
 
 const BY_FORM = /^Im Formular /;
 const MANY = 10;
 const SHOWN = 4;
 const time = (s) => new Intl.DateTimeFormat('de', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 const short = (s) => (s.length > 220 ? `${s.slice(0, 200).replace(/\s+\S*$/, '')} …` : s);
+const marked = ([pre, mid, post]) => [pre && `${pre} `, mid && el('mark', {}, short(mid)), post && ` ${post}`].filter(Boolean);
 // Undoing is a change like any other. Facts go through the form once more, so that what follows from them is right again.
 export const asBefore = (path, before) => (path.endsWith('.json') ? write(complete(JSON.parse(before), JSON.parse(before))) : stamp(before));
 
@@ -46,8 +47,9 @@ export function lastChanges(root, { saved }) {
     const all = changesIn(path, before, after);
     for (const [where, a, b] of all.slice(0, SHOWN)) {
       if (where) what.append(el('dt', {}, where));
-      if (a) what.append(el('dd', { class: 'vorher' }, el('span', {}, b ? 'Vorher: ' : 'Entfernt: '), short(a)));
-      if (b) what.append(el('dd', {}, el('span', {}, a ? 'Jetzt: ' : 'Neu: '), short(b)));
+      const [x, y] = a && b ? spot(a, b).map(marked) : [[short(a)], [short(b)]];
+      if (a) what.append(el('dd', { class: 'vorher' }, el('span', {}, b ? 'Vorher: ' : 'Entfernt: '), ...x));
+      if (b) what.append(el('dd', {}, el('span', {}, a ? 'Jetzt: ' : 'Neu: '), ...y));
     }
     if (all.length > SHOWN) what.append(el('dd', {}, `Und ${all.length - SHOWN === 1 ? 'eine weitere Stelle' : `${all.length - SHOWN} weitere Stellen`}.`));
     if (!all.length) what.append(el('dd', {}, 'Nur Kleinigkeiten, die auf der Seite nicht zu sehen sind.'));

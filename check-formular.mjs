@@ -11,7 +11,7 @@ import { factFaults, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
 import { change, chipsOf, pieces, places } from './admin/js/text.mjs';
 import { asBefore } from './admin/js/letzte.mjs';
-import { changesIn, nameOf } from './admin/js/unterschied.mjs';
+import { changesIn, nameOf, spot } from './admin/js/unterschied.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { readPage } from './build/parse.mjs';
 
@@ -66,6 +66,8 @@ test('Formular: „Letzte Änderungen“ spricht in den Worten der Seite, nie im
   more.ausfaelle.push({ datum: '2027-01-24' });
   more.gottesdienst.uhrzeit = '17:15';
   assert.deepEqual(changesIn('content/facts.json', source, JSON.stringify(more)), [['Ein Sonntag fällt aus', '', 'Sonntag, 24. Januar 2027'], ['Gottesdienst, Uhrzeit', `${facts.gottesdienst.uhrzeit} Uhr`, '17:15 Uhr']]);
+  assert.deepEqual(spot('Eins zwei drei vier fünf sechs sieben acht neun.', 'Eins zwei drei vier fünf sechs sieben zehn neun.'), [['… zwei drei vier fünf sechs sieben', 'acht', 'neun.'], ['… zwei drei vier fünf sechs sieben', 'zehn', 'neun.']]);
+  assert.deepEqual(spot('Kommt.', 'Kommt. Bald.')[1], ['Kommt.', 'Bald.', '']);
   assert.equal(nameOf('content/brunch.md'), 'Seite „Brunch“');
   for (const p of ['content/impressum.md', 'build.mjs', 'images/x.jpg']) assert.equal(nameOf(p), '');
 });
