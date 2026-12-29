@@ -48,5 +48,15 @@
   "visit_live_site": "Website ansehen",
   "contents": "Seiten und Termine",
   "search_placeholder_contents": "Suchen …",
-  "collections": "Website"
+  "collections": "Website",
+  "entry_validation_errors": ".input {$count :integer} .match $count one {{Eine Stelle stimmt noch nicht. Verbessere sie, dann kannst du speichern.}} * {{{$count} Stellen stimmen noch nicht. Verbessere sie, dann kannst du speichern.}}",
+  "offline_notice.local": "Du bist gerade ohne Internet. Speichern geht erst wieder mit Verbindung.",
+  "offline_notice.failed": "Der Server antwortet nicht. Du siehst die Texte von deinem letzten Besuch und kannst gerade nicht speichern.",
+  "connection_error.offline": "Du bist gerade ohne Internet. Prüf deine Verbindung.",
+  "connection_error.unreachable": "Der Server antwortet nicht. Prüf dein Internet und versuch es dann noch einmal.",
+  "unsupported_browser_error": "Mit diesem Browser geht das Formular nicht. Bring ihn auf den neuesten Stand oder nimm einen anderen.",
+  "readonly_role": "Dein Konto darf hier nur lesen. Melde dich bei der Person, die eure Website betreut.",
+  "file_unavailable_description": "Diese Datei ließ sich nicht laden. Lade die Seite neu.",
+  "prefs.error.permission_denied": "Dein Browser lässt nicht zu, dass sich das Formular etwas merkt. Erlaub Cookies für diese Seite und versuch es noch einmal.",
+  "restore_backup_outdated": "Das Formular ist inzwischen erneuert worden. Schau nach, ob noch alles dasteht, was du geschrieben hast."
 }

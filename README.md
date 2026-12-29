@@ -170,7 +170,7 @@ Zum Ausprobieren, ohne den Schalter umzulegen: `node build.mjs --live --out=../p
 Im selben Schritt:
 
 1. **Datenschutz:** In `facts.json` steht bei `website`, wer die Seiten ausliefert. Beim Umzug auf einen anderen Server ändern, und den Text der Seite noch einmal prüfen lassen.
-2. **Das Handout zum Kinderschutz muss an seiner alten Adresse erreichbar bleiben:** `/wp-content/uploads/2026/04/Handout-Kinderschutz-in-der-Kh3_mit-Gesetzen-2026.docx.pdf`. Es gehört nur auf den Server, nicht in dieses Verzeichnis.
+2. **Das Handout zum Kinderschutz muss an seiner alten Adresse erreichbar bleiben** (mit dem Formular: `/srv/website/dateien`, siehe `umzug/BEARBEITEN.md`)**:** `/wp-content/uploads/2026/04/Handout-Kinderschutz-in-der-Kh3_mit-Gesetzen-2026.docx.pdf`. Es gehört nur auf den Server, nicht in dieses Verzeichnis.
 3. **Weiterleitungen** einrichten (Teil 4).
 4. In der Google Search Console und in den Bing Webmaster Tools `sitemap.xml` anmelden, und im Google-Unternehmensprofil Adresse und Uhrzeit vergleichen.
 
@@ -220,7 +220,7 @@ Diese ziehen um:
 | `site.json` | Schalter Entwurf oder echt, Adressen |
 | `content/` | Texte und Angaben. `FORMAT.txt` erklärt die Schreibweise |
 | `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete |
-| `check.mjs`, `check-formular.mjs` | die Prüfungen für die Seiten und für das Formular |
+| `check.mjs`, `check-formular.mjs`, `check-server.mjs` | die Prüfungen für die Seiten, für das Formular und für das Programm, das veröffentlicht |
 | `admin/` | das Formular. `editor/` ist Sveltia CMS mit seinen Lizenzen, etwa 4 MB. Keine öffentliche Seite lädt etwas daraus |
 | `css/` | Gestaltung, ein Abschnitt je Block. Steht nach dem Bau in jeder Seite |
 | `images/` | Fotos, Zeichen, Vorschaubild. `vorschau.json` merkt sich, welche Eröffnung das Vorschaubild zeigt, `beispielbilder.json`, welche Fotos nur Beispiele sind |

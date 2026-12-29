@@ -4,16 +4,19 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { putBack, setPlace } from './admin/js/ablage.mjs';
 import { rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
-import { complete, write } from './admin/js/fakten.mjs';
+import { complete, inOrder, write } from './admin/js/fakten.mjs';
 import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
-import { change, chipsOf, pieces, places, remove } from './admin/js/text.mjs';
+import { builtAnew } from './admin/js/fest.mjs';
+import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, words } from './admin/js/text.mjs';
 import { asBefore } from './admin/js/letzte.mjs';
 import { changesIn, nameOf, spot } from './admin/js/unterschied.mjs';
 import { lost } from './admin/js/pruefen.mjs';
 import { reasonsOf } from './umzug/server/gruende.mjs';
+import { readFacts } from './build/facts.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { readPage } from './build/parse.mjs';
 
@@ -80,6 +83,65 @@ test('Formular: rückgängig machen stellt die Datei wieder her, bis auf den Tag
   for (const [name, text] of pages) assert.equal(same(asBefore(`content/${name}.md`, text)), same(text), name);
 });
 
+test('Formular: was nicht im Formular steht, wird unter „Letzte Änderungen“ beim Namen genannt', () => {
+  const now = structuredClone(facts);
+  now.konten.gemeinde.iban = 'DE89 3704 0044 0532 0130 00';
+  now.links.spendenportal = 'https://example.org/x';
+  assert.deepEqual(changesIn('content/facts.json', source, JSON.stringify(now)), [['Bankverbindung', facts.konten.gemeinde.iban, now.konten.gemeinde.iban], ['Spendenlink', facts.links.spendenportal, 'https://example.org/x']]);
+  const spenden = read('content/spenden.md');
+  assert.match(JSON.stringify(changesIn('content/spenden.md', spenden, spenden.replace('{{links.spendenportal}}', '{{links.feg}}'))), /Aufbau/);
+  // The day of the change alone is nothing to talk about.
+  assert.deepEqual(changesIn('content/facts.json', source, source.replace(/"stand": "[\d-]+"/, '"stand": "2027-01-02"')), []);
+});
+
+test('Formular: nichts, was man im Formular tun kann, gilt als Eingriff in den Aufbau', () => {
+  const typed = ['Neu.', '- Punkt', '# Kopf', '::: when gast', '| a | b |', '> Notiz', '1. Erstens', '[hier](https://example.org)', '![Bild](foto)', '{{links.feg}}', '**fett** und *schräg*', '`klein`', '---', 'path: /weg/'];
+  for (const [name, text] of pages) {
+    for (const p of places(text)) {
+      const made = [];
+      if (p.pre !== undefined) {
+        for (const s of typed) made.push(change(text, p, words([...pieces(p.text), { t: 'text', text: ` ${s}` }], p.kind)), change(text, p, words([{ t: 'text', text: s }, ...pieces(p.text)], p.kind)));
+        if (['absatz', 'punkt'].includes(p.kind)) { const more = addAfter(text, p); made.push(more, remove(text, p)); for (const s of typed) made.push(change(more, places(more).find((x) => x.line > p.line), words([{ t: 'text', text: s }], p.kind))); }
+      }
+      if (p.kind === 'foto') made.push(setPhoto(text, p.line, 'foto-x-abcdefgh', 'Ein Tisch mit [bunten] Steinen'));
+      if (p.kind === 'flaeche') made.push(addPhoto(text, p.line, 'foto-x-abcdefgh', 'Ein Tisch mit bunten Steinen'));
+      for (const now of made) assert.equal(builtAnew(text, now), false, `${name}, Zeile ${p.line + 1}:\n${now.split('\n').slice(p.line, p.line + 4).join('\n')}`);
+    }
+  }
+});
+
+test('Formular: rückgängig machen überschreibt nichts, was inzwischen jemand gespeichert hat', async (t) => {
+  const sent = [];
+  const real = [globalThis.fetch, globalThis.localStorage];
+  t.after(() => { [globalThis.fetch] = real; delete globalThis.localStorage; });
+  globalThis.localStorage = { getItem: () => '{"token":"x"}' };
+  globalThis.fetch = async (url, o) => { sent.push([o.method ?? 'GET', o.body && JSON.parse(o.body)]); return new Response('{"message":"sha does not match"}', { status: 422 }); };
+  setPlace({ server: 'http://localhost', ablage: 'a/b' });
+  await assert.rejects(putBack('content/taufe.md', 'gesehen', 'Text', 'Im Formular zurückgeholt'), (e) => e.taken === true);
+  assert.deepEqual(sent.map(([m, b]) => [m, b?.sha]), [['PUT', 'gesehen']]);
+});
+
+test('Formular: ein falscher Tag wird in der Zeile gemeldet, in der er steht', () => {
+  const now = structuredClone(facts);
+  now.brunch.termine = ['2027-02-07', '2027-05-16', '2027-04-12'];
+  now.ausfaelle = [{ datum: '2027-05-30' }, { datum: '2027-01-11' }];
+  const faults = factFaults(complete(facts, now), facts, '2027-01-04');
+  assert.match(faults['brunch.termine.1'], /16\. Mai/);
+  assert.match(faults['brunch.termine.2'], /12\. April/);
+  assert.match(faults['ausfaelle.1.datum'], /11\. Januar/);
+  assert.equal(faults['ausfaelle.0.datum'], undefined);
+  assert.deepEqual(inOrder(complete(facts, now)).ausfaelle.map((a) => a.datum), ['2027-01-11', '2027-05-30']);
+});
+
+test('Formular: Internetadressen und Kontonummern haben ihren festen Platz und stehen in keinem Satz', () => {
+  const says = (make) => { const f = structuredClone(facts); make(f); return JSON.stringify(factFaults(complete(facts, f), facts, '2027-01-04')); };
+  for (const s of ['Meldet euch [hier](https://example.org/x) an, wir freuen uns', 'Alles unter https://example.org/x', 'Alles unter www.example.org', 'Spendet auf DE89 3704 0044 0532 0130 00']) {
+    assert.match(says((f) => { f.gast.text = s; }), /gast\.text.*(Internetadresse|Kontonummer)/, s);
+    assert.match(says((f) => { f.freizeit.haus = s; }), /freizeit\.haus/, s);
+    assert.throws(() => readFacts(JSON.stringify({ ...facts, gast: { ...facts.gast, text: s } })), /Internetadresse|Kontonummer/, s);
+  }
+});
+
 test('Formular: der Editor bietet nichts an, was schaden kann', () => {
   const main = read('admin/editor/sveltia-cms.js');
   assert.doesNotMatch(main, /key:`history`,icon|key:`slug`,icon|key:`backlinks`,icon|\{get title\(\)\{return R\(i\)\},get okLabel\(\)\{return R\(a\)\},get onOk\(\)\{return t\.onOverwrite\}[^]{0,300}e\(s,-1\)/);
@@ -111,7 +173,9 @@ test('Formular: ein Satz mit Angaben, die die Seite braucht, lässt sich nicht e
 test('Formular: was die Prüfung ablehnt, kommt als deutscher Satz an', () => {
   const tap = ["  error: |-", "    Expected values to be strictly deep-equal:", "    + actual - expected", "    ", "    + [", "    +   'gottesdienst/index.html: \"11 Uhr\" steht dort in keinem ganzen Satz mehr.',", "    + ]", "    - []", "    ", "  code: 'ERR_ASSERTION'", ''].join('\n');
   assert.deepEqual(reasonsOf(tap), ['Seite „Gottesdienst“: "11 Uhr" steht dort in keinem ganzen Satz mehr.']);
-  assert.match(reasonsOf("  error: 'Expected values to be strictly equal'\n")[0], /melde dich bei der Person/);
+  for (const s of ['Expected values to be strictly equal', 'freizeit/index.html still says "11 Uhr" after facts.json was changed', 'content/facts.json: brunch/index.html is wrong on 2027-01-04']) assert.match(reasonsOf(`  error: '${s}'\n`).join(), /^[^"]*melde dich bei der Person/, s);
+  // An English word that is quoted from a page does not make the sentence around it English.
+  assert.match(reasonsOf(`  error: 'english/index.html: Hier sind zwei Worte zusammengewachsen, meist fehlt ein Leerzeichen: "is the.And of"'\n`)[0], /^Seite „English“: Hier sind/);
 });
 
 test('Formular: der Hinweis auf Beispielfotos geht mit dem letzten Beispielfoto', () => {
@@ -148,11 +212,14 @@ test('Formular: der Editor bleibt klein genug, und seine Lizenzen liegen dabei',
 });
 
 test('Formular: keine Fachwörter', () => {
+  // What the editor itself says when something is wrong or the line is down.
+  const said = JSON.parse(read('admin/editor/locales/de.json'));
+  for (const s of [said.entry_validation_errors, ...Object.values(said.connection_error), ...Object.values(said.offline_notice), said.unsupported_browser_error, said.readonly_role]) assert.doesNotMatch(s, /\b(Sie|Ihre?[nmrs]?)\b/, s);
   const own = JSON.stringify([TABS, PAGES, LOCKED], (k, v) => (['name', 'widget', 'summary', 'field', 'value_type'].includes(k) && typeof v === 'string' ? undefined : v));
   assert.doesNotMatch(own, FOREIGN);
   assert.doesNotMatch(read('admin/js/hilfe.mjs').replace(/^(import|export|\/\/).*$/gm, ''), FOREIGN);
   for (const [key, text] of Object.entries(JSON.parse(read('umzug/editor/worte.json')))) {
     assert.doesNotMatch(text.replace(/\{\$\w+\}/g, ''), FOREIGN, key);
-    assert.doesNotMatch(text, /\b(Ihnen|Ihre?[nmrs]?)\b/, key);
+    assert.doesNotMatch(text, /\b(Ihnen|Ihre?[nmrs]?)\b|\b(Sie sind|haben Sie|en Sie)\b/, key);
   }
 });

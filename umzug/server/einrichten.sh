@@ -1,26 +1,52 @@
 #!/bin/sh
 # Richtet die Ablage ein: Konto für die Betreuung, Verzeichnis, Anmeldung für das Formular, Schutz der Programmdateien.
 # Einmal ausführen, wenn Gitea läuft, als derselbe Benutzer wie Gitea. Aufruf und Reihenfolge stehen in umzug/BEARBEITEN.md.
-#   GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=https://beispiel.de/git sh einrichten.sh
-#   Danach je Person:  … sh einrichten.sh konto NAME E-MAIL
+#   export GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=https://beispiel.de/git
+#   sh einrichten.sh anfang NAME        NAME: dein eigenes Konto. Nimm einen, den niemand errät, er steht nirgends öffentlich.
+#   sh einrichten.sh konto NAME E-MAIL  je Person, die das Formular benutzt
+#   sh einrichten.sh abgleich           nachdem du in content/ geändert hast, was nicht im Formular steht
 set -eu
 : "${GITEA:?}" "${WEBSITE:?}" "${SERVER:?}"
 here=$(cd "$(dirname "$0")/../.." && pwd)
 key=${SCHLUESSEL:-$HOME/.website-betreuung}
+store=gemeinde/website
 api() { curl -sS --fail-with-body -X "$1" -H "Authorization: token $(cat "$key")" -H 'Content-Type: application/json' "$SERVER/api/v1$2" ${3:+-d "$3"}; }
+as_owner() { git -c http.extraHeader="Authorization: token $(cat "$key")" "$@"; }
+protect() {
+  api POST "/repos/$store/branch_protections" '{"rule_name":"main","enable_push":true,"enable_force_push":false,"protected_file_patterns":"*.mjs;*.md;*.json;*.html;.*;admin/**;build/**;css/**;fonts/**;js/**;umzug/**;content/impressum.md;content/datenschutz.md;content/kinder-schuetzen.md;content/404.md;content/_*.md;content/FORMAT.txt"}' > /dev/null
+}
 
-if [ "${1:-}" = konto ]; then
+case "${1:-}" in
+konto)
   $GITEA admin user create --username "$2" --email "$3" --random-password --must-change-password
-  api PUT "/repos/betreuung/website/collaborators/$2" '{"permission":"write"}'
+  api PUT "/repos/$store/collaborators/$2" '{"permission":"write"}'
   echo "Das Passwort oben gilt nur für die erste Anmeldung."
-  exit
-fi
-umask 077
-$GITEA admin user create --admin --username betreuung --email betreuung@example.invalid --random-password --must-change-password=false
-$GITEA admin user generate-access-token --username betreuung --token-name einrichten --scopes all --raw | tail -n 1 > "$key"
-api POST /user/repos '{"name":"website","private":true,"default_branch":"main"}' > /dev/null
-git -C "$here" -c http.extraHeader="Authorization: token $(cat "$key")" push -q "$SERVER/betreuung/website.git" HEAD:refs/heads/main
-api POST /repos/betreuung/website/branch_protections '{"rule_name":"main","enable_push":true,"enable_force_push":false,"protected_file_patterns":"*.mjs;*.md;*.json;*.html;.*;admin/**;build/**;css/**;fonts/**;js/**;umzug/**;content/impressum.md;content/datenschutz.md;content/kinder-schuetzen.md"}' > /dev/null
-id=$(api POST /user/applications/oauth2 "{\"name\":\"Website bearbeiten\",\"redirect_uris\":[\"${WEBSITE}admin/\"],\"confidential_client\":false,\"skip_secondary_authorization\":true}" | sed 's/.*"client_id":"\([^"]*\)".*/\1/')
-echo "In einstellungen.json bei zugang eintragen:"
-echo "{ \"server\": \"/git\", \"ablage\": \"betreuung/website\", \"zweig\": \"main\", \"kennung\": \"$id\" }"
+  ;;
+abgleich)
+  work=$(mktemp -d)
+  as_owner clone -q --depth 1 "$SERVER/$store.git" "$work"
+  node "$here/umzug/server/abgleich.mjs" "$here" "$work"
+  git -C "$work" add -A
+  if git -C "$work" diff --cached --quiet; then echo "Es gibt nichts abzugleichen."; rm -rf "$work"; exit; fi
+  git -C "$work" -c user.name=Betreuung -c user.email=betreuung@example.invalid commit -qm 'Von der Betreuung geändert'
+  # Die geschützten Dateien darf niemand ändern, auch die Betreuung nicht. Der Schutz ist nur für diesen einen Schritt weg.
+  trap protect EXIT
+  api DELETE "/repos/$store/branch_protections/main"
+  as_owner -C "$work" push -q origin HEAD:main
+  rm -rf "$work"
+  echo "Abgeglichen. In einer Minute ist es online."
+  ;;
+anfang)
+  umask 077
+  $GITEA admin user create --admin --username "$2" --email betreuung@example.invalid --random-password --must-change-password=false
+  $GITEA admin user generate-access-token --username "$2" --token-name einrichten --scopes all --raw | tail -n 1 > "$key"
+  api POST /orgs '{"username":"gemeinde","visibility":"private"}' > /dev/null
+  api POST /orgs/gemeinde/repos '{"name":"website","private":true,"default_branch":"main"}' > /dev/null
+  as_owner -C "$here" push -q "$SERVER/$store.git" HEAD:refs/heads/main
+  protect
+  id=$(api POST /user/applications/oauth2 "{\"name\":\"Website bearbeiten\",\"redirect_uris\":[\"${WEBSITE}admin/\"],\"confidential_client\":false,\"skip_secondary_authorization\":true}" | sed 's/.*"client_id":"\([^"]*\)".*/\1/')
+  echo "In einstellungen.json bei zugang eintragen:"
+  echo "{ \"server\": \"/git\", \"ablage\": \"$store\", \"zweig\": \"main\", \"kennung\": \"$id\" }"
+  ;;
+*) echo "Aufruf: einrichten.sh anfang NAME | konto NAME E-MAIL | abgleich"; exit 1 ;;
+esac

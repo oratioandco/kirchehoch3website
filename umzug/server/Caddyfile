@@ -14,6 +14,11 @@ beispiel.de {
 		header Cache-Control no-store
 		file_server
 	}
+	# Dateien, die nur auf dem Server liegen: das Handout zum Kinderschutz an seiner alten Adresse.
+	handle /wp-content/uploads/* {
+		root * /srv/website/dateien
+		file_server
+	}
 	handle {
 		root * /srv/website/live
 		header /admin/* Cache-Control no-cache

@@ -50,7 +50,7 @@ export function places(source) {
     const photo = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
     if (photo) { out.push({ kind: 'foto', line: i, alt: photo[1], id: photo[2] }); continue; }
     if (/^# /.test(line)) { out.push({ kind: 'titel', line: i, text: line.slice(2) }); continue; }
-    if (out.length === 1 && out[0].kind === 'titel' && /^[*`]/.test(line)) { out[0].unter = line.slice(1, -1); continue; }
+    if (out.length === 1 && out[0].kind === 'titel' && i === out[0].line + 1 && /^[*`]/.test(line)) { out[0].unter = line.slice(1, -1); continue; }
     if (/^LEGO® /.test(line)) { fixed(i, 'Hier steht der Hinweis auf die Marke LEGO. Er muss so bleiben.', ''); continue; }
     const [kind, m] = LINE.map(([k, re]) => [k, re.exec(line)]).find(([, x]) => x) ?? ['absatz', ['', '', line, '']];
     if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2] }); continue; }

@@ -1,9 +1,9 @@
 {
-  "ablage": "/var/lib/gitea/repositories/betreuung/website.git",
+  "ablage": "/var/lib/gitea/repositories/gemeinde/website.git",
   "programm": "/srv/website/programm",
   "ordner": "/srv/website",
   "zweig": "main",
   "alle": 5,
   "behalten": 5,
-  "zugang": { "server": "/git", "ablage": "betreuung/website", "zweig": "main", "kennung": "steht am Ende von einrichten.sh" }
+  "zugang": { "server": "/git", "ablage": "gemeinde/website", "zweig": "main", "kennung": "steht am Ende von einrichten.sh" }
 }

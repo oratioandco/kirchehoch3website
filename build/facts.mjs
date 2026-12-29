@@ -3,6 +3,7 @@
 
 import { addDays } from './days.mjs';
 import { BuildError } from './error.mjs';
+import { outside } from './regeln.mjs';
 
 export class FactsError extends BuildError {}
 
@@ -85,6 +86,16 @@ function* gaps(f) {
   }
 }
 
+// Everything that is said in words. Links and accounts have parts of their own.
+function* sentences(o, path = '') {
+  for (const [k, v] of Object.entries(o)) {
+    const at = path ? `${path}.${k}` : k;
+    if (/^(links|konten|anfahrt\.bvg|predigten\.(letzte_drei|\d+\.(?!thema$|satz$)\w+))$/.test(at)) continue;
+    if (v && typeof v === 'object') yield* sentences(v, at);
+    else if (typeof v === 'string') yield [at, k, v];
+  }
+}
+
 export function readFacts(raw) {
   const f = strip(parse(raw));
   const errors = [];
@@ -123,6 +134,7 @@ export function readFacts(raw) {
   const links = [...Object.entries(f.links).map(([k, v]) => [`links.${k}`, k, v]), ['anfahrt.bvg', 'bvg', f.anfahrt.bvg], ['predigten.letzte_drei', 'letzte_drei', f.predigten.letzte_drei],
     ...Object.entries(f.predigten).filter(([, p]) => typeof p === 'object').flatMap(([y, p]) => Object.entries(p).filter(([k, v]) => v && !['thema', 'satz'].includes(k)).map(([k, v]) => [`predigten.${y}.${k}`, k, v]))];
   for (const [path, key, v] of links) if (!/^https:\/\/[^\s"]+\.[^\s"]+$/.test(v ?? '')) stop(v, key, `"${v ?? ''}" bei ${path} ist kein Link. Ein Link beginnt mit https:// und hat keine Leerzeichen.`);
+  for (const [path, key, v] of sentences(f)) if (outside(v)) stop(v, key, `Bei ${path} steht eine ${outside(v)}: "${v}". Links stehen nur bei links und predigten, Kontonummern nur bei konten.`);
   const g = f.gemeinde;
   if (!/^0[1-9]\d+ \/ \d[\d ]+\d$/.test(g.telefon)) stop(g.telefon, 'telefon', `"${g.telefon}" bei gemeinde.telefon ist keine Telefonnummer. Sie sieht so aus: 030 / 12 34 56.`);
   if (!/^\d{5}$/.test(g.plz)) stop(g.plz, 'plz', `"${g.plz}" bei gemeinde.plz ist keine Postleitzahl. Sie hat fünf Ziffern.`);

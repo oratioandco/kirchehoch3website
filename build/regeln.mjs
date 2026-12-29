@@ -5,10 +5,13 @@ const MONTH = 'Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober
 // What belongs into facts.json and never into the text of a page.
 export const BY_HAND = [
   ['Uhrzeit', /\d{1,2}([:.]\d\d)? ?(Uhr|am|pm)\b/], ['E-Mail-Adresse', /[\w.-]+@[\w-]+\.\w+/], ['Adresse', /\b\d{5} [A-ZÄÖÜ]/], ['Adresse', /\b[A-ZÄÖÜ]\w+(straße|str\.) \d/],
-  ['Kontonummer', /\bDE\d\d ?\d{4}/], ['Telefonnummer', /\b0\d{2,4} ?[/ ] ?\d/], ['Telefonnummer', /\+49/], ['Datum', new RegExp(`\\d{1,2}\\.? (${MONTH})\\b`)],
-  ['Preis', /\d ?(Euro|€)/], ['Internetadresse', /https?:\/\//], ['Datum', /\d{4}-\d\d-\d\d/],
+  ['Kontonummer', /\bDE\d\d ?\d{4}|\b[a-z]{2} ?\d\d(?:[ .-]?\d){12,}/i], ['Telefonnummer', /\b0\d{2,4} ?[/ ] ?\d/], ['Telefonnummer', /\+49/], ['Datum', new RegExp(`\\d{1,2}\\.? (${MONTH})\\b`)],
+  ['Preis', /\d ?(Euro|€)/], ['Internetadresse', /https?:\/\//i], ['Datum', /\d{4}-\d\d-\d\d/],
 ];
 export const byHand = (line) => { for (const [what, re] of BY_HAND) { const m = re.exec(line); if (m) return { what, words: m[0] }; } return null; };
+
+// The same in the words of facts.json. There an address, a day or a price can be right, but a link to somewhere else or a bank account never is.
+export const outside = (s) => [['Internetadresse', /https?:\/\/|\bwww\.|\]\((?!\/|#|\{\{)/i], BY_HAND.find(([what]) => what === 'Kontonummer')].find(([, re]) => re.test(s))?.[0];
 
 // Numbers of mobile phones, in any spelling, except those the church has released.
 export const mobiles = (s, released = '') => {

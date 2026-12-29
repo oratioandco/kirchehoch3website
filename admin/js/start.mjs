@@ -1,7 +1,7 @@
 // Puts the form together and starts the editor. Where it saves to stands in zugang.json, which only the server has.
 
 import { LOCKED, PAGES, TABS } from './felder.mjs';
-import { complete, write } from './fakten.mjs';
+import { complete, inOrder, write } from './fakten.mjs';
 import { rawFacts, setFacts } from './angaben.mjs';
 import { factFaults, pageFaults } from './pruefen.mjs';
 import { stamp } from './text.mjs';
@@ -35,7 +35,7 @@ CMS.registerFieldType('satz', field((root, props, onChange) => {
 const originals = {};
 CMS.registerCustomFormat('angaben', 'json', {
   fromFile: (text) => { const f = JSON.parse(text); setFacts(f); return structuredClone(f); },
-  toFile: (value) => { const f = complete(rawFacts(), value); setFacts(f); return write(f); },
+  toFile: (value) => { const f = inOrder(complete(rawFacts(), value)); setFacts(f); return write(f); },
 });
 for (const [name] of [...PAGES, ...LOCKED]) {
   CMS.registerCustomFormat(`seite-${name}`, 'md', {

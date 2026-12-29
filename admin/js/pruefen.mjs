@@ -2,7 +2,7 @@
 // rule of the build (build/facts.mjs, check.mjs). The build itself has the last word, here and again on the server.
 
 import { readFacts } from '../../build/facts.mjs';
-import { NEEDED, byHand, grown, mobiles, outOfDate } from '../../build/regeln.mjs';
+import { NEEDED, byHand, grown, mobiles, outOfDate, outside } from '../../build/regeln.mjs';
 import { places, today } from './text.mjs';
 
 const notAnyMore = (s) => `„${outOfDate(s)}“ gehört zu einer alten Adresse oder Uhrzeit der Gemeinde und kommt nicht auf die Website. Stimmt es doch wieder, melde dich bei der Person, die eure Website betreut.`;
@@ -100,8 +100,11 @@ export function factFaults(f, old = f, now = today()) {
     }
   }
   const before = JSON.stringify(old);
-  const walk = (o, path) => { for (const [k, v] of Object.entries(o ?? {})) { if (v && typeof v === 'object') walk(v, [...path, k]); else if (typeof v === 'string' && !k.startsWith('_') && !/https:/.test(v) && !before.includes(JSON.stringify(v))) {
+  const walk = (o, path) => { for (const [k, v] of Object.entries(o ?? {})) { if (v && typeof v === 'object') walk(v, [...path, k]); else if (typeof v === 'string' && !k.startsWith('_') && !before.includes(JSON.stringify(v))) {
     const key = [...path, k].join('.');
+    // Of the links that belong here only the look is checked, further up.
+    if (/^(links|konten|predigten)\./.test(key) && !/\.(thema|satz)$/.test(key)) continue;
+    if (outside(v)) no(key, outside(v) === 'Kontonummer' ? 'Kontonummern stehen nur auf der Seite „Spenden“. Nimm die Nummer hier bitte heraus und schreib zum Beispiel: Die Kontonummer steht auf der Seite Spenden.' : 'Eine Internetadresse kann hier nicht stehen. Nimm sie bitte heraus und sag in Worten, wie man euch erreicht. Soll ein Link auf die Website, melde dich bei der Person, die sie betreut.');
     if (outOfDate(v)) no(key, notAnyMore(v));
     if (grown(v)) no(key, noSpace(v));
   } } };

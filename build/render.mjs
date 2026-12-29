@@ -97,7 +97,8 @@ function format(v, lang, filter) {
     }
     return [...years].map(([y, l]) => `${y}: ${l.join(', ')}`).join(' · ');
   }
-  const s = String(v);
+  // Half of an odd sum: 260,50 Euro.
+  const s = typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2).replace('.', lang === 'en' ? '.' : ',') : String(v);
   if (/^\d{4}-\d\d-\d\d$/.test(s)) return formatDate(s, lang, filter);
   if (/^\d\d:\d\d$/.test(s)) return formatTime(s, lang, filter);
   if (filter === 'und') return s.replace(/, (?=[^,]*$)/, lang === 'en' ? ' and ' : ' und ');

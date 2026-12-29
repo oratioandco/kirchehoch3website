@@ -21,6 +21,9 @@ export async function look() {
   else if (s.zustand === 'prueft') { expected = ''; show('prueft', 'Gespeichert. Die Website wird gerade geprüft und neu gebaut. Das dauert etwa eine Minute.'); } else if (s.zustand === 'online') {
     expected = '';
     show('online', `Alles ist online, Stand ${clock(s.seit)}. `, el('a', { href: '..', target: '_blank', rel: 'noopener' }, 'Website ansehen'), ...ways());
+  } else if (s.zustand === 'stoerung') {
+    expected = '';
+    show('prueft', el('strong', {}, 'Deine Änderung ist gespeichert, aber noch nicht online.'), ' Auf dem Server klemmt gerade etwas. Er versucht es von selbst noch einmal. Steht das morgen immer noch hier, melde dich bei der Person, die eure Website betreut.', ...ways());
   } else {
     expected = '';
     show('abgelehnt', el('strong', {}, 'Die letzte Änderung ist gespeichert, aber nicht online.'), ` Auf der Website steht weiter die Fassung von ${clock(s.online)}.`,

@@ -16,8 +16,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function complete(old, value, day = today()) {
   const f = inOldOrder(old, value);
   for (const k of ['ausfaelle', 'besondere_gottesdienste']) f[k] ??= [];
-  f.brunch.termine = [...(f.brunch.termine ?? [])].sort();
-  f.ausfaelle = [...f.ausfaelle].sort((a, b) => String(a.datum).localeCompare(String(b.datum)));
+  f.brunch.termine ??= [];
   for (const s of f.besondere_gottesdienste) for (const k of ['name', 'name_en', 'datum', 'uhrzeit', 'ort', 'text', 'text_en']) s[k] ??= '';
   const z = f.freizeit;
   const real = (d) => /^\d{4}-\d\d-\d\d$/.test(d ?? '');
@@ -34,6 +33,8 @@ export function complete(old, value, day = today()) {
   f.stand = day;
   return f;
 }
+// Sorted only on the way into the file. Until then every day stays in the row the form shows, and so does what is said about it.
+export const inOrder = (f) => ({ ...f, ausfaelle: [...f.ausfaelle].sort((a, b) => a.datum.localeCompare(b.datum)), brunch: { ...f.brunch, termine: [...f.brunch.termine].sort() } });
 // Written the way a person would: what fits on one line stays on one, and a blank line stands between the parts.
 const flat = (v) => {
   if (Array.isArray(v)) return `[${v.map(flat).join(', ')}]`;

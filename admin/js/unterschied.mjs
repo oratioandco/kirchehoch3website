@@ -2,6 +2,7 @@
 
 import { PAGES, TABS } from './felder.mjs';
 import { valueOf } from './angaben.mjs';
+import { builtAnew, fixedFacts } from './fest.mjs';
 import { pieces, places } from './text.mjs';
 
 const flat = (list, lang) => list.map((p) => (p.t === 'text' ? p.text : p.t === 'fact' ? valueOf(p.raw, lang) : flat(p.in, lang))).join('');
@@ -24,7 +25,8 @@ export function pageChanges(before, after) {
   const lang = /^language: en$/m.test(after) ? 'en' : 'de';
   const list = (source) => places(source).filter((p) => p.kind === 'foto' || p.pre !== undefined).map((p) => (p.kind === 'foto' ? `Foto\u0000${p.id}\u0000${p.alt}` : p.text));
   const said = (s) => (s.startsWith('Foto\u0000') ? s.split('\u0000')[2] : inWords(s, lang));
-  return compare(list(before), list(after)).map(([a, b]) => [`${a}${b}`.includes('Foto\u0000') ? 'Foto' : '', said(a), said(b)]);
+  const all = compare(list(before), list(after)).map(([a, b]) => [`${a}${b}`.includes('Foto\u0000') ? 'Foto' : '', said(a), said(b)]);
+  return builtAnew(before, after) ? [...all, ['Aufbau der Seite', '', 'Hier ist etwas anders, das im Formular nicht zu sehen ist, zum Beispiel wohin ein Link führt.']] : all;
 }
 
 const day = (s) => (/^\d{4}-\d\d-\d\d$/.test(s) ? new Intl.DateTimeFormat('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${s}T00:00:00Z`)) : s);
@@ -49,7 +51,11 @@ function walk(fields, a, b, where, out) {
   }
   return out;
 }
-export const factChanges = (before, after) => TABS.flatMap((t) => walk(t.fields, JSON.parse(before), JSON.parse(after), [], []));
+export function factChanges(before, after) {
+  const [a, b] = [before, after].map((s) => JSON.parse(s));
+  // What the form does not offer comes first: nobody changed it by accident.
+  return [...fixedFacts(a, b).map(([name, x, y]) => [name, x, y]), ...TABS.flatMap((t) => walk(t.fields, a, b, [], []))];
+}
 
 // The files a volunteer changes, and what they are called in the form.
 export function nameOf(path) {

@@ -22,19 +22,20 @@ async function renew() {
 async function ask(path, options = {}, again = true) {
   const r = await net(`${place.server}/api/v1/repos/${place.ablage}${path}`, { ...options, headers: { Authorization: `Bearer ${fresh || user().token}`, 'Content-Type': 'application/json' } });
   if (r.status === 401 && again && await renew()) return ask(path, options, false);
-  if (!r.ok) throw Object.assign(new Error(SAID[r.status === 422 ? 409 : r.status] ?? 'Das hat nicht geklappt. Versuch es in einer Minute noch einmal.'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(SAID[r.status === 422 ? 409 : r.status] ?? 'Das hat nicht geklappt. Versuch es in einer Minute noch einmal.'), { taken: [409, 422].includes(r.status) });
   return r;
 }
 const branch = () => encodeURIComponent(place.zweig ?? 'main');
 
-export const changes = async (page, limit) => (await ask(`/commits?sha=${branch()}&page=${page}&limit=${limit}&stat=false&verification=false&files=true`)).json();
+// from: the newest change the list shows. So the pages behind the first fit to it, also if somebody saves in between.
+export const changes = async (page, limit, from) => (await ask(`/commits?sha=${from ?? branch()}&page=${page}&limit=${limit}&stat=false&verification=false&files=true`)).json();
 export const fileAt = async (path, ref = place.zweig ?? 'main') => (await ask(`/raw/${path}?ref=${ref}`)).text();
 export const photo = async (name) => (await ask(`/raw/images/${name}?ref=${branch()}`)).blob();
-// Only if the file is still the one that was seen: sha says which one that was.
-export async function putBack(path, text, message) {
-  const { sha } = await (await ask(`/contents/${path}?ref=${branch()}`)).json();
+export const markOf = async (path, ref) => (await (await ask(`/contents/${path}?ref=${ref}`)).json()).sha;
+// Only if the file is still the one that was seen: seen is its mark from then. Otherwise the server says no, and the error is marked as taken.
+export async function putBack(path, seen, text, message) {
   const bytes = new TextEncoder().encode(text);
   let s = '';
   for (const b of bytes) s += String.fromCharCode(b);
-  await ask(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ sha, branch: place.zweig ?? 'main', message, content: btoa(s) }) });
+  await ask(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ sha: seen, branch: place.zweig ?? 'main', message, content: btoa(s) }) });
 }
