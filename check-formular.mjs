@@ -126,6 +126,13 @@ test('Formular: die Frage vor dem Rückgängigmachen nennt, was zurückgeht und 
   assert.match(said, /Brunch-Termine: Sonntag, 3\. Oktober 2027 \(kommt wieder weg\)/);
   assert.match(said, /Das bleibt, weil es danach noch einmal geändert wurde: Ankündigung/);
   assert.equal(question('content/facts.json', source, source, []), '');
+  // A long paragraph with a new sentence at its end: both lines show the place where they differ, not the same beginning.
+  const taufe = read('content/taufe.md');
+  const line = taufe.split('\n').find((l) => l.length > 120 && !/^([#\[{!<-]|\w+: )/.test(l));
+  const asked = question('content/taufe.md', taufe.replace(line, () => `${line} Erster Satz zur Probe.`), taufe, []);
+  const [goes, comes] = [asked.match(/statt: (.*)/)[1], asked.match(/\n– (.*)/)[1]];
+  assert.match(goes, /Erster Satz zur Probe\.$/);
+  assert.notEqual(goes, comes);
 });
 
 test('Formular: wer sich abmeldet, ist auch bei der Ablage abgemeldet, und ein abgelehntes Passwort bleibt nicht stehen', () => {

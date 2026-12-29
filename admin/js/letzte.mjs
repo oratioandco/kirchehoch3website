@@ -15,7 +15,7 @@ const marked = ([pre, mid, post]) => [pre && `${pre} `, mid && el('mark', {}, sh
 // Before anything goes back, the question names it: what stands there afterwards, and what stays because it was changed once more since.
 const LINES = 6;
 export function question(path, now, back, stays) {
-  const list = changesIn(path, now, back).map(([where, a, b]) => { const [x, y] = [a, b].map((s) => (s.length > 90 ? `${s.slice(0, 80).replace(/\s+\S*$/, '')} …` : s)); return `– ${where ? `${where}: ` : ''}${y ? `${y}${x ? `\n   statt: ${x}` : ' (wieder da)'}` : `${x} (kommt wieder weg)`}`; });
+  const list = changesIn(path, now, back).map(([where, a, b]) => { const [x, y] = (a && b ? spot(a, b).map((w) => w.filter(Boolean).join(' ')) : [a, b]).map((s) => (s.length > 160 ? `${s.slice(0, 150).replace(/\s+\S*$/, '')} …` : s)); return `– ${where ? `${where}: ` : ''}${y ? `${y}${x ? `\n   statt: ${x}` : ' (wieder da)'}` : `${x} (kommt wieder weg)`}`; });
   if (!list.length) return '';
   return [`${nameOf(path)}. Zurückgenommen wird:`, ...list.slice(0, LINES), ...(list.length > LINES ? [`– und ${list.length - LINES} weitere`] : []),
     ...(stays.length ? ['', `Das bleibt, weil es danach noch einmal geändert wurde: ${stays.join('; ')}.`] : []), '', 'Alles andere bleibt, wie es ist. Zurücknehmen?'].join('\n');
