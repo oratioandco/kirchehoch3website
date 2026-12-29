@@ -42,5 +42,17 @@
   "entry_sidebar.revisions.show_unchanged": "Auch zeigen, was gleich geblieben ist",
   "entry_sidebar.revisions.loading": "Fassung wird geladen …",
   "entry_sidebar.revisions.fetch_failed": "Die Fassung ließ sich nicht laden.",
-  "entry_sidebar.revisions.first_revision": "Das ist die erste Fassung."
+  "entry_sidebar.revisions.first_revision": "Das ist die erste Fassung.",
+  "files": "Seiten",
+  "readonly_entry": "Das hier lässt sich nur lesen.",
+  "edit_singleton_announcement": "Du bearbeitest „{$file}“.",
+  "repository_no_access": "Dein Konto darf hier noch nichts ändern. Melde dich bei der Person, die eure Website betreut.",
+  "repository_no_write_access": "Dein Konto darf hier noch nichts ändern. Melde dich bei der Person, die eure Website betreut.",
+  "repository_not_found": "Dein Konto darf hier noch nichts ändern. Melde dich bei der Person, die eure Website betreut.",
+  "repository_empty": "Die Ablage ist leer. Melde dich bei der Person, die eure Website betreut.",
+  "branch_not_found": "Die Ablage ist noch nicht eingerichtet. Melde dich bei der Person, die eure Website betreut.",
+  "work_with_local_repo": "Ohne Server ausprobieren (nur für die Betreuung)",
+  "work_with_local_repo_description": "Dieser Knopf erscheint nur auf dem Rechner der Betreuung.",
+  "entry_saved": "Gespeichert.",
+  "entry_saved_and_published": "Gespeichert."
 }

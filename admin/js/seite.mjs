@@ -9,7 +9,9 @@ import { pieces } from './text.mjs';
 
 const WHERE = { konto: 'Sie ändert, wer eure Website betreut.' };
 const comes = (form) => { const t = TABS.find((x) => x.name === form); return t ? ` Ändern: „Termine und Angaben“, Reiter „${t.label}“.` : ` ${WHERE[form] ?? ''}`; };
-const show = (text, lang) => pieces(text).map((p) => (p.t === 'text' ? p.text : p.t === 'fact' ? chip(p.raw, lang) : el('span', { class: p.t === 'link' ? 'link' : '' }, ...show(p.in, lang))));
+const CLASS = { link: 'link', bold: 'fett', slant: 'schraeg' };
+const draw1 = (list, lang) => list.map((p) => (p.t === 'text' ? p.text : p.t === 'fact' ? chip(p.raw, lang) : el('span', { class: CLASS[p.t] }, ...draw1(p.in, lang))));
+const show = (text, lang) => draw1(pieces(text), lang);
 
 export function pageField(root, { value, onChange, addFile, name, path, reason }) {
   let { text, neu = {} } = value;

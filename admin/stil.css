@@ -1,3 +1,6 @@
+/* The line about the last change takes its own room at the lower edge and covers nothing. */
+html,body{margin:0;height:100%}
+#nc-root{position:fixed;inset:0 0 var(--stand,0px);transform:translateZ(0);overflow:auto}
 /* The form in the colours of the website, large enough for a thumb and for tired eyes. */
 .kh3{font-size:17px;line-height:1.5;color:#2b2a28;max-width:42rem}
 .kh3 p{margin:.4em 0}

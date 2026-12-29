@@ -5,6 +5,7 @@ import { el } from './satz.mjs';
 
 const bar = document.getElementById('stand');
 const clock = (s) => new Intl.DateTimeFormat('de', { timeZone: 'Europe/Berlin', weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
+new ResizeObserver(() => document.documentElement.style.setProperty('--stand', `${bar.offsetHeight}px`)).observe(bar);
 let timer = 0;
 let until = 0;
 let expected = '';

@@ -78,7 +78,9 @@ for (const [path, text] of Object.entries(JSON.parse(readFileSync(join(HERE, 'wo
 writeFileSync(join(TO, 'locales/de.json'), JSON.stringify(de));
 
 for (const [from, to] of [['latin-wght-normal', 'text'], ['latin-wght-italic', 'text-kursiv']]) copyFileSync(join(sans, `files/source-sans-3-${from}.woff2`), join(TO, `schrift/${to}.woff2`));
-const all = [main, ...readdirSync(join(TO, 'chunks')).filter((n) => n.endsWith('.js')).map((n) => readFileSync(join(TO, 'chunks', n), 'utf8'))].join('\n');
+// The signs beside the pages stand in the form, not in the editor.
+const form = readdirSync(join(TO, '../js')).map((n) => readFileSync(join(TO, '../js', n), 'utf8'));
+const all = [main, ...form, ...readdirSync(join(TO, 'chunks')).filter((n) => n.endsWith('.js')).map((n) => readFileSync(join(TO, 'chunks', n), 'utf8'))].join('\n');
 const names = join(work, 'names.txt');
 writeFileSync(names, [...new Set([...all.matchAll(/[`"']([a-z][a-z0-9_]{1,40})[`"']/g)].map((m) => m[1]))].join('\n'));
 execFileSync('python3', ['-I', join(HERE, 'zeichen.py'), join(icons, 'files/material-symbols-outlined-icons-wght-normal.woff2'), names, join(TO, 'schrift/zeichen.woff2')], { stdio: 'inherit' });
