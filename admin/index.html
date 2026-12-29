@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Nothing from another server: the browser itself sees to it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<title>Website bearbeiten</title>
+<link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="nc-root"></div>
+<div id="stand" role="status" aria-live="polite" hidden></div>
+<noscript>Zum Bearbeiten braucht dein Browser JavaScript.</noscript>
+<script src="js/vorher.js"></script>
+<script src="editor/sveltia-cms.js"></script>
+<script type="module" src="js/start.mjs"></script>
+</body>
+</html>

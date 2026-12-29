@@ -1,0 +1,106 @@
+/* Block: rows between hairlines (kh3-rows) */
+.kh3-rows{border-bottom:1px solid var(--hair)}
+.body>.kh3-rows{max-width:none}
+.kh3-rows>li{border-top:1px solid var(--hair);padding:1.25rem 0;color:var(--ink-80);position:relative}
+.kh3-rows h3{font-size:min(1.5rem,10vw);line-height:1.33;color:var(--ink)}
+.kh3-rows li>div>*{max-width:36rem}
+.kh3-rows p{text-wrap:pretty}
+.kh3-rows h3+div{margin-top:.35rem}
+.kh3-rows .kh3-fact+p:not(.kh3-fact),.kh3-rows p+p:not(.kh3-fact){margin-top:.5rem}
+.kh3-rows .kh3-go+.kh3-go{margin-top:0}
+.kh3-rows h3:only-child{grid-column:1/-1}
+@media(min-width:48em){.body .kh3-rows>li{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:0 1.5rem;padding:1.5rem 0}.kh3-rows h3+div{margin-top:.2rem}.kh3-rows h3+div>.kh3-go:first-child{margin-top:-.5rem}
+/* One short entry beside one name or date: both stand on one line. */
+.kh3-rows h3+div>.kh3-fact:only-child{margin-top:.43rem}}
+/* A long text needs the whole width: the name stands above it, not beside it. */
+.kh3-rows.kh3-rows--stacked>li{display:block;padding:2rem 0}
+.kh3-rows--stacked li>div>*{max-width:38rem}
+/* Two paragraphs of such a text stand as far apart as everywhere else on the page. */
+.kh3-rows--stacked p:not([class])+p:not([class]){margin-top:1.25em}
+/* The whole row is the link. */
+.kh3-rows--whole a::after{content:"";position:absolute;inset:0}
+.kh3-rows--whole li:hover a{text-decoration-color:var(--ink)}
+@media(min-width:64em){.kh3-rows--whole>li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 3rem;padding:1.5rem 0}}
+.grown .body .kh3-rows>li{display:block}
+
+/* Block: a photo in the middle of a text (kh3-figure) */
+.kh3-figure{margin-top:2.5rem}
+.kh3-figure img{width:100%;max-width:27rem;height:auto;background:var(--frame);filter:grayscale(.2)}
+
+/* Block: upright line (kh3-reach, kh3-next), always there, or the one next step */
+.kh3-reach,.kh3-next{border-inline-start:1px solid var(--stroke);padding:.35rem 0 .35rem 1.5rem}
+.kh3-reach h3,.kh3-name{font:700 1.5rem/1.33 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
+.kh3-reach h3+*{margin-top:.35rem}
+.kh3-reach .kh3-name+*{margin-top:.15rem}
+.kh3-head .kh3-reach{margin-top:1.75rem}
+.kh3-head .kh3-reach .kh3-name{font-size:1.25rem}
+.kh3-reach .kh3-go+.kh3-name{margin-top:.75rem}
+/* Phone and mail, spoken large, on the page that exists for them. */
+.kh3-reach--big .kh3-go a{font:700 clamp(1.25rem,5.9vw,1.5rem)/1.33 var(--serif);font-variant-numeric:lining-nums;padding:.45rem 0}
+@media(max-width:16em){.kh3-reach,.kh3-next{padding-inline-start:.75rem}.kh3-reach--big .kh3-go a{font-size:1rem}}
+@media(max-width:47.99em){.grown :is(.kh3-reach,.kh3-next){padding-inline-start:.75rem}}
+.kh3-next .kh3-name{font-size:1.25rem}
+.kh3-next .kh3-go+.kh3-name{margin-top:.75rem}
+.kh3-next p:first-child:not(.kh3-go){font:700 1.375rem/1.36 var(--serif);font-variant-numeric:lining-nums;max-width:30rem;text-wrap:balance;margin-bottom:.75rem}
+@media(min-width:30em){.kh3-next p:first-child:not(.kh3-go){font-size:1.5rem;line-height:1.33}}
+/* The sentence is for all the people named below it, so it stands a little away from the first. */
+.kh3-next p:first-child:not(.kh3-go)+.kh3-name{margin-top:1.5rem}
+.kh3-next--long p:first-child:not(.kh3-go){font:400 var(--text)/1.6 var(--sans);max-width:36rem;text-wrap:pretty}
+/* Links that stand alone are high enough for a thumb: 44 px. */
+.kh3-go a{display:inline-block;max-width:100%;padding:.5rem 0}
+:is(.kh3-reach,.kh3-rows) h3 a{display:inline-block;padding:.4rem 0;margin:-.4rem 0}
+
+/* Block: jump links (kh3-jump) and neighbours (kh3-also). They run like words in a line, so if there are too many for one line,
+   the browser shares them out evenly and none is left alone. */
+.kh3-head .kh3-jump{margin-top:2rem}
+:is(.kh3-jump,.kh3-also) ul{--gap:min(1.25rem,var(--edge));margin-inline-end:calc(-1*var(--gap));text-wrap:balance}
+:is(.kh3-jump,.kh3-also) li{display:inline-block;vertical-align:top;margin-inline-end:var(--gap)}
+.kh3-also ul{margin-top:.5rem}
+
+/* Block: the one framed link (kh3-button) */
+.kh3-button a{display:inline-block;padding:1.05rem 2rem;border:1px solid var(--ink);color:var(--ink);font:500 .8125rem/1.45 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-align:center;text-decoration:none;transition:background .3s ease,color .3s ease}
+.kh3-button a:hover{background:var(--ink);color:var(--paper)}
+.kh3-button .kh3-small{margin-top:.9rem}
+@media(max-width:19.99em){.kh3-button a{padding-inline:1.25rem;hyphens:auto}}
+.grown .kh3-button a{hyphens:auto}
+
+/* Block: account number (kh3-account) */
+.kh3-account{border-inline-start:1px solid var(--stroke);padding:.35rem 0 .35rem 1.5rem}
+.kh3-head .kh3-account{margin-top:1.75rem}
+.kh3-account .iban{font-size:min(1.25rem,7.4vw);line-height:1.6;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:.35rem}
+.kh3-account .iban span{white-space:nowrap}
+.kh3-copy button{font:500 .75rem/1.8 var(--sans);text-align:start;letter-spacing:.16em;text-transform:uppercase;min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.5em;text-decoration-color:var(--ink-50)}
+.kh3-copy span{font-size:1rem;margin-inline-start:1rem;color:var(--ink-70)}
+.kh3-account dl{margin-top:.5rem;font-size:1rem;line-height:1.6;color:var(--ink-70)}
+.kh3-account dt,.kh3-account dd{display:inline}
+.kh3-account dt::after{content:":"}
+
+/* Block: table of prices (kh3-prices) */
+.kh3-prices{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums}
+.body>.kh3-prices{max-width:none}
+.kh3-prices th,.kh3-prices td{padding:.85rem 0;border-bottom:1px solid var(--hair);text-align:start;vertical-align:baseline;font-weight:400}
+.kh3-prices thead th{font-size:.8125rem;line-height:1.5;color:var(--ink-70);vertical-align:bottom}
+.kh3-prices :is(th,td):not(:first-child){text-align:end;padding-inline-start:1rem}
+.kh3-prices td{white-space:nowrap;color:var(--ink)}
+/* On a phone the prices take no more than they need, so the names of the rooms have the rest and stay whole. */
+@media(max-width:29.99em){.kh3-prices{font-size:1rem}.kh3-prices :is(th,td):not(:first-child){width:1%;padding-inline-start:clamp(.6rem,5vw - .575rem,1rem)}}
+@media(max-width:23.4em){.kh3-prices{font-size:.9375rem}}
+@media(min-width:22.41em) and (max-width:29.99em){.kh3-prices :is(th,td):last-child{padding-inline-start:1rem}}
+@media(min-width:48em){.kh3-prices thead th:last-child{white-space:nowrap}}
+/* On the narrowest phones and with large type the name of a room has a line of its own, and the two prices stand below it, side by side. */
+@media(max-width:22.4em){.kh3-prices{font-size:1rem}.kh3-prices tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.kh3-prices :is(th,td):not(:first-child){width:auto;padding:0 0 .7rem;text-align:start}.kh3-prices :is(th,td):first-child{grid-column:1/-1;border:0;padding-bottom:.2rem}}
+@media(max-width:47.99em){.grown .kh3-prices tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.grown .kh3-prices :is(th,td):not(:first-child){width:auto;padding:0 0 .7rem;text-align:start}.grown .kh3-prices :is(th,td):first-child{grid-column:1/-1;border:0;padding-bottom:.2rem}}
+
+/* Block: lists and the church's own words (kh3-verbatim) */
+.body>ul:not([class]) li,.kh3-verbatim ul li,.body>ol li,.kh3-verbatim ol li{position:relative;padding-inline-start:2rem}
+.body li+li,.kh3-verbatim li+li{margin-top:.6em}
+.body .kh3-rows li+li,.kh3-also li+li,.body li.kh3-go{margin-top:0}
+.body>ul:not([class]) li::before,.kh3-verbatim ul li::before{content:"";position:absolute;inset-inline-start:0;top:.85em;width:.75rem;height:1px;background:var(--ink-50)}
+.body>ul:not([class]) li.kh3-go::before{top:calc(.85em + .5rem)}
+.body ol{counter-reset:n}
+.body ol li::before{counter-increment:n;content:counter(n);position:absolute;inset-inline-start:0;font:400 1.125rem/1.65 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
+.kh3-verbatim>*+*{margin-top:1.25em}
+.kh3-verbatim .kh3-voice{font:italic 400 1.5rem/1.4 var(--serif);color:var(--ink);margin-top:2.5rem}
+.kh3-verbatim .kh3-voice:first-child{margin-top:0}
+.kh3-verbatim .kh3-big{font:700 1.5rem/1.4 var(--serif);color:var(--ink);margin-top:2.5rem}
+.kh3-verbatim :is(.kh3-voice,.kh3-big){text-wrap:balance}

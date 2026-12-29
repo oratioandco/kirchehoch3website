@@ -1,0 +1,5 @@
+https://registry.npmjs.org/@sveltia/cms/-/cms-5.26.2.tgz
+https://registry.npmjs.org/@fontsource-variable/source-sans-3/-/source-sans-3-6.0.1.tgz
+https://registry.npmjs.org/immutable/-/immutable-5.2.1.tgz
+https://registry.npmjs.org/@fontsource-variable/material-symbols-outlined/-/material-symbols-outlined-6.0.0.tgz
+Geholt und angepasst von umzug/editor/holen.mjs

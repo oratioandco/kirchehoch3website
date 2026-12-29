@@ -1,0 +1,29 @@
+# Weiterleitungen für den Umzug von der alten auf die neue Website.
+# Erzeugt von build.mjs aus umzug/weiterleitungen.json. Auf dem Server heißt diese Datei .htaccess
+# und liegt im Hauptordner der Website, neben index.html.
+
+RewriteEngine On
+ErrorDocument 404 /404.html
+
+RewriteRule ^alpha-ehe-kurs/?$ /paare/#ehekurs [R=301,NE,L]
+RewriteRule ^buecher/?$ /kontakt/#wer-antwortet [R=301,NE,L]
+RewriteRule ^datenschutzerklaerung-2/?$ /datenschutz/ [R=301,NE,L]
+RewriteRule ^ehekurs/?$ /paare/#ehekurs [R=301,NE,L]
+RewriteRule ^ehekurs-feedback/?$ /paare/#ehekurs [R=301,NE,L]
+RewriteRule ^en-vision/?$ /english/#about [R=301,NE,L]
+RewriteRule ^events/?$ /english/ [R=301,NE,L]
+RewriteRule ^freizeit-feedback/?$ /freizeit/ [R=301,NE,L]
+RewriteRule ^getting-in-touch/?$ /english/#contact [R=301,NE,L]
+RewriteRule ^gottesdienste-predigten/?$ /gottesdienst/ [R=301,NE,L]
+RewriteRule ^infoseite-mitglieder-test/?$ / [R=301,NE,L]
+RewriteRule ^karow-buch/?$ /gruppen/#karow [R=301,NE,L]
+RewriteRule ^kleingruppen/?$ /gruppen/ [R=301,NE,L]
+RewriteRule ^lego-brunch/?$ /brunch/ [R=301,NE,L]
+RewriteRule ^mitgestalten-formular/?$ /gruppen/#dazukommen [R=301,NE,L]
+RewriteRule ^paare-starken/?$ /paare/ [R=301,NE,L]
+RewriteRule ^spenden-home/?$ /spenden/ [R=301,NE,L]
+RewriteRule ^startseite/?$ / [R=301,NE,L]
+RewriteRule ^willkommen-zu-hause/?$ / [R=301,NE,L]
+RewriteRule ^wordpress/angebote/?$ /gottesdienst/ [R=301,NE,L]
+RewriteRule ^wordpress/wer-wir-sind/?$ /wer-wir-sind/ [R=301,NE,L]
+RewriteRule ^wp-content/uploads/2019/05/Unsere-Vision-Stand-31\.1\.2019\.docx\.pdf$ /wer-wir-sind/#vision [R=301,NE,L]

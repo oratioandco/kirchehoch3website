@@ -1,0 +1,91 @@
+/* Paper, ink, two typefaces, hairlines. Every value that returns has a name here. */
+@font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"KH3 Sans";src:url(../fonts/inter-300.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"KH3 Sans";src:url(../fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"KH3 Sans";src:url(../fonts/inter-500.woff2) format("woff2");font-weight:500;font-display:swap}
+/* Until the own typefaces have arrived, a system font stands in: A Apple and Windows, B Android, C the rest.
+   Each is brought to the same width and height, so the lines do not jump. Measured with the words of this website. */
+@font-face{font-family:"Serif A";src:local("Georgia"),local("Gelasio");size-adjust:101.6%;ascent-override:106.5%;descent-override:24.7%;line-gap-override:0%}
+@font-face{font-family:"Serif A";font-style:italic;src:local("Georgia Italic"),local("Gelasio Italic");size-adjust:94.7%;ascent-override:114.2%;descent-override:26.5%;line-gap-override:0%}
+@font-face{font-family:"Serif B";src:local("Noto Serif");size-adjust:94.4%;ascent-override:114.6%;descent-override:26.6%;line-gap-override:0%}
+@font-face{font-family:"Serif B";font-style:italic;src:local("Noto Serif Italic");size-adjust:91.9%;ascent-override:117.7%;descent-override:27.3%;line-gap-override:0%}
+@font-face{font-family:"Serif C";src:local("Times New Roman"),local("Liberation Serif");size-adjust:111.2%;ascent-override:97.3%;descent-override:22.6%;line-gap-override:0%}
+@font-face{font-family:"Serif C";font-style:italic;src:local("Times New Roman Italic"),local("Liberation Serif Italic");size-adjust:105%;ascent-override:103.1%;descent-override:23.9%;line-gap-override:0%}
+@font-face{font-family:"Sans A";font-weight:300;src:local("Arial"),local("Liberation Sans");size-adjust:104.4%;ascent-override:92.8%;descent-override:23.1%;line-gap-override:0%}
+@font-face{font-family:"Sans A";font-weight:400 500;src:local("Arial"),local("Liberation Sans");size-adjust:106%;ascent-override:91.4%;descent-override:22.7%;line-gap-override:0%}
+@font-face{font-family:"Sans B";font-weight:300;src:local("Roboto");size-adjust:105.5%;ascent-override:91.8%;descent-override:22.9%;line-gap-override:0%}
+@font-face{font-family:"Sans B";font-weight:400 500;src:local("Roboto");size-adjust:107.1%;ascent-override:90.4%;descent-override:22.5%;line-gap-override:0%}
+
+:root{
+  --paper:#f7f6f2; --warm:#ebe7e0; --ink:#1a1a1a; --frame:#e0ded8;
+  --ink-80:rgba(26,26,26,.8); --ink-70:rgba(26,26,26,.7); --ink-50:rgba(26,26,26,.5);
+  --stroke:rgba(26,26,26,.3); --hair:rgba(26,26,26,.12); --edge-line:rgba(26,26,26,.05);
+  --serif:"KH3 Serif","Serif A","Serif B","Serif C",serif;
+  --sans:"KH3 Sans","Sans A","Sans B",sans-serif;
+  --edge:1.5rem; --section:6rem; --bar:72px;
+  /* Headlines are bound to the width of a phone: whoever sets larger type gets larger text, but no headline that breaks inside a word. */
+  --display:min(12.3vw,3rem); --second:min(8vw,1.875rem); --h2:min(8vw,1.875rem); --text:1.0625rem;
+  --axis:0px; /* where the words of a section begin, measured from its left edge */
+}
+/* All widths are in em, so that whoever sets large type in the browser gets the layout that has room for it. */
+@media(max-width:19.99em){:root{--edge:1rem}}
+@media(min-width:48em){:root{--edge:3rem;--section:8rem;--bar:80px;--display:4.5rem;--second:3rem;--h2:2.25rem;--text:1.125rem}}
+@media(min-width:64em){:root{--h2:1.875rem;--axis:calc((100% - 6rem)/3 + 6rem)}}
+@media(min-width:80em){:root{--h2:2.25rem}}
+
+*,::before,::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 1rem);background:var(--paper)}
+/* Set by the script after the page has loaded. A page opened at one of its places is simply there. */
+html.glides{scroll-behavior:smooth}
+body{font:400 var(--text)/1.7 var(--sans);color:var(--ink);overflow-x:clip;overflow-wrap:break-word}
+/* The fine grain over everything makes pictures and paper one thing. */
+body::after,.kh3-sheet::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px}
+::selection{background:var(--ink);color:var(--paper)}
+img,svg{display:block}
+picture{display:contents}
+ul,ol{list-style:none}
+em{font-style:italic}
+strong{font-weight:500;color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{font-family:var(--serif);font-weight:700;font-variant-numeric:lining-nums;text-wrap:balance}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;text-decoration-color:var(--ink-50);transition:text-decoration-color .3s ease}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+[id]{scroll-margin-top:1rem}
+[hidden]{display:none}
+/* One piece: a place, a phone number, a web address, a small word with its neighbour (.tie). A mail address is one piece too, unless it is
+   longer than a whole line: then it breaks after the @. With very large type or on a very narrow screen everything may break between
+   its words, so nothing is cut off. */
+.nw,.tel,.tie{white-space:nowrap}
+.mail{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:22.4em){.kh3-go a,li .nw{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:19.99em){.nw:not(.when *),.tie{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:16.5em){.nw,.tel{white-space:normal;overflow-wrap:anywhere}}
+.grown :is(.nw,.tel,.kh3-go a,td,th,p,h3){white-space:normal;overflow-wrap:anywhere}
+/* Words spoken large: js/site.js measures them with .whole. If two that belong together no longer fit on a line, they part (.loose).
+   If a single word does not fit, it gets a hyphen (.splits). */
+.whole :is(h1,h2,h3,.kh3-voice,.kh3-big,.kh3-name,.kh3-fact,.kh3-label,.kh3-next p,.kh3-notice,.kh3-foot .columns *,.kh3-pages a){overflow-wrap:normal}
+.loose :is(.tie,.nw){white-space:normal}
+:where(h1,h2,h3,.kh3-voice,.kh3-big,.kh3-name,.kh3-fact,.kh3-label,.kh3-next:not(.kh3-next--long) p:first-child){hyphens:manual}
+.splits,.grown th{hyphens:auto}
+/* Text in very narrow lines, which is large type on a phone, may use hyphens too. An address or a number never gets one. */
+@media(max-width:19.99em){body{hyphens:auto;hyphenate-limit-chars:8 4 4}}
+.grown body{hyphens:auto;hyphenate-limit-chars:8 4 4}
+.mail,.tel,.iban,.nw{hyphens:none}
+.kh3-sign{position:absolute}
+
+/* Three small voices: a label, a fact, a remark. */
+.kh3-label{font:400 .75rem/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--ink-70)}
+.kh3-fact{font:400 .8125rem/1.65 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-70)}
+.kh3-small,.kh3-photo-note,.kh3-stand{font-size:1rem;line-height:1.55;color:var(--ink-70)}
+.kh3-photo-note{text-wrap:pretty}
+@media(max-height:30em){html{scroll-padding-top:1rem}}
+@media(prefers-reduced-motion:reduce){html.glides{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}}
+
+/* The light field of colour, mint into rose: in the opening, and as a plate where a page still waits for its own photo.
+   --at says which part of it shows. */
+.field{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.mesh{position:absolute;inset:0 auto auto 0;width:200%;height:200%;opacity:.9;mix-blend-mode:multiply;transform:var(--at,translate(-30%,-30%));background:radial-gradient(circle at 15% 20%,rgba(61,124,127,.7),transparent 60%),radial-gradient(circle at 85% 75%,rgba(167,93,77,.6),transparent 60%),radial-gradient(circle at 50% 50%,rgba(124,137,115,.5),transparent 70%)}
+.veil{position:absolute;inset:0;background:linear-gradient(rgba(247,246,242,.3) 0 0)}

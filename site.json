@@ -1,0 +1,11 @@
+{
+  "_lies_mich": [
+    "Der eine Schalter zwischen Entwurf und echter Website.",
+    "entwurf: true  = Suchmaschinen sollen die Seiten nicht aufnehmen (noindex), und unten auf jeder Seite steht, dass sie ein Entwurf ist.",
+    "entwurf: false = die Website ist echt. Dann gilt die Adresse bei adresse.",
+    "Danach neu bauen: node build.mjs"
+  ],
+  "entwurf": true,
+  "adresse_entwurf": "https://oratioandco.github.io/kirchehoch3website/",
+  "adresse": "https://kirchehoch3.berlin/"
+}
