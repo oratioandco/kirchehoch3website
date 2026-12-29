@@ -44,6 +44,9 @@ test('Server: was das Formular erlaubt, geht online, alles andere nicht', async 
   await t.test('Konto, Spendenlink, Kinderschutz und Notruf kommen nur vom eigenen Ordner der Betreuung', () => {
     for (const [make, says] of [
       [(f) => { f.konten.gemeinde.iban = 'DE89 3704 0044 0532 0130 00'; }, /Bankverbindung/], [(f) => { f.links.spendenportal = 'https://example.org/x'; }, /Spendenlink/],
+      // A name with a dot in it looks like the way to the real fact. The old account stood there, and the new one went online.
+      [(f) => { f.konten = { ...f.konten, 'gemeinde.iban': f.konten.gemeinde.iban }; f.konten.gemeinde.iban = 'DE89 3704 0044 0532 0130 00'; }, /Bankverbindung/],
+      [(f) => { f['kontakte.kinderschutz'] = f.kontakte.kinderschutz; f.kontakte.kinderschutz = 'x@example.org'; }, /Vertrauensperson/],
       [(f) => { f.kontakte.kinderschutz = 'x@example.org'; }, /Vertrauensperson/], [(f) => { f.notruf.polizei = '0123'; }, /Not/], [(f) => { f.offen.nachts.text = 'Ruf an.'; }, /Not/],
     ]) {
       const before = live('spenden/index.html') + live('kinder-schuetzen/index.html');
@@ -118,6 +121,21 @@ test('Server: die Vorlage für den Webserver hat einen festen Platz für jede Da
 test('Server: wer Passwörter rät, kann keine fremde Adresse vorschieben', () => {
   // Gitea believes X-Real-IP first, and Caddy hands on what a visitor has written into it.
   assert.match(read('umzug/server/Caddyfile'), /reverse_proxy 127\.0\.0\.1:3000 \{\s*header_up X-Real-IP \{remote_host\}\s*\}/);
+});
+
+test('Server: wer ein fremdes Passwort kennt, legt sich keinen eigenen Zugang an, und ein Konto lässt sich ganz schließen', () => {
+  const caddy = read('umzug/server/Caddyfile');
+  const [, shut, open] = /@zu \{\s*path ([^\n]+)\s*not path ([^\n]+)\s*\}\s*respond @zu 404/.exec(caddy);
+  const hits = (list, p) => list.split(' ').some((x) => (x.endsWith('*') ? p.startsWith(x.slice(0, -1)) : p === x));
+  const free = (p) => !hits(shut, p) || hits(open, p);
+  for (const p of ['/api/v1/user/applications/oauth2', '/api/v1/users/anna/tokens', '/api/v1/user/keys', '/api/v1/admin/users', '/api/v1/orgs', '/user/settings/applications', '/user/settings/applications/oauth2', '/user/settings/keys']) assert.equal(free(p), false, p);
+  for (const p of ['/api/v1/user', '/api/v1/repos/gemeinde/website/contents/content/facts.json', '/user/login', '/user/settings/change_password', '/user/settings/security', '/login/oauth/access_token', '/gemeinde/website.git/info/refs']) assert.equal(free(p), true, p);
+  assert.match(read('umzug/server/app.ini'), /^\[oauth2\]\n(?:;.*\n)*DEFAULT_APPLICATIONS =$/m);
+  // A new password alone leaves every sign-in that somebody else already has.
+  assert.match(read('umzug/server/einrichten.sh'), /^weg\)\n\s+\$GITEA admin user delete --username "\$2"/m);
+  const guide = read('umzug/BEARBEITEN.md');
+  assert.match(guide, /einrichten\.sh weg NAME/);
+  assert.doesNotMatch(guide, /change-password/);
 });
 
 test('Server: Raten von Passwörtern wird gebremst, und kein Name einer Betreuung ist öffentlich', () => {

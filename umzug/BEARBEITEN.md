@@ -21,7 +21,7 @@ Aus der Ablage kommen nur Texte, Angaben und Fotos. Das Programm nimmt der Serve
 2. Diese Website mit allen früheren Fassungen nach `/srv/website/programm` holen. `umzug/server/gitea/templates` in den Ordner `custom` von Gitea kopieren (meist `/var/lib/gitea/custom`). Gitea, Caddy und fail2ban starten.
 3. Das Handout zum Kinderschutz von der alten Website holen und unter seinem alten Pfad ablegen: `/srv/website/dateien/wp-content/uploads/2026/04/…`. Fehlt es, steht das im Protokoll von `website.service`.
 4. Als Benutzer von Gitea, vor jedem Aufruf von `einrichten.sh`:
-   `export GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=https://beispiel.de/git`
+   `export GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=http://127.0.0.1:3000`
    Dann `sh umzug/server/einrichten.sh anfang NAME`. NAME ist dein eigenes Konto: ein Name, den niemand errät. Schalte dort die Zwei-Faktor-Authentifizierung ein.
 5. `einstellungen.beispiel.json` als `/srv/website/einstellungen.json` speichern, bei `zugang` die Zeile aus Schritt 4 eintragen und `website.service` starten.
 6. Je Person ein Konto: `sh umzug/server/einrichten.sh konto NAME E-MAIL`. Das Passwort gilt nur für die erste Anmeldung.
@@ -31,7 +31,7 @@ Aus der Ablage kommen nur Texte, Angaben und Fotos. Das Programm nimmt der Serve
 
 Bankverbindung, feste Links, Vertrauenspersonen, Notrufnummern, Impressum, Datenschutz, „Kinder schützen“ und der Aufbau der Seiten. Ändere es in `/srv/website/programm/content` und führ dann `sh umzug/server/einrichten.sh abgleich` aus. Die Texte und Termine der Gemeinde bleiben, wie sie sind.
 
-Steht davon in der Ablage etwas anderes als in deinem Ordner, geht es nicht online, und das Formular sagt, was es ist. **Warst du es nicht, kennt vielleicht jemand ein fremdes Passwort:** Mach es rückgängig und gib dem Konto ein neues (`gitea admin user change-password`).
+Steht davon in der Ablage etwas anderes als in deinem Ordner, geht es nicht online, und das Formular sagt, was es ist. **Warst du es nicht, kennt vielleicht jemand ein fremdes Passwort:** Schließ das Konto mit `sh umzug/server/einrichten.sh weg NAME`, mach die Änderung rückgängig und leg das Konto mit `konto` neu an. Ein neues Passwort allein genügt nicht: Wer schon angemeldet ist, bliebe es. Genauso schließt du das Konto, wenn jemand aufhört.
 
 ## Kosten
 

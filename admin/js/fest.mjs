@@ -6,28 +6,41 @@ import { chipsOf, places } from './text.mjs';
 
 // Not in the form, but it follows from what is: fakten.mjs works these out, and the build does the sum again.
 const WORKED_OUT = ['stand', 'freizeit.ende', 'freizeit.spaeter_ab', 'freizeit.beispiel', 'gruppen.angaben_vom', 'gruppen.karow.angaben_vom'];
-const offered = (fields, path = []) => fields.flatMap((f) => (f.widget === 'object' ? offered(f.fields, [...path, f.name]) : [[...path, f.name].join('.')]));
-const OPEN = [...TABS.flatMap((t) => offered(t.fields)), ...WORKED_OUT];
+const offered = (fields, path = []) => fields.flatMap((f) => (f.widget === 'object' ? offered(f.fields, [...path, f.name]) : [[...path, f.name]]));
+const OPEN = [...TABS.flatMap((t) => offered(t.fields)), ...WORKED_OUT.map((p) => p.split('.'))];
 const NAMES = [[/^konten/, 'Bankverbindung'], [/^links\.spenden/, 'Spendenlink'], [/^links/, 'Fester Link'], [/^kontakte\.kinderschutz/, 'E-Mail-Adresse der Vertrauenspersonen'], [/^personen\.vertrauen/, 'Vertrauenspersonen'],
   [/^(notruf|offen\.(nachts|gewalt|hilfetelefon|vertrauen_telefon|reden_vertraulich))/, 'Hilfe für Menschen in Not'], [/^(beratung|offen\.beratung)/, 'Angaben zur Beratung'], [/^gemeinde/, 'Angaben zur Gemeinde'], [/^predigten/, 'Ältere Predigten']];
 const nameOf = (path) => NAMES.find(([re]) => re.test(path))?.[1] ?? 'Feste Angabe';
 
-// Notes for people begin with an underscore, or say where something stands. They are on no page.
-function leaves(v, path = '', out = new Map()) {
-  if (path && OPEN.some((p) => path === p || path.startsWith(`${p}.`))) return out;
-  if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (!k.startsWith('_') && k !== 'wo') leaves(x, path ? `${path}.${k}` : k, out); } else out.set(path, String(v ?? ''));
+// Notes for people begin with an underscore, or say under "offen" where something stands. They are on no page.
+const note = (path) => path.at(-1).startsWith('_') || (path[0] === 'offen' && path.length === 3 && path[2] === 'wo');
+// Every fact under the way to it. The way stays a list of names: joined to one word, a name with a dot in it could pose as another fact.
+function leaves(v, path = [], out = new Map()) {
+  if (path.length && (note(path) || OPEN.some((p) => p.every((k, i) => path[i] === k)))) return out;
+  const parts = v && typeof v === 'object' ? Object.entries(v) : [];
+  if (parts.length) for (const [k, x] of parts) leaves(x, [...path, k], out); else out.set(JSON.stringify(path), v);
   return out;
 }
-// [[what it is called, before, after, its path], …]
+const words = (v) => (v && typeof v === 'object' ? JSON.stringify(v) : String(v ?? ''));
+// [[what it is called, before, after, the way to it], …]
 export function fixedFacts(before, after) {
   const [a, b] = [leaves(before), leaves(after)];
-  return [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k)).map((k) => [nameOf(k), a.get(k) ?? '', b.get(k) ?? '', k]);
+  return [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.has(k) !== b.has(k) || JSON.stringify(a.get(k)) !== JSON.stringify(b.get(k))).map((k) => { const path = JSON.parse(k); return [nameOf(path.join('.')), words(a.get(k)), words(b.get(k)), path]; });
+}
+// What may go online: the owner's facts, and of the stored ones only those the form offers. Whatever else stands in the store stays there.
+export function onlyOffered(own, stored) {
+  const f = structuredClone(own);
+  for (const path of OPEN) {
+    const [from, to] = [stored, f].map((o) => path.slice(0, -1).reduce((x, k) => (x && typeof x === 'object' && Object.hasOwn(x, k) ? x[k] : undefined), o));
+    if (from && to && Object.hasOwn(from, path.at(-1))) to[path.at(-1)] = from[path.at(-1)];
+  }
+  return f;
 }
 // The fixed facts of one file, everything else of the other. For the owner, who changes them in the own folder.
 export function withFixed(own, stored) {
   const f = structuredClone(stored);
   for (const [, , , path] of fixedFacts(stored, own)) {
-    const keys = path.split('.');
+    const keys = [...path];
     const last = keys.pop();
     const [from, to] = [own, f].map((o, i) => keys.reduce((x, k) => (i ? (x[k] ??= {}) : x?.[k]), o));
     if (from && last in from) to[last] = from[last]; else delete to[last];

@@ -8,7 +8,8 @@ import { execFile, execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { builtAnew, fixedFacts } from '../../admin/js/fest.mjs';
+import { write } from '../../admin/js/fakten.mjs';
+import { builtAnew, fixedFacts, onlyOffered } from '../../admin/js/fest.mjs';
 import { PAGES } from '../../admin/js/felder.mjs';
 import { plainPhoto } from './foto.mjs';
 import { clean, reasonsOf } from './gruende.mjs';
@@ -39,6 +40,7 @@ const BACK = 'Mach die Änderung unter „Letzte Änderungen“ rückgängig. Wa
 const beyond = (what) => new Refused([`${what} Das geht im Formular nicht, und darum kommt es nicht online. ${BACK}`]);
 
 // The rights in the store protect whole files only. What the form does not offer inside a file is compared with the owner's own folder.
+// Gives back what goes on to the build: of the facts it is put together anew, so that nothing gets there which this comparison did not see.
 function allowed(path, now) {
   const own = join(programm, path);
   const label = PAGES.find(([name]) => path === `content/${name}.md`)?.[1];
@@ -46,12 +48,15 @@ function allowed(path, now) {
   const before = readFileSync(own, 'utf8');
   if (path === 'content/facts.json') {
     let facts;
-    try { facts = JSON.parse(now); } catch { return; } // The build says what is wrong with it, and where.
+    try { facts = JSON.parse(now); } catch { return now; } // The build says what is wrong with it, and where.
     const names = [...new Set(fixedFacts(JSON.parse(before), facts).map(([name]) => `„${name}“`))];
     if (names.length) throw beyond(`In „Termine und Angaben“ ist etwas anders, das fest ist: ${names.join(', ')}.`);
-  } else if (label) {
+    return write(onlyOffered(JSON.parse(before), facts));
+  }
+  if (label) {
     if (builtAnew(before, now)) throw beyond(`Auf der Seite „${label}“ ist etwas anders, das fest ist: der Aufbau, oder wohin ein Link führt.`);
   } else if (now !== before) throw beyond(`Eine Seite, die sich nur lesen lässt, ist anders: ${clean(path)}.`);
+  return now;
 }
 function collect(sha) {
   rmSync(work, { recursive: true, force: true });
@@ -64,8 +69,7 @@ function collect(sha) {
     if (!/^100(644|755)$/.test(mode)) throw beyond(`Diese Datei gehört nicht auf die Website: ${path}.`);
     const bytes = git('cat-file', 'blob', blob);
     if (PHOTO.test(path)) photos.push([path, bytes]);
-    else { allowed(path, bytes.toString()); texts.push(bytes.toString()); }
-    if (!PHOTO.test(path)) writeFileSync(join(work, path), bytes);
+    else { const text = allowed(path, bytes.toString()); texts.push(text); writeFileSync(join(work, path), text); }
   }
   // A photo that was exchanged goes offline too. Somebody may have changed their mind about being on it.
   const used = (path) => texts.some((t) => t.includes(`(${path.slice(7).replace(/-\d+\.\w+$/, '')})`));

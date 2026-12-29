@@ -1,9 +1,10 @@
 #!/bin/sh
 # Richtet die Ablage ein: Konto für die Betreuung, Verzeichnis, Anmeldung für das Formular, Schutz der Programmdateien.
 # Einmal ausführen, wenn Gitea läuft, als derselbe Benutzer wie Gitea. Aufruf und Reihenfolge stehen in umzug/BEARBEITEN.md.
-#   export GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=https://beispiel.de/git
+#   export GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=http://127.0.0.1:3000
 #   sh einrichten.sh anfang NAME        NAME: dein eigenes Konto. Nimm einen, den niemand errät, er steht nirgends öffentlich.
 #   sh einrichten.sh konto NAME E-MAIL  je Person, die das Formular benutzt
+#   sh einrichten.sh weg NAME           schließt ein Konto. Alle seine Anmeldungen gelten sofort nicht mehr
 #   sh einrichten.sh abgleich           nachdem du in content/ geändert hast, was nicht im Formular steht
 set -eu
 : "${GITEA:?}" "${WEBSITE:?}" "${SERVER:?}"
@@ -21,6 +22,10 @@ konto)
   $GITEA admin user create --username "$2" --email "$3" --random-password --must-change-password
   api PUT "/repos/$store/collaborators/$2" '{"permission":"write"}'
   echo "Das Passwort oben gilt nur für die erste Anmeldung."
+  ;;
+weg)
+  $GITEA admin user delete --username "$2"
+  echo "Das Konto ist zu, und jede Anmeldung damit gilt nicht mehr. Was es geändert hat, bleibt."
   ;;
 abgleich)
   work=$(mktemp -d)
@@ -48,5 +53,5 @@ anfang)
   echo "In einstellungen.json bei zugang eintragen:"
   echo "{ \"server\": \"/git\", \"ablage\": \"$store\", \"zweig\": \"main\", \"kennung\": \"$id\" }"
   ;;
-*) echo "Aufruf: einrichten.sh anfang NAME | konto NAME E-MAIL | abgleich"; exit 1 ;;
+*) echo "Aufruf: einrichten.sh anfang NAME | konto NAME E-MAIL | weg NAME | abgleich"; exit 1 ;;
 esac

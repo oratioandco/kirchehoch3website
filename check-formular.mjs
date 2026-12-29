@@ -10,7 +10,7 @@ import { complete, inOrder, write } from './admin/js/fakten.mjs';
 import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
-import { builtAnew } from './admin/js/fest.mjs';
+import { builtAnew, fixedFacts, onlyOffered } from './admin/js/fest.mjs';
 import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, words } from './admin/js/text.mjs';
 import { asBefore } from './admin/js/letzte.mjs';
 import { changesIn, nameOf, spot } from './admin/js/unterschied.mjs';
@@ -92,6 +92,25 @@ test('Formular: was nicht im Formular steht, wird unter „Letzte Änderungen“
   assert.match(JSON.stringify(changesIn('content/spenden.md', spenden, spenden.replace('{{links.spendenportal}}', '{{links.feg}}'))), /Aufbau/);
   // The day of the change alone is nothing to talk about.
   assert.deepEqual(changesIn('content/facts.json', source, source.replace(/"stand": "[\d-]+"/, '"stand": "2027-01-02"')), []);
+});
+
+test('Formular: kein Name in der Datei verdeckt eine feste Angabe, und online geht nur, was das Formular anbietet', () => {
+  const evil = 'DE89 3704 0044 0532 0130 00';
+  const made = [
+    (f) => { f.konten['gemeinde.iban'] = f.konten.gemeinde.iban; f.konten.gemeinde.iban = evil; }, (f) => { f['konten.gemeinde.iban'] = f.konten.gemeinde.iban; f.konten.gemeinde.iban = evil; },
+    (f) => { f.konten.gemeinde = [f.konten.gemeinde.iban]; }, (f) => { f.konten.gemeinde = null; }, (f) => { f.konten.neu = {}; }, (f) => { f.konten.wo = evil; }, (f) => { f['brunch.termine'] = [evil]; }, (f) => { f['stand.x'] = evil; },
+  ];
+  for (const make of made) {
+    const now = structuredClone(facts);
+    make(now);
+    assert.notDeepEqual(fixedFacts(facts, now), [], String(make));
+    assert.deepEqual(onlyOffered(facts, now).konten, facts.konten, String(make));
+  }
+  const now = structuredClone(facts);
+  Object.assign(now, { ausfaelle: [{ datum: '2027-01-17' }] }).brunch.termine = ['2027-02-07'];
+  now.kurse.alpha.beginn = '2027-04-13';
+  assert.deepEqual(fixedFacts(facts, now), []);
+  assert.deepEqual(onlyOffered(facts, now), now);
 });
 
 test('Formular: nichts, was man im Formular tun kann, gilt als Eingriff in den Aufbau', () => {
