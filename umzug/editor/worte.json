@@ -66,5 +66,7 @@
   "draft_backup_deleted": "Hier ist nichts mehr offen.",
   "item_removed": "Entfernt. Das gilt, sobald du speicherst.",
   "powered_by": "Programm: {$name}",
-  "restore": "Zurückholen"
+  "restore": "Zurückholen",
+  "collapse": "Zeile schließen",
+  "_sui.collapse": "Zeile schließen"
 }

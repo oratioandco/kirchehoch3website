@@ -32,15 +32,15 @@ export const TABS = [
     { name: 'ausfaelle', label: 'Sonntage ohne Gottesdienst', label_singular: 'Sonntag', widget: 'list', required: false, hint: 'Der Gottesdienst fällt aus? Trag hier den Sonntag ein. War an dem Tag Brunch, verschwindet der Brunch von selbst.', collapsed: true, summary: DAY('datum'), fields: [date('datum', 'Sonntag')] },
     part('brunch', 'Brunch', [{ name: 'termine', label: 'Brunch-Termine', label_singular: 'Termin', widget: 'list', required: false, hint: 'Meist der erste Sonntag im Monat. Ein anderer Sonntag geht auch. Vergangene Termine verschwinden von selbst.', collapsed: true, summary: DAY('tag'), field: date('tag', 'Tag') }, time('uhrzeit', 'Uhrzeit beim Brunch')]),
     { name: 'besondere_gottesdienste', label: 'Besondere Gottesdienste', label_singular: 'Gottesdienst', widget: 'list', required: false, hint: 'Zum Beispiel Heiligabend, oder ein einzelner Sonntag zu einer anderen Uhrzeit. 14 Tage vorher steht er ganz oben auf der Startseite.', collapsed: true, summary: `${DAY('datum')}: {{fields.name}}`, fields: [
-      f('name', 'Name', { hint: 'Zum Beispiel: Gottesdienst an Heiligabend' }), date('datum', 'Tag'), time('uhrzeit', 'Uhrzeit'),
+      f('name', 'Name', { hint: 'Zum Beispiel: Andacht im Advent. Bei einem Feiertag genügt sein Name, etwa Karfreitag.' }), date('datum', 'Tag'), time('uhrzeit', 'Uhrzeit'),
       { name: 'sonntag', label: 'Wenn es ein Sonntag ist: Was ist mit dem gewöhnlichen Gottesdienst?', widget: 'select', required: false, options: [{ label: 'Es ist kein Sonntag', value: '' }, { label: 'Er fällt dafür aus', value: 'entfaellt' }, { label: 'Er findet auch statt', value: 'bleibt' }] }, f('ort', 'Anderer Ort', { ...free, hint: 'Nur wenn ihr woanders feiert, mit Straße.' }),
       f('text', 'Ein Satz dazu', { ...free, widget: 'text' }), f('name_en', 'Name auf Englisch', free), f('text_en', 'Der Satz auf Englisch', { ...free, widget: 'text' })] },
     part('gast', 'Ankündigung auf der Startseite', [words('text', 'Text', { ...free, hint: 'Ein Satz. Ist nichts anzukündigen, lass das Feld leer. Steht ein Tag im Satz, stell unten ein, dass er danach verschwindet.' }),
       { name: 'seite', label: 'Wohin führt sie?', widget: 'select', options: PAGES.filter(([n]) => n !== 'start').map(([, label, value]) => ({ label: `Seite ${label}`, value })) }, date('bis', 'Zu sehen bis', { ...free, hint: 'Danach verschwindet sie von selbst.' })]),
   ] },
   { name: 'zeiten', label: 'Zeit, Adresse, Telefon', fields: [
-    part('gottesdienst', 'Gottesdienst', [time('uhrzeit', 'Uhrzeit', { hint: 'Gilt für jeden Sonntag und ändert sich auf allen Seiten. Nur an einem Sonntag anders? Trag ihn im Reiter „Termine“ bei „Besondere Gottesdienste“ ein.' })]),
-    part('gemeinde', 'Adresse und Telefon', [f('strasse', 'Straße und Hausnummer'), f('plz', 'Postleitzahl'), f('ort', 'Ort'), f('telefon', 'Telefon', { hint: 'So geschrieben: 030 / 12 34 56' })]),
+    part('gottesdienst', 'Gottesdienst', [time('uhrzeit', 'Uhrzeit', { hint: 'Gilt für jeden Sonntag und ändert sich auf allen Seiten. Nur an einem Sonntag anders? Trag ihn oben unter „Termine“ bei „Besondere Gottesdienste“ ein.' })]),
+    part('gemeinde', 'Adresse und Telefon', [f('strasse', 'Straße und Hausnummer'), f('plz', 'Postleitzahl'), f('ort', 'Ort'), f('telefon', 'Telefon', { hint: 'Mit Vorwahl, zum Beispiel: 030 / 12 34 56' })]),
     part('anfahrt', 'Bus und Tram', [f('tram', 'Trams', { hint: 'Mit Komma dazwischen' }), f('bus', 'Busse', { hint: 'Mit Komma dazwischen' })]),
   ] },
   { name: 'freizeit', label: 'Freizeit', fields: [part('freizeit', 'Freizeit', [

@@ -8,14 +8,15 @@ import { putBack, setPlace } from './admin/js/ablage.mjs';
 import { listOf, rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
 import { after, placeOf } from './admin/js/offen.mjs';
 import { partOf } from './admin/js/wege.mjs';
-import { sentence } from './admin/js/zeile.mjs';
+import { behind, sentence } from './admin/js/zeile.mjs';
 import { complete, inOrder, write } from './admin/js/fakten.mjs';
 import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, otherSundays, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
 import { builtAnew, fixedFacts, onlyOffered } from './admin/js/fest.mjs';
 import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, words } from './admin/js/text.mjs';
-import { asBefore } from './admin/js/letzte.mjs';
+import { phone, service } from './admin/js/richten.mjs';
+import { takeBack } from './admin/js/zurueck.mjs';
 import { changesIn, nameOf, spot } from './admin/js/unterschied.mjs';
 import { lost } from './admin/js/pruefen.mjs';
 import { reasonsOf } from './umzug/server/gruende.mjs';
@@ -82,8 +83,69 @@ test('Formular: „Letzte Änderungen“ spricht in den Worten der Seite, nie im
 
 test('Formular: rückgängig machen stellt die Datei wieder her, bis auf den Tag der Änderung', () => {
   const same = (t) => t.replace(/"stand": "[\d-]+"|^updated: .*$/gm, '');
-  assert.equal(same(asBefore('content/facts.json', source)), same(source));
-  for (const [name, text] of pages) assert.equal(same(asBefore(`content/${name}.md`, text)), same(text), name);
+  const later = structuredClone(facts);
+  later.gast.text = 'Kommt gern.';
+  assert.equal(same(takeBack('content/facts.json', source, write(later), write(later))[0]), same(source));
+  for (const [name, text] of pages.filter(([n]) => PAGES.some(([p]) => p === n))) {
+    const p = places(text).find((x) => ['absatz', 'punkt'].includes(x.kind));
+    if (!p) continue;
+    for (const now of [change(text, p, `${p.text} Kommt gern.`), addAfter(text, p), remove(text, p)]) { const [back, stays] = takeBack(`content/${name}.md`, text, now, now); assert.deepEqual([same(back), stays], [same(text), []], name); }
+  }
+});
+
+test('Formular: rückgängig machen nimmt nur diese eine Änderung zurück, nichts von dem, was danach kam', () => {
+  const made = (f, make) => { const x = structuredClone(f); make(x); return inOrder(complete(f, x)); };
+  const back = (...list) => { const [s, stays] = takeBack('content/facts.json', ...list.map(write)); return [JSON.parse(s), stays]; };
+  const first = made(facts, (f) => { f.ausfaelle = []; f.brunch.termine = ['2027-02-07', '2027-03-07']; });
+  const april = made(first, (f) => { f.brunch.termine.push('2027-04-04'); });
+  const number = made(april, (f) => { f.gemeinde.telefon = '030 / 11 22 33 44'; f.brunch.termine.push('2027-03-14'); f.gast.text = 'Kommt gern.'; });
+  const [f, stays] = back(first, april, number);
+  assert.deepEqual([f.brunch.termine, f.gemeinde.telefon, f.gast.text, stays], [['2027-02-07', '2027-03-07', '2027-03-14'], '030 / 11 22 33 44', 'Kommt gern.', []]);
+  // Changed once more since: that stays, and the question says so.
+  const other = made(number, (x) => { x.gemeinde.telefon = '030 / 55 66 77 88'; });
+  const [g, left] = back(april, number, other);
+  assert.deepEqual([g.gemeinde.telefon, g.gast.text, g.brunch.termine, left], ['030 / 55 66 77 88', facts.gast.text, april.brunch.termine, ['Adresse und Telefon, Telefon']]);
+  assert.deepEqual(back(first, april, first)[0].brunch.termine, first.brunch.termine);
+
+  const [name, text] = pages.find(([n]) => n === 'kinder');
+  const [one, two] = places(text).filter((p) => p.kind === 'absatz');
+  const a = change(text, one, `${one.text} Eins.`);
+  const b = change(a, places(a).find((p) => p.line === two.line), `${two.text} Zwei.`);
+  assert.deepEqual(takeBack(`content/${name}.md`, text, a, b).map(String), [change(text, two, `${two.text} Zwei.`), ''].map((s) => s.replace(/^updated: .*$/m, /^updated: .*$/m.exec(takeBack('x.md', text, a, b)[0])[0])));
+  const c = change(b, places(b).find((p) => p.line === one.line), `${one.text} Drei.`);
+  assert.deepEqual([places(takeBack(`content/${name}.md`, text, a, c)[0]).find((p) => p.line === one.line).text, takeBack(`content/${name}.md`, text, a, c)[1]], [`${one.text} Drei.`, ['Eine Stelle']]);
+});
+
+test('Formular: „Alles ist online“ steht erst da, wenn auch die letzte von zwei schnellen Änderungen online ist', () => {
+  const s = (fassung, zustand = 'online') => ({ fassung, zustand, seit: '2027-01-04T10:00:00Z', online: '2027-01-04T10:00:00Z', gruende: [] });
+  const says = (state, newest, saved = false) => JSON.stringify(sentence(state, { here: false, kept: [] }, behind(state, newest, saved)));
+  // Saved twice, b and then c. The server is done with b.
+  assert.match(says(s('b'), 'c'), /Gespeichert/);
+  assert.doesNotMatch(says(s('b'), 'c'), /Alles ist online/);
+  assert.match(says(s('c'), 'c'), /Alles ist online/);
+  // Just saved, and nobody has answered yet which version is the newest.
+  assert.match(says(s('b'), '', true), /Gespeichert/);
+  assert.match(says(s('b', 'abgelehnt'), 'c'), /Gespeichert/);
+  assert.match(says(s('c'), ''), /Alles ist online/);
+});
+
+test('Formular: ein Feiertag genügt als Name, und eine Telefonnummer darf man schreiben, wie man will', () => {
+  assert.deepEqual(['Karfreitag', ' Heiligabend ', 'Buß- und Bettag', 'Andacht im Advent', 'Grillen', ''].map(service), ['Gottesdienst an Karfreitag', 'Gottesdienst an Heiligabend', 'Gottesdienst am Buß- und Bettag', 'Andacht im Advent', 'Grillen', '']);
+  for (const s of ['030 23125014', '030/23125014', '(030) 23 12 50 14', '030-2312-5014', '+49 30 23125014', '+49 (0)30 / 231 250 14', '0049 30 23125014', '03023125014', ' 030 / 23125014 ', '030 / 23 12 50 14']) assert.equal(phone(s), '030 / 23 12 50 14', s);
+  assert.equal(phone('030 2312504'), '030 / 2 31 25 04');
+  assert.equal(phone('03301 123456'), '03301 / 12 34 56');
+  for (const s of ['23125014', '030', 'ruf an', '030 / 12 34 oder 56', '']) assert.equal(phone(s), s);
+  assert.match(factFaults({ ...facts, gemeinde: { ...facts.gemeinde, telefon: 'ruf an' } }, facts)['gemeinde.telefon'], /Vorwahl/);
+});
+
+test('Formular: ist etwas nicht zu speichern, sagt die Zeile unten den Grund, bis er behoben ist', () => {
+  const s = { zustand: 'online', seit: '2027-01-04T10:00:00Z' };
+  const open = { here: true, kept: [], wrong: 'Hier fehlt der Tag.' };
+  assert.match(JSON.stringify(sentence(s, open, false)), /Noch nicht gespeichert.*Hier fehlt der Tag\..*Zur Stelle/);
+  assert.doesNotMatch(JSON.stringify(sentence(s, open, false)), /Tipp auf/);
+  assert.match(JSON.stringify(sentence(s, { ...open, wrong: '' }, false)), /Tipp auf „Speichern“/);
+  // Also when an earlier change was refused by the server: the newer fault is the one that is in the way now.
+  assert.match(JSON.stringify(sentence({ ...s, zustand: 'abgelehnt', gruende: ['Grund.'], online: s.seit }, open, false)), /Hier fehlt der Tag/);
 });
 
 test('Formular: was nicht im Formular steht, wird unter „Letzte Änderungen“ beim Namen genannt', () => {

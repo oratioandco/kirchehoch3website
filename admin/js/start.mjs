@@ -4,6 +4,8 @@ import { LOCKED, PAGES, TABS } from './felder.mjs';
 import { complete, inOrder, write } from './fakten.mjs';
 import { rawFacts, setFacts } from './angaben.mjs';
 import { askSunday, factFaults, otherSundays, pageFaults } from './pruefen.mjs';
+import { putRight } from './richten.mjs';
+import { judged } from './nein.mjs';
 import { stamp } from './text.mjs';
 import { pageField } from './seite.mjs';
 import { el, wordBox } from './satz.mjs';
@@ -36,7 +38,7 @@ CMS.registerFieldType('satz', field((root, props, onChange) => {
 const originals = {};
 CMS.registerCustomFormat('angaben', 'json', {
   fromFile: (text) => { const f = JSON.parse(text); setFacts(f); return structuredClone(f); },
-  toFile: (value) => { const f = inOrder(complete(rawFacts(), value)); setFacts(f); return write(f); },
+  toFile: (value) => { const f = inOrder(complete(rawFacts(), putRight(value))); setFacts(f); return write(f); },
 });
 for (const [name] of [...PAGES, ...LOCKED]) {
   CMS.registerCustomFormat(`seite-${name}`, 'md', {
@@ -45,16 +47,22 @@ for (const [name] of [...PAGES, ...LOCKED]) {
   });
   CMS.registerValidator({ collection: '_singletons', file: name, validate: ({ data }) => {
     const faults = pageFaults(data.inhalt?.text ?? '', originals[name]);
+    judged(name, faults.map(([, s]) => ['inhalt', s]));
     return faults.length ? { inhalt: faults.map(([, s]) => s) } : null;
   } });
 }
 const agreed = new Set();
 CMS.registerValidator({ collection: '_singletons', file: 'angaben', validate: ({ data }) => {
-  const faults = factFaults(complete(rawFacts(), data), rawFacts());
+  const faults = factFaults(complete(rawFacts(), putRight(data)), rawFacts());
+  judged('angaben', Object.entries(faults));
   if (faults['']) return faults[''];
   if (Object.keys(faults).length) return faults;
   for (const d of otherSundays(data, rawFacts()).filter((x) => !agreed.has(x))) {
-    if (!window.confirm(askSunday(d))) return { [`brunch.termine.${data.brunch.termine.indexOf(d)}`]: 'Such hier den richtigen Sonntag aus.' };
+    if (!window.confirm(askSunday(d))) {
+      const no = [`brunch.termine.${data.brunch.termine.indexOf(d)}`, 'Such hier den richtigen Sonntag aus.'];
+      judged('angaben', [no]);
+      return Object.fromEntries([no]);
+    }
     agreed.add(d);
   }
   return null;

@@ -1,11 +1,10 @@
 // The page "Letzte Änderungen": who changed what, in the words of the website, and one button to undo it.
 
 import { changes, fileAt, markOf, putBack } from './ablage.mjs';
-import { complete, inOrder, write } from './fakten.mjs';
 import { setFacts, rawFacts } from './angaben.mjs';
 import { el } from './satz.mjs';
-import { stamp } from './text.mjs';
 import { changesIn, nameOf, spot } from './unterschied.mjs';
+import { takeBack } from './zurueck.mjs';
 
 const BY_FORM = /^Im Formular /;
 const MANY = 10;
@@ -13,8 +12,15 @@ const SHOWN = 4;
 const time = (s) => new Intl.DateTimeFormat('de', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(s));
 const short = (s) => (s.length > 220 ? `${s.slice(0, 200).replace(/\s+\S*$/, '')} …` : s);
 const marked = ([pre, mid, post]) => [pre && `${pre} `, mid && el('mark', {}, short(mid)), post && ` ${post}`].filter(Boolean);
-// Undoing is a change like any other. Facts go through the form once more, so that what follows from them is right again.
-export const asBefore = (path, before) => (path.endsWith('.json') ? write(inOrder(complete(JSON.parse(before), JSON.parse(before)))) : stamp(before));
+// Before anything goes back, the question names it: what stands there afterwards, and what stays because it was changed once more since.
+const LINES = 6;
+export function question(path, now, back, stays) {
+  const list = changesIn(path, now, back).map(([where, a, b]) => { const [x, y] = [a, b].map((s) => (s.length > 90 ? `${s.slice(0, 80).replace(/\s+\S*$/, '')} …` : s)); return `– ${where ? `${where}: ` : ''}${y ? `${y}${x ? `\n   statt: ${x}` : ' (wieder da)'}` : `${x} (kommt wieder weg)`}`; });
+  if (!list.length) return '';
+  return [`${nameOf(path)}. Zurückgenommen wird:`, ...list.slice(0, LINES), ...(list.length > LINES ? [`– und ${list.length - LINES} weitere`] : []),
+    ...(stays.length ? ['', `Das bleibt, weil es danach noch einmal geändert wurde: ${stays.join('; ')}.`] : []), '', 'Alles andere bleibt, wie es ist. Zurücknehmen?'].join('\n');
+}
+const NOTHING = 'Hier gibt es nichts mehr zurückzunehmen: Was damals geändert wurde, ist danach schon wieder geändert worden. Schau weiter oben nach der späteren Änderung.';
 
 export function lastChanges(root, { saved }) {
   const list = el('div', { class: 'aenderungen' });
@@ -26,16 +32,20 @@ export function lastChanges(root, { saved }) {
   let newest;
   const marks = {};
 
-  async function undo(path, before, button) {
-    const later = seen.filter((c) => c.path === path).findIndex((c) => c.button === button);
-    const also = later ? ` ${later === 1 ? 'Eine spätere Änderung geht' : `${later} spätere Änderungen gehen`} damit auch zurück.` : '';
-    if (!window.confirm(`${nameOf(path)}: Soll alles wieder so sein wie vor dieser Änderung?${also}`)) return;
+  async function undo(path, before, after) {
     say.textContent = '';
     for (const c of seen) c.button.disabled = true;
-    try { await putBack(path, await marks[path], asBefore(path, before), `Im Formular zurückgeholt: ${path}`); } catch (e) {
-      if (e.taken) { anew('Gerade hat noch jemand hier etwas gespeichert. Darum ist nichts zurückgeholt worden. Unten steht jetzt der neue Stand. Schau noch einmal, was du zurückholen willst.'); return; }
-      say.textContent = e.message;
-      for (const c of seen) c.button.disabled = false;
+    const stop = (why) => { say.textContent = why; for (const c of seen) c.button.disabled = false; if (why) say.scrollIntoView({ block: 'center' }); };
+    try {
+      const now = await fileAt(path, newest);
+      const [back, stays] = takeBack(path, before, after, now);
+      const ask = question(path, now, back, stays);
+      if (!ask) { stop(NOTHING); return; }
+      if (!window.confirm(ask)) { stop(''); return; }
+      await putBack(path, await marks[path], back, `Im Formular zurückgeholt: ${path}`);
+    } catch (e) {
+      if (e.taken) anew('Gerade hat noch jemand hier etwas gespeichert. Darum ist nichts zurückgeholt worden. Unten steht jetzt der neue Stand. Schau noch einmal, was du zurückholen willst.');
+      else stop(e.message);
       return;
     }
     saved();
@@ -53,10 +63,10 @@ export function lastChanges(root, { saved }) {
     const head = el('h3', {}, nameOf(path));
     const what = el('dl', {});
     const button = el('button', { type: 'button', class: 'leise' }, 'Rückgängig machen');
-    seen.push({ path, button });
+    seen.push({ button });
     list.append(el('section', { class: 'aenderung' }, head, el('p', { class: 'klein' }, `${time(commit.commit.author.date)}, ${commit.commit.author.name}${/zurückgeholt/.test(commit.commit.message) ? ', etwas zurückgeholt' : ''}`), what, button));
     const [before, after] = await Promise.all([fileAt(path, commit.parents[0].sha), fileAt(path, commit.sha), marks[path]]);
-    button.addEventListener('click', () => undo(path, before, button));
+    button.addEventListener('click', () => undo(path, before, after));
     const all = changesIn(path, before, after);
     for (const [where, a, b] of all.slice(0, SHOWN)) {
       if (where) what.append(el('dt', {}, where));
@@ -87,6 +97,6 @@ export function lastChanges(root, { saved }) {
     } catch (e) { say.textContent = e.message; }
     more.disabled = false;
   }
-  root.append(el('h2', {}, 'Letzte Änderungen'), el('p', { class: 'erklaerung' }, 'Hier siehst du, wer was geändert hat. Mit „Rückgängig machen“ steht alles wieder so da wie vorher. Auch das lässt sich wieder rückgängig machen.'), say, list, more);
+  root.append(el('h2', {}, 'Letzte Änderungen'), el('p', { class: 'erklaerung' }, 'Hier siehst du, wer was geändert hat. Mit „Rückgängig machen“ nimmst du genau diese eine Änderung zurück. Vorher steht da, was sich dadurch ändert. Auch das lässt sich wieder rückgängig machen.'), say, list, more);
   load();
 }

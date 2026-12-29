@@ -3,6 +3,7 @@
 
 import { readFacts } from '../../build/facts.mjs';
 import { NEEDED, byHand, grown, mobiles, outOfDate, outside } from '../../build/regeln.mjs';
+import { PHONE } from './richten.mjs';
 import { places, today } from './text.mjs';
 
 const notAnyMore = (s) => `„${outOfDate(s)}“ gehört zu einer alten Adresse oder Uhrzeit der Gemeinde und kommt nicht auf die Website. Stimmt es doch wieder, melde dich bei der Person, die eure Website betreut.`;
@@ -63,7 +64,7 @@ export function factFaults(f, old = f, now = today()) {
   (f.besondere_gottesdienste ?? []).forEach((s, i) => {
     const key = `besondere_gottesdienste.${i}`;
     if (!s.name) no(`${key}.name`, 'Hier fehlt der Name, zum Beispiel: Gottesdienst an Heiligabend.');
-    else if (!/gottesdienst|andacht/i.test(s.name)) no(`${key}.name`, 'Im Namen soll „Gottesdienst“ oder „Andacht“ stehen, damit alle wissen, was da stattfindet.');
+    else if (!/gottesdienst|andacht/i.test(s.name)) no(`${key}.name`, 'Schreib in den Namen, ob es ein Gottesdienst oder eine Andacht ist, zum Beispiel: Andacht zur Osternacht.');
     long(`${key}.name`, s.name, 60);
     long(`${key}.name_en`, s.name_en, 60);
     for (const k of ['name', 'name_en', 'text', 'text_en']) brand(`${key}.${k}`, s[k]);
@@ -85,7 +86,7 @@ export function factFaults(f, old = f, now = today()) {
   if (date('freizeit.bezahlt_bis', z.bezahlt_bis, [old.freizeit.bezahlt_bis]) && z.bezahlt_bis >= z.beginn) no('freizeit.bezahlt_bis', 'Dieser Tag muss vor dem Beginn der Freizeit liegen.');
   for (const k of ['anreise_bis', 'abreise_gegen']) time(`freizeit.${k}`, z[k]);
   for (const [name, p] of Object.entries(z.preise)) for (const k of ['frueh', 'spaeter']) if (!Number.isInteger(p[k]) || p[k] < 1) no(`freizeit.preise.${name}.${k}`, 'Hier fehlt der Preis in ganzen Euro, ohne Komma.');
-  if (!/^0[1-9]\d+ \/ \d[\d ]+\d$/.test(f.gemeinde.telefon)) no('gemeinde.telefon', 'Bitte so schreiben: 030 / 12 34 56');
+  if (!PHONE.test(f.gemeinde.telefon)) no('gemeinde.telefon', 'Das ist keine ganze Telefonnummer. Sie beginnt mit der Vorwahl, zum Beispiel: 030 / 12 34 56');
   if (!/^\d{5}$/.test(f.gemeinde.plz)) no('gemeinde.plz', 'Eine Postleitzahl hat fünf Ziffern.');
   for (const [k, v] of Object.entries(f.kontakte)) if (!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(v)) no(`kontakte.${k}`, 'Das ist keine E-Mail-Adresse. Sie sieht so aus: name@kirchehoch3.berlin');
   for (const [k, one] of Object.entries(f.gruppen)) {

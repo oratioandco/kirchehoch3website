@@ -13,3 +13,7 @@ body:has(.page-content.signin, .oauth2-authorize-application-box) {
 	form[action$="/change_password"]::before { content: "Denk dir ein eigenes Passwort aus, mindestens zwölf Zeichen lang. Gut zu merken sind drei oder vier Worte hintereinander. Damit meldest du dich ab jetzt an."; display: block; margin-bottom: 16px; }
 }
 </style>
+{{/* Nach einem abgelehnten Passwort stünde das alte noch im ersten Feld, und das neue käme dahinter. */}}
+<script>
+addEventListener('DOMContentLoaded', () => { const p = document.querySelector('form[action$="/change_password"] #password'); if (p) p.value = ''; });
+</script>

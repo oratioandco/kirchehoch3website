@@ -32,7 +32,8 @@ export function unsaved(now = Date.now()) {
   const old = kept();
   const list = button ? after(old, { here, can, asks, since: now - clean, was }) : old;
   if (list !== old && list.join() !== old.join()) keep(list);
-  return { here: can, kept: list.filter((n) => n !== here && nameOfPlace(n)) };
+  // While the editor asks whether to go on, what was kept is not back yet.
+  return { here: can, kept: list.filter((n) => (n !== here || asks) && nameOfPlace(n)) };
 }
 // After saving, the editor may already have gone on to the list. What was open last is what was saved.
 export const saved = () => keep(kept().filter((n) => n !== placeOf(location.hash) && n !== open));

@@ -30,6 +30,8 @@ export function askPhoto({ shape, use, alt = '', first = false }) {
       const [w, h] = [s * ratio[0], s * ratio[1]];
       return [(img.width - w) * x, (img.height - h) * y, w, h];
     };
+    // Has the photo no room to move up or down, a finger on it moves the window, not the photo.
+    const free = () => { const [, , , h] = cut(); view.style.touchAction = img.height - h > 1 ? 'none' : 'pan-y'; };
     const draw = () => { if (img) view.getContext('2d').drawImage(img, ...cut(), 0, 0, W * 2, H * 2); };
     const move = (dx, dy) => { const [, , w, h] = cut(); const [W, H] = [view.clientWidth, view.clientHeight]; const go = (v, d, room) => (room > 0 ? Math.min(1, Math.max(0, v - d / room)) : 0.5); x = go(x, (dx * w) / W, img.width - w); y = go(y, (dy * h) / H, img.height - h); draw(); };
     const tick = el('label', { class: 'haken', for: 'foto-ja' }, agreed, el('span', {}, 'Niemand ist zu erkennen, oder alle sind einverstanden, bei Kindern die Eltern.'));
@@ -49,11 +51,12 @@ export function askPhoto({ shape, use, alt = '', first = false }) {
       ready.hidden = false;
       choose.textContent = 'Ein anderes Foto auswählen';
       choose.classList.add('leise');
+      free();
       draw();
     });
     // What was asked for is done: the red sentence goes.
     for (const n of [text, agreed]) n.addEventListener('input', () => { say.textContent = ''; });
-    slide.addEventListener('input', () => { zoom = Number(slide.value); draw(); });
+    slide.addEventListener('input', () => { zoom = Number(slide.value); free(); draw(); });
     let from = null;
     view.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; view.setPointerCapture(e.pointerId); });
     view.addEventListener('pointermove', (e) => { if (!from) return; move(e.clientX - from[0], e.clientY - from[1]); from = [e.clientX, e.clientY]; });

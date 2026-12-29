@@ -72,6 +72,8 @@ html,body{margin:0;height:100%}
 [aria-label="Feldoptionen anzeigen"],[aria-label="Inhaltsoptionen anzeigen"],[aria-label="Optionen für das Listenelement"],[aria-label="Element einfügen"],[aria-label="Nach oben"],[aria-label="Nach unten"]{display:none!important}
 /* The short "Gespeichert." must not cover the line that says more. */
 .sui.toast-base{margin-bottom:var(--stand,0px)!important}
+/* What is wrong stands in that line and beside the field. The message on top of it said less, and went away. */
+.sui.toast-base .toast:has([data-label="Fehler anzeigen"]){display:none}
 /* Nor the buttons of a window of the form. */
 body:has(:is(.hilfe-fenster,.foto-fenster)[open]) .sui.toast-base{display:none}
 .sui.toast-base .alert,.sui.alert{text-align:start}
@@ -131,7 +133,7 @@ section.field:not([data-key-path*="."]):not(:first-child){margin-top:20px;border
 .field[data-field-type=list] .item{border:0;border-bottom:1px solid #e4dfd5;border-radius:0;&>.header{background:none;min-height:52px;font-size:17px;padding:0}}
 .field[data-field-type=list] .item .position{display:none}
 .field[data-field-type=list] .item,.field[data-field-type=object]>.field-wrapper>.wrapper{position:relative}
-:is(.field[data-field-type=list] .item,.field[data-field-type=object]>.field-wrapper>.wrapper)>.header .start{flex:auto;& button{width:100%;min-height:52px;justify-content:flex-start;&[aria-expanded=true]::after{content:attr(aria-label);font-size:15px;color:#55524d}}}
+:is(.field[data-field-type=list] .item,.field[data-field-type=object]>.field-wrapper>.wrapper)>.header .start{flex:auto;& button{width:100%;min-height:52px;justify-content:flex-start;&[aria-expanded=true]::after{content:attr(aria-label);font-size:15px;color:#55524d}&[aria-expanded=true][data-kurz]::after{content:attr(data-kurz);font-size:17px;color:#2b2a28}}}
 .field[data-field-type=object]>.field-wrapper>.wrapper{border:0;border-bottom:1px solid #e4dfd5;border-radius:0;&>.header{background:none;padding:0}}
 :is(.item>.item-body,.wrapper>.item-list):has(>.summary){position:absolute;inset:0 48px 0 40px;padding:0;display:flex;align-items:center;pointer-events:none;font-size:17px}
 .field[data-field-type=list] .toolbar:is(.bottom,.top){position:static;justify-content:flex-start;& .spacer{display:none}}

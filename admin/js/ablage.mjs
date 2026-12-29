@@ -29,6 +29,8 @@ const branch = () => encodeURIComponent(place.zweig ?? 'main');
 
 // from: the newest change the list shows. So the pages behind the first fit to it, also if somebody saves in between.
 export const changes = async (page, limit, from) => (await ask(`/commits?sha=${from ?? branch()}&page=${page}&limit=${limit}&stat=false&verification=false&files=true`)).json();
+// The version saved last, whoever saved it. Nothing when nobody is signed in or the store does not answer.
+export const newest = async () => (user().token ? ask(`/branches/${branch()}`).then((r) => r.json()).then((b) => b.commit.id).catch(() => '') : '');
 export const fileAt = async (path, ref = place.zweig ?? 'main') => (await ask(`/raw/${path}?ref=${ref}`)).text();
 export const photo = async (name) => (await ask(`/raw/images/${name}?ref=${branch()}`)).blob();
 export const markOf = async (path, ref) => (await (await ask(`/contents/${path}?ref=${ref}`)).json()).sha;

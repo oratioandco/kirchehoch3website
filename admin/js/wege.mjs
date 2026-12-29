@@ -30,6 +30,20 @@ const button = (tab, path) => { const b = document.createElement('button'); b.ty
 // The button for a fact, or for a tab. Nothing when the form does not offer it.
 export const wayTo = (path) => { const tab = homeOf(path) ?? TABS.find((t) => t.name === path); return tab ? button(tab, tab.name === path ? '' : path) : null; };
 
+// Whoever has tapped "Weitermachen" is not asked again whether to go on.
+export async function goOn() { (await until(() => document.querySelector('[role=dialog] button[data-label="Zurückholen"], dialog[open] button[data-label="Zurückholen"]'), 100))?.click(); }
+
+// A row that opens low on the screen would show its fields behind the line at the lower edge. It keeps its day in the row above them.
+const FOLD = ':is(.item, .field-wrapper > .wrapper) > .header .start button';
+function unfold(e) {
+  const b = e.target.closest?.(FOLD);
+  if (!b) return;
+  const row = b.closest('.item, .wrapper');
+  const said = row.querySelector('.summary')?.innerText.trim();
+  if (said) b.dataset.kurz = said;
+  setTimeout(() => { if (b.getAttribute('aria-expanded') === 'true' && row.getBoundingClientRect().bottom > document.getElementById('stand').getBoundingClientRect().top) row.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 200);
+}
+
 // The name of what is open, for the row with the arrow (stil.css).
 const name = () => document.documentElement.style.setProperty('--ort', JSON.stringify(nameOfPlace(placeOf(location.hash))));
 
@@ -44,6 +58,9 @@ export function ways() {
     if (last.startsWith(FACTS)) { const [name, path] = wanted ?? ['termine', '']; wanted = null; show(name, path); }
   };
   addEventListener('hashchange', come);
+  document.addEventListener('click', unfold, true);
+  // Another day, and the row does not call it by the old one.
+  document.addEventListener('input', (e) => { const b = e.target.closest?.('.item, .field-wrapper > .wrapper')?.querySelector(':scope > .header .start button'); if (b) delete b.dataset.kurz; }, true);
   name();
   if (last.startsWith(FACTS)) show('termine');
   // The arrow on "Letzte Änderungen" leads back to where one was, not to a menu nobody has seen before.
