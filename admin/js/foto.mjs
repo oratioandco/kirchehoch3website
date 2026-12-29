@@ -42,6 +42,8 @@ export function askPhoto({ shape, alt = '', first = false }) {
       step2.hidden = false;
       draw();
     });
+    // What was asked for is done: the red sentence goes.
+    for (const n of [text, agreed]) n.addEventListener('input', () => { say.textContent = ''; });
     slide.addEventListener('input', () => { zoom = Number(slide.value); draw(); });
     let from = null;
     view.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; view.setPointerCapture(e.pointerId); });

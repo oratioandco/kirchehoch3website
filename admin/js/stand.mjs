@@ -32,6 +32,8 @@ export async function look() {
   last = s;
   return s;
 }
+// Whoever goes on to another place reads what is true now, also when somebody else has saved.
+addEventListener('hashchange', () => { if (last) look(); });
 // After something was undone the editor has to read everything anew. What was online before is remembered over that.
 const KEY = 'kh3-warten';
 export function afterReload() { sessionStorage.setItem(KEY, last?.fassung ?? ''); location.reload(); }

@@ -133,6 +133,24 @@ test('Formular: ein falscher Tag wird in der Zeile gemeldet, in der er steht', (
   assert.deepEqual(inOrder(complete(facts, now)).ausfaelle.map((a) => a.datum), ['2027-01-11', '2027-05-30']);
 });
 
+test('Formular: an jeden Satz bei „Termine und Angaben“ lässt sich ein Satz anhängen', () => {
+  const tried = [];
+  const walk = (o, path) => {
+    for (const [k, v] of Object.entries(o)) {
+      if (k.startsWith('_') || /^(links|konten|website)$/.test(path[0] ?? k)) continue;
+      if (v && typeof v === 'object') walk(v, [...path, k]);
+      else if (/^(text|text_en|satz)$/.test(k) && typeof v === 'string') {
+        const f = structuredClone(facts);
+        path.reduce((x, n) => x[n], f)[k] = v ? `${v.replace(/[.!?]$/, '')}. Kommt gern!` : 'Kommt gern!';
+        tried.push([[...path, k].join('.'), factFaults(f, facts, '2026-12-29')]);
+      }
+    }
+  };
+  walk(facts, []);
+  assert.ok(tried.some(([k]) => k === 'gast.text') && tried.length > 5, `nur ${tried.length} Sätze gefunden`);
+  assert.deepEqual(tried.filter(([, no]) => Object.keys(no).length), []);
+});
+
 test('Formular: Internetadressen und Kontonummern haben ihren festen Platz und stehen in keinem Satz', () => {
   const says = (make) => { const f = structuredClone(facts); make(f); return JSON.stringify(factFaults(complete(facts, f), facts, '2027-01-04')); };
   for (const s of ['Meldet euch [hier](https://example.org/x) an, wir freuen uns', 'Alles unter https://example.org/x', 'Alles unter www.example.org', 'Spendet auf DE89 3704 0044 0532 0130 00']) {

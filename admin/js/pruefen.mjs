@@ -106,7 +106,8 @@ export function factFaults(f, old = f, now = today()) {
     if (/^(links|konten|predigten)\./.test(key) && !/\.(thema|satz)$/.test(key)) continue;
     if (outside(v)) no(key, outside(v) === 'Kontonummer' ? 'Kontonummern stehen nur auf der Seite „Spenden“. Nimm die Nummer hier bitte heraus und schreib zum Beispiel: Die Kontonummer steht auf der Seite Spenden.' : 'Eine Internetadresse kann hier nicht stehen. Nimm sie bitte heraus und sag in Worten, wie man euch erreicht. Soll ein Link auf die Website, melde dich bei der Person, die sie betreut.');
     if (outOfDate(v)) no(key, notAnyMore(v));
-    if (grown(v)) no(key, noSpace(v));
+    const seen = v.replace(/\{\{[^}]*\}\}/g, '');
+    if (grown(seen)) no(key, noSpace(seen));
   } } };
   walk(f, []);
   if (mobiles(JSON.stringify({ ...f, offen: { ...f.offen, vertrauen_telefon: '' } }), JSON.stringify(f.offen.vertrauen_telefon)).length) no('', 'Hier steht eine Handynummer. Auf die Website kommt nur die Nummer der Gemeinde. Nimm die Handynummer bitte wieder heraus.');

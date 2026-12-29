@@ -34,6 +34,7 @@ html,body{margin:0;height:100%}
 .foto-fenster canvas{display:block;border-radius:8px;touch-action:none;cursor:grab;max-width:100%}
 .foto-fenster label{display:block;font-weight:600;margin-top:14px}
 .foto-fenster textarea,.foto-fenster input[type=file],.foto-fenster input[type=range]{font:inherit;width:100%;box-sizing:border-box;min-height:44px}
+.foto-fenster textarea{background:#fff;color:#2b2a28;border:1px solid #8a867f;border-radius:8px;padding:10px 12px}
 .foto-fenster .haken{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .foto-fenster .haken input{width:24px;height:24px;flex:none}
 .kh3.hilfe,.kh3.leer{padding:24px;margin:0 auto}
