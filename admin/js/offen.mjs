@@ -19,12 +19,14 @@ export function after(list, { here, can, asks, since, was = '' }) {
   // a moment to disappear, and nobody waits for that.
   return was === 'can' || (!asks && since >= (was === 'asks' ? 1500 : 4000)) ? list.filter((n) => n !== here) : list;
 }
-let [clean, visit, was, open] = [0, '', '', ''];
+// done: the page that has just been saved. Its button can still be used for a moment.
+let [clean, visit, was, open, done] = [0, '', '', '', ''];
 export function unsaved(now = Date.now()) {
   const here = placeOf(location.hash);
-  if (here !== visit) [visit, was, clean] = [here, '', now];
+  if (here !== visit) [visit, was, clean, done] = [here, '', now, ''];
   const button = here && document.querySelector('[role=toolbar] button[data-label="Speichern"]');
-  const can = Boolean(button) && !button.disabled;
+  if (button?.disabled) done = '';
+  const can = Boolean(button) && !button.disabled && here !== done;
   const asks = Boolean(document.querySelector('dialog[open], [role=dialog], [role=alertdialog]'));
   if (!button || can || asks) clean = now;
   if (can) [was, open] = ['can', here];
@@ -36,4 +38,4 @@ export function unsaved(now = Date.now()) {
   return { here: can, kept: list.filter((n) => (n !== here || asks) && nameOfPlace(n)) };
 }
 // After saving, the editor may already have gone on to the list. What was open last is what was saved.
-export const saved = () => keep(kept().filter((n) => n !== placeOf(location.hash) && n !== open));
+export function saved() { done = placeOf(location.hash); keep(kept().filter((n) => n !== done && n !== open)); }

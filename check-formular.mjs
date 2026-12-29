@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { putBack, setPlace } from './admin/js/ablage.mjs';
 import { listOf, rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
-import { after, placeOf } from './admin/js/offen.mjs';
+import { after, placeOf, saved, unsaved } from './admin/js/offen.mjs';
 import { partOf } from './admin/js/wege.mjs';
 import { behind, sentence } from './admin/js/zeile.mjs';
 import { complete, inOrder, write } from './admin/js/fakten.mjs';
@@ -373,6 +373,28 @@ test('Formular: solange etwas nicht gespeichert ist, sagt die Zeile unten das', 
   assert.deepEqual(after(['brunch'], { ...open, can: false, asks: true, since: 0, was: 'can' }), []);
   assert.deepEqual(after(['brunch'], { ...open, can: false, since: 500, was: 'asks' }), ['brunch']);
   assert.equal(placeOf('#/collections/_singletons/entries/wer-wir-sind'), 'wer-wir-sind');
+});
+
+test('Formular: was gerade gespeichert wurde, heißt danach nicht wieder offen, auch wenn der Knopf noch einen Moment zu drücken ist', (t) => {
+  const store = {};
+  const button = { disabled: false };
+  Object.assign(globalThis, { localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, location: { hash: '#/collections/_singletons/entries/taufe' }, document: { querySelector: (s) => (s.includes('Speichern') ? button : null) } });
+  t.after(() => { for (const k of ['localStorage', 'location', 'document']) delete globalThis[k]; });
+  assert.deepEqual(unsaved(1000), { here: true, kept: [] });
+  saved();
+  unsaved(1010);
+  location.hash = '#/collections';
+  assert.deepEqual(unsaved(1500), { here: false, kept: [] });
+  // Stayed on the page, and wrote on: that is open again.
+  location.hash = '#/collections/_singletons/entries/taufe';
+  unsaved(2000);
+  saved();
+  button.disabled = true;
+  unsaved(2500);
+  button.disabled = false;
+  assert.equal(unsaved(3000).here, true);
+  location.hash = '#/collections';
+  assert.deepEqual(unsaved(3500).kept, ['taufe']);
 });
 
 test('Formular: eine Änderung, die nicht online kam, steht in der Zeile unten immer zuerst', () => {
