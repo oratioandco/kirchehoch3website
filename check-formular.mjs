@@ -8,7 +8,7 @@ import { putBack, setPlace } from './admin/js/ablage.mjs';
 import { rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
 import { complete, inOrder, write } from './admin/js/fakten.mjs';
 import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
-import { factFaults, pageFaults } from './admin/js/pruefen.mjs';
+import { factFaults, otherSundays, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
 import { builtAnew, fixedFacts, onlyOffered } from './admin/js/fest.mjs';
 import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, words } from './admin/js/text.mjs';
@@ -142,14 +142,33 @@ test('Formular: rückgängig machen überschreibt nichts, was inzwischen jemand 
 
 test('Formular: ein falscher Tag wird in der Zeile gemeldet, in der er steht', () => {
   const now = structuredClone(facts);
-  now.brunch.termine = ['2027-02-07', '2027-05-16', '2027-04-12'];
+  now.brunch.termine = ['2027-02-07', '2027-05-15', '2027-04-12'];
   now.ausfaelle = [{ datum: '2027-05-30' }, { datum: '2027-01-11' }];
   const faults = factFaults(complete(facts, now), facts, '2027-01-04');
-  assert.match(faults['brunch.termine.1'], /16\. Mai/);
+  assert.match(faults['brunch.termine.1'], /15\. Mai 2027 ist kein Sonntag/);
   assert.match(faults['brunch.termine.2'], /12\. April/);
   assert.match(faults['ausfaelle.1.datum'], /11\. Januar/);
   assert.equal(faults['ausfaelle.0.datum'], undefined);
   assert.deepEqual(inOrder(complete(facts, now)).ausfaelle.map((a) => a.datum), ['2027-01-11', '2027-05-30']);
+});
+
+test('Formular: der Brunch kann auf jeden Sonntag, und nach einem ungewöhnlichen fragt das Formular', () => {
+  const now = structuredClone(facts);
+  now.brunch.termine = ['2027-02-07', '2027-03-14'];
+  assert.deepEqual(factFaults(complete(facts, now), facts, '2027-01-04'), {});
+  assert.deepEqual(otherSundays(now, facts), ['2027-03-14']);
+  // Once agreed and saved, nobody is asked again.
+  assert.deepEqual(otherSundays(now, now), []);
+});
+
+test('Formular: liegt ein besonderer Gottesdienst auf einem Sonntag, sagt man dazu, was mit dem gewöhnlichen ist', () => {
+  const faults = (more) => { const now = structuredClone(facts); now.besondere_gottesdienste = [{ name: 'Gottesdienst', datum: '2027-03-14', uhrzeit: '10:30', ...more }]; return factFaults(complete(facts, now), facts, '2027-01-04'); };
+  assert.match(faults({})['besondere_gottesdienste.0.sonntag'], /Sonntag, 14\. März 2027 ist um 11:00 Uhr/);
+  for (const more of [{ sonntag: 'entfaellt' }, { sonntag: 'bleibt' }, { datum: '2027-03-26' }, { uhrzeit: facts.gottesdienst.uhrzeit }]) assert.deepEqual(faults(more), {});
+  const f = JSON.parse(source);
+  f.besondere_gottesdienste = [{ name: 'Gottesdienst', datum: '2027-03-07', uhrzeit: '10:30', sonntag: 'entfaellt' }];
+  const read1 = readFacts(JSON.stringify(f)).facts;
+  assert.ok(read1.ausfaelle.some((a) => a.datum === '2027-03-07') && !read1.brunch.termine.includes('2027-03-07'));
 });
 
 test('Formular: an jeden Satz bei „Termine und Angaben“ lässt sich ein Satz anhängen', () => {

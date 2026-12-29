@@ -3,7 +3,7 @@
 import { LOCKED, PAGES, TABS } from './felder.mjs';
 import { complete, inOrder, write } from './fakten.mjs';
 import { rawFacts, setFacts } from './angaben.mjs';
-import { factFaults, pageFaults } from './pruefen.mjs';
+import { askSunday, factFaults, otherSundays, pageFaults } from './pruefen.mjs';
 import { stamp } from './text.mjs';
 import { pageField } from './seite.mjs';
 import { el, wordBox } from './satz.mjs';
@@ -47,10 +47,16 @@ for (const [name] of [...PAGES, ...LOCKED]) {
     return faults.length ? { inhalt: faults.map(([, s]) => s) } : null;
   } });
 }
+const agreed = new Set();
 CMS.registerValidator({ collection: '_singletons', file: 'angaben', validate: ({ data }) => {
   const faults = factFaults(complete(rawFacts(), data), rawFacts());
   if (faults['']) return faults[''];
-  return Object.keys(faults).length ? faults : null;
+  if (Object.keys(faults).length) return faults;
+  for (const d of otherSundays(data, rawFacts()).filter((x) => !agreed.has(x))) {
+    if (!window.confirm(askSunday(d))) return { [`brunch.termine.${data.brunch.termine.indexOf(d)}`]: 'Such hier den richtigen Sonntag aus.' };
+    agreed.add(d);
+  }
+  return null;
 } });
 const extra = (id, label, icon, fill) => CMS.registerCustomPage({ id, label, icon, component: () => h('div', { className: 'kh3 hilfe', ref: (e) => { if (e && !e.firstChild) fill(e); } }) });
 extra('aenderungen', 'Letzte Änderungen', 'history', (e) => lastChanges(e, { saved: afterReload }));

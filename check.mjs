@@ -574,7 +574,7 @@ function mistakes(raw) {
     ['"stand": "', '"stand": "am ', /Datum/, true], ['"info@kirchehoch3.berlin"', '"info.kirchehoch3.berlin"', /E-Mail-Adresse/, true], ['"030 / 40 39 48 06"', '"40 39 48 06"', /Telefonnummer/, true],
     ['"beginn": "2027-05-06"', '"beginn": "2027-05-07"', /Donnerstag/, true], ['"ende": "2027-05-09"', '"ende": "2027-05-10"', /drei Nächte/, true], ['"ende": "2027-05-09"', '"ende": "2027-05-05"', /drei Nächte/, true],
     ['"spaeter_ab": "2027-04-01"', '"spaeter_ab": "2027-04-02"', /kein Tag/, true],
-    ['"2026-12-27"', '"2026-12-28"', /kein Sonntag/], ['"2027-02-07"', '"2027-02-14"', /nicht der erste Sonntag/], ['"2027-02-07"', '"2027-02-06"', /nicht der erste Sonntag/],
+    ['"2026-12-27"', '"2026-12-28"', /kein Sonntag/], ['"2027-02-07"', '"2027-02-06"', /kein Sonntag/],
     [none, '"besondere_gottesdienste": [{"name":"Andacht","datum":"2027-03-26"}]', /fehlt die Uhrzeit/], [none, '"besondere_gottesdienste": [{"name":"Lego Brunch","datum":"2027-03-26","uhrzeit":"11:00"}]', /Marke/],
     ['"beginn": "",\n      "uhrzeit": ""', '"beginn": "2027-04-13",\n      "uhrzeit": ""', /alle drei/],
     ['"taufformular": "https://example.org/taufe"', '"taufformular": ""', /links\.taufformular ist leer/, true], ['"instagram": "https://example', '"instagram": "example', /links\.instagram.*https:\/\//, true],
@@ -589,6 +589,20 @@ function mistakes(raw) {
 }
 
 machine('a mistake in facts.json stops the build, in German and with the line', () => mistakes(sample()));
+
+machine('a brunch on another Sunday, and one Sunday at another hour, stand on the pages as what they are', () => {
+  const page = (make, day = '2027-03-08') => { const { out } = buildSite({ day, factsText: sample(make) }); return (p) => out[p].replace(/<!--.*?-->|&nbsp;|\u00a0/gs, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '); };
+  const usual = page((f) => { f.brunch.termine = ['2027-04-04']; });
+  assert.doesNotMatch(usual('brunch/index.html'), /diesmal/);
+  const moved = page((f) => { f.brunch.termine = ['2027-03-14', '2027-04-04']; });
+  assert.match(moved('brunch/index.html'), /14\. März 2027 11 Uhr diesmal am zweiten Sonntag im Monat/);
+  assert.equal(moved('brunch/index.html').match(/diesmal/g).length, 1);
+  assert.match(moved('gottesdienst/index.html'), /Am ersten Sonntag im Monat feiern wir um 11 Uhr Brunch-Gottesdienst, am gleichen Ort, zum Beispiel am 4\. April/);
+  const early = (sonntag) => page((f) => { f.brunch.termine = ['2027-04-04']; f.besondere_gottesdienste = [{ name: 'Gottesdienst', name_en: '', datum: '2027-03-14', uhrzeit: '10:30', ort: '', text: '', text_en: '', sonntag }]; });
+  assert.match(early('entfaellt')('index.html'), /14\. März[^.]{0,12}um 11 Uhr kein Gottesdienst/);
+  assert.match(early('entfaellt')('index.html'), /10:30 Uhr/);
+  assert.doesNotMatch(early('bleibt')('index.html'), /kein Gottesdienst/);
+});
 
 machine('that also holds when the church has other links, other people and other words', () => {
   const f = JSON.parse(FACTS);

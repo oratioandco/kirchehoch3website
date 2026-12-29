@@ -37,6 +37,7 @@ Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
 ::: each brunch.termine
 ### {{eintrag}}
 `{{brunch.uhrzeit}}`
+`{{eintrag.sonst}}`
 
 :::
 :::

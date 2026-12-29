@@ -57,6 +57,8 @@ Worked out from the lists, never typed (build, then again by the script in the b
                       of its own; a line that holds only an empty placeholder is left out.
                       A later one is not named here: ordinary Sundays lie between.
 {{brunch.kommend}}    first brunch date that is not over
+{{brunch.regel}}      the same, but the first one that is the first Sunday of its month
+{{eintrag.sonst}}     for an entry of brunch.termine: says so when it is not the first Sunday of the month, otherwise empty
 {{seite.stand}}       "updated" of the page
 {{website.adresse}}   the address of the real website, from site.json, also while this one is a draft
 
@@ -138,7 +140,7 @@ and never send it to the browser. If the file cannot be read, the build stops an
 and what is probably missing (a comma, straight quotation marks); the pages that are online stay as they are.
 It stops in the same way, in German and with the line,
   if a date is not written like 2027-01-03 or a time not like 11:00,
-  if a date in "ausfaelle" is not a Sunday or a date in "brunch.termine" is not the first Sunday of a month,
+  if a date in "ausfaelle" or in "brunch.termine" is not a Sunday,
   if a special service has no name, no date or no time,
   if a name or an announcement ("besondere_gottesdienste", "gast") contains LEGO, in any spelling: it is a brand,
   if only one or two of the three fields beginn, uhrzeit and ort of the Alpha course are filled in,

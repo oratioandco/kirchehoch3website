@@ -40,13 +40,13 @@
   ],
 
   "brunch": {
-    "_hinweis": "Nur Termine eintragen, die feststehen. Vergangene verschwinden von selbst.",
+    "_hinweis": "Nur Termine eintragen, die feststehen. Vergangene verschwinden von selbst. Liegt einer nicht auf dem ersten Sonntag im Monat, steht das auf der Seite Brunch dabei.",
     "uhrzeit": "11:00",
     "termine": ["2027-01-03", "2027-02-07", "2027-03-07", "2027-04-04"]
   },
 
   "_hinweis_besondere_gottesdienste": "Zum Beispiel Karfreitag oder Heiligabend. Im Namen steht das Wort Gottesdienst oder Andacht, damit jeder weiß, was da stattfindet. Der Termin erscheint 14 Tage vorher ganz oben auf der Startseite, und sofort weiter unten auf der Startseite, auf der Seite Gottesdienst und auf der Seite English. Danach verschwindet er von selbst. Schreib Brunch, nicht LEGO Brunch: LEGO ist eine Marke.",
-  "_hinweis_ort": "Bei ort nur dann etwas eintragen, wenn ihr woanders feiert, mit Straße. Dann steht dieser Ort statt unserer Adresse da. Fällt dafür der Gottesdienst um 11 Uhr aus, trag das Datum auch bei ausfaelle ein. Dann steht überall: um 11 Uhr kein Gottesdienst, und daneben der besondere.",
+  "_hinweis_ort": "Bei ort nur dann etwas eintragen, wenn ihr woanders feiert, mit Straße. Dann steht dieser Ort statt unserer Adresse da. Liegt der Termin auf einem Sonntag, sag bei sonntag dazu, was mit dem Gottesdienst um 11 Uhr ist: entfaellt oder bleibt. Entfällt er, steht überall: um 11 Uhr kein Gottesdienst, und daneben der besondere.",
   "besondere_gottesdienste": [],
   "_beispiel_besondere_gottesdienste": [
     {
@@ -56,7 +56,8 @@
       "uhrzeit": "SS:MM",
       "ort": "",
       "text": "Ein Satz dazu.",
-      "text_en": "One sentence about it."
+      "text_en": "One sentence about it.",
+      "sonntag": ""
     }
   ],
 

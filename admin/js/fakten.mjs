@@ -17,7 +17,7 @@ export function complete(old, value, day = today()) {
   const f = inOldOrder(old, value);
   for (const k of ['ausfaelle', 'besondere_gottesdienste']) f[k] ??= [];
   f.brunch.termine ??= [];
-  for (const s of f.besondere_gottesdienste) for (const k of ['name', 'name_en', 'datum', 'uhrzeit', 'ort', 'text', 'text_en']) s[k] ??= '';
+  for (const s of f.besondere_gottesdienste) for (const k of ['name', 'name_en', 'datum', 'uhrzeit', 'ort', 'text', 'text_en', 'sonntag']) s[k] ??= '';
   const z = f.freizeit;
   const real = (d) => /^\d{4}-\d\d-\d\d$/.test(d ?? '');
   if (real(z.beginn)) z.ende = addDays(z.beginn, 3);

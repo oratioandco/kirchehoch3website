@@ -23,6 +23,10 @@ function sundays(d) {
   return [iso(a), iso(new Date(a.getTime() + 7 * 864e5))];
 }
 
+// New days for the brunch that are Sundays, but not the first of their month. That can be right, so the form asks.
+export const otherSundays = (f, old) => (f.brunch.termine ?? []).filter((d) => DATE.test(d ?? '') && day(d).getUTCDay() === 0 && d !== firstSunday(d) && !(old.brunch.termine ?? []).includes(d));
+export const askSunday = (d) => `${say(d)} ist nicht der erste Sonntag im Monat. Das wäre ${say(firstSunday(d))}.\n\nSoll der Brunch trotzdem am ${say(d)} sein?`;
+
 // Every fault of the facts as { 'brunch.termine.2': 'what is wrong, and what to do' }. old = the facts before, now = today.
 export function factFaults(f, old = f, now = today()) {
   const out = {};
@@ -51,7 +55,7 @@ export function factFaults(f, old = f, now = today()) {
   const brunch = f.brunch.termine ?? [];
   brunch.forEach((d, i) => {
     const key = `brunch.termine.${i}`;
-    if (date(key, d, old.brunch.termine) && d !== firstSunday(d)) no(key, `${say(d)} ist nicht der erste Sonntag im Monat. Das wäre ${say(firstSunday(d))}.`);
+    if (date(key, d, old.brunch.termine) && day(d).getUTCDay() !== 0) no(key, `${say(d)} ist kein Sonntag. Meinst du ${say(sundays(d)[0])} oder ${say(sundays(d)[1])}?`);
     else twice(key, brunch, i);
   });
   time('brunch.uhrzeit', f.brunch.uhrzeit);
@@ -65,6 +69,7 @@ export function factFaults(f, old = f, now = today()) {
     for (const k of ['name', 'name_en', 'text', 'text_en']) brand(`${key}.${k}`, s[k]);
     date(`${key}.datum`, s.datum, old.besondere_gottesdienste.map((x) => x.datum));
     time(`${key}.uhrzeit`, s.uhrzeit);
+    if (DATE.test(s.datum) && day(s.datum).getUTCDay() === 0 && (s.uhrzeit !== f.gottesdienst.uhrzeit || s.ort) && !s.sonntag && !off.includes(s.datum)) no(`${key}.sonntag`, `Am ${say(s.datum)} ist um ${f.gottesdienst.uhrzeit} Uhr auch der gewöhnliche Gottesdienst. Such hier aus, ob er ausfällt oder auch stattfindet.`);
     long(`${key}.text`, s.text, 300);
   });
   const g = f.gast;

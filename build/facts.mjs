@@ -149,20 +149,22 @@ export function readFacts(raw) {
     }
   }
   for (const b of f.brunch.termine) {
-    if (date(b, 'termine', 'brunch.termine') && (weekday(b) !== 0 || Number(b.slice(8)) > 7)) {
-      stop(b, 'termine', `Der ${b} bei brunch.termine ist nicht der erste Sonntag im Monat.`);
+    if (date(b, 'termine', 'brunch.termine') && weekday(b) !== 0) {
+      stop(b, 'termine', `Der ${b} bei brunch.termine ist kein Sonntag.`);
     }
   }
   const cancelled = new Set(f.ausfaelle.map((a) => a.datum));
+  // At the usual hour and place it is the usual service under a name of its own, and nothing is cancelled.
+  const instead = (s) => isDate(s.datum ?? '') && weekday(s.datum) === 0 && (s.uhrzeit !== f.gottesdienst.uhrzeit || s.ort);
   for (const s of f.besondere_gottesdienste) {
+    if (!['', 'entfaellt', 'bleibt'].includes(s.sonntag ?? '')) stop(s.sonntag, 'sonntag', `"${s.sonntag}" bei sonntag gibt es nicht. Schreib entfaellt oder bleibt.`);
     if (!s.name) stop(s.datum ?? '', 'datum', 'Ein besonderer Gottesdienst hat keinen Namen.');
     if (!s.datum) stop(s.name ?? '', 'name', `Beim Gottesdienst "${s.name}" fehlt das Datum.`);
     else date(s.datum, 'datum', `"${s.name}"`);
     if (!s.uhrzeit) stop(s.name ?? '', 'name', `Beim Gottesdienst "${s.name}" fehlt die Uhrzeit.`);
     else time(s.uhrzeit, 'uhrzeit', `"${s.name}"`);
-    if (isDate(s.datum ?? '') && weekday(s.datum) === 0 && !cancelled.has(s.datum)
-      && (s.uhrzeit !== f.gottesdienst.uhrzeit || s.ort)) {
-      warnings.push(`${where(s.datum, 'datum')}"${s.name}" liegt auf einem Sonntag. Findet der Gottesdienst um ${Number(f.gottesdienst.uhrzeit.slice(0, 2))} Uhr trotzdem statt? Wenn nicht, trag das Datum auch bei ausfaelle ein.`);
+    if (instead(s) && !s.sonntag && !cancelled.has(s.datum)) {
+      warnings.push(`${where(s.datum, 'datum')}"${s.name}" liegt auf einem Sonntag. Findet der Gottesdienst um ${Number(f.gottesdienst.uhrzeit.slice(0, 2))} Uhr trotzdem statt? Schreib bei sonntag: entfaellt oder bleibt.`);
     }
     if ((s.name && !s.name_en) || (s.text && !s.text_en)) warnings.push(`Beim Gottesdienst "${s.name}" fehlt die englische Fassung (name_en, text_en).`);
   }
@@ -221,6 +223,8 @@ export function readFacts(raw) {
   Object.assign(g, { telefon_en: abroad, telefon_link: abroad.replace(/ /g, '') });
   f.anfahrt.karte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${g.strasse}, ${g.plz} ${g.stadt}`)}`;
 
+  // A special service in place of the usual one on a Sunday: the usual one is cancelled, with everything that follows from it.
+  for (const s of f.besondere_gottesdienste) if (s.sonntag === 'entfaellt' && instead(s) && !cancelled.has(s.datum)) { cancelled.add(s.datum); f.ausfaelle.push({ datum: s.datum }); }
   // A brunch whose date also stands in "ausfaelle" is cancelled and named nowhere.
   f.brunch.termine = f.brunch.termine.filter((b) => !cancelled.has(b)).sort();
   f.ausfaelle.sort((a, b) => a.datum.localeCompare(b.datum));

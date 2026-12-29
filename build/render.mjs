@@ -105,7 +105,7 @@ function format(v, lang, filter) {
   return filter === 'gross' ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
-const DYNAMIC = /^(ausfall|danach)\.|^brunch\.kommend$|^Jahr$|^Year$/;
+const DYNAMIC = /^(ausfall|danach)\.|^brunch\.(kommend|regel)$|^Jahr$|^Year$/;
 
 // What {{path}} says on one day: a text, or null when it says nothing on that day.
 function lookUp(ctx, path, day, entry) {
@@ -122,6 +122,9 @@ function lookUp(ctx, path, day, entry) {
     case 'danach.name': return st.after && (st.after.brunch ? ctx.words['termin-brunch'] : field(st.after, 'name', lang));
     case 'danach.ort': return st.after && (st.after.ort ?? '');
     case 'brunch.kommend': return st.brunch;
+    // In a sentence about the first Sunday stands a first Sunday, as long as there is one.
+    case 'brunch.regel': return coming(f.brunch.termine, day).find((d) => sundayOf(d) === 1) ?? st.brunch;
+    case 'eintrag.sonst': return sundayOf(entry) === 1 ? '' : `diesmal am ${['zweiten', 'dritten', 'vierten', 'fünften'][sundayOf(entry) - 2]} Sonntag im Monat`;
     case 'seite.stand': return ctx.meta.updated;
     case 'website.adresse': return ctx.address;
     case 'eintrag': return entry;
@@ -135,6 +138,7 @@ function lookUp(ctx, path, day, entry) {
   if (v === undefined || o === undefined) throw new BuildError(`content/${ctx.file}: {{${path}}} steht nicht in facts.json.`);
   return v;
 }
+const sundayOf = (d) => Math.ceil(Number(d.slice(8)) / 7);
 const field = (o, key, lang) => (lang === 'en' && o[`${key}_en`] ? o[`${key}_en`] : o[key]);
 
 // An address stays in one piece where the line is long enough for it. Otherwise it breaks after the @.
