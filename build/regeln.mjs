@@ -15,3 +15,7 @@ export const mobiles = (s, released = '') => {
   const plain = (x) => x.replace(/[\s\u00a0()/.\u2010-\u2015-]+/g, '');
   return [...plain(s).matchAll(/(?:\+|00)49(?:0)?1[5-7]\d{8,9}|(?<!\d)01[5-7]\d{8,9}/g)].map((m) => m[0]).filter((n) => !plain(released).replace(/\+490?/g, '0').includes(n.replace(/^(\+|00)490?/, '0')));
 };
+
+// Addresses and times that were right once. They stand in old flyers and come back by copying.
+export const OLD = [/Breite Str/i, /Florastr/i, /Hadlichstr/i, /Berliner Str/i, /Postfach \d/i, /\b13187\b/, /cafeimpuls/i, /sonntags,? (um )?16/i];
+export const outOfDate = (s) => OLD.map((re) => re.exec(s)?.[0]).find(Boolean);

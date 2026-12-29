@@ -53,3 +53,5 @@ html,body{margin:0;height:100%}
 .kh3 .vorher mark{background:#f6e3df}
 /* Small menus beside every field and signs for copying: nobody needs them here, and they stand in the way of the thumb. */
 [aria-label="Feldoptionen anzeigen"],[aria-label="Inhaltsoptionen anzeigen"],[aria-label="Optionen für das Listenelement"],[aria-label="Element einfügen"],[aria-label="Nach oben"],[aria-label="Nach unten"],.toolbar.top>.actions{display:none!important}
+/* The short "Gespeichert." must not cover the line that says more. */
+.sui.toast-base{margin-bottom:var(--stand,0px)!important}

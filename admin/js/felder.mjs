@@ -28,7 +28,7 @@ const year = (y) => part(y, `Jahr ${y}`, [f('thema', 'Thema des Jahres', free), 
 
 export const TABS = [
   { name: 'termine', label: 'Termine', fields: [
-    { name: 'ausfaelle', label: 'Ein Sonntag fällt aus', label_singular: 'Sonntag', widget: 'list', required: false, hint: 'Der Gottesdienst fällt aus? Trag hier den Sonntag ein. War an dem Tag Brunch, verschwindet der Brunch von selbst.', summary: '{{fields.datum | date(\'D. MMMM YYYY\')}}', fields: [date('datum', 'Sonntag')] },
+    { name: 'ausfaelle', label: 'Sonntage ohne Gottesdienst', label_singular: 'Sonntag', widget: 'list', required: false, hint: 'Der Gottesdienst fällt aus? Trag hier den Sonntag ein. War an dem Tag Brunch, verschwindet der Brunch von selbst.', summary: '{{fields.datum | date(\'D. MMMM YYYY\')}}', fields: [date('datum', 'Sonntag')] },
     part('brunch', 'Brunch', [{ name: 'termine', label: 'Brunch-Termine', label_singular: 'Termin', widget: 'list', required: false, hint: 'Immer der erste Sonntag im Monat. Vergangene Termine verschwinden von selbst von der Website.', field: date('tag', 'Tag') }, time('uhrzeit', 'Uhrzeit beim Brunch')]),
     { name: 'besondere_gottesdienste', label: 'Besondere Gottesdienste', label_singular: 'Gottesdienst', widget: 'list', required: false, hint: 'Zum Beispiel Karfreitag oder Heiligabend. 14 Tage vorher steht er ganz oben auf der Startseite.', summary: '{{fields.name}}', fields: [
       f('name', 'Name', { hint: 'Zum Beispiel: Gottesdienst an Heiligabend' }), date('datum', 'Tag'), time('uhrzeit', 'Uhrzeit'), f('ort', 'Anderer Ort', { ...free, hint: 'Nur wenn ihr woanders feiert, mit Straße.' }),

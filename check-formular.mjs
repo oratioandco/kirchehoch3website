@@ -62,10 +62,10 @@ test('Formular: „Letzte Änderungen“ spricht in den Worten der Seite, nie im
     if (places(text).some((p) => p.pre !== undefined)) assert.ok(said.length, name);
     assert.doesNotMatch(JSON.stringify(said), /\{\{|\}\}|\]\(|\*\*|^:::|updated:|path:/m, name);
   }
-  const more = structuredClone(facts);
-  more.ausfaelle.push({ datum: '2027-01-24' });
-  more.gottesdienst.uhrzeit = '17:15';
-  assert.deepEqual(changesIn('content/facts.json', source, JSON.stringify(more)), [['Ein Sonntag fällt aus', '', 'Sonntag, 24. Januar 2027'], ['Gottesdienst, Uhrzeit', `${facts.gottesdienst.uhrzeit} Uhr`, '17:15 Uhr']]);
+  const [old, more] = [{ ...structuredClone(facts), ausfaelle: [] }, structuredClone(facts)];
+  more.ausfaelle = [{ datum: '2027-01-24' }];
+  [old.gottesdienst.uhrzeit, more.gottesdienst.uhrzeit] = ['10:30', '17:15'];
+  assert.deepEqual(changesIn('content/facts.json', JSON.stringify(old), JSON.stringify(more)), [['Sonntage ohne Gottesdienst', '', 'Sonntag, 24. Januar 2027'], ['Gottesdienst, Uhrzeit', '10:30 Uhr', '17:15 Uhr']]);
   assert.deepEqual(spot('Eins zwei drei vier fünf sechs sieben acht neun.', 'Eins zwei drei vier fünf sechs sieben zehn neun.'), [['… zwei drei vier fünf sechs sieben', 'acht', 'neun.'], ['… zwei drei vier fünf sechs sieben', 'zehn', 'neun.']]);
   assert.deepEqual(spot('Kommt.', 'Kommt. Bald.')[1], ['Kommt.', 'Bald.', '']);
   assert.equal(nameOf('content/brunch.md'), 'Seite „Brunch“');
@@ -89,6 +89,7 @@ test('Formular: Fehler heißen auf Deutsch, was zu tun ist', () => {
   const faults = (make) => { const f = structuredClone(old); make(f); return Object.values(factFaults(complete(old, f), old, '2027-01-04')).join(' '); };
   assert.match(faults((f) => { f.ausfaelle = [{ datum: '2027-01-11' }]; }), /Montag, 11\. Januar 2027 ist kein Sonntag\. Meinst du Sonntag, 10\. Januar 2027/);
   assert.notEqual(faults((f) => { f.gottesdienst.uhrzeit = ''; }), '');
+  assert.match(faults((f) => { f.gemeinde.plz = '13187'; }), /„13187“ gehört zu einer alten Adresse/);
   const [name, text] = pages.find(([n]) => n === 'brunch');
   const p = places(text).find((x) => x.kind === 'absatz');
   const [[, said]] = pageFaults(change(text, p, `${p.text} Beginn ist um 10 Uhr.`), text);

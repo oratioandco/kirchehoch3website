@@ -2,9 +2,10 @@
 // rule of the build (build/facts.mjs, check.mjs). The build itself has the last word, here and again on the server.
 
 import { readFacts } from '../../build/facts.mjs';
-import { byHand, mobiles } from '../../build/regeln.mjs';
+import { byHand, mobiles, outOfDate } from '../../build/regeln.mjs';
 import { places, today } from './text.mjs';
 
+const notAnyMore = (s) => `„${outOfDate(s)}“ gehört zu einer alten Adresse oder Uhrzeit der Gemeinde und kommt nicht auf die Website. Stimmt es doch wieder, melde dich bei der Person, die eure Website betreut.`;
 const DATE = /^\d{4}-\d\d-\d\d$/;
 const day = (d) => new Date(`${d}T00:00:00Z`);
 const say = (d) => new Intl.DateTimeFormat('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(day(d));
@@ -97,6 +98,9 @@ export function factFaults(f, old = f, now = today()) {
       if (v && !k.startsWith('_') && !['thema', 'satz'].includes(k) && !/^https:\/\/[^\s"]+\.[^\s"]+$/.test(v)) no(typeof p === 'object' ? `predigten.${year}.${k}` : `predigten.${k}`, 'Das ist kein Link. Öffne den Ordner im Browser und kopier die ganze Zeile oben, sie beginnt mit https://');
     }
   }
+  const before = JSON.stringify(old);
+  const walk = (o, path) => { for (const [k, v] of Object.entries(o ?? {})) { if (v && typeof v === 'object') walk(v, [...path, k]); else if (typeof v === 'string' && !k.startsWith('_') && outOfDate(v) && !before.includes(JSON.stringify(v))) no([...path, k].join('.'), notAnyMore(v)); } };
+  walk(f, []);
   if (mobiles(JSON.stringify({ ...f, offen: { ...f.offen, vertrauen_telefon: '' } }), JSON.stringify(f.offen.vertrauen_telefon)).length) no('', 'Hier steht eine Handynummer. Auf die Website kommt nur die Nummer der Gemeinde. Nimm die Handynummer bitte wieder heraus.');
   if (Object.keys(out).length) return out;
   // The rule of the build itself. It knows more than the list above, but its words are for whoever opens the file.
@@ -120,6 +124,7 @@ export function pageFaults(source, old = source) {
     if (seen.length > LONG[p.kind]) out.push([p.line, `Das ist zu lang: ${seen.length} Zeichen, Platz ist für ${LONG[p.kind]}. ${p.kind === 'absatz' ? 'Mach zwei Absätze daraus oder kürz den Text.' : 'Kürz es bitte.'}`]);
     if (/^Neuer Absatz\.$|^Neu$/.test(text)) out.push([p.line, 'Hier steht noch der Platzhalter. Schreib deinen Text hinein oder entfern die Stelle.']);
     if (mobiles(seen).length) out.push([p.line, 'Hier steht eine Handynummer. Auf die Website kommt nur die Nummer der Gemeinde.']);
+    if (outOfDate(seen)) out.push([p.line, notAnyMore(seen)]);
     const hand = byHand(p.text);
     if (hand) out.push([p.line, `„${hand.words.trim()}“ bitte nicht in den Text schreiben, sonst steht es irgendwann falsch da. ${/Datum|Uhrzeit/.test(hand.what) ? 'Einen Termin trägst du unter „Termine und Angaben“ ein. Für etwas Einmaliges gibt es dort die Ankündigung.' : 'Das steht schon unter „Termine und Angaben“.'}`]);
     if (/(\p{Ll}[.!?]\p{Lu}|[,;:!?]\p{L}{3,})/u.test(seen)) out.push([p.line, `Hinter einem Satzzeichen fehlt ein Leerzeichen: „${/\S*(?:\p{Ll}[.!?]\p{Lu}|[,;:!?]\p{L}{3,})\S*/u.exec(seen)?.[0]}“`]);

@@ -15,8 +15,10 @@ import { FactsError, readFacts } from './build/facts.mjs';
 import { addDays, changeDays } from './build/days.mjs';
 import { formatDate, formatTime } from './build/render.mjs';
 import { berlinTime } from './build/files.mjs';
-import { byHand, mobiles } from './build/regeln.mjs';
-import './check-formular.mjs';
+import { byHand, mobiles, outOfDate } from './build/regeln.mjs';
+
+// The server that publishes the church's changes checks the pages only. The form is part of the program and was checked before it came there.
+if (!process.env.NUR_SEITEN) await import('./check-formular.mjs');
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -146,10 +148,9 @@ test('old addresses, old times and private numbers appear nowhere', () => {
   }
   assert.equal(mobiles('030 / 40 39 48 06, DE51 4526 0475 0011 9837 00, 0800 111 0 111').length, 0);
   const released = `${facts.offen.vertrauen_telefon.text} ${facts.offen.vertrauen_telefon.text_en}`;
-  const old = [/Breite Str/i, /Florastr/i, /Hadlichstr/i, /Berliner Str/i, /Postfach \d/i, /\b13187\b/, /cafeimpuls/i, /sonntags,? (um )?16/i];
   for (const [p, text] of Object.entries(now.out)) {
     const s = p.endsWith('.html') ? textOf(text) + textOf(waiting(text)) + JSON.stringify(jsonLd(text)) + all(/(href|src|content)="([^"]*)"/g, text).map((m) => m[2]).join(' ') : text;
-    for (const re of old) assert.ok(!re.test(s), `${p}: „${re.exec(s)?.[0]}“ ist eine alte Adresse oder Uhrzeit und stimmt nicht mehr.`);
+    assert.ok(!outOfDate(s), `${p}: „${outOfDate(s)}“ ist eine alte Adresse oder Uhrzeit und stimmt nicht mehr.`);
     assert.deepEqual(mobiles(s, released), [], `${p}: Hier steht eine Handynummer, die nicht freigegeben ist. Freigeben könnt ihr sie in facts.json bei offen, vertrauen_telefon.`);
   }
   assert.deepEqual(mobiles(FACTS, released), [], 'content/facts.json: Hier steht eine Handynummer, die nicht freigegeben ist. Diese Datei ist öffentlich.');
