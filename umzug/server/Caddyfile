@@ -10,7 +10,7 @@ beispiel.de {
 		# Schlüssel und keine eigene Anwendung anlegen, die ein neues Passwort überleben. Alles andere geht nur auf dem Server selbst.
 		@zu {
 			path /api/* /user/settings/applications* /user/settings/keys*
-			not path /api/v1/user /api/v1/version /api/v1/repos/gemeinde/website /api/v1/repos/gemeinde/website/*
+			not path /api/v1/user /api/v1/version /api/v1/settings/api /api/v1/repos/gemeinde/website /api/v1/repos/gemeinde/website/*
 		}
 		respond @zu 404
 		# Gitea glaubt dieser Zeile. Sie sagt, wer wirklich fragt, sonst sperrt fail2ban die falsche Adresse.

@@ -129,7 +129,7 @@ test('Server: wer ein fremdes Passwort kennt, legt sich keinen eigenen Zugang an
   const hits = (list, p) => list.split(' ').some((x) => (x.endsWith('*') ? p.startsWith(x.slice(0, -1)) : p === x));
   const free = (p) => !hits(shut, p) || hits(open, p);
   for (const p of ['/api/v1/user/applications/oauth2', '/api/v1/users/anna/tokens', '/api/v1/user/keys', '/api/v1/admin/users', '/api/v1/orgs', '/user/settings/applications', '/user/settings/applications/oauth2', '/user/settings/keys']) assert.equal(free(p), false, p);
-  for (const p of ['/api/v1/user', '/api/v1/repos/gemeinde/website/contents/content/facts.json', '/user/login', '/user/settings/change_password', '/user/settings/security', '/login/oauth/access_token', '/gemeinde/website.git/info/refs']) assert.equal(free(p), true, p);
+  for (const p of ['/api/v1/user', '/api/v1/version', '/api/v1/settings/api', '/api/v1/repos/gemeinde/website/contents/content/facts.json', '/user/login', '/user/settings/change_password', '/user/settings/security', '/login/oauth/access_token', '/gemeinde/website.git/info/refs']) assert.equal(free(p), true, p);
   assert.match(read('umzug/server/app.ini'), /^\[oauth2\]\n(?:;.*\n)*DEFAULT_APPLICATIONS =$/m);
   // A new password alone leaves every sign-in that somebody else already has.
   assert.match(read('umzug/server/einrichten.sh'), /^weg\)\n\s+\$GITEA admin user delete --username "\$2"/m);
