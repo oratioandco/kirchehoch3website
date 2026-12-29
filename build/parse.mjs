@@ -65,6 +65,8 @@ export function parse(text, name = '', above = 0) {
       const img = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
       const include = /^\{\{block\.([\w-]+)\}\}$/.exec(line);
       if (h) { end(); nodes.push({ t: 'h', level: h[1].length, text: h[2], id: h[3] ?? '' }); i += 1; continue; }
+      // In the line right below a photo it is the caption of the photo.
+      if (one && nodes.at(-1)?.t === 'img' && lines[i - 1].trim().startsWith('![')) { nodes.at(-1).caption = one[1]; i += 1; continue; }
       if (one) { end(); nodes.push({ t: 'fact', text: one[1] }); i += 1; continue; }
       if (img) { end(); nodes.push({ t: 'img', alt: img[1], id: img[2] }); i += 1; continue; }
       if (include) { end(); nodes.push({ t: 'include', name: include[1] }); i += 1; continue; }

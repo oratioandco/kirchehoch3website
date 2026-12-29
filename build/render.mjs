@@ -162,7 +162,8 @@ export function inline(ctx, text) {
   const keep = (html) => `\uE000${kept.push(html) - 1}\uE001`;
   const links = (s) => s.replace(/\[([^\]]+)\]\(([^)]*)\)/g, (_, label, target) => keep(link(ctx, plain(ctx, target, ctx.entry), inline({ ...ctx, inLink: true }, label), /^[^{*]{1,20}$/.test(bare(label)) && label.includes(' ') ? ' class="nw"' : '')));
   const fill = (s) => s.replace(PLACEHOLDER, (all, path, filter, year) => {
-    const p = path ?? year;
+    // A special service may be held somewhere else. All others are at the church's own address.
+    const p = path === 'eintrag.platz' && !ctx.entry.ort ? 'gemeinde.strasse' : path ?? year;
     const value = (day) => format(p.endsWith('termine') ? coming(lookUp(ctx, p, day, ctx.entry), day) : lookUp(ctx, p, day, ctx.entry), ctx.lang, filter);
     const list = p.endsWith('termine');
     if (!ctx.flat && (DYNAMIC.test(p) || list)) return keep(later(ctx, (day) => { const v = value(day); return v === null || (list && !v) ? null : hardSpaces(esc(v)); }));
@@ -334,12 +335,20 @@ export function account(ctx, name) {
 </div>`;
 }
 
-export function picture(ctx, id, alt, { widths = [432, 864], ratio = [10, 13], sizes, first = false } = {}) {
-  const src = (w, type) => `${ctx.asset(`images/${id}-${w}.${type}`)}`;
-  const [small, big] = widths;
-  // A photo from the form in admin/ comes as two JPG files: no browser can write AVIF.
-  if (!ctx.has(`images/${id}-${small}.avif`)) return `<picture><img srcset="${src(small, 'jpg')} ${small}w, ${src(big, 'jpg')} ${big}w" sizes="${sizes}" src="${src(big, 'jpg')}" alt="${attr(alt)}" width="${big}" height="${Math.round((big * ratio[1]) / ratio[0])}"${first ? '' : ' loading="lazy" decoding="async"'}></picture>`;
-  return `<picture><source type="image/avif" srcset="${src(small, 'avif')} ${small}w, ${src(big, 'avif')} ${big}w" sizes="${sizes}"><img src="${src(big, 'jpg')}" alt="${attr(alt)}" width="${big}" height="${Math.round((big * ratio[1]) / ratio[0])}"${first ? '' : ' loading="lazy" decoding="async"'}></picture>`;
+// The photo decides its frame: lying 5:4 or standing 4:5 (bilder.mjs). A photo from the form in admin/ comes as JPG only: no browser can
+// write AVIF.
+export function picture(ctx, id, alt, { sizes, first = false } = {}) {
+  const { avif, jpg, width, height } = ctx.photo(id) ?? { avif: [], jpg: [1088], width: 1088, height: 1360 };
+  const src = (w, type) => ctx.asset(`images/${id}-${w}.${type}`);
+  const set = (type, widths) => `srcset="${widths.map((w) => `${src(w, type)} ${w}w`).join(', ')}" sizes="${sizes}"`;
+  const img = `<img${avif.length ? '' : ` ${set('jpg', jpg)}`} src="${src(jpg.at(-1), 'jpg')}" alt="${attr(alt)}" width="${width}" height="${height}"${first ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
+  return `<picture>${avif.length ? `<source type="image/avif" ${set('avif', avif)}>` : ''}${img}</picture>`;
+}
+// With what stands below it: its caption, what and when, and the remark that says an example is one.
+export function photo(ctx, node, { cls = '', note, ...more }) {
+  const upright = ctx.photo(node.id)?.upright ?? true;
+  const under = [node.caption && fact(ctx, { text: node.caption }, 'kh3-small'), note && blocks(ctx, [note])].filter(Boolean).join('\n');
+  return `<figure${cls && ` class="${cls}"`}><div class="pane${upright ? ' upright' : ''}">${picture(ctx, node.id, node.alt, more)}</div>${under ? `\n<figcaption>${under}</figcaption>` : ''}</figure>`;
 }
 
 // Rows between hairlines: each begins with ###, what follows belongs to it.
@@ -382,7 +391,7 @@ export function blocks(ctx, nodes, opts = {}) {
       case 'table': return table(ctx, n);
       case 'h': return `<h${n.level}${n.id ? ` id="${n.id}"` : ''}>${inline(ctx, tie(n.text))}</h${n.level}>`;
       case 'include': return ctx.include(ctx, n.name);
-      case 'img': return `<figure class="kh3-figure">${picture(ctx, n.id, n.alt, { sizes: '(min-width:64em) 27vw, (min-width:33em) 432px, calc(100vw - 48px)' })}</figure>`;
+      case 'img': return photo(ctx, n, { cls: 'kh3-figure', sizes: '(min-width:33em) 440px, calc(100vw - 48px)' });
       case 'box': return box(ctx, n, opts);
       default: throw new BuildError(`content/${ctx.file}: Mit einem Teil dieser Datei ist nichts anzufangen (${n.t}).`);
     }

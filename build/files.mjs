@@ -98,6 +98,13 @@ export function calendars(ctx, site, updated) {
   const one = (kind, page, d, t, name, about, place) => [`UID:${kind}-${d}@${host}`, `DTSTAMP:${stamp(updated[`/${page}/`])}`, `DTSTART;TZID=Europe/Berlin:${compact(d, t)}`,
     `SUMMARY:${text(name)}`, ...(about ? [`DESCRIPTION:${text(about)}`] : []), `LOCATION:${text(place || own)}`, `URL:${site.adresse}${page}/`];
   const files = {};
+  // One file for each service the pages may name as the next one: "In den Kalender" is about this one date.
+  for (const s of ctx.services) {
+    const lines = s.kind === 'brunch' ? one('brunch', 'brunch', s.datum, s.uhrzeit, w['brunch-name'], w['brunch-text'])
+      : s.kind === 'usual' ? one('sonntag', 'gottesdienst', s.datum, s.uhrzeit, w['gottesdienst-name'])
+        : one('gottesdienst', 'gottesdienst', s.datum, s.uhrzeit, s.entry.name, s.entry.text, s.entry.ort);
+    files[`termine/${s.file}.ics`] = calendar(w['kalender-name'], [lines]);
+  }
   const brunch = coming(f.brunch.termine, day);
   if (brunch.length) files['termine/brunch.ics'] = calendar(w['kalender-name'], brunch.map((d) => one('brunch', 'brunch', d, f.brunch.uhrzeit, w['brunch-name'], w['brunch-text'])));
   const special = coming(f.besondere_gottesdienste, day);

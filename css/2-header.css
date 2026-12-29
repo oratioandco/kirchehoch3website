@@ -1,58 +1,62 @@
-/* Block: header (kh3-bar) */
+/* Block: header (kh3-bar): solid paper on every page, also over the black foot. Nothing is blurred: that costs a slow phone too much. */
 .kh3-skip{position:absolute;inset-inline-start:var(--edge);top:-5rem;z-index:60;background:var(--ink);color:var(--paper);padding:.75rem 1.25rem}
 .kh3-skip:not(:focus){transform:translateY(-100%)}
 .kh3-skip:focus{top:.75rem}
-.kh3-bar{--ground:var(--paper);position:sticky;top:0;z-index:40;background:var(--ground);border-bottom:1px solid var(--edge-line)}
-/* What passes under it melts into the paper. On a phone it is plain paper: blurring costs a slow one too much. */
-@media(min-width:64em){@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.kh3-bar{--ground:rgba(247,246,242,.85)}.inner .kh3-bar,.start .kh3-bar.down{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}}
+.kh3-bar{position:sticky;top:0;z-index:40;color:var(--ink);background:var(--paper);border-bottom:1px solid var(--hair)}
 /* On a very low screen every line counts: it scrolls away with the page. */
 @media(max-height:30em){.kh3-bar{position:relative}}
 .kh3-bar nav{position:relative;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge)}
-.kh3-bar nav div{display:flex;gap:2rem}
-.kh3-bar nav a:not(.logo),.kh3-bar button,.kh3-sheet .top>a:not(.logo),.kh3-sheet button{font:500 .75rem/44px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-80);min-width:44px;text-decoration:none;white-space:nowrap}
-.kh3-bar nav a:not(.logo):hover,.kh3-bar button:hover,.kh3-sheet button:hover{color:#000}
+.kh3-bar nav div{display:flex;gap:1.75rem}
+.kh3-bar nav a:not(.logo),.kh3-bar button,.kh3-sheet .top>a:not(.logo),.kh3-sheet .top button{font:400 var(--fact)/44px var(--sans);min-width:44px;text-decoration:none;white-space:nowrap}
+.kh3-bar nav a:not(.logo):hover,.kh3-bar button:hover,.kh3-sheet .top :is(a:not(.logo),button):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.4em}
 .kh3-bar .menu{text-align:end}
 .kh3-bar .wide{display:none}
-.kh3-bar .wide[aria-current]{text-decoration:underline;text-decoration-color:var(--ink);text-underline-offset:.7em}
-.logo{position:absolute;inset-inline-start:50%;margin-inline-start:-28px;width:56px;padding:6px 8px;color:var(--ink)}
-.logo svg{width:100%;height:auto}
+.kh3-bar .wide[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink);text-underline-offset:.4em}
+.logo{position:absolute;inset-inline-start:50%;margin-inline-start:-34px;width:68px;padding:6px 4px;color:var(--ink)}
+.logo svg{width:60px;height:48px}
 @media(min-width:64em){.kh3-bar .wide{display:block}:is(.grown,.short) .kh3-bar .wide{display:none}}
 @media(max-width:63.99em){.grown .kh3-bar .logo{display:none}}
 @media(max-width:19.99em){.kh3-bar .logo,.kh3-sheet .logo{display:none}}
 
-/* On the start page the header lies clear on the colours, then settles on paper. */
-.start .kh3-bar{position:absolute;inset-inline:0;background:none;border-color:transparent;transition:background .7s ease,border-color .7s ease}
-.start .kh3-bar nav{height:clamp(64px,12svh,120px);transition:height .7s ease}
-.start .kh3-bar nav a:not(.logo),.start .kh3-bar button{color:var(--ink)}
-.start .kh3-bar .logo{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s}
+/* On the start page it lies clear on the light as long as the large logo stands there. When that has gone up out of sight, the header
+   takes its paper and the small sign: one sign at a time. */
+.start .kh3-bar{position:absolute;inset-inline:0;background:none;border-color:transparent}
+.start .kh3-bar .logo{opacity:0;visibility:hidden}
 @media(min-height:30.01em){.js .start .kh3-bar{position:fixed}}
-.start .kh3-bar.down{background:var(--ground);border-color:var(--edge-line)}
-.start .kh3-bar.down nav{height:var(--bar)}
+.start .kh3-bar.down{background:var(--paper);border-color:var(--hair)}
 .start .kh3-bar.down .logo,.start .kh3-bar .logo:focus-visible{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:no-preference){.start .kh3-bar,.start .kh3-bar .logo{transition:background .3s ease,border-color .3s ease,opacity .3s ease,visibility .3s}}
 
-/* Block: menu (kh3-sheet), one full sheet of paper */
+/* Block: menu (kh3-sheet), one full sheet of paper. It opens softly and closes at once. */
 .kh3-sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--paper);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
-.kh3-sheet[open]{display:flex;flex-direction:column;animation:kh3-sheet .5s ease}
+.kh3-sheet[open]{display:flex;flex-direction:column;animation:kh3-sheet .3s ease}
 .kh3-sheet::backdrop{background:var(--paper)}
 @keyframes kh3-sheet{from{opacity:0}}
 .kh3-sheet .top{position:relative;flex:none;min-height:var(--bar);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 var(--edge)}
-.kh3-sheet nav,.kh3-sheet>.kh3-reach{width:100%;max-width:80rem;margin:0 auto;padding:0 var(--edge)}
+.kh3-sheet nav,.kh3-sheet>.kh3-coming{width:100%;max-width:80rem;margin:0 auto;padding:0 var(--edge)}
 .kh3-sheet li a{display:block;text-decoration:none}
+.kh3-sheet li a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
 .kh3-sheet .big{border-bottom:1px solid var(--hair)}
 .kh3-sheet .big a{border-top:1px solid var(--hair);padding:.4rem 0;min-height:44px;font:700 1.5rem/1.33 var(--serif)}
 .kh3-sheet .small{display:flex;flex-wrap:wrap;gap:0 2rem;margin-top:.75rem}
 .kh3-sheet .small ul{max-width:100%}
-.kh3-sheet .small a{padding:.6rem 0;font-size:1rem;line-height:1.55}
-.kh3-sheet li a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
-.kh3-sheet>.kh3-reach{border:0;margin:auto auto 0;padding-block:1.5rem 1.25rem}
-.kh3-sheet>.kh3-reach>div{border-inline-start:1px solid var(--stroke);padding-inline-start:1.25rem}
-.kh3-sheet .kh3-name{font-size:1.25rem}
-.kh3-sheet .kh3-fact~p{font-size:1rem}
+.kh3-sheet .small a{padding:.6rem 0;font-size:var(--fact);line-height:1.55}
+.kh3-sheet li a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+.kh3-sheet>.kh3-coming{margin-top:auto;padding-block:1.5rem}
 @media(min-width:48em){.kh3-sheet .big a{padding:.8rem 0;font-size:1.75rem}}
 @media(min-width:64em){
 .kh3-sheet nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6rem;padding-top:clamp(1rem,6vh,4rem)}
-.kh3-sheet .big a{font-size:clamp(1.75rem,5.2vh,3rem);padding:.6rem 0}
+.kh3-sheet .big a{font-size:clamp(1.75rem,5.2vh,3rem);line-height:1.2;padding:.6rem 0}
 .kh3-sheet .small{align-content:flex-start;gap:0 4rem;margin-top:0}
-.kh3-sheet>.kh3-reach{padding-block:2rem 3rem}
+.kh3-sheet>.kh3-coming{padding-block:2rem 3rem}
 }
-@media(prefers-reduced-motion:reduce){.start .kh3-bar,.start .kh3-bar *{transition:none}}
+
+/* Block: the next service in plain words (kh3-coming), one link. It changes by itself (js/today.js). */
+.when{display:block;width:fit-content;color:inherit;text-decoration:none}
+.when>*{display:block}
+.when strong{font:italic 400 var(--voice)/1.3 var(--serif);text-wrap:balance}
+.when>span{font-size:var(--fact);line-height:1.5}
+.when strong+span{margin-top:.25rem}
+/* The line that names where the link leads to is the one underlined. */
+.to{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:var(--stroke)}
+a:hover>.to,a:hover>strong>.to{text-decoration-color:var(--ink)}

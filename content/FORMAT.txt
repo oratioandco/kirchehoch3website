@@ -2,7 +2,8 @@ HOW THE CONTENT FILES WORK
 For whoever builds the site from them. Not a page.
 
 facts.json        every fact that can change or stands in more than one place, once
-_rahmen.de.md     words around every German page: header, menu, foot, notices, dates, buttons, shared block
+_rahmen.de.md     words around every German page: header, menu, foot, notices, dates, the next service, the closing invitation,
+                  buttons, shared block
 _rahmen.en.md     the same for the English page
 all other .md     one page each
 
@@ -15,7 +16,7 @@ letterhead        full = name, time and address, with the line about a day witho
                   legal = the same, and the name stays on a phone too (Impressum, Datenschutz)
                   name = only the name of the church
                   none = no letterhead, the notice and the first paragraph say it all
-notice            true = the warm band under the header while an exception applies
+notice            true = the black line above the header while an exception applies
 switch            where "English" (or "Deutsch") leads
 show_date         true = "Stand: ..." from "updated" at the end of the page
 
@@ -64,13 +65,15 @@ Worked out from the lists, never typed (build, then again by the script in the b
 
 TEXT
 #  headline. The line directly below it is the second line:
-   *in asterisks* = the grey italic voice,  `in backticks` = small spaced capitals
-`in backticks`    always means small spaced capitals (write normally, the style sheet does the rest)
+   *in asterisks* = the italic voice,  `in backticks` = a fact
+`in backticks`    a fact: a time, a place, a name of something, in ordinary letters (write normally, the style sheet does the rest)
 ## Heading {#id}  section with its address
 > at the start of a line   a note for the builder, not text of the page
 [words](/path/)   inside links start at the root of the site; the build makes them relative
 ![words](id)      picture; the id is the number of the photo at images.unsplash.com, saved in the own site.
                   In the head of a page it becomes the plate beside the headline.
+                  Its frame follows the photo: 5:4 if it is wider than high, 4:5 otherwise. Nothing is marked here.
+                  A line `in backticks` directly below it is its caption. It says what the photo shows, in a few words.
 Short sections    Neighbouring sections of at most 300 characters each, without a box, share one block: rows between
                   hairlines instead of a stage for every line. The build counts, nothing is marked here.
                   On a legal page (letterhead: legal) every section is such a row: a short text there is not less important.
@@ -80,7 +83,7 @@ Small words       "Fragen zum Glauben": the build keeps small words of a headlin
 
 PARTS, from "::: name" to ":::" (they can stand inside each other)
 band              a running band of the start page (schlicht = paper, warm = warm ground)
-frame warm        the frame without a photo in the row of pictures
+frame warm        a field of light in the row of pictures, with one short sentence in it
 contact           upright line: name, mailbox, phone. "contact big" sets them large (Kontakt)
 rows              rows between hairlines; each begins with ###, then `facts` and text.
                   "rows stacked" = the text below its heading, for long texts; "rows whole" = the whole row is the link
@@ -95,9 +98,11 @@ photo-note        one small grey line directly under a photo or a row of photos,
                   row are examples, the words come from "Kleine Worte" in _rahmen.de.md.
 bildnachweis      shown while an example picture stands anywhere; {Bildnachweis} in it names the pages (Impressum)
 jump              jump links. If they need more than one line, they share the lines out evenly.
-plate COLOUR      mint, rose or both: the light field of colour beside the headline, with the one fact of the page in it.
-                  Stands before the first section: *the fact* large, below it lines `in backticks`.
-                  A picture in the head of the page takes its place, with the photo-note below it as its line.
+plate COLOUR      the field of light beside the headline, with the one fact of the page in it. The colour (mint, rose, both) is kept
+                  from earlier and changes nothing: there is one light on the whole website.
+                  Stands before the first section: *the fact* large, below it lines `in backticks`. On the start page it stands
+                  the same way in "Gottesdienste".
+                  A picture in the same place takes its place, with the photo-note below it as its line.
                   A page without the box has none (pages for a hard moment, legal pages).
 account NAME      account number with the copy button
 button            the one framed link, with the sentence that says where it leads
@@ -112,6 +117,14 @@ slot NAME         a closed place from "offen" in facts.json; shows its text as s
                   the sentence that says whom to ask. It never says that something is missing on this page.
                   Without an empty line between it and the text above or below, it belongs to the same paragraph, like "when".
                   Then it holds sentences only.
+
+THE NEXT SERVICE AND THE CLOSING INVITATION
+Neither is written in a page. The build works out which service comes next (brunch, ordinary Sunday, special service; never one
+that is cancelled) and changes it three hours after it began. The words stand in _rahmen, tables {#block-termin} and {#einladung}, with
+{{eintrag.wochentag}} {{eintrag.tag}} {{eintrag.zeit}} {{eintrag.wann}} (all three) {{eintrag.name}} {{eintrag.platz}} (its own
+place, otherwise the street of the church). It stands in the opening, at the foot of the menu, and as the last block of every page
+that is not listed in QUIET or UNINVITING in build.mjs. The page /brunch/ invites to the next brunch.
+Row "ohne-datum" is what stands there without a script, or when no date is known: it stays true for months.
 
 A brunch whose date also stands in "ausfaelle" is cancelled: it is not named anywhere, not even in the lists.
 

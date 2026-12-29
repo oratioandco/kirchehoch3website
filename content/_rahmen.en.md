@@ -1,7 +1,7 @@
 ---
 kind: frame
 language: en
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 # Frame of the English page
@@ -42,14 +42,7 @@ Small:
 - [Has someone harmed you?](#worried)
 - [All pages in German](/)
 
-At the foot of the menu:
-
-**Service: {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}}**
-`{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}`
-
-::: when ausfall
-{{ausfall.datum}}: no service{{ausfall.um}}
-:::
+> At the foot of the menu stands the next service.
 
 ## Foot {#fuss}
 
@@ -110,14 +103,36 @@ There is no service{{ausfall.um}} on {{ausfall.datum}}.
 
 > In the first case the band leads to #brunch or to the special services under #sunday, otherwise to #sunday.
 
+## The next service {#block-termin}
+
+| case | first line | second line |
+|---|---|---|
+| naechster | {{eintrag.wann}} | {{eintrag.name}}, {{eintrag.platz}} |
+| dazu | {{eintrag.wann}}: {{eintrag.name}} | |
+| ausfall | No service{{ausfall.um}} on {{ausfall.datum}} | the same second line as in the notice |
+| ohne-datum | Service: {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}} | {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}} / No service{{ausfall.um}} on {{ausfall.datum}} / Brunch service on {{brunch.kommend}} |
+
+## Invitation at the end of the page {#einladung}
+
+| key | words |
+|---|---|
+| tag | Sunday |
+| gottesdienst | {{eintrag.zeit}}, {{eintrag.platz}}. You can just come as you are. |
+| brunch | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. Come as you are. |
+| besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. |
+| ohne-datum | {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. You can just come as you are. |
+| route | Directions |
+| kalender | Add to calendar |
+
 ## Small words {#worte}
 
 | key | words |
 |---|---|
+| termin-usual | service |
 | termin-brunch | brunch service |
 | sprungliste | Quick links |
 | stand | Last updated: {{seite.stand}} |
 
 ## Preview picture {#vorschau}
 
-Description of the picture that appears when a link is forwarded: The sign of Kirchehoch3 with the words “Glaube. Liebe. Hoffnung.” (faith, love, hope) below it.
+Description of the picture that appears when a link is forwarded: The logo of Kirchehoch3 with the words “Glaube. Liebe. Hoffnung.” (faith, love, hope) below it.

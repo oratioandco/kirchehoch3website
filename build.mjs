@@ -12,12 +12,13 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BuildError } from './build/error.mjs';
 import { readFacts } from './build/facts.mjs';
-import { berlinToday, changeDays, coming, dayState } from './build/days.mjs';
+import { berlinToday, changeDays, coming, dayState, horizon, services } from './build/days.mjs';
 import { groups, readPage, tableOf } from './build/parse.mjs';
 import { attr, blocks, esc, formatDate, plain } from './build/render.mjs';
 import * as page from './build/page.mjs';
 import * as files from './build/files.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
+import { photosIn } from './build/bilder.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const ASSETS = ['fonts', 'images', 'js', 'admin', 'build'];
@@ -25,6 +26,9 @@ const ASSETS = ['fonts', 'images', 'js', 'admin', 'build'];
 const ORDER = ['/', '/gottesdienst/', '/brunch/', '/kinder/', '/wer-wir-sind/', '/kontakt/', '/english/', '/reden/', '/paare/', '/alphakurs/', '/taufe/', '/kinder-schuetzen/', '/gruppen/', '/freizeit/', '/predigtarchiv/', '/spenden/', '/impressum/', '/datenschutz/'];
 // Facts that grow old. A page that shows one of them also shows how old it is.
 const AGEING = /\{\{(brunch|freizeit|gruppen|kurse|beratung|personen|predigten|konten|kontakte|anfahrt|block\.anfahrt)\b/;
+// Pages that end without the invitation: whoever looks for help, for an account number or for a legal text is not invited to something else.
+const QUIET = ['/kinder-schuetzen/', '/reden/', '/impressum/', '/datenschutz/', '/404.html'];
+const UNINVITING = [...QUIET, '/paare/', '/spenden/'];
 const known = new Map();
 const read = (p) => known.get(p) ?? known.set(p, readFileSync(join(ROOT, p), 'utf8')).get(p);
 
@@ -40,7 +44,7 @@ const contentFiles = (texts) => readdirSync(join(ROOT, 'content')).filter((n) =>
 
 // An example photo, known by its content: an own photo may be saved under the old name. As long as one of its files is the old one, it counts.
 const examples = Object.entries(JSON.parse(read('images/beispielbilder.json')).bilder);
-const isExample = (id) => examples.some(([n, sum]) => n.startsWith(`${id}-`) && existsSync(join(ROOT, 'images', n)) && createHash('sha256').update(readFileSync(join(ROOT, 'images', n))).digest('hex').startsWith(sum));
+const isExample = (id) => examples.some(([n, sum]) => n.replace(/-\d+\.\w+$/, '') === id && existsSync(join(ROOT, 'images', n)) && createHash('sha256').update(readFileSync(join(ROOT, 'images', n))).digest('hex').startsWith(sum));
 
 // Returns every file of the website as { path: text }. Writes nothing. The checks pass other facts, or other texts: { 'start.md': … }.
 export function buildSite({ day = berlinToday(), live, factsText = read('content/facts.json'), texts = {}, ahead = true } = {}) {
@@ -54,6 +58,11 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
   const states = new Map();
   const stateOf = (d) => states.get(d) ?? states.set(d, dayState(facts, d, draft)).get(d);
   const later = ahead ? changeDays(facts, day) : [];
+  // The next service changes at the hour, a few hours after the one of today began. Everything else changes at midnight.
+  const next = services(facts, day, horizon(facts, day));
+  const moments = ahead ? [...new Set([...later, ...next.map((s) => s.until)])].sort() : [];
+  const photo = photosIn(join(ROOT, 'images'));
+  const logo = { box: /viewBox="([^"]+)"/.exec(read('images/logo.svg'))[1], path: /<path[^>]*>/.exec(read('images/logo.svg'))[0].replace('<path', '<path fill="currentColor"') };
 
   const sources = contentFiles(texts);
   const frames = Object.fromEntries(sources.filter((s) => s.meta.kind === 'frame').map((s) => [s.meta.language,
@@ -80,14 +89,13 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
     const up = lost ? new URL(base).pathname : '../'.repeat(meta.path.split('/').length - 2);
     const lang = meta.language;
     return {
-      file: source.name, meta, lang, facts, day, draft, address: site.adresse, stateOf, changeDays: later, stand: updated[meta.path], frame: frames[lang], words: wordsOf(lang), later: [],
+      file: source.name, meta, lang, facts, day, draft, address: site.adresse, stateOf, changeDays: later, services: next, moments, photo, logo, invites: !UNINVITING.includes(meta.path), stand: updated[meta.path], frame: frames[lang], words: wordsOf(lang), later: [],
       url(target) {
         const [, path, hash] = /^([^#]*)(#.*)?$/.exec(target);
         if (!path || (path === meta.path && hash)) return hash;
         return `${up}${path.slice(1)}${hash ?? ''}` || './';
       },
       asset: (p) => `${up}${p}`,
-      has: (p) => existsSync(join(ROOT, p)),
       now: () => '<!--today-->',
       include(ctx, name) {
         if (name === 'seiten') return page.pageList(ctx, 'h2');
@@ -103,7 +111,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
     const { meta } = source;
     const start = meta.path === '/';
     const lost = meta.path === '/404.html';
-    const quiet = ['/kinder-schuetzen/', '/reden/', '/impressum/', '/datenschutz/', '/404.html'].includes(meta.path);
+    const quiet = QUIET.includes(meta.path);
     const main = attempt(source, () => (start ? page.startPage(ctx, source.nodes) : page.innerPage(ctx, source.nodes)));
     if (ctx.lang === 'en') ctx.pairs = Object.fromEntries(Object.entries(pairs).map(([k, v]) => [k, v.map((p) => ctx.url(p))]));
     const top = page.header(ctx);
@@ -116,7 +124,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
     const pair = !draft && (start || meta.path === '/english/')
       ? `\n<link rel="alternate" hreflang="de" href="${base}">\n<link rel="alternate" hreflang="en" href="${base}english/">\n<link rel="alternate" hreflang="x-default" href="${base}">` : '';
     const steps = ctx.later.length ? `<script>${today}(${JSON.stringify(ctx.later).replace(/</g, '\\u003c')})</script>\n` : '';
-    const fonts = start ? ['kh3-serif-400', 'kh3-serif-400-italic'] : ['kh3-serif-500', 'inter-300'];
+    const fonts = start ? ['kh3-serif-400', 'kh3-serif-400-italic'] : ['kh3-serif-700', 'inter-400'];
     const style = css.replace(/url\((["']?)\.\.\//g, `url($1${ctx.asset('')}`);
     const html = `<!doctype html>
 <!-- Diese Datei baut build.mjs. Ändere sie nicht hier, sondern im Ordner content, sonst ist die Änderung nach dem nächsten Bau weg. -->
@@ -143,7 +151,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
 <link rel="apple-touch-icon" href="${ctx.asset('images/icon-180.png')}">
 ${fonts.map((n) => `<link rel="preload" href="${ctx.asset(`fonts/${n}.woff2`)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <style>${style}</style>
-${steps}<script src="${ctx.asset('js/site.js')}?v=${version('js/site.js')}" defer></script>${start ? `\n<script src="${ctx.asset('js/start.js')}?v=${version('js/start.js')}" defer data-gsap="${ctx.asset('js/gsap.min.js')} ${ctx.asset('js/ScrollTrigger.min.js')}"></script>` : ''}
+${steps}<script src="${ctx.asset('js/site.js')}?v=${version('js/site.js')}" defer></script>${start || ctx.invites ? `\n<script src="${ctx.asset('js/scroll.js')}?v=${version('js/scroll.js')}" defer data-gsap="${ctx.asset('js/gsap.min.js')} ${ctx.asset('js/ScrollTrigger.min.js')}"></script>` : ''}
 ${files.structuredData(ctx, base)}
 </head>
 <body class="${start ? 'start' : `inner${quiet ? ' quiet' : ''}`}">
@@ -194,11 +202,11 @@ function attempt(source, make) {
 }
 const plainWords = (frame) => Object.fromEntries(Object.entries(tableOf(frame.worte)).map(([k, v]) => [k, v.words]));
 
-// What images/vorschau.jpg shows: the colours, the sign and the words of the opening. If one of them changes, the picture is out of date.
+// What images/vorschau.jpg shows: the light, the logo and the words of the opening. If one of them changes, the picture is out of date.
 export function openingMark(from = read) {
-  const css = `${from('css/1-base.css')}\n${from('css/3-start.css')}`.split('\n').filter((l) => /^\.(mesh|veil|kh3-opening( h1| \.middle svg)?)\{/.test(l));
+  const css = `${from('css/1-base.css')}\n${from('css/3-start.css')}`.split('\n').filter((l) => /^( *--paper:|\.field(::before|::after)?\{|\.kh3-opening( h1)?\{)/.test(l));
   const words = /^# (.*)\n`(.*)`$/m.exec(from('content/start.md')).slice(1);
-  return createHash('sha256').update([...css, ...words, from('images/icon.svg')].join('\n')).digest('hex').slice(0, 12);
+  return createHash('sha256').update([...css, ...words, from('images/logo.svg')].join('\n')).digest('hex').slice(0, 12);
 }
 
 // Files of an earlier build that this one no longer makes.

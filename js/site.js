@@ -10,7 +10,7 @@
   // Some browsers enlarge the words alone, without the page knowing. If they no longer fit, everything may break, first of all between
   // its words, and where a word of the header touches the sign in the middle, the header keeps to three links.
   const nav = document.querySelector('.kh3-bar nav');
-  const narrow = [root, nav, ...document.querySelectorAll('.kh3-notice, .body:has(> table), .kh3-foot .columns > *, .kh3-pages ul')];
+  const narrow = [root, nav, ...document.querySelectorAll('.kh3-notice, .body:has(> table), .kh3-foot .ways > *, .kh3-pages ul')];
   const [left, sign, right] = nav.children;
   const touches = () => {
     const [a, b, c] = [left, sign, right].map((e) => e.getBoundingClientRect());
@@ -18,8 +18,8 @@
   };
   // What is spoken large or in small capitals: words that belong together part when their line has no room for both. A word longer than
   // its line gets a hyphen, but the largest ones, and the words in a field of colour, keep whole and become a little smaller.
-  const heads = [...document.querySelectorAll('.inner main :is(h1, h2, h3), .kh3-voice, .kh3-big, .kh3-name, .kh3-fact, .kh3-label, .kh3-next p:first-child, .start section:not(.kh3-opening) :is(h2, h3), .kh3-foot h2')];
-  const shrinks = 'h1, .start h2, .kh3-foot h2, .kh3-plate .kh3-voice';
+  const heads = [...document.querySelectorAll('.inner main :is(h1, h2, h3), .kh3-voice, .kh3-big, .kh3-name, .kh3-fact, .kh3-label, .kh3-next p:first-child, .start section:not(.kh3-opening) :is(h2, h3)')];
+  const shrinks = 'h1, .start h2, .kh3-invite h2, .kh3-plate .kh3-voice';
   // How far the words reach from the left edge of their box, to the fraction of a pixel. The box itself only knows whole ones.
   const words = document.createRange();
   const reach = (h) => { words.selectNodeContents(h); return words.getBoundingClientRect().right - h.getBoundingClientRect().left; };
@@ -104,14 +104,9 @@
     sheet.addEventListener('click', (e) => { if (e.target.closest('a')) sheet.close(); });
   }
 
-  // On the start page the header settles on paper once the page moves.
+  // On the start page the header takes its paper and the small sign when the large logo has gone up behind it.
   const bar = document.querySelector('.start .kh3-bar');
-  if (bar) {
-    const mark = document.createElement('i');
-    mark.style.cssText = 'position:absolute;top:0;height:50px;width:1px';
-    document.body.prepend(mark);
-    new IntersectionObserver(([e]) => bar.classList.toggle('down', !e.isIntersecting)).observe(mark);
-  }
+  if (bar) new IntersectionObserver(([e]) => bar.classList.toggle('down', !e.isIntersecting), { rootMargin: `-${bar.offsetHeight}px 0px 0px` }).observe(document.querySelector('.kh3-opening > svg'));
 
   // "Nummer kopieren"
   for (const box of document.querySelectorAll('.kh3-account')) {
@@ -132,7 +127,8 @@
     });
   }
 
-  // Things below the first screen rise once when they come into view. What is on the first screen stays as it is.
+  // Headlines and photos below the first screen appear once when they come into view: a headline rises out of its line, a photo opens from
+  // its lower edge. What one reads never moves, and what is on the first screen stays as it is.
   if (calm.matches || document.body.classList.contains('quiet') || !('IntersectionObserver' in window)) return;
   const met = new WeakSet();
   const come = new IntersectionObserver((entries) => {
@@ -140,7 +136,7 @@
       const below = !isIntersecting && boundingClientRect.top > innerHeight * 0.92;
       if (!met.has(target)) {
         met.add(target);
-        if (below && boundingClientRect.top > innerHeight) { target.classList.add('rise', 'waits'); continue; }
+        if (below && boundingClientRect.top > innerHeight) { target.classList.add('waits'); continue; }
       }
       if (below) continue;
       target.classList.add('comes');
@@ -148,7 +144,7 @@
       come.unobserve(target);
     }
   }, { rootMargin: '100000px 0px -8% 0px' }); // the area reaches far up, so that nothing jumped over stays hidden
-  for (const el of document.querySelectorAll('.rise, .inner .kh3-section .in > *, .inner .kh3-short section, .inner .kh3-closing .in > *')) come.observe(el);
+  for (const el of document.querySelectorAll('.rise, .inner .kh3-section h2, .kh3-figure > .pane, .kh3-services .pane')) come.observe(el);
   // Whoever switches movement off, prints or tabs along sees everything at once.
   const all = () => document.querySelectorAll('.waits').forEach((el) => el.classList.remove('waits'));
   calm.addEventListener('change', all);

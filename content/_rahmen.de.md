@@ -1,7 +1,7 @@
 ---
 kind: frame
 language: de
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 # Rahmen aller deutschen Seiten
@@ -48,14 +48,7 @@ Klein, rechts:
 - [Predigten](/predigtarchiv/)
 - [Spenden](/spenden/)
 
-Am Fuß des Menüs:
-
-**Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}}**
-`{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}`
-
-::: when ausfall
-{{ausfall.datum}}: {{ausfall.um}}kein Gottesdienst
-:::
+> Am Fuß des Menüs steht der nächste Gottesdienst, derselbe wie in der Eröffnung.
 
 ## Fuß {#fuss}
 
@@ -149,25 +142,38 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 
 > Die Zeile mit dem Ort gibt es nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
 
-## Termin in der Eröffnung {#block-termin}
+## Der nächste Gottesdienst {#block-termin}
 
-> Drei Zeilen, ein Link. Die dritte Zeile ist `{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}`. Nur wenn ein besonderer Gottesdienst einen eigenen Ort hat, steht dort `{{eintrag.ort}}`. Das Wort Gottesdienst steht in jeder Lage dabei, damit niemand rät, was um diese Zeit stattfindet. Auf schmalen Geräten bricht die zweite Zeile nach dem Doppelpunkt oder vor „am“ um.
+> Steht in der Eröffnung und am Fuß des Menüs, als ein Link, und wechselt von selbst: drei Stunden nach dem Beginn eines Gottesdienstes steht dort der nächste. Ein ausgefallener Sonntag wird übersprungen. Fällt der nächste Sonntag aus und sind es bis dahin höchstens 8 Tage, steht zuerst das dort. Der Wochentag steht immer dabei, das Jahr nicht. `{{eintrag.platz}}` ist unsere Straße, nur bei einem besonderen Gottesdienst an einem anderen Ort der andere.
 
-| Lage | Erste Zeile | Zweite Zeile | Ziel |
-|---|---|---|---|
-| ausgeliefertes HTML | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst / Brunch-Gottesdienst am {{brunch.kommend}} | /gottesdienst/ |
-| Ausfall in höchstens 8 Tagen | Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst | dieselbe zweite Zeile wie im Hinweisband | dasselbe Ziel wie im Hinweisband |
-| Brunch in höchstens 7 Tagen | {{brunch.kommend}}, {{brunch.uhrzeit}} | Brunch-Gottesdienst | /brunch/ |
-| sonst | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | Brunch-Gottesdienst am {{brunch.kommend}} | /gottesdienst/ |
-| kein Brunch-Termin mehr in der Datei | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | Brunch-Gottesdienst am ersten Sonntag im Monat | /gottesdienst/ |
-| besonderer Gottesdienst in höchstens 14 Tagen | {{eintrag.datum}}, {{eintrag.uhrzeit}} | {{eintrag.name}} | /gottesdienst/#besondere |
+| Lage | Erste Zeile | Zweite Zeile |
+|---|---|---|
+| naechster | {{eintrag.wann}} | {{eintrag.name}}, {{eintrag.platz}} |
+| dazu | {{eintrag.wann}}: {{eintrag.name}} | |
+| ausfall | Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst | dieselbe zweite Zeile wie im Hinweisband |
+| ohne-datum | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}} / Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst / Brunch-Gottesdienst am {{brunch.kommend}} |
 
-> Treffen mehrere Lagen zugleich zu, gewinnt das früheste Datum. Am selben Tag gewinnt der besondere Gottesdienst. Ein Beispiel: ein Gottesdienst an Heiligabend und ein Ausfall am Sonntag danach. Bis Heiligabend steht hier Heiligabend, danach der Ausfall. Das Hinweisband zeigt den Ausfall schon vorher.
+> „dazu“ ist eine dritte Zeile: ein besonderer Gottesdienst, der in höchstens 14 Tagen kommt, aber nicht der nächste ist. „ohne-datum“ liest, wer kein JavaScript hat, zum Beispiel eine Suchmaschine: nur, was über Monate wahr bleibt.
+
+## Einladung am Ende der Seite {#einladung}
+
+> Steht am Ende jeder Seite, die einlädt, und nennt denselben Gottesdienst wie die Eröffnung, auf der Seite Brunch den nächsten Brunch. Auf den Seiten für schwere Momente, bei den Spenden und auf den rechtlichen Seiten steht sie nicht.
+
+| Schlüssel | Worte |
+|---|---|
+| tag | Sonntag |
+| gottesdienst | {{eintrag.zeit}}, {{eintrag.platz}}. Du kannst einfach kommen. |
+| brunch | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. Komm, wie du bist. |
+| besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. |
+| ohne-datum | {{gottesdienst.tag\|gross}} um {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. Du kannst einfach kommen. |
+| route | Route |
+| kalender | In den Kalender |
 
 ## Kleine Worte {#worte}
 
 | Schlüssel | Worte |
 |---|---|
+| termin-usual | Gottesdienst |
 | termin-brunch | Brunch-Gottesdienst |
 | sprungliste | Auf dieser Seite |
 | auch-gefragt | Auch gefragt |
@@ -177,8 +183,6 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 | konto-kopieren-geht-nicht | Bitte markiere die Nummer und kopiere sie selbst. |
 | konto-inhaber | Inhaber |
 | konto-bank | Bank |
-| bewegung-aus | Bewegung anhalten |
-| bewegung-an | Bewegung starten |
 | bilderreihe | Bilderreihe, seitlich zu verschieben |
 | foto-eines | Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde. |
 | foto-eines-davon | Eines dieser Fotos ist von Unsplash und zeigt nicht unsere Gemeinde. |
@@ -190,12 +194,13 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 
 ## Vorschaubild {#vorschau}
 
-Bild beim Weiterleiten eines Links, Beschreibung: Das Zeichen von Kirchehoch3, darunter die Worte „Glaube. Liebe. Hoffnung.“
+Bild beim Weiterleiten eines Links, Beschreibung: Das Logo von Kirchehoch3, darunter die Worte „Glaube. Liebe. Hoffnung.“
 
 ## Kalender und Termindaten {#kalender}
 
 | Schlüssel | Worte |
 |---|---|
+| gottesdienst-name | Gottesdienst |
 | brunch-name | Brunch-Gottesdienst |
 | brunch-text | Bausteine zum Spielen für die Kinder, gleichzeitig ein Brunch, zu dem alle etwas mitbringen, und gegen Ende Musik und eine kurze Predigt für Kinder. |
 | freizeit-name | Himmelfahrt-Freizeit von Kirchehoch3 |

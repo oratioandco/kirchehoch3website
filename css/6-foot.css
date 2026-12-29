@@ -1,45 +1,63 @@
-/* Block: foot (kh3-foot) with all pages (kh3-pages) */
-.kh3-foot{position:relative;background:var(--ink);color:rgba(247,246,242,.8);padding:5rem var(--edge) 2rem;text-align:center}
+/* Block: foot (kh3-foot) with all pages (kh3-pages): the church's whole logo in paper white, address, contact, every page. */
+.kh3-foot{background:var(--ink);color:var(--paper);--line:rgba(247,246,242,.2);--pale:rgba(247,246,242,.7)}
 .kh3-foot ::selection{background:var(--paper);color:var(--ink)}
 .kh3-foot :focus-visible{outline-color:var(--paper)}
-.kh3-foot a{text-decoration-color:rgba(247,246,242,.4)}
-.kh3-foot a:hover{color:var(--paper);text-decoration-color:currentColor}
-.kh3-foot .stroke{width:1px;height:4rem;margin:0 auto 1.75rem;background:rgba(247,246,242,.2)}
-.kh3-foot h2{font-size:min(12vw,2.25rem);line-height:1.2;color:var(--paper);font-variant-numeric:oldstyle-nums}
-.kh3-foot .who{max-width:34rem;margin:1.25rem auto 0;font-weight:300;font-size:1rem;color:rgba(247,246,242,.7);text-wrap:balance}
+.kh3-foot .in{max-width:80rem;margin:0 auto;padding:2.5rem var(--edge) .75rem}
+.kh3-foot a{text-decoration-color:rgba(247,246,242,.5)}
+.kh3-foot a:hover{text-decoration-color:currentColor}
+.kh3-foot .ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 1rem;font-size:var(--fact);line-height:1.5}
+.kh3-foot .sign{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem 1.25rem}
+.kh3-foot .sign img{width:96px;height:auto}
+.kh3-foot .who{flex:1 1 12rem;max-width:24rem;text-wrap:balance}
 /* Only in the draft: one line that says so. */
-.kh3-foot .draft{max-width:34rem;margin:1rem auto 0;font-size:1rem;text-wrap:balance}
-.kh3-foot .columns{max-width:64rem;margin:2.5rem auto 0;display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem;font:400 1.25rem/1.6 var(--serif);font-variant-numeric:lining-nums;text-wrap:balance}
-/* Every line of the three columns is as high as a link, so they share their baselines. */
-.kh3-foot .columns p{padding:.375rem 0}
-.kh3-foot .columns .kh3-go{padding:0}
-.kh3-foot .columns .kh3-go a{padding:.375rem 0}
-.kh3-foot h3{font:400 .75rem/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(247,246,242,.6);margin-bottom:.625rem}
-.kh3-pages{max-width:64rem;margin:3.5rem auto 0;padding-top:3rem;border-top:1px solid rgba(247,246,242,.1);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:2rem 1rem;text-align:start}
-.kh3-pages .one{grid-column:1/-1}
-.kh3-pages h3{letter-spacing:.2em;margin-bottom:.35rem}
-.kh3-pages a{display:block;font-size:1rem;line-height:1.4;padding:.7rem 0;text-decoration:none}
+.kh3-foot .draft{grid-column:1/-1;color:var(--pale);text-wrap:pretty}
+.kh3-foot h3{font:500 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--pale);margin-bottom:.35rem}
+.kh3-foot .kh3-go{text-wrap:balance}
+.kh3-foot .kh3-go a{padding:.625rem 0}
+/* The three short links stand side by side on a phone. */
+.kh3-foot .links{grid-column:1/-1}
+.kh3-foot .links p{display:inline-block;margin-inline-end:1rem}
+.kh3-pages{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--line);columns:2;column-gap:1rem}
+.kh3-pages>div{break-inside:avoid;padding-bottom:.75rem}
+.kh3-pages>.one{break-inside:auto}
+.kh3-pages li{break-inside:avoid}
+.kh3-pages a{display:block;font-size:var(--fact);line-height:1.5;padding:.625rem 0;text-decoration:none}
 .kh3-pages .nw{white-space:normal}
-.kh3-pages a:hover,.kh3-pages a[aria-current]{text-decoration:underline}
-.kh3-foot .copyright{margin-top:2.5rem;font-size:.8125rem;color:rgba(247,246,242,.6)}
-.kh3-foot .copyright a{padding:.95rem .1rem}
-.kh3-foot .copyright span{display:inline-block}
-.kh3-foot .copyright span+span::before{content:"";display:inline-block;width:1px;height:.8em;margin:0 .75rem 0 .5rem;background:rgba(247,246,242,.3);vertical-align:-.05em}
+.kh3-pages a:hover,.kh3-pages a[aria-current]{text-decoration:underline;text-decoration-thickness:1px}
+.kh3-foot .copyright{border-top:1px solid var(--line);padding-top:.5rem;font-size:var(--fact);line-height:1.5;color:var(--pale)}
+.kh3-foot .copyright span{display:inline-block;margin-inline-end:.75rem}
+.kh3-foot .copyright a{display:inline-block;padding:.625rem 0}
+/* A small phone: the postcode and its place need their room, then one block below the other. */
+@media(max-width:23.4em){.kh3-foot .ways{grid-template-columns:9.875rem minmax(0,1fr);column-gap:.5rem}:lang(en) .kh3-foot .ways{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:22.4em){.kh3-foot .ways{grid-template-columns:minmax(0,1fr)}}
 /* Large type on a phone: one list below the other. */
-@media(max-width:17.5em){.kh3-pages{grid-template-columns:minmax(0,1fr)}.kh3-foot .columns{font-size:1.125rem}}
-@media(max-width:47.99em){.grown .kh3-pages{grid-template-columns:minmax(0,1fr)}.grown .kh3-foot .one ul{columns:1}}
-@media(min-width:17.51em) and (max-width:47.99em){.kh3-foot .one ul{columns:2;column-gap:1rem}.kh3-foot .one li{break-inside:avoid}}
-@media(min-width:48em){.grown .kh3-foot .columns{grid-template-columns:minmax(0,1fr)}.grown .kh3-pages:not(:has(.one)){grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* On a phone the three short links stand side by side. */
-@media(max-width:47.99em){.kh3-foot .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1rem;font-size:1.0625rem}.kh3-foot .links h3{flex-basis:100%}.kh3-foot .links .kh3-go a{padding:.55rem 0}}
-/* On a phone the lines break anyway: space instead of separators. */
-@media(max-width:47.99em){.kh3-foot .copyright{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem}.kh3-foot .copyright span:first-child{flex-basis:100%}.kh3-foot .copyright a{display:inline-block}.kh3-foot .copyright span+span::before{display:none}}
-@media(min-width:48em){.kh3-foot{padding-top:6rem}.kh3-foot h2{font-size:3.75rem}.kh3-foot .columns{margin-top:3rem;grid-template-columns:repeat(3,minmax(0,1fr));gap:3rem 1.5rem;font-size:1.125rem}.kh3-pages{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr)}.kh3-pages:has(.one){grid-template-columns:none}.kh3-pages .one ul{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2rem}}
-/* On a tablet the thumb needs a little more height. */
-@media(min-width:48em) and (max-width:63.99em){.kh3-foot .columns p,.kh3-foot .columns .kh3-go a{padding:.475rem 0}}
-@media(min-width:64em){.kh3-foot .columns{gap:3rem 4rem;font-size:1.25rem}.kh3-pages{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:17.5em){.kh3-pages{columns:1}}
+.grown .kh3-foot .ways{grid-template-columns:minmax(0,1fr)}
+@media(max-width:47.99em){.grown .kh3-pages{columns:1}}
+@media(min-width:48em){
+.kh3-foot .in{padding-block:3rem 1rem}
+.kh3-foot .ways{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.5rem}
+.kh3-foot .sign{grid-column:1/3}
+.kh3-foot .links{grid-column:auto}
+.kh3-foot .ways:has(>.links) .links{grid-column:3/-1}
+.kh3-pages{margin-top:2rem;padding-top:1.75rem;columns:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 1.5rem}
+.kh3-pages .one{grid-column:1/-1}
+.kh3-pages .one ul{columns:4;column-gap:1.5rem}
+.grown .kh3-pages{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kh3-foot .copyright span{margin-inline-end:1.25rem}
+}
+/* Four columns: logo, address, contact, networks. The line of the draft takes the free place below the last three. */
+@media(min-width:64em){
+.kh3-foot .sign{grid-column:auto;grid-row:1/3;display:block}
+.kh3-foot .who{margin-top:1rem}
+.kh3-foot .ways:has(>.links) .links{grid-column:auto}
+.kh3-foot .links p{display:block;margin:0}
+.kh3-foot .draft{grid-column:2/-1}
+}
+/* For a mouse the lines may stand closer than for a thumb. */
+@media(min-width:64em) and (pointer:fine){.kh3-foot .kh3-go a,.kh3-foot .kh3-pages a{padding-block:.25rem}}
 /* The page list inside a page (404) stands on paper. */
-main .kh3-pages{margin:3.5rem 0 0;padding:0;border:0;max-width:none}
-main .kh3-pages h2{margin-bottom:.35rem;font:400 .75rem/1.5 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-70)}
+main .kh3-pages{margin:3.5rem 0 0;padding:0;border:0}
+main .kh3-pages h2{margin-bottom:.35rem;font:500 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-65)}
 
-@media print{body::after,.kh3-bar,.kh3-sheet,.kh3-band,.kh3-still,.kh3-pages,.kh3-jump{display:none!important}.kh3-foot{background:none;color:var(--ink)}.rise.waits{opacity:1;transform:none}}
+@media print{.kh3-bar,.kh3-sheet,.kh3-band,.kh3-pages,.kh3-jump,.kh3-invite .kh3-buttons{display:none!important}.kh3-foot,.field{background:none;color:var(--ink)}.kh3-foot .sign img{filter:invert(1)}.field::before,.field::after{display:none}.waits{clip-path:none;transform:none}}

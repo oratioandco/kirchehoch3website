@@ -9,11 +9,13 @@ const toFile = (c) => new Promise((ok, no) => { c.toBlob((b) => (b ? ok(b) : no(
 
 // use gets { alt, files: [[width, blob], …] } and puts them into the form. The window closes when that is done.
 export function askPhoto({ shape, use, alt = '', first = false }) {
-  const { widths, ratio } = shape;
+  const { widths } = shape;
+  let { ratio } = shape;
   return new Promise((done) => {
     let img = null;
     let [zoom, x, y] = [1, 0.5, 0.5];
-    const [W, H] = [300, Math.round((300 * ratio[1]) / ratio[0])];
+    const W = 300;
+    let H = Math.round((W * ratio[1]) / ratio[0]);
     const view = el('canvas', { width: W * 2, height: H * 2, tabindex: '0', role: 'img', 'aria-label': 'Ausschnitt des Fotos. Mit den Pfeiltasten verschieben.' });
     const say = el('p', { class: 'fehler', role: 'alert' });
     // The message stands right under what it is about, and in sight. On a phone the lower end of the window is often outside.
@@ -45,6 +47,10 @@ export function askPhoto({ shape, use, alt = '', first = false }) {
       if (!file) return;
       try { img = await createImageBitmap(file); } catch { stop(choose, 'Dieses Foto lässt sich hier nicht öffnen. Mach auf dem Handy ein Bildschirmfoto davon und nimm das, oder wähl ein anderes.'); return; }
       if (Math.min(img.width / ratio[0], img.height / ratio[1]) * ratio[0] < 600) { stop(choose, `Dieses Foto ist zu klein (${img.width} mal ${img.height} Bildpunkte), es würde unscharf. Nimm das Original aus der Fotosammlung, nicht eines aus einem Chat.`); img = null; return; }
+      // A photo taken lying stays lying, one taken upright stays upright: its frame on the page follows it.
+      ratio = img.width > img.height ? [5, 4] : shape.ratio;
+      H = Math.round((W * ratio[1]) / ratio[0]);
+      view.height = H * 2;
       [zoom, x, y] = [1, 0.5, 0.5];
       slide.value = '1';
       step2.hidden = false;

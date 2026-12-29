@@ -1,8 +1,9 @@
 // Puts the sentence of today where the page was built on an earlier day. Runs before the first paint.
 // Each place stands between <!--n--> and <!--/n-->; s[n] lists what stands there from which day on.
-// It only looks up the date in Berlin. What holds on which day was worked out by build/days.mjs.
+// It only looks up day and hour in Berlin. What holds from when on was worked out by build/days.mjs: "2027-01-04", or for the next service,
+// which changes after the one of today, "2027-01-03 14:00".
 (function (s) {
-  var d = new Date().toLocaleDateString('sv', { timeZone: 'Europe/Berlin' });
+  var d = new Date().toLocaleString('sv', { timeZone: 'Europe/Berlin' });
   window.kh3Today = function () {
     var w = document.createTreeWalker(document.documentElement, 128), c, n, i, t, r, e;
     while ((c = w.nextNode())) {

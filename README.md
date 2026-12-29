@@ -51,7 +51,9 @@ In `facts.json` stehen bei `offen` Plätze für Angaben, die noch fehlen, zum Be
 
 ### Was von selbst passiert
 
-Vergangene Termine verschwinden, ohne dass jemand die Website baut. Der nächste Gottesdienst auf der Startseite, der Hinweis oben auf den Seiten, die Brunch-Liste, der Frühbucherpreis und die Ankündigung der Freizeit richten sich nach dem Datum in Berlin.
+Vergangene Termine verschwinden, ohne dass jemand die Website baut. Der nächste Gottesdienst auf der Startseite, im Menü und in der Einladung am Ende einer Seite, der Hinweis oben auf den Seiten, die Brunch-Liste, der Frühbucherpreis und die Ankündigung der Freizeit richten sich nach dem Datum in Berlin.
+
+Der nächste Gottesdienst wechselt drei Stunden nach seinem Beginn. Kommt in den zwei Wochen danach ein besonderer Gottesdienst, steht er auf der Startseite mit dabei.
 
 Ohne JavaScript zeigt die Seite den Stand vom letzten Bau. Auch der stimmt, denn jeder Termin steht dort mit seinem Datum. **Bau die Website trotzdem regelmäßig neu, am besten jeden Montag, mindestens am Montag nach dem Brunch.** Dann nennt sie auch Suchmaschinen und KI-Assistenten den nächsten Termin und nicht den letzten.
 
@@ -80,35 +82,52 @@ Zwei Dinge gehören dazu:
 
 Die Fotos sind Beispielbilder und zeigen nicht die Gemeinde. Eigene Fotos sind besser. Wer darauf zu erkennen ist, muss vorher zustimmen, bei Kindern die Eltern.
 
-Jedes Foto liegt im Ordner `images` in zwei Größen als AVIF und in der großen Größe auch als JPG:
+Der Rahmen richtet sich nach dem Foto. **Ein quer aufgenommenes Foto steht quer (5:4), ein hochkant aufgenommenes hochkant (4:5).** Einstellen muss man dafür nichts. Was am Rand über dieses Verhältnis hinausgeht, schneidet die Seite ab.
 
-- Fotoreihe auf der Startseite: 432 x 562 und 864 x 1123 Pixel
-- Foto bei „Gottesdienste“ auf der Startseite und Foto oben auf einer Seite (Brunch, Gruppen, Freizeit): 544 x 680 und 1088 x 1360 Pixel
+Jedes Foto liegt im Ordner `images` in zwei Größen als AVIF und in der großen Größe auch als JPG. Die Zahl im Dateinamen ist die Breite in Pixeln, zum Beispiel `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`:
+
+- Fotoreihe auf der Startseite: 432 und 864 Pixel breit
+- Foto oben auf einer Seite und bei „Gottesdienste“ auf der Startseite: 544 und 1088 Pixel breit
+
+Eine AVIF-Datei soll nicht schwerer als 120 KB sein.
 
 So geht es:
 
 1. Speichere das neue Foto unter den alten Dateinamen. **Tausch immer alle drei Dateien aus.** Fast alle Browser zeigen eine der beiden AVIF-Dateien. Ist nur das JPG neu, sehen die Besucher weiter das alte Bild.
 2. Pass die Bildbeschreibung im Text an. Das ist der Satz in eckigen Klammern hinter dem Ausrufezeichen.
-3. Der Satz „Dieses Foto ist von Unsplash“ unter den Fotos verschwindet von selbst, sobald dort keine Beispielbilder mehr stehen. Der Bildnachweis im Impressum ändert sich mit.
-4. Bauen und prüfen (Teil 2). Die Prüfung erkennt am Inhalt der Dateien, wo noch ein Beispielbild steht. Sie sagt, welche Datei noch die alte ist und welcher Satz fehlt oder zu viel ist.
+3. Unter einem Foto kann eine kurze Zeile stehen, die sagt, was es zeigt, zum Beispiel „Kaffee nach dem Gottesdienst“. Sie steht im Text direkt unter dem Foto zwischen `` ` ``.
+4. Der Satz „Dieses Foto ist von Unsplash“ unter den Fotos verschwindet von selbst, sobald dort keine Beispielbilder mehr stehen. Der Bildnachweis im Impressum ändert sich mit.
+5. Bauen und prüfen (Teil 2). Die Prüfung erkennt am Inhalt der Dateien, wo noch ein Beispielbild steht. Sie sagt, welche Datei noch die alte ist und welcher Satz fehlt oder zu viel ist.
 
-### Farbfläche oder eigenes Foto oben auf einer Seite
+### Lichtfeld oder eigenes Foto oben auf einer Seite
 
-Auf Gottesdienst, Kinder, Kontakt, Wer wir sind, Taufe und English steht neben der Überschrift eine helle Fläche mit der wichtigsten Angabe der Seite, zum Beispiel „Sonntags, 11 Uhr“. Sie hält den Platz für ein eigenes Foto frei. In der Datei der Seite steht sie zwischen `::: plate` und `:::`, vor dem ersten Abschnitt mit `##`.
+Auf Gottesdienst, Kinder, Kontakt, Wer wir sind, Taufe, Gruppen, Freizeit und English steht neben der Überschrift ein Feld aus Licht mit der wichtigsten Angabe der Seite, zum Beispiel „Sonntags, 11 Uhr“. Dasselbe steht auf der Startseite bei „Gottesdienste“. Das Feld hält den Platz für ein eigenes Foto frei. In der Datei der Seite steht es zwischen `::: plate` und `:::`, vor dem ersten Abschnitt mit `##`.
 
-- **Foto statt Fläche:** Schreib in der Datei der Seite über den ersten Abschnitt mit `##` eine Zeile wie `![Was auf dem Foto zu sehen ist](name-des-fotos)`. Die drei Dateien dazu heißen `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`.
-- **Andere Farbe:** hinter `::: plate` steht `mint` (Mint), `rose` (Rosé) oder `both` (beides).
-- **Andere Worte:** Die erste Zeile zwischen Sternchen steht groß, die Zeilen zwischen `` ` `` stehen klein darunter.
-- **Keine Fläche:** alles von `::: plate` bis `:::` streichen.
+- **Foto statt Feld:** Schreib in der Datei der Seite über den ersten Abschnitt mit `##` eine Zeile wie `![Was auf dem Foto zu sehen ist](name-des-fotos)`. Die drei Dateien dazu heißen `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`.
+- **Andere Worte:** Die erste Zeile zwischen Sternchen steht groß, die Zeilen zwischen `` ` `` stehen klein darunter. Die Farben macht die Website selbst.
+- **Kein Feld:** alles von `::: plate` bis `:::` streichen.
 
 Reden, Paare und Kinder schützen haben mit Absicht nichts davon. Dort kommt die Hilfe zuerst.
+
+### Die Einladung am Ende einer Seite
+
+Fast jede Seite endet mit dem Tag des nächsten Gottesdienstes, „Route“ und „In den Kalender“. Auf der Seite Brunch ist es der nächste Brunch. Die Tage kommen aus `facts.json`, die Worte aus `content/_rahmen.de.md` bei „Einladung“. Reden, Paare, Kinder schützen, Spenden, Impressum und Datenschutz enden ohne Einladung. Welche das sind, steht in `build.mjs`.
 
 ### Das Bild, das beim Weiterleiten erscheint
 
 Wer einen Link per WhatsApp oder E-Mail weitergibt, sieht `images/vorschau.jpg`. Es zeigt die Eröffnung der Startseite ohne Datum, denn ein Datum würde darin veralten. Ändern sich Farben, Zeichen oder die drei Worte, meldet die Prüfung, dass das Bild nicht mehr passt. Dann in Chrome:
 
 1. Startseite öffnen, Entwicklerwerkzeuge öffnen (F12), Geräteansicht einschalten und 1200 x 630 eingeben, Pixelverhältnis 1.
-2. In der Konsole ausführen: `document.querySelectorAll('.kh3-bar, .when').forEach((e) => e.remove()); document.querySelector('.kh3-opening .middle').style.padding = 0`
+2. In der Konsole ausführen:
+
+   ```js
+   document.querySelectorAll('.kh3-bar, .kh3-opening .when').forEach((e) => e.remove());
+   const o = document.querySelector('.kh3-opening');
+   o.style.padding = '3rem';
+   o.style.setProperty('--p', 0.5);
+   o.querySelector('h1').style.fontSize = '7rem';
+   o.querySelector('.name').style.fontSize = '1.5rem';
+   ```
 3. Im Menü der Geräteansicht „Screenshot aufnehmen“ wählen, als JPG unter 100 KB speichern.
 4. Die Zeichenfolge aus der Meldung in `images/vorschau.json` eintragen.
 
@@ -128,7 +147,7 @@ Dafür brauchst du [Node](https://nodejs.org/), Version 22 oder neuer. Sonst mus
 
 ```
 node build.mjs            baut alle Seiten
-node --test check.mjs     prüft alles, dauert etwa eine halbe Minute
+node --test check.mjs     prüft alles, dauert etwa zwei Minuten
 ```
 
 Hat `facts.json` oder ein Text einen Fehler, baut das Programm nichts. Es sagt auf Deutsch, in welcher Datei und meist auch in welcher Zeile der Fehler steckt. Beginnt eine Meldung mit „Hinweis“, wird gebaut, aber jemand sollte etwas nachtragen, zum Beispiel neue Brunch-Termine.
@@ -219,16 +238,16 @@ Diese ziehen um:
 |---|---|
 | `site.json` | Schalter Entwurf oder echt, Adressen |
 | `content/` | Texte und Angaben. `FORMAT.txt` erklärt die Schreibweise |
-| `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete |
+| `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete. `build/page.mjs` setzt sie zusammen, die Reihenfolge der Startseite steht dort in einer Liste. `build/naechster.mjs` nennt den nächsten Gottesdienst, `build/bilder.mjs` misst die Fotos |
 | `check.mjs`, `check-formular.mjs`, `check-server.mjs` | die Prüfungen für die Seiten, für das Formular und für das Programm, das veröffentlicht |
 | `admin/` | das Formular. `editor/` ist Sveltia CMS mit seinen Lizenzen, etwa 4 MB. Keine öffentliche Seite lädt etwas daraus |
 | `css/` | Gestaltung, ein Abschnitt je Block. Steht nach dem Bau in jeder Seite |
 | `images/` | Fotos, Zeichen, Vorschaubild. `vorschau.json` merkt sich, welche Eröffnung das Vorschaubild zeigt, `beispielbilder.json`, welche Fotos nur Beispiele sind |
 | `js/today.js` | wählt den Text, der zum heutigen Datum passt |
 | `js/site.js` | Menü, Nummer kopieren, sanftes Erscheinen, Rückweg von English zur passenden deutschen Seite, Hilfe bei sehr großer Schrift |
-| `js/start.js` | Bewegung der Startseite, lädt GSAP erst bei der Fotoreihe |
-| `fonts/` | Playfair Display und Inter als kleine Auszüge, mit ihren Lizenzen. In den Auszügen heißen sie „KH3 Serif“ und „KH3 Sans“, weil die Lizenz den Namen Playfair für veränderte Dateien schützt |
-| `termine/` | Kalenderdateien, vom Bau erzeugt |
+| `js/scroll.js` | alles, was sich mit dem Scrollen bewegt: das Licht, die Bänder, die Fotoreihe auf breiten Bildschirmen. Lädt GSAP erst, wenn es gebraucht wird |
+| `fonts/` | Playfair Display und Inter als kleine Auszüge, mit ihren Lizenzen. In den Auszügen heißen sie „KH3 Serif“ und „KH3 Sans“, weil die Lizenz den Namen Playfair für veränderte Dateien schützt. `umzug/schriften.py` schneidet sie |
+| `termine/` | Kalenderdateien, vom Bau erzeugt: eine für jeden Gottesdienst der nächsten Wochen, dazu alle Brunch-Termine, alle besonderen Gottesdienste und die Freizeit |
 | `umzug/` | Weiterleitungen, der Server für das Formular und das Programm, das den Editor holt |
 
 - **Kein Kontakt zu fremden Servern**, bis jemand auf einen Link tippt. Keine Cookies, kein Speicher im Browser.
@@ -245,14 +264,17 @@ Jeder Abschnitt hat einen Klassennamen und kann später ein WordPress-Block werd
 | `kh3-bar` | Kopfzeile |
 | `kh3-sheet` | Menü |
 | `kh3-opening` | Auftakt der Startseite mit nächstem Gottesdienst |
-| `kh3-band` | laufendes Band |
-| `kh3-questions` | Einladung und „Vielleicht fragst du dich“ |
-| `kh3-people` | Fotoreihe |
-| `kh3-services` | Gottesdienste mit Foto |
-| `kh3-notice` | Hinweis auf einen Ausfall |
+| `kh3-coming` | der nächste Gottesdienst unten im Menü |
+| `kh3-band` | Band, das sich mit dem Scrollen bewegt |
+| `kh3-welcome` | wer wir sind, in einem Atemzug |
+| `kh3-people` | Reihe aus Fotos und Lichtfeldern |
+| `kh3-questions` | „Vielleicht fragst du dich“ |
+| `kh3-services` | Gottesdienste mit Foto oder Lichtfeld |
+| `kh3-invite` | Einladung am Ende einer Seite. Mit der Klasse `hoch` am `body` oder am Block steht das Datum hochgestellt hinter dem Wort |
+| `kh3-notice` | Hinweis auf einen Ausfall, ganz oben |
 | `kh3-letterhead` | Zeile mit Name, Uhrzeit und Adresse |
 | `kh3-head` | Kopf einer Seite |
-| `kh3-plate` | Foto oder Farbfläche neben dem Kopf |
+| `kh3-plate` | Foto oder Lichtfeld neben dem Kopf |
 | `kh3-section` | Abschnitt: Überschrift links, Text rechts |
 | `kh3-short` | mehrere kurze Antworten zwischen feinen Linien |
 | `kh3-rows` | Liste zwischen feinen Linien |

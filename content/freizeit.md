@@ -3,7 +3,7 @@ path: /freizeit/
 language: de
 title: "Himmelfahrt-Freizeit vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} – Kirchehoch3"
 description: "Himmelfahrt-Freizeit von Kirchehoch3 aus Berlin-Pankow: {{freizeit.beginn|tag}} bis {{freizeit.ende}} im {{freizeit.haus}} in Wünsdorf, mit Bibel, Workshops und freien Nachmittagen."
-updated: 2026-12-26
+updated: 2026-12-29
 area: ""
 letterhead: full
 notice: false
@@ -34,13 +34,12 @@ Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himme
 :::
 :::
 
-![Viele Hände liegen nebeneinander auf einem Baumstamm.](1527525443983-6e60c75fff46)
-
-::: photo-note
-Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
+::: plate rose
+*{{freizeit.beginn|tag}} bis {{freizeit.ende|ohne_jahr}}*
+`Wünsdorf`
 :::
 
-> Zuerst durch ein eigenes Foto von einer Freizeit ersetzen, auf dem niemand zu erkennen ist, der nicht zugestimmt hat.
+> Hier passt ein eigenes Foto von einer Freizeit, auf dem niemand zu erkennen ist, der nicht zugestimmt hat.
 
 ::: when freizeit-vorbei
 ::: else

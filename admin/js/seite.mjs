@@ -52,7 +52,8 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
     if (p.kind === 'titel') return el('div', {}, tapped(el('div', { class: 'titel' }, el('strong', {}, p.text.replace(/\*/g, '')), p.unter ? el('div', {}, ...show(p.unter, lang)) : null)), hint);
     if (p.kind === 'fest') return el('div', { class: 'fest' }, `${p.what} ${WHERE[p.form] ?? ''}`, ...(p.list ? [el('p', { class: 'jetzt' }, listOf(p.list, lang))] : []), wayTo(p.list ?? p.form), p.text ? el('details', {}, el('summary', {}, 'Lesen'), ...p.text.split('\n').filter(Boolean).map((l) => el('p', {}, l.replace(/\*/g, '')))) : null);
     if (p.kind === 'wert') return el('div', {}, tapped(el('div', { class: 'fest wert' }, ...show(p.text, lang))), hint);
-    if (p.kind === 'flaeche') return locked || places(text).some((x) => x.kind === 'foto' && !/^## /m.test(text.split('\n').slice(0, x.line).join('\n'))) ? null
+    // The field is there until a photo stands in the same part of the page.
+    if (p.kind === 'flaeche') return locked || places(text).some((x) => x.kind === 'foto' && !text.split('\n').slice(Math.min(x.line, p.line), Math.max(x.line, p.line)).some((l) => l.startsWith('## '))) ? null
       : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
     if (p.kind === 'foto') {
       const w = shapeOf(text, p.line).widths;

@@ -1,47 +1,55 @@
 /* Paper, ink, two typefaces, hairlines. Every value that returns has a name here. */
 @font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"KH3 Sans";src:url(../fonts/inter-300.woff2) format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"KH3 Sans";src:url(../fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"KH3 Sans";src:url(../fonts/inter-500.woff2) format("woff2");font-weight:500;font-display:swap}
 /* Until the own typefaces have arrived, a system font stands in: A Apple and Windows, B Android, C the rest.
    Each is brought to the same width and height, so the lines do not jump. Measured with the words of this website. */
-@font-face{font-family:"Serif A";src:local("Georgia"),local("Gelasio");size-adjust:101.6%;ascent-override:106.5%;descent-override:24.7%;line-gap-override:0%}
-@font-face{font-family:"Serif A";font-style:italic;src:local("Georgia Italic"),local("Gelasio Italic");size-adjust:94.7%;ascent-override:114.2%;descent-override:26.5%;line-gap-override:0%}
-@font-face{font-family:"Serif B";src:local("Noto Serif");size-adjust:94.4%;ascent-override:114.6%;descent-override:26.6%;line-gap-override:0%}
+@font-face{font-family:"Serif A";font-weight:400;src:local("Georgia"),local("Gelasio");size-adjust:101.1%;ascent-override:107%;descent-override:24.8%;line-gap-override:0%}
+@font-face{font-family:"Serif A";font-weight:700;src:local("Georgia Bold"),local("Gelasio Bold");size-adjust:86.2%;ascent-override:125.5%;descent-override:29.1%;line-gap-override:0%}
+@font-face{font-family:"Serif A";font-style:italic;src:local("Georgia Italic"),local("Gelasio Italic");size-adjust:94.7%;ascent-override:114.3%;descent-override:26.5%;line-gap-override:0%}
+@font-face{font-family:"Serif B";font-weight:400;src:local("Noto Serif");size-adjust:94%;ascent-override:115.1%;descent-override:26.7%;line-gap-override:0%}
+@font-face{font-family:"Serif B";font-weight:700;src:local("Noto Serif Bold");size-adjust:88%;ascent-override:123%;descent-override:28.5%;line-gap-override:0%}
 @font-face{font-family:"Serif B";font-style:italic;src:local("Noto Serif Italic");size-adjust:91.9%;ascent-override:117.7%;descent-override:27.3%;line-gap-override:0%}
-@font-face{font-family:"Serif C";src:local("Times New Roman"),local("Liberation Serif");size-adjust:111.2%;ascent-override:97.3%;descent-override:22.6%;line-gap-override:0%}
-@font-face{font-family:"Serif C";font-style:italic;src:local("Times New Roman Italic"),local("Liberation Serif Italic");size-adjust:105%;ascent-override:103.1%;descent-override:23.9%;line-gap-override:0%}
-@font-face{font-family:"Sans A";font-weight:300;src:local("Arial"),local("Liberation Sans");size-adjust:104.4%;ascent-override:92.8%;descent-override:23.1%;line-gap-override:0%}
+@font-face{font-family:"Serif C";font-weight:400;src:local("Times New Roman"),local("Liberation Serif");size-adjust:110.5%;ascent-override:97.9%;descent-override:22.7%;line-gap-override:0%}
+@font-face{font-family:"Serif C";font-weight:700;src:local("Times New Roman Bold"),local("Liberation Serif Bold");size-adjust:102.7%;ascent-override:105.4%;descent-override:24.4%;line-gap-override:0%}
+@font-face{font-family:"Serif C";font-style:italic;src:local("Times New Roman Italic"),local("Liberation Serif Italic");size-adjust:105.1%;ascent-override:102.9%;descent-override:23.9%;line-gap-override:0%}
 @font-face{font-family:"Sans A";font-weight:400 500;src:local("Arial"),local("Liberation Sans");size-adjust:106%;ascent-override:91.4%;descent-override:22.7%;line-gap-override:0%}
-@font-face{font-family:"Sans B";font-weight:300;src:local("Roboto");size-adjust:105.5%;ascent-override:91.8%;descent-override:22.9%;line-gap-override:0%}
 @font-face{font-family:"Sans B";font-weight:400 500;src:local("Roboto");size-adjust:107.1%;ascent-override:90.4%;descent-override:22.5%;line-gap-override:0%}
 
 :root{
-  --paper:#f7f6f2; --warm:#ebe7e0; --ink:#1a1a1a; --frame:#e0ded8;
-  --ink-80:rgba(26,26,26,.8); --ink-70:rgba(26,26,26,.7); --ink-50:rgba(26,26,26,.5);
-  --stroke:rgba(26,26,26,.3); --hair:rgba(26,26,26,.12); --edge-line:rgba(26,26,26,.05);
+  /* Colours. The three of the light are ground only, never text and never a button. */
+  --paper:#f7f6f2; --ink:#1a1a1a; --mint:#9dc4c0; --licht:#f1e0d0; --rose:#e4bbb0;
+  --ink-80:rgba(26,26,26,.8); --ink-65:rgba(26,26,26,.65); /* the second line and captions, on paper only: on the light it is too pale */
+  --ink-50:rgba(26,26,26,.5); --stroke:rgba(26,26,26,.3); --hair:rgba(26,26,26,.12); --wait:rgba(26,26,26,.06);
   --serif:"KH3 Serif","Serif A","Serif B","Serif C",serif;
   --sans:"KH3 Sans","Sans A","Sans B",sans-serif;
-  --edge:1.5rem; --section:6rem; --bar:72px;
-  /* Headlines are bound to the width of a phone: whoever sets larger type gets larger text, but no headline that breaks inside a word. */
-  --display:min(12.3vw,3rem); --second:min(8vw,1.875rem); --h2:min(8vw,1.875rem); --text:1.0625rem;
+  /* Voices, from loud to quiet. Headlines are bound to the width of a phone: whoever sets larger type gets larger text, but no headline
+     that breaks inside a word. */
+  --opening:min(21vw,16svh);          /* the three words, once on the whole website */
+  --invite:min(12.3vw,3rem);          /* the day in the closing invitation */
+  --title:min(12.3vw,3rem);           /* one per page */
+  --h2:min(8vw,1.875rem);             /* a section */
+  --name:min(6vw,1.375rem);           /* a question, an entry, a date in a list */
+  --voice:min(6.4vw,1.5rem);          /* italic: what somebody asks or says, the next service */
+  --text:1.0625rem; --lead:1.55;
+  --fact:1rem;                        /* header, times, addresses, captions, buttons */
+  --label:.8125rem;                   /* small capitals: at most three words, never a fact */
+  --edge:1.5rem; --section:3rem; --bar:72px;
   --axis:0px; /* where the words of a section begin, measured from its left edge */
+  --rise:cubic-bezier(.16,1,.3,1);
 }
 /* All widths are in em, so that whoever sets large type in the browser gets the layout that has room for it. */
 @media(max-width:19.99em){:root{--edge:1rem}}
-@media(min-width:48em){:root{--edge:3rem;--section:8rem;--bar:80px;--display:4.5rem;--second:3rem;--h2:2.25rem;--text:1.125rem}}
-@media(min-width:64em){:root{--h2:1.875rem;--axis:calc((100% - 6rem)/3 + 6rem)}}
-@media(min-width:80em){:root{--h2:2.25rem}}
+@media(min-width:48em){:root{--edge:3rem;--section:4.5rem;--bar:80px;--opening:min(17vw,14svh);--invite:6rem;--title:4.5rem;--h2:2.25rem;--name:1.5rem;--voice:1.875rem;--text:1.125rem;--lead:1.65}}
+@media(min-width:64em){:root{--opening:min(10.5vw,17svh);--invite:7.5rem;--axis:calc((100% - 6rem)/3 + 6rem)}}
 
 *,::before,::after{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 1rem);background:var(--paper)}
+html{font-synthesis:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 1rem);background:var(--paper)}
 /* Set by the script after the page has loaded. A page opened at one of its places is simply there. */
 html.glides{scroll-behavior:smooth}
-body{font:400 var(--text)/1.7 var(--sans);color:var(--ink);overflow-x:clip;overflow-wrap:break-word}
-/* The fine grain over everything makes pictures and paper one thing. */
-body::after,.kh3-sheet::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px}
+body{font:400 var(--text)/var(--lead) var(--sans);color:var(--ink);overflow-x:clip;overflow-wrap:break-word}
 ::selection{background:var(--ink);color:var(--paper)}
 img,svg{display:block}
 picture{display:contents}
@@ -49,7 +57,8 @@ ul,ol{list-style:none}
 em{font-style:italic}
 strong{font-weight:500;color:var(--ink)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-h1,h2,h3{font-family:var(--serif);font-weight:700;font-variant-numeric:lining-nums;text-wrap:balance}
+h1,h2,h3{font-family:var(--serif);font-weight:700;text-wrap:balance}
+:is(h1,h2,h3) em{font-weight:400}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;text-decoration-color:var(--ink-50);transition:text-decoration-color .3s ease}
 a:hover{text-decoration-color:currentColor}
 :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
@@ -76,16 +85,38 @@ a:hover{text-decoration-color:currentColor}
 .mail,.tel,.iban,.nw{hyphens:none}
 .kh3-sign{position:absolute}
 
-/* Three small voices: a label, a fact, a remark. */
-.kh3-label{font:400 .75rem/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--ink-70)}
-.kh3-fact{font:400 .8125rem/1.65 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-70)}
-.kh3-small,.kh3-photo-note,.kh3-stand{font-size:1rem;line-height:1.55;color:var(--ink-70)}
+/* The small voices: a label, a fact, a remark. */
+.kh3-label{font:500 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.kh3-fact{font-size:var(--fact);line-height:1.5}
+.kh3-small,.kh3-photo-note,.kh3-stand{font-size:var(--fact);line-height:1.5;color:var(--ink-65)}
 .kh3-photo-note{text-wrap:pretty}
+/* Read aloud, not shown. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-height:30em){html{scroll-padding-top:1rem}}
 @media(prefers-reduced-motion:reduce){html.glides{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}}
 
-/* The light field of colour, mint into rose: in the opening, and as a plate where a page still waits for its own photo.
-   --at says which part of it shows. */
-.field{position:absolute;inset:0;z-index:-1;overflow:hidden}
-.mesh{position:absolute;inset:0 auto auto 0;width:200%;height:200%;opacity:.9;mix-blend-mode:multiply;transform:var(--at,translate(-30%,-30%));background:radial-gradient(circle at 15% 20%,rgba(61,124,127,.7),transparent 60%),radial-gradient(circle at 85% 75%,rgba(167,93,77,.6),transparent 60%),radial-gradient(circle at 50% 50%,rgba(124,137,115,.5),transparent 70%)}
-.veil{position:absolute;inset:0;background:linear-gradient(rgba(247,246,242,.3) 0 0)}
+/* The light (field): mint from the upper left, rosé from the lower right, warm light between them and no grey. It stands where one can come:
+   in the opening, beside a day or a place, in the closing invitation. Never where somebody looks for help, and never under a photo.
+   --p turns it, from 0, the morning in mint, to 1, rosé. Where nothing moves it stands at .5, and that is a finished picture.
+   Mint draws back into its corner instead of fading, or the middle would turn into a dull green. The fine grain keeps it from showing steps. */
+.field{--p:.5;position:relative;isolation:isolate;overflow:hidden;background:var(--licht);color:var(--ink)}
+.field::before,.field::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.field::before{inset:0 auto auto 0;width:200%;height:200%;background:radial-gradient(ellipse 47.5% 57.5% at 3% 3%,var(--mint) 35%,rgba(157,196,192,0));transform:translate(calc(var(--p)*-17%),calc(var(--p)*-17%))}
+.field::after{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 .4 .4 0 0 -.34'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/400px 400px;background:var(--grain),radial-gradient(ellipse 80% 95% at 96% 96%,var(--rose) 8%,rgba(228,187,176,0));opacity:calc(.5 + .5*var(--p))}
+@media(max-width:47.99em){
+.field::before{background-image:radial-gradient(ellipse 75% 39% at 3% 2%,var(--mint) 35%,rgba(157,196,192,0))}
+.field::after{background:var(--grain),radial-gradient(ellipse 150% 70% at 96% 98%,var(--rose) 8%,rgba(228,187,176,0))}
+}
+
+/* Block: buttons (kh3-cta). The first says what to do now, the second stands beside it. */
+.kh3-buttons{display:flex;flex-wrap:wrap;gap:.75rem}
+.kh3-cta{display:inline-flex;align-items:center;min-height:48px;padding:.5rem 1.5rem;border:1px solid var(--ink);font:400 var(--fact)/1.4 var(--sans);text-decoration:none;transition:background .2s ease,color .2s ease}
+.kh3-cta:not(.kh3-cta--second),.kh3-cta--second:hover{background:var(--ink);color:var(--paper)}
+.kh3-cta:not(.kh3-cta--second):hover{background:var(--paper);color:var(--ink)}
+
+/* Headlines rise out of their line, photos open from their lower edge, once. What one reads never moves. The script hides only what lies
+   below the first screen, so without it everything simply stands there. */
+.waits{clip-path:inset(-.3em -1em 100%);transform:translateY(100%)}
+.comes{clip-path:inset(-.3em -1em -.4em);transition:clip-path .7s var(--rise),transform .7s var(--rise)}
+.waits:is(figure,.pane,li){clip-path:inset(100% 0 0);transform:none}
+.comes:is(figure,.pane,li){clip-path:inset(0);transition-duration:.8s}

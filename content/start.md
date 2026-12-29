@@ -12,12 +12,12 @@ show_date: false
 ---
 
 # Glaube. Liebe. *Hoffnung.*
-`Kirchehoch3 Berlin`
+`Freie evangelische Gemeinde in Berlin-Pankow`
 
-{{block.termin}}
+> Zwischen den drei Worten und dieser Zeile steht der nächste Gottesdienst. Er kommt aus facts.json und wechselt von selbst.
 
 ::: band schlicht
-GLAUBE • LIEBE • HOFFNUNG • KIRCHEHOCH3 •
+{{gottesdienst.tag|gross}} • {{gottesdienst.uhrzeit}} • {{gemeinde.strasse}} •
 :::
 
 ## Ein Raum für Fragen. *Ein Ort fürs Leben.* {#vision}
@@ -26,9 +26,42 @@ Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow. Wir sind eine 
 
 [Mehr über uns](/wer-wir-sind/)
 
-`Vielleicht fragst du dich`
+## Sonntags. {#community}
+`Gemeinschaft erleben`
 
-::: rows
+![Ein kleiner Holztisch mit Kaffeekanne und Tassen, dahinter Fenster und Pflanzen.](1445116572660-236099ec97a0)
+`Kaffee nach dem Gottesdienst`
+
+::: frame warm
+*Komm, wie du bist.*
+:::
+
+![Viele bunte Spielsteine zum Zusammenstecken liegen durcheinander auf einem Haufen.](1587654780291-39c9404d746b-quer)
+`Bausteine beim Brunch`
+
+::: frame warm
+*Am ersten Sonntag im Monat ist Brunch.*
+:::
+
+::: photo-note
+Diese Fotos sind von Unsplash und zeigen nicht unsere Gemeinde.
+:::
+
+[Gruppen unter der Woche](/gruppen/)
+
+::: when gast
+[{{gast.text}}]({{gast.seite}})
+:::
+
+> Hier stehen nur Dinge, bis es eigene Fotos gibt. Mit eigenen Fotos von Menschen, die zugestimmt haben, kann die Überschrift wieder „Menschen.“ heißen.
+
+::: band warm
+Sonntags • In Pankow • Jeder ist willkommen •
+:::
+
+## Vielleicht fragst du dich {#fragen}
+
+::: rows whole
 ### [Kann ich einfach kommen?](/gottesdienst/)
 Ja. {{gottesdienst.tag|gross}} um {{gottesdienst.uhrzeit}}, auch wenn du noch nie in einer Kirche warst.
 
@@ -45,36 +78,11 @@ Zu zweit im Gespräch oder mit anderen im Alpha-Kurs.
 Jemand aus unserer Gemeinde. Schreib uns einen Satz.
 :::
 
-## Menschen. {#community}
-`Gemeinschaft erleben`
-
-![Mehrere Menschen sitzen an einem Holztisch in der Sonne, jemand schreibt in ein Notizbuch.](1517048676732-d65bc937f952)
-![Drei Frauen stehen in der Abendsonne beieinander und lachen.](1491438590914-bc09fcaaf77a)
-
-::: frame warm
-*Komm, wie du bist.*
-:::
-
-![Ein kleiner Holztisch mit Kaffeekanne und Tassen, dahinter Fenster und Pflanzen.](1445116572660-236099ec97a0)
-![Viele Hände liegen nebeneinander auf einem Baumstamm.](1527525443983-6e60c75fff46)
-
-::: photo-note
-Diese Fotos sind von Unsplash und zeigen nicht unsere Gemeinde.
-:::
-
-[Gruppen unter der Woche](/gruppen/)
-
-::: when gast
-[{{gast.text}}]({{gast.seite}})
-:::
-
-::: band warm
-SONNTAGS • IN PANKOW • JEDER IST WILLKOMMEN •
-:::
-
 ## Gottesdienste. {#gatherings}
 
-Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Wir singen, hören eine Predigt und trinken danach Kaffee. Mitten im Berliner Rauschen halten wir inne und vertrauen auf den Gott, der in Jesus Christus Mensch geworden ist.
+*Mitten im Berliner Rauschen halten wir inne und vertrauen auf den Gott, der in Jesus Christus Mensch geworden ist.*
+
+Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Wir singen, hören eine Predigt und trinken danach Kaffee.
 
 Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 
@@ -107,10 +115,9 @@ Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 
 [So läuft ein Sonntag ab](/gottesdienst/#ablauf)
 
-![Viele Menschen stehen dicht beieinander unter Lichterketten, die meisten sieht man von hinten.](1517457373958-b7bdd4587205)
-
-::: photo-note
-Auch dieses Foto zeigt nicht unsere Gemeinde.
+::: plate both
+*{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
+`{{gemeinde.strasse}}, Berlin-Pankow`
 :::
 
-> Dieses Foto zuerst durch ein eigenes ersetzen. Es zeigt einen Abend im Freien, wir feiern vormittags in einem Raum. Jeder der beiden Sätze unter den Fotos fällt weg, sobald dort eigene Fotos stehen.
+> Hier zuerst ein eigenes Foto zeigen, am besten hochkant: der Raum von hinten, wenn wir singen. Es kommt über „::: plate“, dann macht das Feld ihm Platz.

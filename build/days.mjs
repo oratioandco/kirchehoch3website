@@ -27,6 +27,35 @@ export function changeDays(facts, from) {
   return [...days].filter((d) => d > from).sort();
 }
 
+// Every service there is from one day to another, in its order: the Sundays, the brunches, the special ones. A cancelled Sunday is none.
+// "until" is the moment from which the next one is named. How long a service lasts nobody has said yet, so it is three hours after it began.
+const HOURS = 3;
+const later = (d, time, hours) => {
+  const x = new Date(`${d}T${time}:00Z`);
+  x.setUTCHours(x.getUTCHours() + hours);
+  return x.toISOString().slice(0, 16).replace('T', ' ');
+};
+export function services(facts, from, to) {
+  const f = facts;
+  const off = new Set(f.ausfaelle.map(dateOf));
+  const list = f.besondere_gottesdienste.filter((s) => s.datum >= from && s.datum <= to).map((s) => ({ kind: 'special', datum: s.datum, uhrzeit: s.uhrzeit, entry: s }));
+  const sunday = addDays(from, (7 - new Date(`${from}T00:00:00Z`).getUTCDay()) % 7);
+  for (let d = sunday; d <= to; d = addDays(d, 7)) {
+    if (off.has(d)) continue;
+    const brunch = f.brunch.termine.includes(d);
+    // A special name at the usual hour and place is the usual service, said once.
+    if (list.some((s) => s.datum === d && s.uhrzeit === f.gottesdienst.uhrzeit && !s.entry.ort)) continue;
+    list.push({ kind: brunch ? 'brunch' : 'usual', datum: d, uhrzeit: brunch ? f.brunch.uhrzeit : f.gottesdienst.uhrzeit });
+  }
+  return list.map((s) => ({ ...s, until: later(s.datum, s.uhrzeit, HOURS), file: `${s.datum}${s.kind === 'special' ? `-${s.uhrzeit.replace(':', '')}` : ''}` }))
+    .sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit));
+}
+// How far ahead a page built on a day knows the services by name: half a year, and past everything that stands in the facts.
+export const horizon = (facts, day) => {
+  const last = changeDays(facts, day).filter((d) => !d.endsWith('-01-01')).at(-1) ?? day;
+  return [addDays(day, 182), addDays(last, 16)].sort().at(-1);
+};
+
 export function dayState(facts, day, draft = false) {
   const f = facts;
   const special = f.besondere_gottesdienste;
@@ -60,13 +89,6 @@ export function dayState(facts, day, draft = false) {
     'vertrauen-telefon-fehlt': () => !f.offen.vertrauen_telefon.text,
     'entwurf': () => draft,
   };
-  // The opening: the earliest date wins, on the same day the special service.
-  const first = [
-    ...coming(special, day).filter((s) => gap(day, s.datum) <= 14).map((s) => ({ kind: 'special', datum: s.datum, rank: 0, entry: s })),
-    ...(near ? [{ kind: 'off', datum: near.datum, rank: 1 }] : []),
-    ...brunch.filter((b) => gap(day, b) <= 7).map((b) => ({ kind: 'brunch', datum: b, rank: 2 })),
-  ].sort((a, b) => a.datum.localeCompare(b.datum) || a.rank - b.rank)[0];
-
   return {
     holds(name, arg) {
       if (!conditions[name]) throw new BuildError(`"::: when ${name ?? ''}" gibt es nicht. Alle Bedingungen stehen in content/FORMAT.txt.`);
@@ -77,7 +99,6 @@ export function dayState(facts, day, draft = false) {
     offNext: next?.datum ?? null,
     after: after ?? null,
     brunch: brunch[0] ?? null,
-    opening: first ?? { kind: brunch.length ? 'usual' : 'rule' },
     specialOn: (d) => special.some((s) => s.datum === d),
   };
 }
