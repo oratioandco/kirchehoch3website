@@ -31,6 +31,7 @@
   "save_conflict.overwrite_warning": "Damit nichts verloren geht, lässt sich deine Änderung jetzt nicht speichern. Merk dir deine Worte, tipp oben auf „Neu laden“ und trag sie noch einmal ein.",
   "save_conflict.branch_moved": "Gerade hat noch jemand gespeichert. Tipp bitte noch einmal auf „Speichern“.",
   "files": "Seiten",
+  "custom_pages": "Website",
   "readonly_entry": "Das hier lässt sich nur lesen.",
   "edit_singleton_announcement": "Du bearbeitest „{$file}“.",
   "repository_no_access": "Dein Konto darf hier noch nichts ändern. Melde dich bei der Person, die eure Website betreut.",

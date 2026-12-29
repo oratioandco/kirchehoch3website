@@ -79,6 +79,8 @@ const WEG = [
   // Two questions where a tap throws words away: the buttons say what happens, and stil.css makes the harmless one the big one.
   ['Frage vor dem Verwerfen', 'get title(){return R(o)},get okLabel(){return R(o)},onOk:()=>{let e=n.current;', 'get title(){return R(o)},okLabel:`Ja, verwerfen`,cancelLabel:`Nein, behalten`,onOk:()=>{let e=n.current;'],
   ['Frage vor dem Neuladen', 'get okLabel(){return R(t)},onOk:async()=>{await l()}', 'okLabel:`Ja, neu laden`,cancelLabel:`Nein, behalten`,onOk:async()=>{await l()}'],
+  // The editor tidies up half a second after something was thrown away. Whoever left sooner read that it was kept.
+  ['Gemerkt, was verworfen ist', '&&e&&!XW.current.saved&&await cxt(e)', '&&e&&$V(e)&&!XW.current.saved&&await cxt(e)'],
   ['Konto auf dem Server', 'get disabled(){return R(t)},onclick:()=>{QR(gM.account?.profileURL)}', 'disabled:!0'],
 ];
 for (const [what, from, to] of WEG) {

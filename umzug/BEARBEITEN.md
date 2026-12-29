@@ -9,7 +9,7 @@ Alles läuft auf einem Server und unter einer Adresse.
 | Teil | Aufgabe |
 |---|---|
 | `/admin/` | das Formular (Sveltia CMS 5.26.2). Es lädt nichts von fremden Servern |
-| `/git/` | Gitea, die Ablage: Konten, Passwörter und jede frühere Fassung |
+| `/git/` | Gitea, die Ablage: Konten, Passwörter und jede frühere Fassung. Von außen ist nur offen, was das Formular braucht, jede Zeile einzeln im `Caddyfile` |
 | `website.service` | baut nach jeder Änderung, prüft und schaltet um. Was die Prüfung ablehnt, kommt nicht online, und das Formular zeigt den Grund |
 | Caddy, fail2ban | liefert die Seiten aus; sperrt für eine Viertelstunde, wer zehnmal ein falsches Passwort eingibt |
 
@@ -22,7 +22,7 @@ Aus der Ablage kommen nur Texte, Angaben und Fotos. Das Programm nimmt der Serve
 3. Das Handout zum Kinderschutz von der alten Website holen und unter seinem alten Pfad ablegen: `/srv/website/dateien/wp-content/uploads/2026/04/…`. Fehlt es, steht das im Protokoll von `website.service`.
 4. Als Benutzer von Gitea, vor jedem Aufruf von `einrichten.sh`:
    `export GITEA="gitea --config /etc/gitea/app.ini" WEBSITE=https://beispiel.de/ SERVER=http://127.0.0.1:3000`
-   Dann `sh umzug/server/einrichten.sh anfang NAME`. NAME ist das Konto der Betreuung: ein Name, den niemand errät. Es arbeitet nur auf dem Server selbst, sein Schlüssel liegt in `~/.website-betreuung`. Das Passwort brauchst du nicht.
+   Dann `sh umzug/server/einrichten.sh anfang NAME`. NAME ist das Konto der Betreuung: ein Name, den niemand errät. Es arbeitet nur auf dem Server selbst, mit dem Schlüssel in `~/.website-betreuung`. Sein Passwort brauchst du nicht.
 5. `einstellungen.beispiel.json` als `/srv/website/einstellungen.json` speichern, bei `zugang` die Zeile aus Schritt 4 eintragen und `website.service` starten.
 6. Je Person ein Konto, auch für dich: `sh umzug/server/einrichten.sh konto NAME E-MAIL`. Das Passwort gilt nur für die erste Anmeldung.
 7. Selbst ein Datum ändern, bis es online ist. Zehnmal ein falsches Passwort eingeben, bis fail2ban sperrt.
@@ -32,10 +32,6 @@ Aus der Ablage kommen nur Texte, Angaben und Fotos. Das Programm nimmt der Serve
 Bankverbindung, feste Links, Vertrauenspersonen, Notrufnummern, Impressum, Datenschutz, „Kinder schützen“ und der Aufbau der Seiten. Ändere es in `/srv/website/programm/content` und führ dann `sh umzug/server/einrichten.sh abgleich` aus. Die Texte und Termine der Gemeinde bleiben, wie sie sind.
 
 Steht davon in der Ablage etwas anderes als in deinem Ordner, geht es nicht online, und das Formular sagt, was es ist. **Warst du es nicht, kennt vielleicht jemand ein fremdes Passwort:** Schließ das Konto mit `sh umzug/server/einrichten.sh weg NAME`, mach die Änderung rückgängig und leg das Konto mit `konto` neu an. Ein neues Passwort allein genügt nicht: Wer schon angemeldet ist, bliebe es. Genauso schließt du das Konto, wenn jemand aufhört.
-
-## Was von außen offen ist
-
-Unter `/git/` lässt Caddy nur durch, was im `Caddyfile` einzeln in der Liste steht: die Anmeldung und was das Formular liest und speichert. Alles andere von Gitea antwortet mit 404, auch dir. Gitea selbst bedienst du auf dem Server mit `$GITEA` und `einrichten.sh`.
 
 ## Kosten
 
@@ -52,7 +48,7 @@ Die Website besteht aus gewöhnlichen Dateien. Auf dem Server holt `git clone ht
 ## Gut zu wissen
 
 - **Programm erneuern:** wenn im Formular „Alles ist online“ steht. Dateien in `/srv/website/programm` ersetzen, `website.service` neu starten.
-- **Gitea erneuern:** Klemmt danach die erste Anmeldung, lösch `grant.tmpl` aus `custom`. Sie gehört zu Gitea 1.27.3. Zeigt der Browser im Formular (F12, Netzwerk) eine Antwort 404 unter `/git/`, fehlt im `Caddyfile` eine Zeile in der Liste.
+- **Gitea erneuern:** Klemmt danach die erste Anmeldung, lösch `grant.tmpl` aus `custom`. Sie gehört zu Gitea 1.27.3. Zeigt der Browser (F12, Netzwerk) eine Antwort 404 unter `/git/`, fehlt im `Caddyfile` eine Zeile.
 - **Editor erneuern:** Fassung und Prüfsumme in `umzug/editor/holen.mjs` ändern und die Datei ausführen.
 - **Ein Foto muss ganz weg:** Getauschte Fotos gehen offline, bleiben aber in den früheren Fassungen und Sicherungen. Dort musst du sie selbst löschen.
 - **„Auf dem Server klemmt gerade etwas“:** Der Text ist in Ordnung, der Server nicht, zum Beispiel ist die Festplatte voll. Er versucht es von selbst wieder. Den Grund nennt das Protokoll von `website.service`.

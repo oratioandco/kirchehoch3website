@@ -100,7 +100,8 @@ body:has(:is(.hilfe-fenster,.foto-fenster)[open]) .sui.toast-base{display:none}
 .primary-sidebar .option-group .wrapper:first-child+.sui.divider{height:auto;background:none;border:0;margin:24px 0 4px;&::after{content:"Seiten";display:block;padding:0 8px;font-size:15px;color:#55524d}}
 /* On a computer: the same, in a row at the top. A list beside the list, with one entry, is only in the way. */
 button[aria-label="Website ansehen"]:has(>.logo){width:auto!important;padding-inline:8px!important;gap:10px;&::after{content:"Kirchehoch3";font-size:15px;color:#55524d}}
-.resizable-pane:has(>.primary-sidebar:not(:has(>header))),.resizable-pane:has(>.primary-sidebar:not(:has(>header)))+[role=separator]{display:none!important}
+.resizable-pane:has(>.primary-sidebar),.resizable-pane:has(>.primary-sidebar)+[role=separator]{display:none!important}
+.resizable-pane:has(>.primary-sidebar)~.resizable-pane{flex:1 1 auto!important}
 .grid[aria-label="Seiten"]>.grid-row:first-child{font-weight:600}
 [role=menu] .divider:has(+.divider){display:none}
 /* A question before something is thrown away: both answers in sight, the harmless one big. */

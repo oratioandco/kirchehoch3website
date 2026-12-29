@@ -29,7 +29,7 @@ let shown = '';
 const show = (kind, ...parts) => {
   const now = `${kind}|${parts.map((p) => p.outerHTML ?? p).join('')}`;
   // Said once, not every half second, also to whoever has the page read aloud.
-  if (now !== shown) { shown = now; bar.className = kind; said.replaceChildren(...parts); }
+  if (now !== shown) { shown = now; bar.className = kind; said.replaceChildren(...parts); said.scrollTop = 0; }
   bar.hidden = false;
 };
 const part = (p) => (p.strong ? el('strong', {}, p.strong) : p.list ? el('ul', {}, ...p.list.map((g) => el('li', {}, g))) : p.row ? el('p', {}, ...p.row.map(part)) : p.to ? el('a', { href: `#/collections/_singletons/entries/${p.to}` }, p.text) : p);

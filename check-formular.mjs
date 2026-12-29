@@ -315,10 +315,20 @@ test('Formular: eine Änderung, die nicht online kam, steht in der Zeile unten i
   assert.match(say(s('online'), nothing, false)[1], /^Alles ist online, Stand Mo\./);
 });
 
+test('Formular: der Anfang sagt, wessen Website es ist, und „Seiten“ steht dort nur über den Seiten', () => {
+  const css = read('admin/stil.css');
+  assert.match(css, /\.primary-sidebar>header::before\{content:"Kirchehoch3"[^}]*images\/icon\.svg/);
+  assert.match(css, /\[data-label="Termine und Angaben"\]\{background:#fff;border:1px solid/);
+  assert.equal(css.match(/content:"Seiten"/g).length, 1);
+  assert.match(css, /\.option-group>\.label\{display:none\}/);
+  assert.doesNotMatch(JSON.parse(read('admin/editor/locales/de.json')).contents, /Seiten/);
+});
+
 test('Formular: wer etwas verwirft, wird gefragt, und der große Knopf wirft nichts weg', () => {
   const main = read('admin/editor/sveltia-cms.js');
   assert.match(main, /okLabel:`Ja, verwerfen`,cancelLabel:`Nein, behalten`/);
   assert.match(main, /okLabel:`Ja, neu laden`,cancelLabel:`Nein, behalten`/);
+  assert.match(main, /&&e&&\$V\(e\)&&!XW\.current\.saved/);
   const css = read('admin/stil.css');
   assert.match(css, /\[data-label="Nein, behalten"\]\{order:-1;background:#1f5446/);
   assert.match(css, /\.sui\.dialog \.footer\{flex-wrap:wrap/);
