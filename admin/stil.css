@@ -114,3 +114,5 @@ section.field:not([data-key-path*="."]):not(:first-child){margin-top:20px;border
 .field[data-field-type=list] .toolbar:is(.bottom,.top){position:static;justify-content:flex-start;& .spacer{display:none}}
 .field[data-field-type=list] .toolbar .actions,.field[data-field-type=list] .toolbar.top{justify-content:flex-start}
 .field[data-field-type=list] .item-list{gap:0}
+.field[data-field-type=list] .toolbar .sui.button,:is(.sui.alert,.sui.toast-base,.item>.header .end) .sui.button{height:auto;min-height:44px;min-width:44px}
+.field[data-field-type=list] .toolbar.top{&>*,& .sui.button{margin-inline:0 auto}}
