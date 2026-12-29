@@ -67,7 +67,9 @@ export function lastChanges(root, { saved }) {
     list.append(el('section', { class: 'aenderung' }, head, el('p', { class: 'klein' }, `${time(commit.commit.author.date)}, ${commit.commit.author.name}${/zurückgeholt/.test(commit.commit.message) ? ', etwas zurückgeholt' : ''}`), what, button));
     const [before, after] = await Promise.all([fileAt(path, commit.parents[0].sha), fileAt(path, commit.sha), marks[path]]);
     button.addEventListener('click', () => undo(path, before, after));
-    const all = changesIn(path, before, after);
+    // What cannot be put into words can still be taken back, and it must not take the rest of the list with it.
+    let all;
+    try { all = changesIn(path, before, after); } catch { all = [['', '', 'Hier ist etwas anders, das sich nicht in Worten zeigen lässt.']]; }
     for (const [where, a, b] of all.slice(0, SHOWN)) {
       if (where) what.append(el('dt', {}, where));
       const [x, y] = a && b ? spot(a, b).map(marked) : [[short(a)], [short(b)]];

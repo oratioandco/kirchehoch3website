@@ -17,6 +17,7 @@ import { builtAnew, fixedFacts, onlyOffered } from './admin/js/fest.mjs';
 import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, words } from './admin/js/text.mjs';
 import { phone, service } from './admin/js/richten.mjs';
 import { takeBack } from './admin/js/zurueck.mjs';
+import { question } from './admin/js/letzte.mjs';
 import { changesIn, nameOf, spot } from './admin/js/unterschied.mjs';
 import { lost } from './admin/js/pruefen.mjs';
 import { reasonsOf } from './umzug/server/gruende.mjs';
@@ -114,6 +115,23 @@ test('Formular: rückgängig machen nimmt nur diese eine Änderung zurück, nich
   assert.deepEqual(takeBack(`content/${name}.md`, text, a, b).map(String), [change(text, two, `${two.text} Zwei.`), ''].map((s) => s.replace(/^updated: .*$/m, /^updated: .*$/m.exec(takeBack('x.md', text, a, b)[0])[0])));
   const c = change(b, places(b).find((p) => p.line === one.line), `${one.text} Drei.`);
   assert.deepEqual([places(takeBack(`content/${name}.md`, text, a, c)[0]).find((p) => p.line === one.line).text, takeBack(`content/${name}.md`, text, a, c)[1]], [`${one.text} Drei.`, ['Eine Stelle']]);
+});
+
+test('Formular: die Frage vor dem Rückgängigmachen nennt, was zurückgeht und was bleibt', () => {
+  const now = structuredClone(facts);
+  now.gemeinde.telefon = '030 / 11 22 33 44';
+  now.brunch.termine = [...facts.brunch.termine, '2027-10-03'];
+  const said = question('content/facts.json', write(now), source, ['Ankündigung auf der Startseite, Text']);
+  assert.ok(said.includes(`Telefon: ${facts.gemeinde.telefon}\n   statt: 030 / 11 22 33 44`), said);
+  assert.match(said, /Brunch-Termine: Sonntag, 3\. Oktober 2027 \(kommt wieder weg\)/);
+  assert.match(said, /Das bleibt, weil es danach noch einmal geändert wurde: Ankündigung/);
+  assert.equal(question('content/facts.json', source, source, []), '');
+});
+
+test('Formular: wer sich abmeldet, ist auch bei der Ablage abgemeldet, und ein abgelehntes Passwort bleibt nicht stehen', () => {
+  assert.match(read('admin/js/start.mjs'), /'Abmelden'\)\) signOut\(\)/);
+  assert.match(read('umzug/server/Caddyfile'), /"GET \/user\/logout" ja/);
+  assert.match(read('umzug/server/gitea/templates/custom/header.tmpl'), /<script nonce="\{\{ctx\.CspScriptNonce\}\}">[^]*?change_password[^]*?p\.value = ''/);
 });
 
 test('Formular: „Alles ist online“ steht erst da, wenn auch die letzte von zwei schnellen Änderungen online ist', () => {

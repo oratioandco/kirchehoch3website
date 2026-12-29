@@ -14,6 +14,6 @@ body:has(.page-content.signin, .oauth2-authorize-application-box) {
 }
 </style>
 {{/* Nach einem abgelehnten Passwort stünde das alte noch im ersten Feld, und das neue käme dahinter. */}}
-<script>
+<script nonce="{{ctx.CspScriptNonce}}">
 addEventListener('DOMContentLoaded', () => { const p = document.querySelector('form[action$="/change_password"] #password'); if (p) p.value = ''; });
 </script>

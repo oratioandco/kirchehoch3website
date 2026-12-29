@@ -12,9 +12,10 @@ beispiel.de {
 		# Braucht ein neues Gitea mehr, kommt genau diese eine Zeile dazu, nie ein Stern über alles
 		# (check-server.mjs passt darauf auf). Was die Betreuung tut, geht auf dem Server selbst, an dieser Tür vorbei.
 		map "{method} {path}" {offen} {
-			# Anmelden, das erste eigene Passwort, „Fast geschafft“, die Anmeldung erneuern
+			# Anmelden, abmelden, das erste eigene Passwort, „Fast geschafft“, die Anmeldung erneuern
 			"GET /user/login" ja
 			"POST /user/login" ja
+			"GET /user/logout" ja
 			"GET /user/settings/change_password" ja
 			"POST /user/settings/change_password" ja
 			"GET /login/oauth/authorize" ja

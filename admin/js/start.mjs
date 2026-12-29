@@ -11,7 +11,7 @@ import { pageField } from './seite.mjs';
 import { el, wordBox } from './satz.mjs';
 import { help } from './hilfe.mjs';
 import { lastChanges } from './letzte.mjs';
-import { setPlace } from './ablage.mjs';
+import { setPlace, signOut } from './ablage.mjs';
 import { afterReload, watch } from './stand.mjs';
 import { ways } from './wege.mjs';
 
@@ -69,6 +69,13 @@ CMS.registerValidator({ collection: '_singletons', file: 'angaben', validate: ({
 } });
 const extra = (id, label, icon, fill) => CMS.registerCustomPage({ id, label, icon, component: () => h('div', { className: 'kh3 hilfe', ref: (e) => { if (e && !e.firstChild) fill(e); } }) });
 extra('aenderungen', 'Letzte Änderungen', 'history', (e) => lastChanges(e, { saved: afterReload }));
+// The form shows afterwards what was saved, not what was typed.
+CMS.registerEventListener({ name: 'preSave', handler: ({ entry }) => {
+  const data = entry.get('data');
+  if (!data?.get('gemeinde')) return undefined;
+  const right = putRight(data.toJS());
+  return data.set('gemeinde', right.gemeinde).set('besondere_gottesdienste', right.besondere_gottesdienste ?? []);
+} });
 CMS.registerEventListener({ name: 'postSave', handler: () => watch(true) });
 
 const page = ([name, label, path, icon], reason) => ({
@@ -103,5 +110,6 @@ else {
   await CMS.init({ config: config({ name: 'gitea', repo: access.ablage, branch: access.zweig ?? 'main', base_url: server, api_root: `${server}/api/v1`, app_id: access.kennung, auth_methods: ['oauth'],
     commit_messages: { create: '{{collection}} „{{slug}}“ angelegt', update: 'Im Formular geändert: {{path}}', uploadMedia: 'Foto dazu: {{path}}' } }) });
   ways();
+  document.addEventListener('click', (e) => { if (e.target.closest?.('[role=menuitem]')?.innerText.trim().endsWith('Abmelden')) signOut(); }, true);
   watch();
 }

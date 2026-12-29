@@ -34,6 +34,8 @@ export const newest = async () => (user().token ? ask(`/branches/${branch()}`).t
 export const fileAt = async (path, ref = place.zweig ?? 'main') => (await ask(`/raw/${path}?ref=${ref}`)).text();
 export const photo = async (name) => (await ask(`/raw/images/${name}?ref=${branch()}`)).blob();
 export const markOf = async (path, ref) => (await (await ask(`/contents/${path}?ref=${ref}`)).json()).sha;
+// The editor only forgets who was here. Without this the next person at the same computer would come in without a password.
+export const signOut = () => fetch(`${place.server}/user/logout`, { keepalive: true, redirect: 'manual' }).catch(() => {});
 // Only if the file is still the one that was seen: seen is its mark from then. Otherwise the server says no, and the error is marked as taken.
 export async function putBack(path, seen, text, message) {
   const bytes = new TextEncoder().encode(text);

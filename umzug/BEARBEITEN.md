@@ -48,7 +48,7 @@ Die Website besteht aus gewöhnlichen Dateien. Auf dem Server holt `git clone ht
 ## Gut zu wissen
 
 - **Programm erneuern:** wenn im Formular „Alles ist online“ steht. Dateien in `/srv/website/programm` ersetzen, `website.service` neu starten.
-- **Gitea erneuern:** Klemmt danach die erste Anmeldung, lösch `grant.tmpl` aus `custom`. Sie gehört zu Gitea 1.27.3. Zeigt der Browser (F12, Netzwerk) eine Antwort 404 unter `/git/`, fehlt im `Caddyfile` eine Zeile.
+- **Gitea erneuern:** Klemmt danach die erste Anmeldung, lösch `grant.tmpl` aus `custom`. Sie gehört zu Gitea 1.27.3. Zeigt der Browser (F12, Netzwerk) eine Antwort 404 unter `/git/`, fehlt im `Caddyfile` eine Zeile. Bei 403 mit „Nicht angenommen“ nennt die Tür den Grund.
 - **Editor erneuern:** Fassung und Prüfsumme in `umzug/editor/holen.mjs` ändern und die Datei ausführen.
 - **Ein Foto muss ganz weg:** Getauschte Fotos gehen offline, bleiben aber in den früheren Fassungen und Sicherungen. Dort musst du sie selbst löschen.
 - **„Auf dem Server klemmt gerade etwas“:** Der Text ist in Ordnung, der Server nicht, zum Beispiel ist die Festplatte voll. Er versucht es von selbst wieder. Den Grund nennt das Protokoll von `website.service`.
