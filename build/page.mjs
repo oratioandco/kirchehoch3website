@@ -245,7 +245,7 @@ export function date(ctx) {
   const t = ctx.frame.termin.find((n) => n.t === 'table').rows;
   const [delivered, off, brunch, usual, rule, special] = t;
   const target = (row) => row[3];
-  const place = (day, entry) => (entry?.ort ? esc(entry.ort) : inline(flat(ctx, day), '{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}'));
+  const place = (day, entry) => (entry?.ort ? ctx.words['anderer-ort'] : inline(flat(ctx, day), '{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}'));
   // Underlined is the line that names where the link leads: the first, on the days before a cancelled Sunday the second.
   const draw = (href, first, second, third, off0 = false) => `<a class="when" href="${ctx.url(href)}">${[
     `<strong><span${off0 ? '' : ' class="to"'}>${first}</span></strong>`,

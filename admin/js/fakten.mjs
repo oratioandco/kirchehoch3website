@@ -2,6 +2,7 @@
 // What follows from another fact is worked out here, so nobody can forget it.
 
 import { addDays } from '../../build/days.mjs';
+import { BRUNCH, GUEST, SERVICES } from './felder.mjs';
 import { today } from './text.mjs';
 
 const plain = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -17,10 +18,14 @@ export function complete(old, value, day = today()) {
   const f = inOldOrder(old, value);
   for (const k of ['ausfaelle', 'besondere_gottesdienste']) f[k] ??= [];
   f.brunch.termine ??= [];
-  for (const s of f.besondere_gottesdienste) for (const k of ['name', 'name_en', 'datum', 'uhrzeit', 'ort', 'text', 'text_en', 'sonntag']) s[k] ??= '';
+  for (const s of f.besondere_gottesdienste) { for (const k of ['name', 'name_en', 'datum', 'uhrzeit', 'ort', 'text', 'sonntag']) s[k] ??= ''; s.name_en = SERVICES[s.name] ?? s.name_en; }
   const z = f.freizeit;
   const real = (d) => /^\d{4}-\d\d-\d\d$/.test(d ?? '');
   if (real(z.beginn)) z.ende = addDays(z.beginn, 3);
+  // The announcement leads where its sentence says, and goes when its day is over.
+  const g = f.gast;
+  for (const k of ['text', 'tag', 'uhrzeit']) g[k] ??= '';
+  if (GUEST[g.text]) { g.seite = GUEST[g.text]; g.bis = g.text.includes('{{gast.tag') ? g.tag : z.ende; }
   if (real(z.fruehpreis_bis)) z.spaeter_ab = addDays(z.fruehpreis_bis, 1);
   for (const k of ['frueh', 'spaeter']) {
     const summe = 2 * z.preise.mehrbett_eigenes_bad[k] + z.preise.kinder_2_bis_5[k] + z.preise.kinder_6_bis_18[k];
@@ -30,6 +35,9 @@ export function complete(old, value, day = today()) {
   const groups = ['musikteam', 'hauskreis', 'psalmengebet', 'teenagerkreis'];
   if (groups.some((g) => !same(old.gruppen[g], f.gruppen[g]))) f.gruppen.angaben_vom = month;
   if (!same(old.gruppen.karow, f.gruppen.karow)) f.gruppen.karow.angaben_vom = month;
+  // Words the owner has written there stay.
+  const child = f.offen.kinder_brunch;
+  if (!same(old.offen.kinder_brunch.text, child.text) || BRUNCH[child.text]) child.text_en = BRUNCH[child.text] ?? '';
   f.stand = day;
   return f;
 }

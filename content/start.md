@@ -20,6 +20,7 @@ show_date: false
 GLAUBE • LIEBE • HOFFNUNG • KIRCHEHOCH3 •
 :::
 
+::: fest hilfe
 ## Ein Raum für Fragen. *Ein Ort fürs Leben.* {#vision}
 
 Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow. Wir sind eine bunte Mischung von Menschen. Egal, wo du herkommst, egal, ob du Christ bist oder nicht: Komm, wie du bist. Du bist willkommen.
@@ -43,6 +44,7 @@ Zu zweit im Gespräch oder mit anderen im Alpha-Kurs.
 
 ### [Wer hört mir zu?](/reden/)
 Jemand aus unserer Gemeinde. Schreib uns einen Satz.
+:::
 :::
 
 ## Menschen. {#community}
@@ -90,7 +92,7 @@ Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 ::: when besondere-kommt
 ::: each besondere_gottesdienste
 `{{eintrag.datum}}, {{eintrag.uhrzeit}}: {{eintrag.name}}`
-`{{eintrag.ort}}`
+`{{eintrag.woanders}}`
 :::
 :::
 :::

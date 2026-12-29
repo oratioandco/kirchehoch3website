@@ -99,9 +99,11 @@ Der Gottesdienst ist offen für alle, die neu sind, zweifeln oder Gott suchen. K
 Wenn du vorher wissen möchtest, wie lange der Gottesdienst dauert oder ob Geld gesammelt wird, ruf an oder schreib uns: {{gemeinde.telefon}} oder {{kontakte.alles}}.
 :::
 
+::: fest kinderschutz
 ## Und die Kinder? {#kinder}
 
 Während des Gottesdienstes haben die Kinder ihr eigenes Programm, mit qualifizierter Betreuung. Beim Brunch spielen sie mit Bausteinen. [Mehr für Eltern](/kinder/)
+:::
 
 ## Kann ich vorher reinhören? {#predigten}
 

@@ -3,7 +3,7 @@ path: /gruppen/
 language: de
 title: "Hauskreis und Gruppen in Berlin-Pankow – Kirchehoch3"
 description: "Kirchehoch3 trifft sich auch unter der Woche: Hauskreis und Musikteam in Pankow, Teenagerkreis in {{gruppen.teenagerkreis.ort}}, Psalmengebet {{gruppen.psalmengebet.ort}}. Mit Tag und Uhrzeit."
-updated: 2026-12-26
+updated: 2026-12-29
 area: ""
 letterhead: full
 notice: false
@@ -18,6 +18,7 @@ Kirchehoch3 in Berlin-Pankow trifft sich auch unter der Woche in kleinen Gruppen
 
 ::: jump
 - [Termine](#termine)
+- [Teenager](#teenagerkreis)
 - [Dazukommen](#dazukommen)
 - [Fällt etwas aus](#app)
 - [Karow und Buch](#karow)
@@ -59,15 +60,19 @@ Wir beten gemeinsam Psalmen. Das sind Lieder und Gebete aus der Bibel.
 ::: when termine gruppen.psalmengebet
 `{{gruppen.psalmengebet.termine|liste}}`
 :::
+:::
 
-### Teenagerkreis
+::: fest kinderschutz
+## Teenagerkreis {#teenagerkreis}
+
 `{{gruppen.teenagerkreis.tag|gross}}, {{gruppen.teenagerkreis.von|zahl}} bis {{gruppen.teenagerkreis.bis}}`
 `{{gruppen.teenagerkreis.ort}}`
-Der Kreis trifft sich nicht jede Woche.
 
 ::: when termine gruppen.teenagerkreis
 `{{gruppen.teenagerkreis.termine|liste}}`
 :::
+
+Der Kreis trifft sich nicht jede Woche. Diese Angaben sind vom {{gruppen.angaben_vom}}. Frag bitte vorher nach: {{kontakte.gruppen}}.
 :::
 
 ## Kann ich dazukommen? {#dazukommen}

@@ -43,6 +43,10 @@ beispiel.de {
 			"~^PUT /api/v1/repos/gemeinde/website/contents/content/[a-z0-9-]+\.(md|json)$" ja
 			default nein
 		}
+		# So groß ist auch mit vielen neuen Fotos keine Änderung.
+		request_body {
+			max_size 30MB
+		}
 		# Verschlüsselt geschriebene Zeichen im Pfad braucht hier niemand. Sie könnten für Gitea etwas anderes heißen als für diese Liste.
 		@zu expression `{offen} != "ja" || {uri}.matches("^[^?]*%")`
 		respond @zu 404

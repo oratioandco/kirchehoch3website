@@ -98,7 +98,7 @@ Draft, not yet reviewed by the church. The official website is [kirchehoch3.berl
 There is no service{{ausfall.um}} on {{ausfall.datum}}.
 ::: when danach
 `{{danach.datum}}, {{danach.uhrzeit}}: {{danach.name}}`
-`{{danach.ort}}`
+`{{danach.woanders}}`
 ::: else
 ::: when ausfall-weiter
 `No service on {{ausfall.weiterer}} either`
@@ -115,6 +115,7 @@ There is no service{{ausfall.um}} on {{ausfall.datum}}.
 | key | words |
 |---|---|
 | termin-brunch | brunch service |
+| anderer-ort | in another place |
 | sprungliste | Quick links |
 | stand | Last updated: {{seite.stand}} |
 

@@ -7,7 +7,7 @@
 #   sh einrichten.sh konto NAME E-MAIL  je Person, die das Formular benutzt
 #   sh einrichten.sh weg NAME           schließt ein Konto. Alle seine Anmeldungen gelten sofort nicht mehr
 #   sh einrichten.sh tuer               stellt die Tür vor die Ablage noch einmal auf, zum Beispiel nach einem Umzug
-#   sh einrichten.sh abgleich           nachdem du in content/ geändert hast, was nicht im Formular steht
+#   sh einrichten.sh abgleich           nachdem du in content/ geändert hast, was nicht im Formular steht, und nach jeder Erneuerung
 set -eu
 : "${GITEA:?}" "${WEBSITE:?}" "${SERVER:?}" "${ABLAGE:?}"
 here=$(cd "$(dirname "$0")/../.." && pwd)
@@ -75,7 +75,7 @@ anfang)
   protect
   id=$(api POST /user/applications/oauth2 "{\"name\":\"Website bearbeiten\",\"redirect_uris\":[\"${WEBSITE}admin/\"],\"confidential_client\":false,\"skip_secondary_authorization\":true}" | sed 's/.*"client_id":"\([^"]*\)".*/\1/')
   echo "In einstellungen.json bei zugang eintragen:"
-  echo "{ \"server\": \"/git\", \"ablage\": \"$store\", \"zweig\": \"main\", \"kennung\": \"$id\" }"
+  echo "{ \"server\": \"/git\", \"ablage\": \"$store\", \"zweig\": \"main\", \"kennung\": \"$id\", \"betreuung\": { \"name\": \"Vorname\", \"wem\": \"ihm\" } }"
   ;;
 *) echo "Aufruf: einrichten.sh anfang NAME | konto NAME E-MAIL | weg NAME | tuer | abgleich"; exit 1 ;;
 esac

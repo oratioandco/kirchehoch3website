@@ -25,10 +25,12 @@ Der nächste Kurs ist {{kurse.alpha.wann}}.
 
 Wir meinen: Jeder Mensch sollte selbst entscheiden, woran er oder sie glaubt.
 
+::: fest hilfe
 ## Zu zweit {#gespraech}
 
 Für ein Gespräch zu zweit musst du nicht auf den Kurs warten. Schreib deine Frage an {{kontakte.alles}}, und wir verabreden ein Gespräch.
 [Wer mit dir redet](/reden/)
+:::
 
 ## Mit anderen: der Alpha-Kurs {#alpha}
 

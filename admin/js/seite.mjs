@@ -1,6 +1,8 @@
 // One page as one field of the form: it reads like the page, and whoever taps a sentence can change it.
 
-import { addAfter, addPhoto, change, places, remove, setPhoto, shapeOf } from './text.mjs';
+import { mayAdd } from './bereiche.mjs';
+import { care, named, onlyBy } from './betreuung.mjs';
+import { addAfter, addPhoto, anyOpen, change, places, remove, setPhoto, shapeOf } from './text.mjs';
 import { lost, pageFaults, stays } from './pruefen.mjs';
 import { askPhoto } from './foto.mjs';
 import { chip, el, hintFor, wordBox } from './satz.mjs';
@@ -10,14 +12,15 @@ import { wayTo } from './wege.mjs';
 import { photo as stored } from './ablage.mjs';
 
 export const photoId = (name) => `foto-${name}-${[...crypto.getRandomValues(new Uint8Array(8))].map((n) => String.fromCharCode(97 + (n % 26))).join('')}`;
-const WHERE = { konto: 'Sie ändert, wer eure Website betreut.' };
 const CLASS = { link: 'link', bold: 'fett', slant: 'schraeg' };
 const draw1 = (list, lang) => list.map((p) => (p.t === 'text' ? p.text : p.t === 'fact' ? chip(p.raw, lang) : el('span', { class: CLASS[p.t] }, ...draw1(p.in, lang))));
 const show = (text, lang) => draw1(pieces(text), lang);
 
-export function pageField(root, { value, onChange, addFile, name, path, reason }) {
+export function pageField(root, { value, onChange, addFile, name, path, reason: given }) {
   let { text, neu = {} } = value;
   const first = text;
+  // A page that is closed as a whole says it once, and everything on it can be read.
+  const reason = given ? named(given) : anyOpen(text) ? '' : `${onlyBy('Diese Seite')} Lesen kannst du sie hier.`;
   const lang = /^language: en$/m.test(text) ? 'en' : 'de';
   const locked = Boolean(reason);
   const emit = (again) => { onChange({ text, neu }); if (again) draw(again); };
@@ -43,24 +46,27 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
     } });
   }
 
-  function one(p) {
+  // shut: it stands in a closed area. Everything there can be read, nothing can be tapped.
+  function one(p, shut = false) {
+    const still = locked || shut === true;
     const hint = el('div', { class: 'hinweis', role: 'status' });
     const tell = (...s) => hint.replaceChildren(...s);
     const button = (label, onclick) => el('button', { type: 'button', class: 'leise', onclick }, label);
     // A value that comes by itself says where it is changed, wherever it stands.
     const tapped = (box) => { box.addEventListener('click', (e) => { const c = e.target.closest('.angabe'); if (c) tell(...hintFor(c.dataset.raw, lang)); }); return box; };
     if (p.kind === 'titel') return el('div', {}, tapped(el('div', { class: 'titel' }, el('strong', {}, p.text.replace(/\*/g, '')), p.unter ? el('div', {}, ...show(p.unter, lang)) : null)), hint);
-    if (p.kind === 'fest') return el('div', { class: 'fest' }, `${p.what} ${WHERE[p.form] ?? ''}`, ...(p.list ? [el('p', { class: 'jetzt' }, listOf(p.list, lang))] : []), wayTo(p.list ?? p.form), p.text ? el('details', {}, el('summary', {}, 'Lesen'), ...p.text.split('\n').filter(Boolean).map((l) => el('p', {}, l.replace(/\*/g, '')))) : null);
+    if (p.in) return el('div', locked ? {} : { class: 'fest zu' }, locked ? null : el('p', { class: 'warum' }, p.what), ...p.in.map((x) => one(x, true)).filter(Boolean));
+    if (p.kind === 'fest') return el('div', { class: 'fest' }, `${p.what} ${p.form === 'konto' ? care() : ''}`, ...(p.list ? [el('p', { class: 'jetzt' }, listOf(p.list, lang))] : []), wayTo(p.list ?? p.form), p.text ? el('details', {}, el('summary', {}, 'Lesen'), ...p.text.split('\n').filter(Boolean).map((l) => el('p', {}, l.replace(/\*/g, '')))) : null);
     if (p.kind === 'wert') return el('div', {}, tapped(el('div', { class: 'fest wert' }, ...show(p.text, lang))), hint);
-    if (p.kind === 'flaeche') return locked || places(text).some((x) => x.kind === 'foto' && !/^## /m.test(text.split('\n').slice(0, x.line).join('\n'))) ? null
+    if (p.kind === 'flaeche') return still || places(text).some((x) => x.kind === 'foto' && !/^## /m.test(text.split('\n').slice(0, x.line).join('\n'))) ? null
       : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
     if (p.kind === 'foto') {
       const w = shapeOf(text, p.line).widths;
-      return el('figure', { class: 'foto' }, picture(p, w[1]), el('figcaption', {}, p.alt, locked ? null : button('Anderes Foto nehmen', () => photo(p, false))));
+      return el('figure', { class: 'foto' }, picture(p, w[1]), el('figcaption', {}, p.alt, still ? null : button('Anderes Foto nehmen', () => photo(p, false))));
     }
-    const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked, onHint: tell,
+    const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked: still, onHint: tell,
       onChange: (s) => { text = change(text, p, s); tell(); emit(); mark(); } });
-    const more = locked || !['absatz', 'punkt'].includes(p.kind) ? null : el('div', { class: 'mehr' }, button('Absatz dazu', () => { text = addAfter(text, p); emit(p.line + (p.kind === 'punkt' ? 1 : 2)); }), button('Entfernen', () => {
+    const more = still || !['absatz', 'punkt'].includes(p.kind) ? null : el('div', { class: 'mehr' }, mayAdd(first, text, p) ? button('Absatz dazu', () => { text = addAfter(text, p); emit(p.line + (p.kind === 'punkt' ? 1 : 2)); }) : null, button('Entfernen', () => {
       if (lost(remove(text, p), text).length) { tell(stays); return; }
       if (!window.confirm('Diesen Text von der Seite nehmen?')) return;
       text = remove(text, p);
@@ -76,7 +82,8 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
     root.replaceChildren(
       reason ? el('p', { class: 'gesperrt' }, reason) : el('p', { class: 'erklaerung' }, 'Tipp auf einen Text, um ihn zu ändern. Was farbig hinterlegt ist, kommt von selbst: Tipp darauf, dann kommst du dorthin, wo du es änderst.'),
       el('p', {}, el('a', { href: `..${path}`, target: '_blank', rel: 'noopener' }, 'Die Seite ansehen, wie sie jetzt online ist')),
-      ...places(text).map(one).filter(Boolean),
+      !locked && !places(text).some((p) => ['absatz', 'punkt'].includes(p.kind) && mayAdd(first, text, p)) ? el('p', { class: 'erklaerung' }, 'Neue Absätze gibt es auf dieser Seite nicht. Die offenen Texte kannst du ändern.') : '',
+      ...places(text).map((p) => one(p)).filter(Boolean),
       ...(lang === 'de' && !reason ? [el('p', { class: 'erklaerung' }, 'Die englische Seite ändert sich nicht mit. Ist die Änderung auch dort wichtig, ändere sie unter „English“.')] : []));
     mark();
     if (typeof focus === 'number') { const d = root.querySelector(`[data-line="${focus}"] .worte`); d?.focus(); if (d && /^Neu(er Absatz\.)?$/.test(d.textContent)) getSelection().selectAllChildren(d); d?.scrollIntoView({ block: 'center' }); }

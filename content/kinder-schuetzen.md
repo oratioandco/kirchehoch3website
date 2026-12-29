@@ -11,6 +11,7 @@ switch: /english/#worried
 show_date: true
 ---
 
+::: fest kinderschutz
 # Kinder schützen.
 
 Hat jemand dir oder einem Kind etwas angetan, oder machst du dir Sorgen? Schreib unseren Vertrauenspersonen.
@@ -120,4 +121,5 @@ Wie gehen wir in vertrauensvolle Gespräche:
 ::: next-step
 Du bist dir nicht sicher, ob es schlimm genug ist? Schreib trotzdem.
 {{kontakte.kinderschutz}}
+:::
 :::

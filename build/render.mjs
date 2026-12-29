@@ -120,13 +120,15 @@ function lookUp(ctx, path, day, entry) {
     case 'danach.datum': return st.after?.datum ?? null;
     case 'danach.uhrzeit': return st.after?.uhrzeit ?? null;
     case 'danach.name': return st.after && (st.after.brunch ? ctx.words['termin-brunch'] : field(st.after, 'name', lang));
-    case 'danach.ort': return st.after && (st.after.ort ?? '');
+    // Whether it is somewhere else. Where, stands on the page Gottesdienst: what somebody has typed never comes into the frame of the pages.
+    case 'danach.woanders': return st.after && (st.after.ort ? ctx.words['anderer-ort'] : '');
     case 'brunch.kommend': return st.brunch;
     // In a sentence about the first Sunday stands a first Sunday, as long as there is one.
     case 'brunch.regel': return coming(f.brunch.termine, day).find((d) => sundayOf(d) === 1) ?? st.brunch;
     case 'eintrag.sonst': return sundayOf(entry) === 1 ? '' : `diesmal am ${['zweiten', 'dritten', 'vierten', 'fünften'][sundayOf(entry) - 2]} Sonntag im Monat`;
     case 'seite.stand': return ctx.meta.updated;
     case 'website.adresse': return ctx.address;
+    case 'eintrag.woanders': return entry.ort ? ctx.words['anderer-ort'] : '';
     case 'eintrag': return entry;
     default:
   }
@@ -194,6 +196,8 @@ export function link(ctx, target, words, extra = '') {
   // A web address in the words of a link never breaks at its hyphen.
   const label = words.includes('<') ? words : words.replace(/\(?[\w-]+(\.[\w-]+)*(\.(de|eu|berlin)\b|\.com\/[\w-]+)\)?/g, (x) => `<span class="nw">${x.replace('/', '/<wbr>')}</span>`);
   if (/^(https?:|mailto:|tel:)/.test(target)) return `<a href="${attr(target)}"${/^https?:/.test(target) ? ' rel="noopener"' : ''}${extra}>${label}</a>`;
+  // Everything else is a way inside the website. Browsers read more than that as an address, so only the plain form counts.
+  if (!/^(?:\/(?:[\w-]+\/)*(?:[\w-]+(?:\.[\w-]+)+)?)?(?:#[\w-]+)?$/.test(target)) throw new BuildError(`content/${ctx.file}: Der Link "${target}" führt an eine fremde Adresse oder auf keine Seite. In runden Klammern steht der Weg einer Seite, zum Beispiel /taufe/.`);
   return `<a href="${attr(ctx.url(target))}"${extra}>${label}</a>`;
 }
 

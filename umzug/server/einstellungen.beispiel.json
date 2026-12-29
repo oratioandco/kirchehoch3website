@@ -5,5 +5,6 @@
   "zweig": "main",
   "alle": 5,
   "behalten": 5,
-  "zugang": { "server": "/git", "ablage": "gemeinde/website", "zweig": "main", "kennung": "steht am Ende von einrichten.sh" }
+  "zugang": { "server": "/git", "ablage": "gemeinde/website", "zweig": "main", "kennung": "steht am Ende von einrichten.sh", "betreuung": { "name": "Vorname", "wem": "ihm" } },
+  "notiz": { "an": "deine-adresse@beispiel.de", "von": "website@beispiel.de" }
 }

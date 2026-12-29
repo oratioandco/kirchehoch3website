@@ -1,5 +1,6 @@
 // Turns a content file into a tree. The format is described in content/FORMAT.txt.
 
+import { BOX, unmarked } from './bereiche.mjs';
 import { BuildError } from './error.mjs';
 
 export function readPage(source, name) {
@@ -19,7 +20,7 @@ export const LINK_LINE = /^\[[^\]]+\]\([^)]*\)$/;
 
 // above: how many lines of the file stand over this text.
 export function parse(text, name = '', above = 0) {
-  const lines = text.split('\n');
+  const lines = unmarked(text, (n, what) => new BuildError(`${name}, Zeile ${n + 1 + above}: ${what}`)).split('\n');
   let i = 0;
 
   function block(open) {
@@ -35,7 +36,7 @@ export function parse(text, name = '', above = 0) {
         if (!open) throw new BuildError(`${at}: Zu "${line}" fehlt der Anfang, eine Zeile wie "::: rows".`);
         return { nodes, stop: line };
       }
-      const box = /^::: ([\w-]+)\s*(.*)$/.exec(line);
+      const box = BOX.exec(line);
       if (box) {
         i += 1;
         const node = { t: 'box', name: box[1], arg: box[2].trim(), body: [], other: null };

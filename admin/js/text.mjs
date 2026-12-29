@@ -1,6 +1,11 @@
 // A page of content/ as the form shows it: a list of its places, in the order of the page. What a volunteer may not touch is marked,
 // what is no text (notes, jump links) is left out. Every place knows its line, so a change touches this line and nothing else.
 
+import { BOX, areasOf } from '../../build/bereiche.mjs';
+import { seenOnly } from '../../build/regeln.mjs';
+import { care } from './betreuung.mjs';
+import { CLOSED } from './felder.mjs';
+
 const WHEN = {
   ausfall: 'ein Sonntag ausfällt', danach: 'danach etwas Besonderes kommt', 'brunch-kommt': 'ein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis gilt',
   'freizeit-vorbei': 'die Freizeit vorbei ist', 'besondere-kommt': 'ein besonderer Gottesdienst eingetragen ist', 'ehekurs-termin': 'der Beginn des Ehekurses eingetragen ist',
@@ -18,7 +23,9 @@ const LINE = [
 ];
 
 export function places(source) {
-  const lines = source.split('\n');
+  // The build does not see a blank before a line. So neither does this, or a sentence could be a mark for the one and not for the other.
+  const lines = source.split('\n').map((l) => l.trim());
+  const closed = areasOf(source);
   const out = [];
   const open = [];
   let from = lines.indexOf('---', 1) + 1;
@@ -32,11 +39,14 @@ export function places(source) {
   const fixed = (line, what, form, list) => { if (out.at(-1)?.what !== what || out.at(-1).kind !== 'fest') out.push({ kind: 'fest', line, what, form, list, text: '' }); };
   for (let i = from; i < lines.length; i += 1) {
     const line = lines[i];
+    // A closed area is one place. What stands in it can be read there, with the same lines.
+    const area = closed.find((a) => a.from === i);
+    if (area) { out.push({ kind: 'fest', line: i, what: `${CLOSED[area.kind] ?? 'Feste Stelle'}: ${care()}`, form: '', text: '', in: places(lines.map((l, k) => (k > i && k < area.to ? l : '')).join('\n')) }); i = area.to; table = false; continue; }
     if (!line.startsWith('|')) table = false;
     if (!line.trim() || line.startsWith('>')) continue;
-    if (line === '::: else') { open.at(-1).other = true; continue; }
+    if (line === '::: else') { if (open.length) open.at(-1).other = true; continue; }
     if (line === ':::') { open.pop(); continue; }
-    const box = /^::: ([\w-]+)\s*(.*)$/.exec(line);
+    const box = BOX.exec(line);
     if (box) {
       open.push({ name: box[1], arg: box[2] });
       if (box[1] === 'each') { const [list] = box[2].split(' '); fixed(i, LISTS[list] ?? 'Diese Liste entsteht von selbst.', '', list in LISTS ? list : undefined); }
@@ -82,8 +92,10 @@ const joinPieces = (list) => list.map((p) => {
   if (!words.trim()) return words;
   return p.t === 'link' ? `[${words}](${p.to})` : p.t === 'bold' ? `**${words}**` : `*${words}*`;
 }).join('');
-// Signs that mean something in the files. Typed by a person they are only signs.
-export const clean = (s) => s.replace(/\[/g, '(').replace(/\]/g, ')').replace(/[*`{}|]/g, '').replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ');
+// Whether there is anything on the page that somebody can change in the form.
+export const anyOpen = (source) => places(source).some((p) => p.pre !== undefined || ['foto', 'flaeche'].includes(p.kind));
+// Signs that mean something in the files. Typed by a person they are only signs. What nobody can see comes along when somebody pastes.
+export const clean = (s) => seenOnly(s.replace(/\[/g, '(').replace(/\]/g, ')').replace(/[*`{}|]/g, '').replace(/[\r\n\t]+/g, ' ')).replace(/ {2,}/g, ' ');
 // At the beginning of a line a sign would turn the sentence into something else, or hide it.
 const begin = (s) => s.replace(/^\s*(?:[>#]+\s*|:::\s*|!(?=\[))+/, '').replace(/^\s*[-–•]\s+/, '– ').replace(/^(\d+\.) /, '$1\u00a0');
 export const words = (list, kind = 'absatz') => { const s = joinPieces(list).trim(); return kind === 'absatz' ? begin(s) : s; };

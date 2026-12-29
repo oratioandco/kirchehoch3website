@@ -31,6 +31,7 @@ Kirchehoch3 is a Free Evangelical Church in Berlin-Pankow. Our service is on {{g
 `{{gemeinde.plz}} {{gemeinde.ort}}`
 :::
 
+::: fest kontakt
 ## Will I understand it? {#language}
 
 ::: slot sprache
@@ -39,6 +40,7 @@ Ask us before you come how much English you will hear and whether anyone can tra
 :::
 
 This page is in English. The rest of our website is in German.
+:::
 
 ## What happens on a Sunday? {#sunday}
 
@@ -78,13 +80,15 @@ We drink it standing up. Take your time, or get to know someone.
 ::: each besondere_gottesdienste
 ### {{eintrag.name}}
 `{{eintrag.datum}}, {{eintrag.uhrzeit}}`
-`{{eintrag.ort}}`
-{{eintrag.text}}
+`{{eintrag.woanders}}`
 
 :::
 :::
+
+[Where it is, and more about it (in German)](/gottesdienst/#besondere)
 :::
 
+::: fest kinderschutz
 ## What about my children? {#children}
 
 During the service, children have their own program with qualified care.
@@ -111,7 +115,9 @@ Everyone who works with us signs a code of conduct. Everyone also shows an enhan
 :::
 
 [Who reads your email, and what you can do](#worried)
+:::
 
+::: fest kontakt
 ## What is the brunch? {#brunch}
 
 On the first Sunday of the month our service is a brunch, at {{brunch.uhrzeit}} at {{gemeinde.strasse}}.
@@ -139,7 +145,9 @@ Do you need step-free access, or are you coming with a stroller? Ask us what the
 
 [Open route (Google Maps)]({{anfahrt.karte}})
 [Find a connection (bvg.de)]({{anfahrt.bvg}})
+:::
 
+::: fest hilfe
 ## Is there someone I can talk to? {#talk}
 
 ::: slot nachts
@@ -157,7 +165,7 @@ Your email goes to our general mailbox. That is one more reason why one sentence
 
 The Alpha course is for talking about faith with others, whether you believe or not: {{kurse.alpha.treffen}} sessions about life’s big questions, each with a film, a few thoughts and conversation.
 ::: when alpha-termin
-The next one starts on {{kurse.alpha.beginn}} at {{kurse.alpha.uhrzeit}}. Place: {{kurse.alpha.ort}}.
+The next one starts on {{kurse.alpha.beginn}} at {{kurse.alpha.uhrzeit}}. You will find the place on our [Alpha course page (in German)](/alphakurs/#alpha).
 ::: else
 ::: when alpha-wann
 The next one is {{kurse.alpha.wann}}.
@@ -193,7 +201,9 @@ There is no date yet. Write to {{kontakte.ehekurs}} if you would like to join.
 ## During the week {#week}
 
 We also meet in small groups, in someone’s home or online. Teenagers have their own. Ask which one could suit you: {{kontakte.gruppen}}.
+:::
 
+::: fest kinderschutz
 ## Has someone harmed you or a child? {#worried}
 
 **Is someone in danger right now? Call the police first.**
@@ -213,6 +223,7 @@ Write to our contact people for child protection, {{personen.vertrauen}}: {{kont
 
 ::: when vertrauen-telefon-fehlt
 Phone numbers will follow here. Until then, you will find both on the first page of our [handout (PDF in German)]({{links.handout_kinderschutz}}).
+:::
 :::
 
 ## Who we are {#about}
@@ -237,6 +248,7 @@ As we’re moved by him, we serve those around us, seek the best for our neighbo
 We believe that Jesus Christ came to this world to make it possible for every individual to get to know him and have a relationship with him. He wants to give new life! God’s love is for every person, his power can be experienced by all, and his peace (“Shalom”) changes the world. This liberating message of the Bible makes life worth living and brings wholeness and excitement to our journey. Through inspirational church services, in-person small groups and mutual support, we desire to share what it is that inspires us.
 :::
 
+::: fest kontakt
 ## Contact {#contact}
 
 {{gemeinde.telefon}}
@@ -250,3 +262,4 @@ Tell us in English when you would like to come.
 :::
 
 LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this offer.
+:::

@@ -2,6 +2,7 @@
 
 import { changes, fileAt, markOf, putBack } from './ablage.mjs';
 import { setFacts, rawFacts } from './angaben.mjs';
+import { named } from './betreuung.mjs';
 import { el } from './satz.mjs';
 import { changesIn, nameOf, spot } from './unterschied.mjs';
 import { takeBack } from './zurueck.mjs';
@@ -95,7 +96,7 @@ export function lastChanges(root, { saved }) {
         for (const f of c.files ?? []) if (nameOf(f.filename)) await card(c, f.filename);
       }
       more.hidden = end;
-      if (end) list.append(el('p', { class: 'erklaerung' }, seen.length ? 'Weiter zurück geht es hier nicht. Das kann die Person, die eure Website betreut.' : 'Hier hat noch niemand etwas geändert.'));
+      if (end) list.append(el('p', { class: 'erklaerung' }, seen.length ? named('Weiter zurück geht es hier nicht. Das macht {wer} für euch. Schreib {wem} kurz.') : 'Hier hat noch niemand etwas geändert.'));
     } catch (e) { say.textContent = e.message; }
     more.disabled = false;
   }

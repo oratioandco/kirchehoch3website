@@ -137,7 +137,7 @@ Kirchehoch3, Freie evangelische Gemeinde Berlin-Pankow
 Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 ::: when danach
 `{{danach.datum}}, {{danach.uhrzeit}}: {{danach.name}}`
-`{{danach.ort}}`
+`{{danach.woanders}}`
 ::: else
 ::: when ausfall-weiter
 `Auch am {{ausfall.weiterer}} kein Gottesdienst`
@@ -147,11 +147,11 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 :::
 :::
 
-> Die Zeile mit dem Ort gibt es nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
+> Die letzte Zeile gibt es nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Wo, steht auf der Seite Gottesdienst: Im Rahmen der Seiten stehen nur Tag, Uhrzeit und feste Worte. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
 
 ## Termin in der Eröffnung {#block-termin}
 
-> Drei Zeilen, ein Link. Die dritte Zeile ist `{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}`. Nur wenn ein besonderer Gottesdienst einen eigenen Ort hat, steht dort `{{eintrag.ort}}`. Das Wort Gottesdienst steht in jeder Lage dabei, damit niemand rät, was um diese Zeit stattfindet. Auf schmalen Geräten bricht die zweite Zeile nach dem Doppelpunkt oder vor „am“ um.
+> Drei Zeilen, ein Link. Die dritte Zeile ist `{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}`. Nur wenn ein besonderer Gottesdienst einen eigenen Ort hat, steht dort `an einem anderen Ort`. Das Wort Gottesdienst steht in jeder Lage dabei, damit niemand rät, was um diese Zeit stattfindet. Auf schmalen Geräten bricht die zweite Zeile nach dem Doppelpunkt oder vor „am“ um.
 
 | Lage | Erste Zeile | Zweite Zeile | Ziel |
 |---|---|---|---|
@@ -169,6 +169,7 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 | Schlüssel | Worte |
 |---|---|
 | termin-brunch | Brunch-Gottesdienst |
+| anderer-ort | an einem anderen Ort |
 | sprungliste | Auf dieser Seite |
 | auch-gefragt | Auch gefragt |
 | stand | Stand: {{seite.stand}} |

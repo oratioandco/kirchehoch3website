@@ -19,7 +19,7 @@ import { byHand, grown, mobiles, outOfDate } from './build/regeln.mjs';
 
 // The server that publishes the church's changes checks the pages only. The form, the build and that server's own program were checked
 // before they came there, on facts made up for it. Run on the facts of the day, such a check would refuse something that is right.
-if (!process.env.NUR_SEITEN) for (const part of ['./check-formular.mjs', './check-server.mjs']) await import(part);
+if (!process.env.NUR_SEITEN) for (const part of ['./check-angaben.mjs', './check-formular.mjs', './check-geschlossen.mjs', './check-notiz.mjs', './check-server.mjs']) await import(part);
 const machine = process.env.NUR_SEITEN ? test.skip : test;
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -335,6 +335,15 @@ test('nothing is loaded from another server, and nothing is stored on the device
   }
 });
 
+test('a long word in the headline of the start page becomes smaller instead of running off the screen', () => {
+  // Measured in a browser. Here only that both halves are still there: the headline is as wide as the screen, and the script looks at it.
+  const css = readdirSync(join(ROOT, 'css')).map((n) => read(`css/${n}`)).join('\n');
+  assert.match(css, /\.kh3-opening \.middle>h1\{align-self:stretch\}/);
+  assert.match(read('js/site.js'), /const large = '[^']*\.kh3-opening h1/);
+  assert.match(read('js/site.js'), /querySelectorAll\('\.line > \*'\)/);
+  assert.match(read('index.html'), /<h1><span class="line"><span>/);
+});
+
 test('every picture exists, has a description, a size and a fallback, and every face of type its licence', () => {
   each((file, html) => {
     for (const [tag] of all(/<img\b[^>]*>/g, html + waiting(html))) {
@@ -527,8 +536,8 @@ machine('that also holds with a special service, two cancelled Sundays, an Alpha
   const f = JSON.parse(sample());
   f.ausfaelle = [{ datum: '2027-02-07' }, { datum: '2027-02-14' }, { datum: '2027-03-28' }];
   f.besondere_gottesdienste = [
-    { name: 'Gottesdienst an Karfreitag', name_en: 'Good Friday service', datum: '2027-03-26', uhrzeit: '15:00', ort: '', text: 'Mit Abendmahl.', text_en: 'With communion.' },
-    { name: 'Ostergottesdienst', name_en: 'Easter service', datum: '2027-03-28', uhrzeit: '10:00', ort: 'Am Beispielplatz 1, 10115 Berlin', text: 'Draußen.', text_en: 'Outside.' }];
+    { name: 'Gottesdienst an Karfreitag', name_en: 'Good Friday service', datum: '2027-03-26', uhrzeit: '15:00', ort: '', text: 'Mit Abendmahl.' },
+    { name: 'Gottesdienst an Ostern', name_en: 'Easter service', datum: '2027-03-28', uhrzeit: '10:00', ort: 'Am Beispielplatz 1, 10115 Berlin', text: 'Draußen.' }];
   Object.assign(f.kurse.alpha, { beginn: '2027-04-13', uhrzeit: '19:00', ort: 'Beispielort' });
   f.kurse.ehekurs.beginn = '2027-04-20';
   f.gruppen.hauskreis.termine = ['2027-01-15', '2027-01-29'];
@@ -537,8 +546,9 @@ machine('that also holds with a special service, two cancelled Sundays, an Alpha
   assert.match(says('index.html', '2027-02-05'), /Am 7\. Februar 2027 kein Gottesdienst Auch am 14\. Februar 2027 kein Gottesdienst/);
   assert.doesNotMatch(says('brunch/index.html', '2027-01-20'), /7\. Februar 2027 (11 Uhr|7\.)/);
   assert.match(says('index.html', '2027-03-20'), /26\. März 2027, 15 Uhr Gottesdienst an Karfreitag/);
-  assert.match(says('gottesdienst/index.html', '2027-03-27'), /Am 28\. März 2027 ist um 11 Uhr kein Gottesdienst\. 28\. März 2027, 10 Uhr: Ostergottesdienst Am Beispielplatz 1/);
-  assert.match(says('english/index.html', '2027-03-27'), /28 March 2027, 10 am: Easter service/);
+  assert.match(says('gottesdienst/index.html', '2027-03-27'), /Am 28\. März 2027 ist um 11 Uhr kein Gottesdienst\. 28\. März 2027, 10 Uhr: Gottesdienst an Ostern an einem anderen Ort/);
+  assert.match(says('gottesdienst/index.html', '2027-03-27'), /Gottesdienst an Ostern 28\. März 2027, 10 Uhr Am Beispielplatz 1, 10115 Berlin Draußen\./);
+  assert.match(says('english/index.html', '2027-03-27'), /28 March 2027, 10 am: Easter service in another place/);
   assert.match(says('alphakurs/index.html', '2027-04-13'), /13\. April 2027/);
   assert.doesNotMatch(says('alphakurs/index.html', '2027-04-14'), /13\. April 2027/);
   assert.match(out['termine/besondere.ics'], /LOCATION:Am Beispielplatz 1/);
@@ -600,7 +610,7 @@ machine('a brunch on another Sunday, and one Sunday at another hour, stand on th
   assert.match(moved('brunch/index.html'), /14\. März 2027 11 Uhr diesmal am zweiten Sonntag im Monat/);
   assert.equal(moved('brunch/index.html').match(/diesmal/g).length, 1);
   assert.match(moved('gottesdienst/index.html'), /Am ersten Sonntag im Monat feiern wir um 11 Uhr Brunch-Gottesdienst, am gleichen Ort, zum Beispiel am 4\. April/);
-  const early = (sonntag) => page((f) => { f.brunch.termine = ['2027-04-04']; f.besondere_gottesdienste = [{ name: 'Gottesdienst', name_en: '', datum: '2027-03-14', uhrzeit: '10:30', ort: '', text: '', text_en: '', sonntag }]; });
+  const early = (sonntag) => page((f) => { f.brunch.termine = ['2027-04-04']; f.besondere_gottesdienste = [{ name: 'Gottesdienst', name_en: '', datum: '2027-03-14', uhrzeit: '10:30', ort: '', text: '', sonntag }]; });
   assert.match(early('entfaellt')('index.html'), /14\. März[^.]{0,12}um 11 Uhr kein Gottesdienst/);
   assert.match(early('entfaellt')('index.html'), /10:30 Uhr/);
   assert.doesNotMatch(early('bleibt')('index.html'), /kein Gottesdienst/);
@@ -643,6 +653,6 @@ test('every page is light: under 150 KB on the first visit, pictures not counted
     const fonts = readdirSync(join(ROOT, 'fonts')).filter((n) => n.endsWith('.woff2')).reduce((s, n) => s + statSync(join(ROOT, 'fonts', n)).size, 0);
     const scripts = ['js/site.js', ...(file === 'index.html' ? ['js/start.js', 'js/gsap.min.js', 'js/ScrollTrigger.min.js'] : [])].reduce((s, n) => s + sizeOf(read(n)), 0);
     const total = sizeOf(html) + fonts + scripts;
-    assert.ok(total < 150 * 1024, `${file}: ${Math.round(total / 1024)} KB`);
+    assert.ok(total < 150 * 1024, `${file}: Die Seite ist zu schwer: ${Math.round(total / 1024)} KB, Platz ist für 150. Auf einem Handy mit schlechtem Netz lädt sie zu lange. Meist sind es zu viele Termine. Nimm die heraus, die erst in vielen Monaten sind.`);
   });
 });

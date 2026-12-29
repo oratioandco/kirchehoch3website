@@ -3,6 +3,7 @@
 
 import { chipsOf, pieces, words } from './text.mjs';
 import { valueOf } from './angaben.mjs';
+import { care } from './betreuung.mjs';
 import { homeOf } from './felder.mjs';
 import { wayTo } from './wege.mjs';
 
@@ -18,7 +19,7 @@ export const chip = (raw, lang) => el('span', { class: 'angabe', contenteditable
 export function hintFor(raw, lang) {
   const path = pathOf(raw);
   const value = valueOf(raw, lang);
-  return [`${value ? `„${value}“` : 'Das'} kommt von selbst. ${homeOf(path) ? 'Hier änderst du es für alle Seiten zugleich:' : 'Das ändert, wer eure Website betreut.'}`, ...[wayTo(path)].filter(Boolean)];
+  return [`${value ? `„${value}“` : 'Das'} kommt von selbst. ${homeOf(path) ? 'Hier änderst du es für alle Seiten zugleich:' : care()}`, ...[wayTo(path)].filter(Boolean)];
 }
 
 const toNodes = (list, lang) => list.map((p) => {

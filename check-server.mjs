@@ -35,8 +35,8 @@ test('Server: was das Formular erlaubt, geht online, alles andere nicht', async 
   const live = (p) => readFileSync(join(ordner, 'live', p), 'utf8').replace(/\u00a0/g, ' ');
   const facts = (make) => { const old = JSON.parse(read('content/facts.json')); const f = structuredClone(old); make(f); return write(inOrder(complete(old, f))); };
 
-  await t.test('gewöhnliche Änderungen: Abreise um 11, dieselbe Adresse für die Gruppen, eine ungerade Summe', () => {
-    const s = save({ 'content/facts.json': facts((f) => { f.freizeit.abreise_gegen = '11:00'; f.kontakte.gruppen = f.kontakte.alles; f.freizeit.preise.kinder_2_bis_5.frueh += 1; }) });
+  await t.test('gewöhnliche Änderungen: Abreise um 11, eine andere Uhrzeit für die Gruppen, eine ungerade Summe', () => {
+    const s = save({ 'content/facts.json': facts((f) => { f.freizeit.abreise_gegen = '11:00'; f.gruppen.musikteam.von = '19:30'; f.freizeit.preise.kinder_2_bis_5.frueh += 1; }) });
     assert.equal(s.zustand, 'online', s.log);
     assert.match(live('freizeit/index.html'), /Die Hälfte, \d+,50 Euro/);
   });
@@ -111,15 +111,15 @@ test('Server: was das Formular erlaubt, geht online, alles andere nicht', async 
   });
 
   await t.test('klemmt der Server, ist die Änderung nicht abgelehnt und geht beim nächsten Versuch online', () => {
-    const kinder = read('content/kinder.md');
-    const p = places(kinder).find((x) => x.kind === 'absatz');
+    const brunch = read('content/brunch.md');
+    const p = places(brunch).find((x) => x.kind === 'absatz');
     renameSync(join(programm, 'js'), join(programm, 'js-weg'));
-    const s = save({ 'content/facts.json': read('content/facts.json'), 'content/kinder.md': change(kinder, p, `${p.text} Bringt gern alle mit.`) });
+    const s = save({ 'content/facts.json': read('content/facts.json'), 'content/brunch.md': change(brunch, p, `${p.text} Bringt gern alle mit.`) });
     assert.equal(s.zustand, 'stoerung', s.log);
     renameSync(join(programm, 'js-weg'), join(programm, 'js'));
     const again = save({});
     assert.equal(again.zustand, 'online', again.log);
-    assert.match(live('kinder/index.html'), /Bringt gern alle mit\./);
+    assert.match(live('brunch/index.html'), /Bringt gern alle mit\./);
   });
 });
 

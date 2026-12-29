@@ -14,6 +14,7 @@ show_date: true
 # Spenden.
 `Konto und Online-Spende`
 
+::: fest geld
 Spenden für Kirchehoch3, die Freie evangelische Gemeinde in Berlin-Pankow, gehen auf dieses Konto:
 
 ::: account gemeinde
@@ -41,4 +42,5 @@ Die [Initiative in Karow und Buch](/gruppen/#karow) hat ein eigenes Spendenkonto
 ::: next-step
 Fragen zu deiner Spende beantworten wir hier:
 {{kontakte.alles}}
+:::
 :::
