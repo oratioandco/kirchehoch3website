@@ -9,7 +9,7 @@
   "live_site": "Website ansehen",
   "view_in_repository": "In der Ablage ansehen",
   "restore_backup_title": "Weitermachen, wo du warst?",
-  "restore_backup_description": "Du hast hier am {$datetime} etwas geändert und nicht gespeichert. Soll es wieder da sein?",
+  "restore_backup_description": "Du hast hier etwas geändert und nicht gespeichert ({$datetime}). Soll es wieder da sein?",
   "revert_changes": "Meine Änderungen verwerfen",
   "revert_all_changes": "Alle meine Änderungen verwerfen",
   "offline_notice.remote": "Du bist gerade ohne Internet. Speichern geht erst wieder mit Verbindung.",
@@ -62,6 +62,7 @@
   "draft_backup_saved": "Noch nicht online. Deine Änderung ist auf diesem Gerät gemerkt.",
   "draft_backup_restored": "Deine Änderung ist wieder da.",
   "draft_backup_deleted": "Hier ist nichts mehr offen.",
-  "item_removed": "Entfernt.",
-  "powered_by": "Programm: {$name}"
+  "item_removed": "Entfernt. Das gilt, sobald du speicherst.",
+  "powered_by": "Programm: {$name}",
+  "restore": "Zurückholen"
 }

@@ -17,6 +17,7 @@ export function askPhoto({ shape, alt = '', first = false }) {
     const say = el('p', { class: 'fehler', role: 'alert' });
     const pick = el('input', { type: 'file', accept: 'image/*', id: 'foto-datei' });
     const choose = el('label', { class: 'waehlen', for: 'foto-datei' }, 'Foto auswählen');
+    const ready = el('button', { type: 'button', class: 'haupt', hidden: true, onclick: () => take() }, 'Foto übernehmen');
     const slide = el('input', { type: 'range', min: '1', max: '3', step: '0.01', value: '1', id: 'foto-zoom' });
     const text = el('textarea', { rows: '3', maxlength: '200', id: 'foto-text' });
     const agreed = el('input', { type: 'checkbox', id: 'foto-ja' });
@@ -41,6 +42,7 @@ export function askPhoto({ shape, alt = '', first = false }) {
       [zoom, x, y] = [1, 0.5, 0.5];
       slide.value = '1';
       step2.hidden = false;
+      ready.hidden = false;
       choose.textContent = 'Ein anderes Foto auswählen';
       choose.classList.add('leise');
       draw();
@@ -73,7 +75,7 @@ export function askPhoto({ shape, alt = '', first = false }) {
     };
     const dialog = el('dialog', { class: 'foto-fenster', 'aria-labelledby': 'foto-kopf' }, el('h2', { id: 'foto-kopf' }, first ? 'Eigenes Foto zeigen' : 'Anderes Foto nehmen'),
       pick, choose, step2, say,
-      el('div', { class: 'knoepfe' }, el('button', { type: 'button', class: 'haupt', onclick: take }, 'Foto übernehmen'), el('button', { type: 'button', onclick: () => close(null) }, 'Abbrechen')));
+      el('div', { class: 'knoepfe' }, ready, el('button', { type: 'button', onclick: () => close(null) }, 'Abbrechen')));
     dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
     document.body.append(dialog);
     dialog.showModal();

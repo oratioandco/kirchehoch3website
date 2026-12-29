@@ -36,6 +36,9 @@ html,body{margin:0;height:100%}
 .kh3 .mehr,.foto-fenster .knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .kh3 figcaption button{display:block;margin-top:8px}
 .foto-fenster{font:17px/1.5 system-ui,sans-serif;color:#2b2a28;background:#fff;border:0;border-radius:12px;padding:20px;width:min(94vw,26rem);max-height:92vh;overflow:auto;box-sizing:border-box}
+.foto-fenster{overflow-x:hidden;accent-color:#1f5446}
+.foto-fenster input[type=range]{margin-inline:0}
+.foto-fenster [hidden]{display:none}
 .foto-fenster::backdrop{background:#0008}
 .foto-fenster canvas{display:block;border-radius:8px;touch-action:none;cursor:grab;max-width:100%}
 .foto-fenster label{display:block;font-weight:600;margin-top:14px}
@@ -49,6 +52,7 @@ html,body{margin:0;height:100%}
 #stand.prueft,#stand.offen{background:#fdf3d3;border-color:#dcc67f}
 #stand.abgelehnt{background:#fbe9e7;border-color:#d9a19b}
 #stand .gesagt{max-height:40vh;overflow:auto}
+#stand.offen .gesagt{max-height:22vh}
 #stand nav{display:flex;gap:0 14px;justify-content:space-between;max-width:26rem}
 #stand :is(a,button){font:inherit;color:#1f5446;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #stand nav :is(a,button){line-height:44px}
@@ -66,17 +70,18 @@ html,body{margin:0;height:100%}
 [aria-label="Feldoptionen anzeigen"],[aria-label="Inhaltsoptionen anzeigen"],[aria-label="Optionen für das Listenelement"],[aria-label="Element einfügen"],[aria-label="Nach oben"],[aria-label="Nach unten"]{display:none!important}
 /* The short "Gespeichert." must not cover the line that says more. */
 .sui.toast-base{margin-bottom:var(--stand,0px)!important}
+.sui.toast-base .alert,.sui.alert{text-align:start}
 /* "Heute" and "Jetzt" beside a day or a time are never what is meant here. */
 [data-field-type=datetime] .sui.button.tertiary{display:none}
 .kh3.hilfe h2{margin:0 0 8px}
 .kh3.hilfe>h3{font-size:19px;margin:22px 0 0}
-.hilfe-fenster{border:0;border-radius:12px;padding:0;width:min(94vw,40rem);max-height:88vh;overflow:auto;background:#fff}
+.hilfe-fenster{font:17px/1.5 system-ui,sans-serif;border:0;border-radius:12px;padding:0;width:min(94vw,40rem);max-height:88vh;overflow:auto;background:#fff}
 .hilfe-fenster::backdrop{background:#0008}
 .kh3.hilfe button.haupt{width:100%;margin-top:20px}
 
 /* ---- the screens of the editor ----
    Its colours are set in start.mjs (theme). The parts drawn here are light, so the editor stays light as well. */
-:root{color-scheme:only light!important}
+:root{color-scheme:only light!important;--sui-color-info-border:#bcd3c8!important;--sui-color-info-text:#1f5446!important;--sui-color-info-background:#eef4f0!important}
 /* The name of what is open stands beside the arrow. The empty row under it goes. */
 [role=toolbar][aria-label="Sekundär"]{display:none!important}
 [role=toolbar][aria-label="Primär"] .sui.button.back+*{flex:auto}
@@ -86,7 +91,9 @@ html,body{margin:0;height:100%}
 [aria-label="Seite wechseln"] button::after{content:attr(aria-label);font-size:15px}
 /* Termine und Angaben: headings, rows and white space, no boxes in boxes. */
 .field .required{display:none}
-.field{border-bottom:0!important}
+.field{border-bottom:0!important;box-shadow:none!important;background-image:none!important}
+.field::after,.field::before{display:none!important}
+.field[data-field-type=object] .field{padding-inline:0}
 .sui.button.primary:not([disabled]){background:#1f5446;color:#fff}
 .field>header h4{font-size:16px;color:#2b2a28}
 .field:not([data-key-path*="."])>header h4{font-size:21px}
@@ -94,13 +101,15 @@ section.field:not([data-key-path*="."]):not(:first-child){margin-top:20px;border
 [data-field-type=seite]>header,[data-key-path="brunch.termine"]>header{display:none!important}
 /* What is always open needs no bar for folding. Prices, groups and open answers keep theirs, with their summary in it. */
 .field[data-field-type=object]:not([data-key-path^="gruppen."],[data-key-path^="offen."],[data-key-path^="freizeit.preise."])>.field-wrapper>.wrapper{border:0;&>.header{display:none}&>.item-list{padding:0}}
-.field[data-field-type=object]>.field-wrapper>.wrapper{border-color:#e4dfd5;&>.header{background:#f3f1ec;min-height:48px}}
 /* A list: every day is a row with its own words. The row with the number of entries is there only while it holds the one button. */
 .field[data-field-type=list] .group:has(.item-wrapper) .toolbar.top{display:none}
 .field[data-field-type=list] .toolbar.top>.label{display:none}
-.field[data-field-type=list] .item{border:0;border-bottom:1px solid #e4dfd5;border-radius:0;&>.header{background:none;min-height:52px;font-size:17px}}
+.field[data-field-type=list] .item{border:0;border-bottom:1px solid #e4dfd5;border-radius:0;&>.header{background:none;min-height:52px;font-size:17px;padding:0}}
 .field[data-field-type=list] .item .position{display:none}
-.field[data-field-type=list] .item{position:relative}
-.field[data-field-type=list] .item>.header .start{flex:auto;& button{width:100%;min-height:52px;justify-content:flex-start;&[aria-expanded=true]::after{content:attr(aria-label);font-size:15px;color:#55524d}}}
-.field[data-field-type=list] .item>.item-body:has(>.summary){position:absolute;inset:0 48px 0 40px;padding:0;display:flex;align-items:center;pointer-events:none;font-size:17px}
-.field[data-field-type=list] .toolbar.bottom{position:static;justify-content:flex-start}
+.field[data-field-type=list] .item,.field[data-field-type=object]>.field-wrapper>.wrapper{position:relative}
+:is(.field[data-field-type=list] .item,.field[data-field-type=object]>.field-wrapper>.wrapper)>.header .start{flex:auto;& button{width:100%;min-height:52px;justify-content:flex-start;&[aria-expanded=true]::after{content:attr(aria-label);font-size:15px;color:#55524d}}}
+.field[data-field-type=object]>.field-wrapper>.wrapper{border:0;border-bottom:1px solid #e4dfd5;border-radius:0;&>.header{background:none;padding:0}}
+:is(.item>.item-body,.wrapper>.item-list):has(>.summary){position:absolute;inset:0 48px 0 40px;padding:0;display:flex;align-items:center;pointer-events:none;font-size:17px}
+.field[data-field-type=list] .toolbar.bottom{position:static;justify-content:flex-start;&>.spacer{display:none}}
+.field[data-field-type=list] .toolbar .actions,.field[data-field-type=list] .toolbar.top{justify-content:flex-start}
+.field[data-field-type=list] .item-wrapper{margin-block:0!important;padding-block:0!important}

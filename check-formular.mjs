@@ -236,6 +236,11 @@ test('Formular: was die Prüfung ablehnt, kommt als deutscher Satz an', () => {
   assert.match(reasonsOf(`  error: 'english/index.html: Hier sind zwei Worte zusammengewachsen, meist fehlt ein Leerzeichen: "is the.And of"'\n`)[0], /^Seite „English“: Hier sind/);
 });
 
+test('Formular: eine ganze Seite Text ist kein Grund, den jemand lesen kann', () => {
+  const said = reasonsOf(`  error: '${'Kirchehoch3 feiert sonntags Gottesdienst und trinkt danach Kaffee. '.repeat(12)}'\n  code: 'ERR_ASSERTION'\n`);
+  assert.deepEqual(said.map((s) => /^Die Prüfung hat etwas gefunden/.test(s)), [true]);
+});
+
 test('Formular: der Hinweis auf Beispielfotos geht mit dem letzten Beispielfoto', () => {
   const words = Object.fromEntries(['foto-eines', 'foto-eines-davon', 'foto-einige', 'nachweis-eines', 'nachweis-mehrere'].map((k) => [k, `${k} {Seiten}`]));
   const parsed = pages.map(([name, text]) => readPage(text, name));

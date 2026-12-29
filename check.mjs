@@ -553,11 +553,13 @@ test('the first page names the next service, and stays true without scripts', ()
     const special = f.besondere_gottesdienste.map((x) => x.datum);
     const brunch = f.brunch.termine.filter((d) => d >= from && !cancelled.includes(d) && !special.includes(d));
     const off = cancelled.filter((d) => d >= from).sort()[0];
-    if (off && off <= addDays(from, 8) && ![...brunch, ...special].some((d) => d >= from && d <= off)) assert.ok(on(from).includes(`Am ${day(off)} kein Gottesdienst`), on(from));
+    // With another service on the same day, the page says which one is cancelled.
+    const none = off && `Am ${day(off)} ${special.includes(off) ? `um ${formatTime(f.gottesdienst.uhrzeit, 'de')} ` : ''}kein Gottesdienst`;
+    if (off && off <= addDays(from, 8) && ![...brunch, ...special].some((d) => d >= from && d <= off)) assert.ok(on(from).includes(none), on(from));
     for (const b of brunch) assert.ok(on(b).includes(`${day(b)}, ${formatTime(f.brunch.uhrzeit, 'de')}`), on(b));
     const plain = textOf(html).slice(0, 500);
     assert.ok(plain.includes(`Gottesdienst ${f.gottesdienst.tag} um ${formatTime(f.gottesdienst.uhrzeit, 'de')}`), plain);
-    if (off) assert.ok(plain.includes(`Am ${day(off)} kein Gottesdienst`), plain);
+    if (off) assert.ok(plain.includes(none), plain);
   };
   look(pages['index.html'], facts, DAY);
   if (!process.env.NUR_SEITEN) look(buildSite({ day: SAMPLE_DAY, factsText: sample() }).out['index.html'], JSON.parse(sample()), SAMPLE_DAY);

@@ -41,6 +41,15 @@ test('Server: was das Formular erlaubt, geht online, alles andere nicht', async 
     assert.match(live('freizeit/index.html'), /Die Hälfte, \d+,50 Euro/);
   });
 
+  await t.test('ein verschobener Brunch und ein Sonntag zu einer anderen Uhrzeit gehen online', () => {
+    const next = (n) => { const d = new Date(Date.now() + n * 6048e5); d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7)); return d.toISOString().slice(0, 10); };
+    const other = [5, 6].map(next).find((d) => Number(d.slice(8)) > 7);
+    const s = save({ 'content/facts.json': facts((f) => { f.ausfaelle = []; f.brunch.termine = [other]; f.besondere_gottesdienste = [{ name: 'Gottesdienst', datum: next(1), uhrzeit: '10:30', sonntag: 'entfaellt' }]; }) });
+    assert.equal(s.zustand, 'online', s.log);
+    assert.match(live('brunch/index.html'), /diesmal am (zweiten|dritten|vierten|fünften) Sonntag im Monat/);
+    assert.match(live('index.html'), /um 11 Uhr kein Gottesdienst/);
+  });
+
   await t.test('Konto, Spendenlink, Kinderschutz und Notruf kommen nur vom eigenen Ordner der Betreuung', () => {
     for (const [make, says] of [
       [(f) => { f.konten.gemeinde.iban = 'DE89 3704 0044 0532 0130 00'; }, /Bankverbindung/], [(f) => { f.links.spendenportal = 'https://example.org/x'; }, /Spendenlink/],
