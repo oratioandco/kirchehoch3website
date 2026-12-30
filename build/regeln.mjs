@@ -55,9 +55,9 @@ export const BY_HAND = [
   ['Kontonummer', ACCOUNT], ['Telefonnummer', /\b0\d{2,4} ?[/ ] ?\d/], ['Telefonnummer', /\+49/], ['Datum', new RegExp(`\\d{1,2}\\.? (${MONTH})\\b`)],
   ['Preis', /\d ?(Euro|€)/], ['Internetadresse', /https?:\/\/|\bwww\./i], ['Datum', /\d{4}-\d\d-\d\d/],
 ];
-// The name of the file of a photo has digits of its own.
+// The name of the file of a photo has digits of its own, and so has the point that matters in it.
 export const byHand = (raw) => {
-  const line = asRead(raw).replace(/^(!\[[^\]]*\])\([\w-]+\)$/, '$1');
+  const line = asRead(raw).replace(/^(!\[[^\]]*\])\([\w-]+\)(?:\{(?:Mitte \d{1,3} \d{1,3})?(?:, )?(?:näher \d(?:\.\d+)?)?\})?$/, '$1');
   for (const [what, re] of BY_HAND) { const m = re.exec(line); if (m) return { what, words: m[0] }; }
   const [row] = numbersIn(line);
   return row ? { what: 'Telefonnummer', words: row.words } : null;

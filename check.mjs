@@ -110,6 +110,12 @@ test('every link inside the website leads somewhere, today and on every later da
   });
 });
 
+test('the point that matters in a photo is no number typed by hand, and nothing hides behind it', () => {
+  const photo = '![Bunte Steine.](1587654780291-39c9404d746b-quer)';
+  for (const cut of ['', '{Mitte 55 35, näher 1.1}', '{Mitte 40 70}', '{näher 1.3}']) assert.equal(byHand(`${photo}${cut}`), null, cut);
+  for (const more of ['{030 40 39 48 07}', '{Mitte 55 35} 030 / 40 39 48 07', '{Mitte 55 35, näher 1.1} 11 Uhr']) assert.ok(byHand(`${photo}${more}`), more);
+});
+
 test('no fact is written by hand: times, dates, prices, addresses, numbers and links stand in facts.json only', () => {
   for (const n of readdirSync(join(ROOT, 'content')).filter((x) => x.endsWith('.md'))) {
     read(`content/${n}`).split('\n').forEach((line, i) => {
@@ -733,7 +739,7 @@ machine('the parts of the start page stand in the order of the file, and a new s
 });
 
 machine('a photo is never needed: without any the words stand alone, and a word takes the place of a photo that is missing', () => {
-  const drop = (t) => t.replace(/!\[[^\]]*\]\([^)]+\)\n(`[^`]*`\n)?/g, '').replace(/::: photo-note\n[\s\S]*?\n:::\n/g, '');
+  const drop = (t) => t.replace(/!\[[^\]]*\]\([^)]+\)(\{[^}]*\})?\n(`[^`]*`\n)?/g, '').replace(/::: photo-note\n[\s\S]*?\n:::\n/g, '');
   const none = noScripts(startWith(drop));
   assert.doesNotMatch(none, /<picture|Unsplash/);
   assert.match(none, /class="kh3-room bare"/);
