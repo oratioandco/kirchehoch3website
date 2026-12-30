@@ -34,7 +34,7 @@
 .grown .kh3-foot .ways{grid-template-columns:repeat(2,minmax(0,1fr))}
 .kh3-foot .in{padding-block:var(--foot-top) 1rem}
 .kh3-foot .sign img{width:10rem}
-.kh3-foot .ways{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.5rem}
+.kh3-foot .ways{grid-template-columns:repeat(4,minmax(auto,1fr));gap:1rem 1.5rem}
 .kh3-foot .sign{grid-column:1/3}
 .kh3-foot .ways:has(>.links) .links{grid-column:3/-1}
 .kh3-pages{margin-top:2rem;padding-top:1.75rem;columns:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 1.5rem}

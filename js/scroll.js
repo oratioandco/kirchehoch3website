@@ -52,7 +52,7 @@
     };
     let gone = false; // the window with the opening and the room has begun to go up
     const now = { shown: 0 };
-    const REACH = 0.86; // the last bit of the way belongs to the open room
+    const REACH = 0.6; // the rest of the way belongs to the open room: whoever pushes once by a whole window finds it whole
     let [led, was, down] = [0, 0, true];
     const go = (to, duration, ease) => gsap.to(now, { shown: to, duration, ease, overwrite: true, onUpdate: () => draw(now.shown) });
     const follow = ({ progress }) => {

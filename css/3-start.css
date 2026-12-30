@@ -4,7 +4,7 @@
    .opens is set before the first paint (build.mjs, DOOR) where the light may turn: then both lie in the same window, one behind the other,
    and js/scroll.js turns the sheet of light up about the corner of the sign, as a door turns about its hinge. The day and the place stay
    where they are. Without .opens the room simply stands below. */
-.kh3-entrance{--far:145vmax;--logo:clamp(6.5rem,36vw,17svh);--ground:12.5rem;--hold:62svh;--ox:calc(var(--side) + var(--logo)*.0142);position:relative}
+.kh3-entrance{--far:145vmax;--logo:clamp(6.5rem,36vw,17svh);--ground:12.5rem;--hold:100svh;--ox:calc(var(--side) + var(--logo)*.0142);position:relative}
 .kh3-entrance:has(.when--long){--ground:15.5rem}
 @media(max-width:43.99em){.kh3-opening:has(.when--long) .name{display:none}}
 .door{position:relative}

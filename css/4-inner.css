@@ -133,12 +133,13 @@ figcaption{margin-top:.5rem}
 .kh3-steps--large .without .words{border-top:1px solid var(--hair)}
 @media(min-width:44em){
 .kh3-steps--large{--w:calc((var(--big) - 1.5rem)/2);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;margin-top:3.5rem;row-gap:0}
+.kh3-steps--large .hoch{font-size:min(var(--w)/var(--both),8.5rem)}
 .kh3-steps--large li{display:grid;grid-row:span 2;grid-template-rows:subgrid;margin-bottom:4.5rem}
 .kh3-steps--large li>:first-child:not(.words){align-self:end}
 .kh3-steps--large li:is(.bare,.without:last-child){grid-row:auto;display:block}
 .kh3-steps--large li:last-child:nth-child(odd){grid-column:2;margin-bottom:0}
 }
-@media(min-width:64em){.kh3-steps--large .hoch{font-size:min(var(--w)/var(--both),8.5rem)}.kh3-steps--large li:last-child:nth-child(odd):not(.bare,.without){margin-top:-14rem}}
+@media(min-width:64em){.kh3-steps--large li:last-child:nth-child(odd):not(.bare,.without){margin-top:-14rem}}
 
 /* Block: one sentence said large (kh3-large), on the light that has gone up far. Below it a photo at the right and the rest of the words. */
 .kh3-large{position:relative;margin-top:4.5rem}
