@@ -59,7 +59,7 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
       : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
     if (p.kind === 'foto') {
       const w = shapeOf(text, p.line).widths;
-      return el('figure', { class: 'foto' }, picture(p, w[1]), el('figcaption', {}, p.alt, locked ? null : button('Anderes Foto nehmen', () => photo(p, false))));
+      return el('figure', { class: 'foto' }, picture(p, w.at(-1)), el('figcaption', {}, p.alt, locked ? null : button('Anderes Foto nehmen', () => photo(p, false))));
     }
     const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked, onHint: tell,
       onChange: (s) => { text = change(text, p, s); tell(); emit(); mark(); } });

@@ -33,7 +33,7 @@
 .kh3-opening h1 .line>*{display:block;animation:kh3-line .8s var(--rise) backwards}.kh3-opening h1 .line+.line>*{animation-delay:.08s}.kh3-opening h1 .line+.line+.line>*{animation-delay:.16s}
 .kh3-opening .rays i{animation:kh3-ray .9s cubic-bezier(.2,.7,.2,1) backwards}
 }
-@keyframes kh3-line{from{clip-path:inset(-.3em -1em 100%);transform:translateY(100%)}to{clip-path:inset(-.3em -1em -.4em)}}
+@keyframes kh3-line{from{clip-path:inset(-.3em -1em 100%);transform:translateY(100%)}to{clip-path:inset(-.3em -1em var(--sink,-.4em))}}
 /* The light goes up once, each beam with its word. */
 @keyframes kh3-ray{from{transform:rotate(calc(-.35*var(--turn))) scale(4)}}
 /* On a long screen the light needs less room, and a phone less memory. */
@@ -226,7 +226,7 @@
 .kh3-answer+.kh3-answer{margin-top:3.5rem}
 .kh3-answers{margin-top:1.5rem}
 .kh3-answer :is(h2,h3){font:italic 400 min(7.9vw,2.25rem)/1.2 var(--serif)}
-.kh3-answer .word{font:400 min(var(--big)/var(--em),5.375rem)/1 var(--serif);letter-spacing:-.02em;margin-inline-start:-.03em;width:fit-content}
+.kh3-answer .word{--sink:-.1em;font:400 min(var(--big)/var(--em),5.375rem)/1 var(--serif);letter-spacing:-.02em;margin-inline-start:-.03em;width:fit-content}
 .kh3-answer .word .line{display:block}
 .kh3-answer .kh3-plate{margin-top:.75rem}
 .kh3-answer .text{margin-top:1.375rem;max-width:34rem;text-wrap:pretty}

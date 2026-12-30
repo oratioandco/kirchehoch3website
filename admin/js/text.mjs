@@ -122,14 +122,14 @@ export const stamp = (source, day = today()) => source.replace(/^updated: .*$/m,
 // ----- photos
 
 // Which cut a photo needs, by the place it stands in: larger beside a headline, in the room and at the services of the start page, smaller in the row of
-// people, below a word and in the middle of a text.
+// people, below a word and in the middle of a text. The size between is the one most phones load.
 export function shapeOf(source, line) {
   const lines = source.split('\n');
   const start = /^path: \/$/m.test(source);
   const section = lines.slice(0, line).filter((l) => l.startsWith('## ')).at(-1) ?? '';
   const big = start ? /\{#(vision|gatherings)\}/.test(section) : !section;
   if (start && /\{#menschen\}/.test(section)) return { widths: [432, 864], ratio: [4, 5] };
-  return big ? { widths: [544, 1088], ratio: [4, 5] } : { widths: [432, 864], ratio: [10, 13] };
+  return big ? { widths: [544, 816, 1088], ratio: [4, 5] } : { widths: [432, 864], ratio: [10, 13] };
 }
 export const setPhoto = (source, line, id, alt) => at(source, (l) => { l[line] = `![${clean(alt).trim()}](${id})`; });
 // Before the field of colour. The build shows the photo in its place, and the field comes back when the photo goes.

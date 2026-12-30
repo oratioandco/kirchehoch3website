@@ -89,7 +89,7 @@ Ist das Wichtige am Rand, sag der Seite, worauf es ankommt: `![Was zu sehen ist]
 Jedes Foto liegt im Ordner `images` in zwei Größen als AVIF und in der großen Größe auch als JPG. Die Zahl im Dateinamen ist die Breite in Pixeln, zum Beispiel `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`:
 
 - Fotos unter „Bauen.“, „Essen.“ und den anderen Worten auf der Startseite und in der Reihe „Menschen.“: 432 und 864 Pixel breit
-- alle anderen: 544 und 1088 Pixel breit
+- alle anderen: 544 und 1088 Pixel breit. Dazwischen darf eine dritte AVIF-Datei mit 816 Pixeln liegen, dann lädt ein Telefon weniger. Das Formular im Browser legt diese Größe von selbst an.
 
 Eine AVIF-Datei soll nicht schwerer als 90 KB sein.
 

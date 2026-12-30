@@ -352,7 +352,9 @@ export function account(ctx, name) {
 export function picture(ctx, id, alt, { sizes, first = false, cut } = {}) {
   const { avif, jpg, width, height } = ctx.photo(id) ?? { avif: [], jpg: [1088], width: 1088, height: 1360 };
   const src = (w, type) => ctx.asset(`images/${id}-${w}.${type}`);
-  const set = (type, widths) => `srcset="${widths.map((w) => `${src(w, type)} ${w}w`).join(', ')}" sizes="${sizes}"`;
+  // A phone with three pixels a point takes the file of 816 (3 x 272) or 864: more nobody sees on a phone photo, and 1088 weighs twice as much.
+  const wide = sizes?.replace(/calc\(100vw - 48px\)$/, '(max-width:30em) and (min-resolution:2.5dppx) 272px, $&');
+  const set = (type, widths) => `srcset="${widths.map((w) => `${src(w, type)} ${w}w`).join(', ')}" sizes="${wide}"`;
   const img = `<img${avif.length ? '' : ` ${set('jpg', jpg)}`} src="${src(jpg.at(-1), 'jpg')}" alt="${attr(alt)}" width="${width}" height="${height}"${cut ? ` style="--x:${cut.x}%;--y:${cut.y}%;--near:${cut.scale}"` : ''}${first ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low" decoding="async"'}>`;
   return `<picture>${avif.length ? `<source type="image/avif" ${set('avif', avif)}>` : ''}${img}</picture>`;
 }
