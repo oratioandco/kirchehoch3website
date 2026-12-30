@@ -1,7 +1,12 @@
 # Vorlage für den Webserver Caddy. So ausprobiert mit Caddy 2.11.9 auf einem Testrechner, noch nicht auf einem echten Server.
 # Beide Teile liegen unter derselben Adresse. So braucht die Anmeldung keine Ausnahmen, und https kommt von selbst.
+www.beispiel.de {
+	redir https://beispiel.de{uri} 301
+}
 beispiel.de {
 	encode zstd gzip
+	# Die alten Adressen. Ohne diese Zeile führen Google und jeder alte Link ins Leere.
+	import /srv/website/programm/umzug/weiterleitungen.caddy
 	@innen path /admin/* /git/*
 	header @innen X-Robots-Tag "noindex, nofollow"
 

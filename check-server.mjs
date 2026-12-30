@@ -267,6 +267,18 @@ test('Server: die Vorlage für den Webserver hat einen festen Platz für jede Da
   assert.match(read('umzug/BEARBEITEN.md'), /\/srv\/website\/dateien/);
 });
 
+test('Server: jede alte Adresse führt weiter, mit und ohne den letzten Strich, und www auf die eine Adresse', () => {
+  const caddy = read('umzug/server/Caddyfile');
+  assert.match(caddy, /^www\.beispiel\.de \{\n\tredir https:\/\/beispiel\.de\{uri\} 301\n\}$/m);
+  assert.match(caddy, /^\timport \/srv\/website\/programm\/umzug\/weiterleitungen\.caddy$/m);
+  const text = read('umzug/weiterleitungen.caddy');
+  assert.match(text, /^\tdefault ""\n\}\n@umzug expression `\{umzug\} != ""`\nredir @umzug \{umzug\} 301$/m);
+  const map = new Map([...text.matchAll(/^\t(\/\S*) (\S+)$/gm)].map((m) => m.slice(1)));
+  for (const [from, to] of JSON.parse(read('umzug/weiterleitungen.json'))) for (const f of new Set([from, from.replace(/\/$/, '')])) assert.equal(map.get(f), to, f);
+  // Nothing that exists is sent away.
+  for (const f of map.keys()) assert.ok(!existsSync(join(ROOT, f, 'index.html')), f);
+});
+
 test('Server: wer Passwörter rät, kann keine fremde Adresse vorschieben', () => {
   // Gitea believes X-Real-IP first, and Caddy hands on what a visitor has written into it.
   assert.match(read('umzug/server/Caddyfile'), /reverse_proxy 127\.0\.0\.1:3000 \{\s*header_up X-Real-IP \{remote_host\}\s*\}/);

@@ -217,7 +217,8 @@ Im selben Schritt:
 1. **Datenschutz:** In `facts.json` steht bei `website`, wer die Seiten ausliefert. Beim Umzug auf einen anderen Server ändern, und den Text der Seite noch einmal prüfen lassen.
 2. **Das Handout zum Kinderschutz muss an seiner alten Adresse erreichbar bleiben** (mit dem Formular: `/srv/website/dateien`, siehe `umzug/BEARBEITEN.md`)**:** `/wp-content/uploads/2026/04/Handout-Kinderschutz-in-der-Kh3_mit-Gesetzen-2026.docx.pdf`. Es gehört nur auf den Server, nicht in dieses Verzeichnis.
 3. **Weiterleitungen** einrichten (Teil 4).
-4. In der Google Search Console und in den Bing Webmaster Tools `sitemap.xml` anmelden, und im Google-Unternehmensprofil Adresse und Uhrzeit vergleichen.
+4. In der Google Search Console und in den Bing Webmaster Tools `sitemap.xml` anmelden.
+5. **Überall dieselbe Adresse und Uhrzeit.** Suchmaschinen und Assistenten vergleichen, was andere über die Gemeinde schreiben. Einmal nachsehen und berichtigen: das Google-Unternehmensprofil, die Gemeindesuche des Bundes FeG, christliche-gemeinden.eu, christlich-in-pankow.de, das Spendenportal, Instagram und Facebook. Überall: Name, Straße, Uhrzeit am Sonntag und die Adresse der neuen Website.
 
 ---
 
@@ -253,6 +254,7 @@ Diese ziehen um:
 | `/wp-content/uploads/2019/05/Unsere-Vision-Stand-31.1.2019.docx.pdf` | `/wer-wir-sind/#vision` |
 
 - **Eigener Server (Apache):** Die fertige Datei ist `umzug/weiterleitungen.htaccess`. Sie kommt als `.htaccess` in den Hauptordner der Website.
+- **Eigener Server (Caddy, mit dem Formular):** Nichts zu tun. `umzug/server/Caddyfile` holt sich `umzug/weiterleitungen.caddy` und schickt `www.` auf die eine Adresse.
 - **GitHub Pages:** Der Bau legt mit `"entwurf": false` für jede alte Seite eine kleine Weiterleitungsseite an. Für das PDF geht das dort nicht.
 - Die Liste steht in `umzug/weiterleitungen.json`. Wird etwas ergänzt, danach neu bauen.
 

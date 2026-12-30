@@ -18,7 +18,7 @@ Aus der Ablage kommen nur Texte, Angaben und Fotos. Das Programm nimmt der Serve
 
 ## Einrichten
 
-1. Server mit Node 22, Git, Gitea, Caddy, fail2ban und `avifenc` (bei Debian und Ubuntu im Paket `libavif-bin`). Die Vorlagen liegen in `umzug/server/`, jede sagt oben, wohin sie gehört. Überall `beispiel.de` ersetzen.
+1. Server mit Node 22, Git, Gitea, Caddy, fail2ban und `avifenc` (bei Debian und Ubuntu im Paket `libavif-bin`). Die Vorlagen liegen in `umzug/server/`, jede sagt oben, wohin sie gehört. Überall `beispiel.de` ersetzen. `beispiel.de` und `www.beispiel.de` zeigen beide auf den Server.
 2. Diese Website mit allen früheren Fassungen nach `/srv/website/programm` holen. `umzug/server/gitea/templates` in den Ordner `custom` von Gitea kopieren (meist `/var/lib/gitea/custom`). Gitea, Caddy und fail2ban starten.
 3. Das Handout zum Kinderschutz von der alten Website holen und unter seinem alten Pfad ablegen: `/srv/website/dateien/wp-content/uploads/2026/04/…`. Fehlt es, steht das im Protokoll von `website.service`.
 4. Als Benutzer von Gitea, vor jedem Aufruf von `einrichten.sh`:
