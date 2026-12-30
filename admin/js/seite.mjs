@@ -24,6 +24,11 @@ export function roomWords(p) {
   return `Platz ist für ${room} Zeichen.`;
 }
 const show = (text, lang) => draw1(pieces(text), lang);
+// The first words of a place. With them its box and its buttons have a name of their own for whoever hears the form read aloud, and not
+// twenty times "Text".
+export const startOf = (s) => { const w = plainOf(s).split(' '); return `${w.slice(0, 5).join(' ')}${w.length > 5 ? ' …' : ''}`; };
+const plainOf = (s) => s.replace(/\{\{[^}]*\}\}/g, '…').replace(/\]\([^)]*\)/g, '').replace(/[[\]*`]/g, '').trim();
+let hints = 0;
 
 export function pageField(root, { value, onChange, addFile, name, path, reason: given }) {
   let { text, neu = {} } = value;
@@ -64,9 +69,9 @@ export function pageField(root, { value, onChange, addFile, name, path, reason: 
   // shut: it stands in a closed area. Everything there can be read, nothing can be tapped.
   function one(p, shut = false) {
     const still = locked || shut === true;
-    const hint = el('div', { class: 'hinweis', role: 'status' });
+    const hint = el('div', { class: 'hinweis', role: 'status', id: `hinweis-${hints += 1}` });
     const tell = (...s) => hint.replaceChildren(...s);
-    const button = (label, onclick) => el('button', { type: 'button', class: 'leise', onclick }, label);
+    const button = (label, onclick, of) => el('button', { type: 'button', class: 'leise', onclick, ...(of ? { 'aria-label': `${label}: ${startOf(of)}` } : {}) }, label);
     // A value that comes by itself says where it is changed, wherever it stands.
     const tapped = (box) => { box.addEventListener('click', (e) => { const c = e.target.closest('.angabe'); if (c) tell(...hintFor(c.dataset.raw, lang)); }); return box; };
     if (p.kind === 'titel') return el('div', {}, tapped(el('div', { class: 'titel' }, el('strong', {}, p.text.replace(/\*/g, '')), p.unter ? el('div', {}, ...show(p.unter, lang)) : null)), hint);
@@ -75,25 +80,25 @@ export function pageField(root, { value, onChange, addFile, name, path, reason: 
     if (p.kind === 'wert') return el('div', {}, tapped(el('div', { class: 'fest wert' }, ...show(p.text, lang))), hint);
     // The field is there until a photo stands in the same part of the page.
     if (p.kind === 'flaeche' && p.row !== undefined) return still ? null : el('div', { class: 'fest' }, `Hier ist Platz für eine Reihe mit eigenen Fotos von euch, drei bis sechs. ${p.row < 3 ? 'Zu sehen ist sie ab drei Fotos. ' : ''}`, button('Eigenes Foto dazu', () => photo(p, true)));
-    if (p.kind === 'flaeche' && p.below) return still ? null : el('div', { class: 'fest' }, `Unter „${p.below}“ passt ein eigenes Foto, das genau das zeigt. `, button('Eigenes Foto zeigen', () => photo(p, true)));
+    if (p.kind === 'flaeche' && p.below) return still ? null : el('div', { class: 'fest' }, `Unter „${p.below}“ passt ein eigenes Foto, das genau das zeigt. `, button('Eigenes Foto zeigen', () => photo(p, true), p.below));
     if (p.kind === 'flaeche') return still || places(text).some((x) => x.kind === 'foto' && !text.split('\n').slice(Math.min(x.line, p.line), Math.max(x.line, p.line)).some((l) => l.startsWith('## '))) ? null
       : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
     if (p.kind === 'foto') {
-      return el('figure', { class: 'foto' }, picture(p, shapeOf(text, p.line).widths), el('figcaption', {}, p.alt, ...(still ? [] : [button('Anderes Foto nehmen', () => photo(p, false)), button('Foto weglassen', () => {
+      return el('figure', { class: 'foto' }, picture(p, shapeOf(text, p.line).widths), el('figcaption', {}, p.alt, ...(still ? [] : [button('Anderes Foto nehmen', () => photo(p, false), p.alt), button('Foto weglassen', () => {
         if (!window.confirm('Dieses Foto von der Seite nehmen?')) return;
         text = removePhoto(text, p);
         emit(p.line);
-      })])));
+      }, p.alt)])));
     }
-    const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked: still, onHint: tell,
+    const box = wordBox({ text: p.text, kind: p.kind, lang, label: `${p.kind === 'ueberschrift' ? 'Überschrift' : 'Text'}: ${startOf(p.text)}`, hintId: hint.id, locked: still, onHint: tell,
       onChange: (s) => { text = change(text, p, s); tell(); emit(); mark(); } });
     if (!still) box.addEventListener('focusin', () => { if (!hint.textContent) tell(roomWords(p)); });
-    const more = still || !['absatz', 'punkt'].includes(p.kind) ? null : el('div', { class: 'mehr' }, mayAdd(first, text, p) ? button('Absatz dazu', () => { text = addAfter(text, p); emit(p.line + (p.kind === 'punkt' ? 1 : 2)); }) : null, button('Entfernen', () => {
+    const more = still || !['absatz', 'punkt'].includes(p.kind) ? null : el('div', { class: 'mehr' }, mayAdd(first, text, p) ? button('Absatz dazu', () => { text = addAfter(text, p); emit(p.line + (p.kind === 'punkt' ? 1 : 2)); }, p.text) : null, button('Entfernen', () => {
       if (lost(remove(text, p), text).length) { tell(stays); return; }
       if (!window.confirm('Diesen Text von der Seite nehmen?')) return;
       text = remove(text, p);
       emit(p.line);
-    }));
+    }, p.text));
     return el('div', { class: 'stelle', 'data-line': p.line }, p.when ? el('p', { class: 'wann' }, `Nur zu sehen, wenn ${p.when}${/\{\{(ausfall|danach)/.test(p.text) ? ', zum Beispiel so' : ''}:`) : null, box, el('p', { class: 'fehler', role: 'alert' }), hint, more);
   }
   function mark() {

@@ -7,7 +7,7 @@ import { care } from './betreuung.mjs';
 import { CLOSED } from './felder.mjs';
 
 const WHEN = {
-  ausfall: 'ein Sonntag ausfällt', danach: 'danach etwas Besonderes kommt', 'brunch-kommt': 'ein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis gilt',
+  ausfall: 'ein Sonntag ausfällt', 'eintrag-offen': 'noch nicht feststeht, was mit dem gewöhnlichen Gottesdienst ist', danach: 'danach etwas Besonderes kommt', 'brunch-kommt': 'ein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis gilt',
   'freizeit-vorbei': 'die Freizeit vorbei ist', 'besondere-kommt': 'ein besonderer Gottesdienst eingetragen ist', 'ehekurs-termin': 'der Beginn des Ehekurses eingetragen ist',
   'alpha-termin': 'der Beginn des Alpha-Kurses eingetragen ist', 'alpha-wann': 'der Alpha-Kurs erst ungefähr feststeht', gast: 'eine Ankündigung eingetragen ist',
   'vertrauen-telefon-fehlt': 'noch keine Telefonnummer eingetragen ist', entwurf: 'die Website noch ein Entwurf ist', termine: 'Termine eingetragen sind', predigtjahr: 'das Jahr eingetragen ist', naechster: 'der nächste Gottesdienst kein gewöhnlicher ist',
@@ -96,6 +96,7 @@ export function places(source) {
     if (line.startsWith('|')) { if (!table) fixed(i, 'Hier steht eine Tabelle.', /freizeit/.test(lines[i + 2] ?? '') ? 'freizeit' : ''); table = true; continue; }
     if (/^\{\{block\./.test(line)) { fixed(i, line.includes('anfahrt') ? 'Hier stehen Adresse und Anfahrt.' : 'Hier steht der nächste Termin. Er kommt von selbst.', line.includes('anfahrt') ? 'zeiten' : 'termine'); continue; }
     if (inside('plate') && line.includes('{{eintrag.')) { fixed(i, 'Ist der nächste Gottesdienst ein Brunch oder ein besonderer, steht das von selbst hier.', '', 'besondere_gottesdienste'); continue; }
+    if (inside('sunday') && line.includes('{{eintrag.')) { fixed(i, 'Kommt vor diesem Sonntag noch ein besonderer Gottesdienst, steht das von selbst hier.', '', 'besondere_gottesdienste'); continue; }
     const photo = PHOTO.exec(line);
     if (photo) { out.push({ kind: 'foto', line: i, alt: photo[1], id: photo[2] }); continue; }
     if (/^# /.test(line)) { out.push({ kind: 'titel', line: i, text: line.slice(2) }); continue; }
@@ -105,8 +106,8 @@ export function places(source) {
     if (/^LEGO® /.test(line)) { fixed(i, 'Hier steht der Hinweis auf die Marke LEGO. Er muss so bleiben.', ''); continue; }
     const [kind, m] = LINE.map(([k, re]) => [k, re.exec(line)]).find(([, x]) => x) ?? ['absatz', ['', '', line, '']];
     const word = ['steps', 'sunday'].some(inside);
-    // The one fact in the light beside the headline: a line in the voice that says, and a small one below it.
-    const room = inside('plate') ? { most: m[1] === '*' ? 32 : 44 } : roomFor(lines, i, kind, m[1], word);
+    // The one fact in the light beside the headline: a line in the voice that says, and a small one below it. And the one large sentence of a page.
+    const room = inside('plate') ? { most: m[1] === '*' ? 32 : 44 } : inside('large') ? { most: 140 } : roomFor(lines, i, kind, m[1], word);
     if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2], ...room }); continue; }
     out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when(), ...room });
     // Below every one of the large words, in the room of the start page and beside "Gottesdienste." there is room for a photo as long as none stands there.

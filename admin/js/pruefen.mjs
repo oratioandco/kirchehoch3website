@@ -42,6 +42,10 @@ function sundays(d) {
 export const otherSundays = (f, old) => (f.brunch.termine ?? []).filter((d) => DATE.test(d ?? '') && day(d).getUTCDay() === 0 && d !== firstSunday(d) && !(old.brunch.termine ?? []).includes(d));
 export const askSunday = (d) => `${say(d)} ist nicht der erste Sonntag im Monat. Das wäre ${say(firstSunday(d))}.\n\nSoll der Brunch trotzdem am ${say(d)} sein?`;
 
+// A new place for a special service without a street and its number: a guest could not find it. In the open there may be none, so the form asks.
+export const vaguePlaces = (f, old) => (f.besondere_gottesdienste ?? []).map((s) => s.ort ?? '').filter((o) => o.trim() && !/\p{L}[^,\d]* \d{1,3} ?[a-z]?(?![\p{L}\d])/u.test(o) && !(old.besondere_gottesdienste ?? []).some((s) => s.ort === o));
+export const askPlace = (o) => `„${o}“: Bei diesem Ort fehlen Straße und Hausnummer. Ein Gast, der euch nicht kennt, findet so nicht hin.\n\nSoll es trotzdem so auf die Website?`;
+
 // Every fault of the facts as { 'brunch.termine.2': 'what is wrong, and what to do' }. old = the facts before, now = today. What a value may look
 // like by itself stands in werte.mjs. Here stands what needs the calendar or more than one value.
 export function factFaults(f, old = f, now = today()) {
@@ -83,7 +87,7 @@ export function factFaults(f, old = f, now = today()) {
     brand(`${key}.text`, s.text);
     date(`${key}.datum`, s.datum, old.besondere_gottesdienste.map((x) => x.datum));
     time(`${key}.uhrzeit`, s.uhrzeit);
-    if (DATE.test(s.datum) && day(s.datum).getUTCDay() === 0 && (s.uhrzeit !== f.gottesdienst.uhrzeit || s.ort) && !s.sonntag && !off.includes(s.datum)) no(`${key}.sonntag`, `Am ${say(s.datum)} ist um ${f.gottesdienst.uhrzeit} Uhr auch der gewöhnliche Gottesdienst. Such hier aus, ob er ausfällt oder auch stattfindet.`);
+    if (DATE.test(s.datum) && day(s.datum).getUTCDay() === 0 && (s.uhrzeit !== f.gottesdienst.uhrzeit || s.ort) && !s.sonntag && !off.includes(s.datum)) no(`${key}.sonntag`, `Am ${say(s.datum)} ist um ${f.gottesdienst.uhrzeit} Uhr auch der gewöhnliche Gottesdienst. Such hier aus, ob er ausfällt oder auch stattfindet, oder dass es noch nicht feststeht.`);
   });
   const g = f.gast;
   if (/\{\{gast\.tag/.test(g.text)) date('gast.tag', g.tag, [old.gast.tag], 'An welchem Tag ist das? Such ihn hier aus. Danach verschwindet die Ankündigung von selbst.');

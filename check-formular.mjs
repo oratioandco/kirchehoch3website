@@ -14,7 +14,7 @@ import { behind, sentence } from './admin/js/zeile.mjs';
 import { unsigned } from './admin/js/absender.mjs';
 import { complete, inOrder, typed, write } from './admin/js/fakten.mjs';
 import { GUEST, LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
-import { factFaults, otherSundays, pageFaults } from './admin/js/pruefen.mjs';
+import { factFaults, otherSundays, pageFaults, vaguePlaces } from './admin/js/pruefen.mjs';
 import { photoId, roomWords } from './admin/js/seite.mjs';
 import { mayAdd } from './admin/js/bereiche.mjs';
 import { builtAnew, fixedFacts, onlyOffered } from './admin/js/fest.mjs';
@@ -29,6 +29,7 @@ import { readFacts } from './build/facts.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { readPage } from './build/parse.mjs';
 import { HEAD } from './build/page.mjs';
+import { LARGE } from './build/render.mjs';
 
 const ROOT = import.meta.dirname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -259,7 +260,7 @@ test('Formular: der Brunch kann auf jeden Sonntag, und nach einem ungewöhnliche
 test('Formular: liegt ein besonderer Gottesdienst auf einem Sonntag, sagt man dazu, was mit dem gewöhnlichen ist', () => {
   const faults = (more) => { const now = structuredClone(facts); now.besondere_gottesdienste = [{ name: 'Gottesdienst', datum: '2027-03-14', uhrzeit: '10:30', ...more }]; return factFaults(complete(facts, now), facts, '2027-01-04'); };
   assert.match(faults({})['besondere_gottesdienste.0.sonntag'], /Sonntag, 14\. März 2027 ist um 11:00 Uhr/);
-  for (const more of [{ sonntag: 'entfaellt' }, { sonntag: 'bleibt' }, { datum: '2027-03-26' }, { uhrzeit: facts.gottesdienst.uhrzeit }]) assert.deepEqual(faults(more), {});
+  for (const more of [{ sonntag: 'entfaellt' }, { sonntag: 'bleibt' }, { sonntag: 'offen' }, { datum: '2027-03-26' }, { uhrzeit: facts.gottesdienst.uhrzeit }]) assert.deepEqual(faults(more), {});
   // The first of two is taken out. The second one moves up, and what the editor leaves out because it is empty stays empty.
   const two = structuredClone(facts);
   const second = { name: 'Gottesdienst im Freien', datum: '2027-05-16', uhrzeit: '11:00' };
@@ -269,6 +270,38 @@ test('Formular: liegt ein besonderer Gottesdienst auf einem Sonntag, sagt man da
   f.besondere_gottesdienste = [{ name: 'Gottesdienst', datum: '2027-03-07', uhrzeit: '10:30', sonntag: 'entfaellt' }];
   const read1 = readFacts(JSON.stringify(f)).facts;
   assert.ok(read1.ausfaelle.some((a) => a.datum === '2027-03-07') && !read1.brunch.termine.includes('2027-03-07'));
+});
+
+test('Formular: ein anderer Ort hat Straße und Hausnummer, sonst fragt das Formular nach', () => {
+  const at = (ort) => ({ ...structuredClone(facts), besondere_gottesdienste: [{ name: 'Gottesdienst', datum: '2027-03-26', uhrzeit: '10:30', ort }] });
+  for (const ort of ['Beispielkirche', 'Waldbühne am See', 'Beispielkirche, 13127 Berlin']) assert.deepEqual(vaguePlaces(at(ort), facts), [ort], ort);
+  for (const ort of ['', 'Beispielkirche, Breite Allee 37, 13187 Berlin', 'Beispielkirche, Lindenweg 4a', 'Hauptstraße 64, 13127 Berlin']) assert.deepEqual(vaguePlaces(at(ort), facts), [], ort);
+  // What is there already is not asked about, and it is a question and no fault: in the open there may be no number.
+  assert.deepEqual(vaguePlaces(at('Beispielkirche'), at('Beispielkirche')), []);
+  assert.deepEqual(factFaults(complete(facts, at('Beispielkirche')), facts, '2027-01-04'), {});
+  assert.match(read('admin/js/start.mjs'), /vaguePlaces\(data, rawFacts\(\)\)/);
+  // The old postcode of the church is still one of Pankow. Behind another street it is right, alone it is the old address.
+  assert.deepEqual(factFaults(complete(facts, at('Beispielkirche, Breite Allee 37, 13187 Berlin')), facts, '2027-01-04'), {});
+  assert.notDeepEqual(factFaults(complete(facts, at('Beispielkirche, 13187 Berlin')), facts, '2027-01-04'), {});
+});
+
+test('Formular: was nur einmal gilt, steht in keinem Text einer Seite, wie immer es geschrieben ist', () => {
+  const [, text] = pages.find(([n]) => n === 'gruppen');
+  const p = places(text).find((x) => x.kind === 'absatz');
+  const says = (s) => pageFaults(change(text, p, `${p.text} ${s}`), text).map(([, no]) => no).join(' ');
+  for (const [s, words] of [['Wir treffen uns am 13. januar.', '13. januar'], ['Es geht erst um halb acht los.', 'halb acht'], ['Kommt um sieben Uhr.', 'sieben Uhr'], ['Das gilt nur diesmal.', 'nur diesmal'], ['Nächsten Mittwoch fällt der Kreis aus.', 'Nächsten Mittwoch'], ['Wir sind heute Abend da.', 'heute Abend'], ['Diese Woche ist Pause.', 'Diese Woche']]) assert.ok(says(s).includes(`„${words}“`), `${s}: ${says(s)}`);
+  assert.match(says('Nächsten Mittwoch fällt der Kreis aus.'), /Ankündigung auf der Startseite/);
+  for (const s of ['Wir treffen uns jeden Mittwoch am Abend.', 'Halb so schlimm, wenn du später kommst.', 'Es sind meist sieben oder acht Leute.', 'Im Januar ist es kalt.', 'An diesem Abend essen wir zusammen.', 'Der nächste Schritt ist klein.']) assert.equal(says(s), '', s);
+});
+
+test('Formular: der eine große Satz einer Seite bleibt ein Satz', () => {
+  const [, text] = pages.find(([n]) => n === 'taufe');
+  const p = places(text).find((x) => x.most === 140 && text.split('\n')[x.line - 1] === '::: large');
+  assert.ok(p, 'der große Satz ist im Formular eine Stelle mit eigener Grenze');
+  assert.deepEqual(pageFaults(change(text, p, 'Wort '.repeat(27).trim() + '.'), text), []);
+  assert.match(pageFaults(change(text, p, `${'Wort '.repeat(30).trim()}.`), text)[0][1], /140/);
+  assert.match(roomWords(p), /140/);
+  assert.equal(LARGE, 140, 'im Formular und beim Bauen gilt dieselbe Grenze');
 });
 
 test('Formular: an jeden Satz bei „Termine und Angaben“ lässt sich ein Satz anhängen', () => {

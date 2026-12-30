@@ -49,11 +49,17 @@ const ENDING = /\.(?:de|com|net|org|eu|berlin|info|io|app|link|online|site|shop|
 const sitesIn = (s) => (s.replace(MAIL, ' ').match(DOTTED) ?? []).filter((m) => ENDING.test(m) || /\p{L}[\p{L}\d-]+\.\p{L}+$/u.test(m));
 const ACCOUNT = /\bDE[^\p{L}\d]{0,3}\d\d[^\p{L}\d]{0,3}\d{4}|(?<![\p{L}\d])[a-z]{2}[^\p{L}\d]{0,3}\d\d(?:[^\p{L}\d]{0,3}\d){12,}/iu;
 
+const SAID = 'eins?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf';
+const WEEKDAY = 'Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonnabend|Sonntag';
 // What belongs into facts.json and never into the text of a page.
 export const BY_HAND = [
   ['Uhrzeit', /\d{1,2}([:.]\d\d)? ?(Uhr|am|pm)\b/], ['E-Mail-Adresse', /[\p{L}\d]{1,64} ?(?:@|[([] ?(?:at|ät) ?[)\]]) ?[\p{L}\d]/iu], ['Adresse', /\b\d{5} [A-ZÄÖÜ][\p{L}-]*/u], ['Adresse', /(?<!\p{L})[A-ZÄÖÜ][\p{L}\d-]+(?:straße|str\.) \d+(?: ?[a-z](?!\p{L}))?/u],
   ['Kontonummer', ACCOUNT], ['Telefonnummer', /\b0\d{2,4} ?[/ ] ?\d/], ['Telefonnummer', /\+49/], ['Datum', new RegExp(`\\d{1,2}\\.? (${MONTH})\\b`)],
   ['Preis', /\d ?(Euro|€)/], ['Internetadresse', /https?:\/\/|\bwww\./i], ['Datum', /\d{4}-\d\d-\d\d/],
+  // The same as somebody types it in a hurry: "am 13. januar erst um halb acht, nur diesmal". Such a sentence stayed online for weeks.
+  ['Datum', /\b\d{1,2}\. ?(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)(?!\p{L})/iu],
+  ['Uhrzeit', new RegExp(`(?<!\\p{L})(?:(?:halb|viertel (?:vor|nach)|dreiviertel) (?:${SAID})|(?:${SAID}) Uhr)(?!\\p{L})`, 'iu')],
+  ['Einmal', new RegExp(`(?<!\\p{L})(?:nur (?:diesmal|dieses Mal|heute)|heute Abend|morgen Abend|(?:nächsten|kommenden|diesen) (?:${WEEKDAY})|(?:nächste|kommende|diese) Woche|(?:nächstes|kommendes|dieses) Wochenende)(?!\\p{L})`, 'iu')],
 ];
 // The name of the file of a photo has digits of its own, and so has the point that matters in it.
 export const byHand = (raw) => {
@@ -110,8 +116,9 @@ export const mobiles = (s, released = '') => {
   return [...plain(s).matchAll(/(?:\+|00)49(?:0)?1[5-7]\d{8,9}|(?<!\d)01[5-7]\d{8,9}/g)].map((m) => m[0]).filter((n) => !plain(released).replace(/\+490?/g, '0').includes(n.replace(/^(\+|00)490?/, '0')));
 };
 
-// Addresses and times that were right once. They stand in old flyers and come back by copying.
-export const OLD = [/Breite Str/i, /Florastr/i, /Hadlichstr/i, /Berliner Str/i, /Postfach \d/i, /\b13187\b/, /cafeimpuls/i, /sonntags,? (um )?16/i];
+// Addresses and times that were right once. They stand in old flyers and come back by copying. The old postcode is still one of Pankow: behind
+// another street and its number it is right.
+export const OLD = [/Breite Str/i, /Florastr/i, /Hadlichstr/i, /Berliner Str/i, /Postfach \d/i, /(?<!\d ?[a-z]?, ?)\b13187\b/, /cafeimpuls/i, /sonntags,? (um )?16/i];
 export const outOfDate = (s) => OLD.map((re) => re.exec(s)?.[0]).find(Boolean);
 
 // Two words grown together, because a space is missing: the spot, or undefined. Names that are written like that are none.

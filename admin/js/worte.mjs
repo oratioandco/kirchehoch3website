@@ -14,7 +14,7 @@ export const notAnyMore = (s) => named(`„${outOfDate(s)}“ gehört zu einer a
 // Right today, but nobody finds it again when it changes. So it comes by itself or stands in another place.
 const LATER = ', sonst steht es irgendwann falsch da.';
 const OWN = { 'E-Mail-Adresse': 'eure eigene E-Mail-Adresse', Telefonnummer: 'eure eigene Telefonnummer', Adresse: 'eure eigene Adresse' };
-const typed = ({ what, words }) => named(`„${words.trim()}“ bitte nicht in den Text schreiben${LATER} ${{
+const typed = ({ what, words }) => named(what === 'Einmal' ? `„${words.trim()}“ stimmt nur für kurze Zeit, und dieser Satz bleibt stehen, bis ihn jemand löscht. Was nur einmal gilt, kündigst du unter „Termine und Angaben“ an, bei „Ankündigung auf der Startseite“. Danach verschwindet es von selbst.` : `„${words.trim()}“ bitte nicht in den Text schreiben${LATER} ${{
   Datum: 'Einen Termin trägst du unter „Termine und Angaben“ ein. Für etwas Einmaliges gibt es dort die Ankündigung.', Preis: 'Die Preise der Freizeit änderst du unter „Termine und Angaben“. Jeden anderen trägt {wer} für euch ein.',
   Adresse: 'Eine andere Adresse als eure eigene trägt {wer} für euch ein. Schreib {wem} kurz.' }[what === 'Uhrzeit' ? 'Datum' : what] ?? 'Soll es auf die Website, macht das {wer} für euch. Schreib {wem} kurz.'}`);
 // The church's own: nobody has to look for a mistake in it.

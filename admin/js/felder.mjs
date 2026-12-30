@@ -26,6 +26,8 @@ export const GUEST = {
   [`Konzert bei uns: ${ON}, {{gast.uhrzeit}}`]: '/gottesdienst/',
   [`Wir beten zusammen: ${ON}, {{gast.uhrzeit}}`]: '/gruppen/',
   [`Wir räumen zusammen auf, viele Hände helfen: ${ON}, {{gast.uhrzeit}}`]: '/gruppen/',
+  [`Der Hauskreis fängt einmal zu einer anderen Zeit an: ${ON}, {{gast.uhrzeit}}`]: '/gruppen/',
+  [`Der Hauskreis fällt einmal aus: ${ON}`]: '/gruppen/',
   [`Ein neuer Alpha-Kurs beginnt: ${ON}, {{gast.uhrzeit}}`]: '/alphakurs/',
 };
 const guest = (s) => s.replace(ON, 'Tag').replace('{{gast.uhrzeit}}', 'Uhrzeit').replace(/\{\{[^}]*\}\}/g, '…');
@@ -78,7 +80,7 @@ export const TABS = [
     part('brunch', 'Brunch', [{ name: 'termine', label: 'Brunch-Termine', label_singular: 'Termin', widget: 'list', required: false, hint: 'Meist der erste Sonntag im Monat. Ein anderer Sonntag geht auch. Vergangene Termine verschwinden von selbst. Platz ist für 20, die noch kommen.', collapsed: true, summary: DAY('tag'), field: date('tag', 'Tag') }, time('uhrzeit', 'Uhrzeit beim Brunch')]),
     { name: 'besondere_gottesdienste', label: 'Besondere Gottesdienste', label_singular: 'Gottesdienst', widget: 'list', required: false, hint: 'Zum Beispiel Heiligabend, oder ein einzelner Sonntag zu einer anderen Uhrzeit. 14 Tage vorher steht er ganz oben auf der Startseite. Platz ist für 20, die noch kommen.', collapsed: true, summary: `${DAY('datum')}: {{fields.name}}`, fields: [
       choice('name', 'Was feiert ihr?', Object.keys(SERVICES), { hint: 'Was es sonst zu sagen gibt, passt unten in den Satz dazu.' }), date('datum', 'Tag'), time('uhrzeit', 'Uhrzeit'),
-      { name: 'sonntag', label: 'Wenn es ein Sonntag ist: Was ist mit dem gewöhnlichen Gottesdienst?', widget: 'select', required: false, options: [{ label: 'Es ist kein Sonntag', value: '' }, { label: 'Er fällt dafür aus', value: 'entfaellt' }, { label: 'Er findet auch statt', value: 'bleibt' }] }, f('ort', 'Anderer Ort', { ...free, hint: 'Nur wenn ihr woanders feiert, mit Straße. Er steht auf der Seite Gottesdienst. Überall sonst steht: an einem anderen Ort.' }),
+      { name: 'sonntag', label: 'Wenn es ein Sonntag ist: Was ist mit dem gewöhnlichen Gottesdienst?', hint: 'Steht es noch nicht fest, nennt die Website an diesem Tag nur den besonderen und sagt, wen man fragen kann.', widget: 'select', required: false, options: [{ label: 'Kein Sonntag, oder Zeit und Ort wie immer', value: '' }, { label: 'Er fällt dafür aus', value: 'entfaellt' }, { label: 'Er findet auch statt', value: 'bleibt' }, { label: 'Das steht noch nicht fest', value: 'offen' }] }, f('ort', 'Anderer Ort', { ...free, hint: 'Nur wenn ihr woanders feiert, mit Straße und Hausnummer. Er steht auf der Seite Gottesdienst. Überall sonst steht: an einem anderen Ort.' }),
       f('text', 'Ein Satz dazu', { ...free, widget: 'text', hint: 'Steht auf der Seite Gottesdienst.' })] },
     part('gast', 'Ankündigung auf der Startseite', [choice('text', 'Was kündigt ihr an?', [{ label: 'Gerade nichts', value: '' }, ...Object.keys(GUEST).map((value) => ({ label: guest(value), value }))], { ...free, hint: 'Sie führt von selbst zur passenden Seite und verschwindet, wenn der Tag vorbei ist. Fehlt hier etwas, das bei euch öfter vorkommt? Dann ergänzt es {wer} für euch. Schreib {wem} kurz.' }),
       date('tag', 'An welchem Tag?', free), time('uhrzeit', 'Um wie viel Uhr?', { ...free, hint: 'Nur wenn oben „Uhrzeit“ steht.' })]),
@@ -94,7 +96,7 @@ export const TABS = [
     part('preise', 'Preise', [euro('einzelzimmer', 'Einzelzimmer mit Bad'), euro('mehrbett_eigenes_bad', 'Mehrbettzimmer mit Bad'), euro('mehrbett_gemeinschaftsbad', 'Mehrbettzimmer mit Gemeinschaftsbad'), euro('kinder_6_bis_18', '6 bis 18 Jahre'), euro('kinder_2_bis_5', '2 bis 5 Jahre')]),
   ])] },
   { name: 'gruppen', label: 'Gruppen und Kurse', fields: [
-    part('gruppen', 'Gruppen', [group('musikteam', 'Musikteam'), group('hauskreis', 'Hauskreis'), group('psalmengebet', 'Psalmengebet'), group('teenagerkreis', 'Teenagerkreis', [time('bis', 'Ende')], fixed('ort', 'Ort', { hint: CARE })), part('karow', 'Nachmittag in Karow', [time('von', 'Beginn'), time('bis', 'Ende'), f('ort', 'Ort')], { collapsed: true })], { hint: 'Eine neue Gruppe trägt {wer} für euch ein. Schreib {wem} kurz.' }),
+    part('gruppen', 'Gruppen', [group('musikteam', 'Musikteam'), group('hauskreis', 'Hauskreis'), group('psalmengebet', 'Psalmengebet'), group('teenagerkreis', 'Teenagerkreis', [time('bis', 'Ende')], fixed('ort', 'Ort', { hint: CARE })), part('karow', 'Nachmittag in Karow', [time('von', 'Beginn'), time('bis', 'Ende'), f('ort', 'Ort')], { collapsed: true })], { hint: 'Nur ein einziges Mal anders? Das kündigst du unter „Termine“ an, bei „Ankündigung auf der Startseite“. Eine neue Gruppe trägt {wer} für euch ein. Schreib {wem} kurz.' }),
     part('kurse', 'Kurse', [
       part('alpha', 'Alpha-Kurs', [f('wann', 'Ungefähr wann', { ...free, hint: 'Solange der Tag noch nicht feststeht. Zum Beispiel: voraussichtlich im Frühjahr 2027' }), f('wann_en', 'Ungefähr wann, auf Englisch', free), date('beginn', 'Erster Abend', free), time('uhrzeit', 'Uhrzeit', free), f('ort', 'Ort', free)]),
       part('ehekurs', 'Ehekurs', [date('beginn', 'Erster Abend', { ...free, hint: 'Sobald der Tag feststeht. Danach verschwindet er von selbst.' })])]),

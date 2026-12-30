@@ -4,7 +4,7 @@ import { setCare, withName } from './betreuung.mjs';
 import { LOCKED, PAGES, TABS } from './felder.mjs';
 import { complete, inOrder, typed, write } from './fakten.mjs';
 import { rawFacts, setFacts } from './angaben.mjs';
-import { askSunday, factFaults, otherSundays, pageFaults } from './pruefen.mjs';
+import { askPlace, askSunday, factFaults, otherSundays, pageFaults, vaguePlaces } from './pruefen.mjs';
 import { judged } from './nein.mjs';
 import { stamp } from './text.mjs';
 import { pageField } from './seite.mjs';
@@ -58,13 +58,17 @@ CMS.registerValidator({ collection: '_singletons', file: 'angaben', validate: ({
   judged('angaben', Object.entries(faults));
   if (faults['']) return faults[''];
   if (Object.keys(faults).length) return faults;
-  for (const d of otherSundays(data, rawFacts()).filter((x) => !agreed.has(x))) {
-    if (!window.confirm(askSunday(d))) {
-      const no = [`brunch.termine.${data.brunch.termine.indexOf(d)}`, 'Such hier den richtigen Sonntag aus.'];
+  // What can be right, but mostly is not: asked once, and a yes counts until the form is closed.
+  const ask = [
+    ...otherSundays(data, rawFacts()).map((d) => [d, askSunday(d), `brunch.termine.${data.brunch.termine.indexOf(d)}`, 'Such hier den richtigen Sonntag aus.']),
+    ...vaguePlaces(data, rawFacts()).map((o) => [o, askPlace(o), `besondere_gottesdienste.${data.besondere_gottesdienste.findIndex((x) => x.ort === o)}.ort`, 'Schreib hier Straße und Hausnummer dazu.']),
+  ];
+  for (const [what, question, ...no] of ask.filter(([x]) => !agreed.has(x))) {
+    if (!window.confirm(question)) {
       judged('angaben', [no]);
       return Object.fromEntries([no]);
     }
-    agreed.add(d);
+    agreed.add(what);
   }
   return null;
 } });
