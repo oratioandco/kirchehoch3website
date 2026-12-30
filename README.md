@@ -17,7 +17,7 @@ Der Entwurf sagt unten auf jeder Seite, dass er einer ist, und bittet Suchmaschi
 |---|---|
 | Ein Sonntag fällt aus | `content/facts.json`, bei `ausfaelle` |
 | Brunch-Termine | `content/facts.json`, bei `brunch` |
-| Besonderer Gottesdienst (Karfreitag, Heiligabend) | `content/facts.json`, bei `besondere_gottesdienste`. Der Name ist einer aus der Liste `SERVICES` in `admin/js/felder.mjs` |
+| Besonderer Gottesdienst (Karfreitag, Heiligabend) | `content/facts.json`, bei `besondere_gottesdienste`. Der Name ist einer aus der Liste `SERVICES` in `admin/js/felder.mjs`. Liegt er auf einem Sonntag, sag bei `sonntag` dazu, ob euer Gottesdienst zur gewohnten Zeit `entfaellt` oder `bleibt`. Solange dort `offen` steht, nennt die Website ihn an diesem Tag nicht und sagt, wen man fragt |
 | Uhrzeit, Adresse, Telefon, E-Mail, Konto | `content/facts.json` |
 | Preise und Fristen der Freizeit | `content/facts.json`, bei `freizeit` |
 | Ankündigung auf der Startseite | `content/facts.json`, bei `gast`. Der Satz ist einer aus der Liste `GUEST` in `admin/js/felder.mjs` |
