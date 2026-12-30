@@ -19,7 +19,7 @@ import { byHand, grown, mobiles, outOfDate } from './build/regeln.mjs';
 
 // The server that publishes the church's changes checks the pages only. The form, the build and that server's own program were checked
 // before they came there, on facts made up for it. Run on the facts of the day, such a check would refuse something that is right.
-if (!process.env.NUR_SEITEN) for (const part of ['./check-angaben.mjs', './check-formular.mjs', './check-geschlossen.mjs', './check-notiz.mjs', './check-server.mjs']) await import(part);
+if (!process.env.NUR_SEITEN) for (const part of ['./check-angaben.mjs', './check-formular.mjs', './check-foto.mjs', './check-geschlossen.mjs', './check-notiz.mjs', './check-server.mjs']) await import(part);
 const machine = process.env.NUR_SEITEN ? test.skip : test;
 
 const ROOT = dirname(fileURLToPath(import.meta.url));

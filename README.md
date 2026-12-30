@@ -97,6 +97,8 @@ Jedes Foto liegt im Ordner `images` in mehreren Größen als AVIF und in der gr�
 
 Die Website sucht sich für jedes Gerät die passende heraus. Fehlt eine Zwischengröße, geht nichts kaputt, ein Telefon lädt dann nur mehr. Für die Reihe und für „Gottesdienste.“ schneid das Foto vorher hochkant zu (4:5). Von einem Querformat zeigt die Website dort nur die Mitte, und die wird unscharf. Das Formular im Browser schneidet zu und legt die Größen von selbst an.
 
+**Das Fotofenster im Formular** hilft Fotos vom Handy, und zwar im Browser, bevor etwas gespeichert wird. Gelbes Lampenlicht und Dunkelheit nimmt es etwas zurück und stellt „Original“ und „Für die Website“ nebeneinander. Wo das Licht gut ist, bietet es nichts an, auch nicht bei Sonnenuntergang, Kerzen und Schwarz-Weiß. Dazu kann man ein Foto gerade rücken und auf das Wichtigste tippen. Es ändert nur Licht, Farbe und Ausschnitt, nie ein Gesicht oder einen Körper. Ist ein Foto zu klein, unscharf oder zu dunkel, sagt es das und was dann hilft. Ohne Antwort auf die Frage, wer zu erkennen ist und ob alle gefragt sind, geht es nicht weiter. Die Antwort wird nicht gespeichert. Aus dem Formular kommen JPG-Dateien, die AVIF-Dateien dazu macht der Server (`umzug/BEARBEITEN.md`).
+
 Eine AVIF-Datei soll nicht schwerer als 90 KB sein, die mit 1440 Pixeln nicht schwerer als 160 KB.
 
 So geht es:
@@ -172,7 +174,7 @@ node --test check.mjs     prüft alles, dauert einige Minuten
 
 Hat `facts.json` oder ein Text einen Fehler, baut das Programm nichts. Es sagt auf Deutsch, in welcher Datei und meist auch in welcher Zeile der Fehler steckt. Beginnt eine Meldung mit „Hinweis“, wird gebaut, aber jemand sollte etwas nachtragen, zum Beispiel neue Brunch-Termine.
 
-Wer an `css/`, an `js/scroll.js` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Website in einem echten Browser. In 16 Fenstergrößen, auch in kleinen und gedrehten, meldet es, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dann scrollt es und prüft, was sich bewegt: das Licht über den Fotos, den Wechsel der beiden großen Sätze, die Reihe der Fotos, den Kopf nach dem Neuladen, das Telefon, das jemand dreht, und ein langes Wort in der ersten Überschrift. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa sechs Minuten.
+Wer an `css/`, an `js/scroll.js` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Website in einem echten Browser. In 16 Fenstergrößen, auch in kleinen und gedrehten, meldet es, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dann scrollt es und prüft, was sich bewegt: das Licht über den Fotos, den Wechsel der beiden großen Sätze, die Reihe der Fotos, den Kopf nach dem Neuladen, das Telefon, das jemand dreht, und ein langes Wort in der ersten Überschrift. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa sechs Minuten. Wer am Fotofenster des Formulars etwas ändert (`admin/js/foto.mjs`, `licht.mjs`, `ausschnitt.mjs`), startet genauso `node --test check-foto-fenster.mjs`. Das dauert eine halbe Minute.
 
 Die Prüfung findet unter anderem: tote Links, von Hand getippte Angaben, alte Adressen, fehlende Bildbeschreibungen, Verbindungen zu fremden Servern, zu schwere Seiten und Seiten, die nicht zum letzten Bau passen.
 
@@ -261,7 +263,7 @@ Diese ziehen um:
 | `site.json` | Schalter Entwurf oder echt, Adressen |
 | `content/` | Texte und Angaben. `FORMAT.txt` erklärt die Schreibweise |
 | `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete. `build/page.mjs` setzt sie zusammen, die Reihenfolge der Startseite steht dort in einer Liste. `build/naechster.mjs` nennt den nächsten Gottesdienst, `build/bilder.mjs` misst die Fotos, `build/breite.mjs` weiß, wie breit ein großes Wort wird |
-| `check.mjs`, `check-angaben.mjs`, `check-formular.mjs`, `check-geschlossen.mjs`, `check-notiz.mjs`, `check-server.mjs`, `check-fenster.mjs` | die Prüfungen für die Seiten, für Werte und Sätze, für das Formular, für die festen Stellen, für die tägliche Notiz, für das Programm, das veröffentlicht, und für das erste Bild in vielen Fenstern. Jede läuft auch allein, zum Beispiel `node --test check-notiz.mjs` |
+| `check.mjs`, `check-angaben.mjs`, `check-formular.mjs`, `check-foto.mjs`, `check-geschlossen.mjs`, `check-notiz.mjs`, `check-server.mjs`, `check-fenster.mjs`, `check-foto-fenster.mjs` | die Prüfungen für die Seiten, für Werte und Sätze, für das Formular, für Licht und Ausschnitt der Fotos, für die festen Stellen, für die tägliche Notiz, für das Programm, das veröffentlicht, für das erste Bild in vielen Fenstern und für das Fotofenster im Browser. Jede läuft auch allein, zum Beispiel `node --test check-notiz.mjs` |
 | `admin/` | das Formular. `editor/` ist Sveltia CMS mit seinen Lizenzen, etwa 4 MB. Keine öffentliche Seite lädt etwas daraus |
 | `css/` | Gestaltung, ein Abschnitt je Block. Steht nach dem Bau in jeder Seite |
 | `images/` | Fotos, Zeichen, Vorschaubild. `vorschau.json` merkt sich, welche Eröffnung das Vorschaubild zeigt, `beispielbilder.json`, welche Fotos nur Beispiele sind |
