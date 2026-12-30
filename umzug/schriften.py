@@ -8,6 +8,7 @@ the bold of the printed flyers: the same typeface in 700, set tight (20 of 1000 
 - Figures are as tall as capitals in all three. The church is called "hoch 3": its 3 stands on the line, as in the logo.
 - The italic has only a swash "J" with a crossbar, and in a date that reads as an "F" ("3. Fanuar"). So the "J" comes from the
   upright and leans like the rest of the face; the "Z", which has the same swash, too.
+- "g" and "t" stand a little further apart: the ear of the g ran into the crossbar of the t, in the largest word of a page ("Predigten.").
 - Only the characters the website uses, and only the features a browser needs.
 """
 import math
@@ -15,6 +16,7 @@ import sys
 from pathlib import Path
 
 from fontTools import subset
+from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphs, buildValue
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
@@ -48,6 +50,18 @@ def plain(font, upright):
         font['hmtx'].metrics[letter] = (upright['hmtx'][letter][0], drawn.xMin)
 
 
+def apart(font, left, right, by):
+    """One more pair for the kerning, as part of the font: so it also holds for words somebody types later."""
+    table = font['GPOS'].table
+    pair = {(left, right): (buildValue({'XAdvance': by}), None)}
+    table.LookupList.Lookup.append(buildLookup(buildPairPosGlyphs(pair, font.getReverseGlyphMap())))
+    table.LookupList.LookupCount = len(table.LookupList.Lookup)
+    for record in table.FeatureList.FeatureRecord:
+        if record.FeatureTag == 'kern':
+            record.Feature.LookupListIndex.append(table.LookupList.LookupCount - 1)
+            record.Feature.LookupCount += 1
+
+
 def cut(source, name, weight, italic=False):
     font = TTFont(SOURCE / source)
     lining(font)
@@ -59,6 +73,7 @@ def cut(source, name, weight, italic=False):
     cutter = subset.Subsetter(options)
     cutter.populate(unicodes=SIGNS)
     cutter.subset(font)
+    apart(font, 'g', 't', 35)
     style = f'{weight}{" italic" if italic else ""}'
     for number, value in {1: 'KH3 Serif', 2: style, 3: f'KH3 Serif {style}', 4: f'KH3 Serif {style}', 6: f'KH3Serif-{style}'.replace(' ', '')}.items():
         font['name'].setName(value, number, 3, 1, 0x409)
