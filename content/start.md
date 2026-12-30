@@ -54,7 +54,7 @@ Glaube • Liebe • Hoffnung • Kirchehoch3 •
 `{{brunch.uhrzeit}}, {{gemeinde.strasse}}`
 
 ### Bauen.
-![Viele bunte Spielsteine zum Zusammenstecken liegen durcheinander auf einem Haufen.](1587654780291-39c9404d746b-quer)
+![Viele bunte Spielsteine zum Zusammenstecken liegen durcheinander auf einem Haufen.](1587654780291-39c9404d746b-quer){Mitte 55 35, näher 1.1}
 Auf den Tischen liegen Tausende Bausteine, mit denen die Kinder spielen. Mitbauen dürfen auch Erwachsene.
 
 ### Essen.

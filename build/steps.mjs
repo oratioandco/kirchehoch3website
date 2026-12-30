@@ -89,7 +89,8 @@ const linesOf = (word) => {
 const isNote = (n) => n.t === 'box' && n.name === 'photo-note';
 const says = (nodes) => nodes.find((n) => n.t !== 'img' && !isNote(n));
 export const isAnswered = (nodes) => { const first = says(nodes); return first?.t === 'p' && ANSWER.test(first.parts[0] ?? ''); };
-export function answer(ctx, question, nodes) {
+// lit: question and answer stand on the light, and the words below them on paper (page.mjs, section).
+export function answer(ctx, question, nodes, { lit = false } = {}) {
   const first = says(nodes);
   const rest = nodes.filter((n) => n !== first);
   const [, word] = ANSWER.exec(first?.parts?.[0] ?? '') ?? [];
@@ -99,7 +100,7 @@ export function answer(ctx, question, nodes) {
   const more = [...(first.parts.length > 1 ? [{ ...first, parts: first.parts.slice(1) }] : []), ...rest.filter((n) => n !== img && n !== note)];
   const lines = linesOf(word);
   const picture = img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: SIZES.head, note })}` : '';
-  return `<div class="kh3-answer${img ? ' has-photo' : ''}"><div class="asks">${question}</div>
+  return `<div class="kh3-answer${img ? ' has-photo' : ''}${lit ? ' lit' : ''}">${lit ? '<div class="field" aria-hidden="true"></div>\n' : ''}<div class="asks">${question}</div>
 <div class="says"><p class="word rise${lines.length > 1 ? ' two' : ''}" style="--em:${Math.max(...lines.map((l) => em(l)), 1.6).toFixed(2)}">${lines.length > 1 ? lines.map((l) => `<span class="line">${inline(ctx, l)}</span>`).join(' ') : inline(ctx, word)}</p>
 <div class="text">${more.map((n) => { const v = n.t === 'p' && n.parts.length === 1 && /^\*([^*]+)\*$/.exec(n.parts[0]); return v ? `<p class="kh3-voice">${inline(ctx, v[1])}</p>` : blocks(ctx, [n]); }).join('\n')}</div></div>${picture}</div>`;
 }

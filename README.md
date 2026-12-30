@@ -97,6 +97,8 @@ Jedes Foto liegt im Ordner `images` in mehreren Größen als AVIF und in der gr�
 
 Die Website sucht sich für jedes Gerät die passende heraus. Fehlt eine Zwischengröße, geht nichts kaputt, ein Telefon lädt dann nur mehr. Für die Reihe und für „Gottesdienste.“ schneid das Foto vorher hochkant zu (4:5). Von einem Querformat zeigt die Website dort nur die Mitte, und die wird unscharf. Das Formular im Browser schneidet zu und legt die Größen von selbst an.
 
+Mit Fotos von Menschen wiegt die Startseite auf einem Telefon rund 420 KB, ohne sie rund 137 KB. Das ist mit Absicht so: Gesichter sollen scharf sein.
+
 Eine AVIF-Datei soll nicht schwerer als 90 KB sein, die mit 1440 Pixeln nicht schwerer als 160 KB.
 
 So geht es:

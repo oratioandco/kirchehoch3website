@@ -15,7 +15,7 @@ show_date: true
 ^ sonntags
 *Kann ich einfach kommen?*
 
-Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal eine Kirche besuchst.
+Ja, du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal eine Kirche besuchst. Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}.
 
 ::: jump
 - [So läuft ein Sonntag ab](#ablauf)

@@ -19,7 +19,7 @@
    go into it as into mist. At rest it is not there. */
 .kh3-opening .trail{position:absolute;left:var(--ox);top:calc(100% - var(--far)/8);width:calc(var(--far)/4);height:calc(var(--far)/4);transform-origin:0 50%;opacity:0;background:conic-gradient(from 0deg at 0 50%,#e6c0b500 70deg,#e6c0b518 76deg,#e6c0b55c 82deg,#e6c0b5b8 86.5deg,#e6c0b5f5 89deg,#e6c0b5 89.7deg,#e6c0b5 90.2deg,#e6c0b5c0 91.2deg,#e6c0b566 93.6deg,#e6c0b522 97deg,#e6c0b500 101deg)}
 /* Without a photo the light goes on behind it: there the seam runs out into warm light, as rosé over mint would be grey. */
-.kh3-entrance:has(.kh3-room.bare) .trail{background:conic-gradient(from 0deg at 0 50%,#e6c0b500 70deg,#e6c0b518 76deg,#e6c0b55c 82deg,#e6c0b5b8 86.5deg,#e6c0b5f5 89deg,#e8c6bb 90deg,#eed5c8 92deg,#f3e4d8e0 95deg,#f3e4d8a0 99deg,#f3e4d850 104deg,#f3e4d800 110deg)}
+.kh3-entrance:has(.kh3-room.bare) .trail{background:conic-gradient(from 0deg at 0 50%,#e6c0b500 70deg,#e6c0b518 76deg,#e6c0b55c 82deg,#e6c0b5b8 86.5deg,#e6c0b5f5 89deg,#e8c6bb 90deg,#eed5c8 92deg,#f3e4d8e0 95deg,#f3e4d8c0 102deg,#f3e4d870 114deg,#f3e4d800 128deg)}
 .kh3-opening .still{position:absolute;bottom:0;left:calc(var(--far) - var(--ox));width:calc(100vw - var(--bars,0px));height:calc(100svh - var(--ground));min-height:var(--least);transform-origin:var(--ox) 100%}
 .kh3-opening .still::before{content:"";position:absolute;inset:0;background:var(--grain),var(--glow)}
 .kh3-opening h1{position:absolute;top:calc(var(--bar) - .5rem);inset-inline:var(--side);font-weight:400;font-size:var(--size);line-height:.98;letter-spacing:-.02em;text-wrap:initial;margin-inline-start:-.035em;white-space:nowrap}
@@ -124,7 +124,7 @@
    into. It is the only photo on the website that stands so large. */
 @media(min-width:44em) and (min-aspect-ratio:1001/1000){
 .opens .kh3-room:not(.bare){padding-inline-end:0;grid-template-columns:calc(50vw - var(--bars,0px)/2 - var(--side) - .75rem) minmax(0,1fr)}
-.opens .kh3-room:not(.bare) h2{grid-column:1;grid-row:1;--big:calc(50vw - var(--side) - 1.5rem);font-size:min(var(--big)/var(--half),(var(--free) - .8*var(--logo) - 2.5rem)/var(--n),7.5rem);padding-top:1rem}
+.opens .kh3-room:not(.bare) h2{grid-column:1;grid-row:1;--big:calc(50vw - var(--side) - 1.5rem);font-size:min(var(--big)/var(--half),(var(--free) - .8*var(--logo) - 5rem)/var(--n),7.5rem);padding-top:1rem}
 .opens .kh3-room:not(.bare) .half{display:block}
 .opens .kh3-room:not(.bare) em .half+.half{margin-inline-start:.06em}
 .opens .kh3-room figure{grid-column:2;grid-row:1/3;margin-inline-start:0}
@@ -241,6 +241,8 @@
 .kh3-answer .text>.kh3-voice{font:italic 400 var(--voice)/1.3 var(--serif)}
 .kh3-answer .text>.kh3-go+.kh3-go{margin-top:0}
 .kh3-questions .kh3-rows{margin-top:4rem}
+/* On a tablet a question of four words still stands on one line beside its answer. */
+@media(min-width:44em) and (max-width:63.99em){.kh3-answer :is(h2,h3){font-size:min(3.9vw,2.25rem)}}
 @media(min-width:44em){.kh3-answer{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;align-items:baseline}
 .kh3-answer .word{--big:calc(50vw - var(--side) - .75rem);font-size:min(var(--big)/var(--em),10.5rem)}
 .kh3-answer+.kh3-answer{margin-top:4.5rem}
@@ -261,7 +263,7 @@
 .kh3-horizon .sky .in{padding-block:4rem calc(var(--logo)*.7793 + 2.5rem);min-height:min(60svh,30rem)}
 .kh3-horizon h2{font-size:min(12vw,6rem);line-height:1.02;letter-spacing:-.02em;margin-inline-start:-.02em}
 .kh3-horizon h2.long em{display:block}
-.kh3-horizon h2.long{font-size:min(8.6vw,2.5rem);line-height:1.14;letter-spacing:-.01em;margin:0}
+.kh3-horizon h2.long{font-size:min(8.1vw,2.5rem);line-height:1.14;letter-spacing:-.01em;margin:0}
 .kh3-horizon .ground .in{position:relative;padding-block:calc(var(--logo)*.2128 + 1.5rem) 4rem}
 .kh3-horizon .kh3-logo{position:absolute;left:var(--side);top:calc(var(--logo)*-.7793);width:var(--logo);height:auto;aspect-ratio:305.42/303}
 .kh3-horizon .text{max-width:34rem;text-wrap:pretty}
@@ -279,6 +281,7 @@
 .kh3-services :is(.words,.where)>*+*{margin-top:1.25rem}
 .kh3-services .words>.kh3-go+.kh3-go{margin-top:0}
 .kh3-services .words p{max-width:34rem;text-wrap:pretty}
+.kh3-services:not(.has-photo) .hoch{--most-size:9rem}
 .kh3-services .kh3-plate{margin:0}
 /* Here a photo stands upright, whatever its own shape: beside a word, as somebody stands at a door. */
 .kh3-services .kh3-plate .pane{aspect-ratio:4/5}

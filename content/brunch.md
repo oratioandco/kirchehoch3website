@@ -55,7 +55,7 @@ Wir singen Lieder, die Gott loben, und es gibt eine Predigt für Kinder. Beides 
 :::
 
 ::: large
-Noch wichtiger ist uns, was an den Tischen passiert: *Leute lernen sich kennen und reden miteinander.*
+Noch wichtiger ist uns, was am Tisch passiert: *Leute lernen sich kennen und reden miteinander.*
 :::
 
 Wir wünschen uns, dass alle etwas Ermutigendes aus der guten Nachricht von Jesus mit in die Woche nehmen. Denn auch hier, zwischen Tellern und Bausteinen, lässt sich Gott finden.

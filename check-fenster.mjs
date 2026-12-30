@@ -72,7 +72,7 @@ const look = () => {
 
 const visit = async (browser, url, w, h, day = DAY) => {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 1000, hasTouch: w < 1000, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
-  await context.clock.install({ time: new Date(`${day}T10:00:00+01:00`) });
+  if (day) await context.clock.install({ time: new Date(`${day}T10:00:00+01:00`) });
   const page = await context.newPage();
   await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
@@ -154,7 +154,7 @@ const inWindows = async (how, sizes, look) => {
   const faults = [];
   try {
     for (const [w, h, path = ''] of sizes) {
-      const { page, context } = await visit(browser, site.url + path, w, h, how.day);
+      const { page, context } = await visit(browser, site.url + path, w, h, 'clock' in how ? how.clock : how.day);
       await look({ page, context, w, h, say: (s) => faults.push(`${w}x${h}: ${s}`) });
       await context.close();
     }
@@ -237,6 +237,59 @@ test('a phone that is turned stays at the place where somebody reads', { skip },
   await page.waitForTimeout(900);
   const after = await place();
   if (Math.abs(after - before) > 0.12) say(`turned, it went from ${Math.round(before * 100)} % to ${Math.round(after * 100)} % of the page`);
+}));
+
+// On the start page the opening has another height then, and the place was lost by up to a window and a half.
+test('on the start page the same words stand in sight after a phone was turned, and turned back', { skip }, async () => {
+  for (const far of [2600, 3800, 5000, 6200]) await inWindows({}, [[390, 844]], async ({ page, say }) => {
+    await walk(page, far);
+    await page.waitForTimeout(900);
+    const first = await page.evaluateHandle(() => [...document.querySelectorAll('.kh3-entrance ~ * :is(h2, h3, p, figure)')].find((e) => { const r = e.getBoundingClientRect(); return r.height && r.bottom > 90; }));
+    const top = () => first.evaluate((e) => { const r = e.getBoundingClientRect(); return r.bottom < 60 ? `${Math.round(60 - r.bottom)} px above` : r.top > innerHeight * 0.75 ? `${Math.round(r.top - innerHeight * 0.75)} px below` : ''; });
+    for (const [width, height] of [[844, 390], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(900);
+      const away = await top();
+      if (away) say(`from ${far}, at ${width}x${height}: "${await first.evaluate((e) => e.textContent.trim().slice(0, 30))}" stands ${away}`);
+    }
+  });
+});
+
+// A page that is built again comes back to the first thing in sight. An answer that still waited below its line led up to 200 px too far.
+// It reloads, because after a link and back the browser here often keeps the whole page and is right in any case. And it runs without
+// a clock of its own, and with a wheel: otherwise the browser remembers a number and not the thing in sight.
+test('a page that is built again stands where it stood, also at a large answer', { skip }, async () => {
+  for (const above of [-100, -60, 0]) await inWindows({ clock: null }, [[390, 844], [1440, 900]], async ({ page, say }) => {
+    await page.evaluate(() => document.documentElement.classList.remove('glides'));
+    const far = await page.evaluate((y) => document.querySelector('.kh3-answers .word').getBoundingClientRect().top + scrollY - y, above);
+    await page.mouse.move(200, 400);
+    for (let y = 0; y < far; y += 400) { await page.mouse.wheel(0, Math.min(400, far - y)); await page.waitForTimeout(50); }
+    await page.waitForTimeout(1200);
+    const place = () => page.evaluate(() => Math.round(scrollY));
+    const before = await place();
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    if (Math.abs(await place() - before) > 2) say(`${before} became ${await place()} after the page was built again`);
+  });
+});
+
+// One sentence, said large: "auf den Gott," and "der in Jesus Christus" are never parted, and no line ends it with one word.
+test('the sentence about the church breaks where one takes a breath', { skip }, () => inWindows({}, [[390, 844], [820, 1180], [1280, 800], [1366, 768], [1440, 900]], async ({ page, say }) => {
+  const lines = await page.evaluate(() => {
+    const out = [];
+    for (const n of (function* walk(e) { for (const c of e.childNodes) if (c.nodeType === 3) yield c; else yield* walk(c); })(document.querySelector('.kh3-horizon h2'))) {
+      for (const m of n.data.matchAll(/\S+/g)) {
+        const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+        const y = r.getBoundingClientRect().top;
+        if (!out.length || Math.abs(out.at(-1).y - y) > 12) out.push({ y, words: [] });
+        out.at(-1).words.push(m[0]);
+      }
+    }
+    return out.map((l) => l.words.join(' '));
+  });
+  if (!lines.some((l) => l.includes('auf den Gott,'))) say(`"auf den Gott," is parted: ${lines.join(' | ')}`);
+  if (!lines.some((l) => l.includes('der in Jesus Christus'))) say(`"der in Jesus Christus" is parted: ${lines.join(' | ')}`);
+  if (lines.some((l) => !l.includes(' '))) say(`a word stands alone: ${lines.join(' | ')}`);
 }));
 
 // The row follows the scrolling a third of a second behind. How busy the machine is must not decide here, so this follows at once.

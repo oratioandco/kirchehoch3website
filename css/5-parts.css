@@ -49,7 +49,11 @@
 .kh3-rows.kh3-rows--large{border-bottom:0}
 .body>.kh3-rows--large>li{padding-block:1.5rem 1.75rem}
 @media(min-width:48em){.body>.kh3-rows--large>li{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}}
-@media(min-width:64em){.kh3-section:has(>.in>.body>.kh3-rows--large) .in{display:block}.kh3-section .body:has(>.kh3-rows--large){margin-top:2.5rem}
+@media(min-width:64em){.kh3-section .body:has(>.kh3-rows--large){display:contents}
+/* What stands before and behind such a list stands where all words of the page stand, and the list takes the whole width. */
+.kh3-section:has(>.in>.body>.kh3-rows--large) h2{grid-row:1/span 3;margin-bottom:2.5rem}
+.body:has(>.kh3-rows--large)>:not(.kh3-rows--large){grid-column:2}.body:has(>.kh3-rows--large)>:first-child:not(.kh3-rows--large){margin-top:.2rem}
+.body>.kh3-rows--large{grid-column:1/-1;margin-top:0}.body>:not(.kh3-rows--large)+.kh3-rows--large{margin-top:2.5rem}
 .body>.kh3-rows--large>li{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:1.75rem 2rem}.kh3-rows--large h3{font-size:min(5.2vw,4.5rem);line-height:1}.kh3-rows--large h3+div{margin-top:.5rem}}
 
 /* Block: upright line (kh3-reach, kh3-next), always there, or the one next step */

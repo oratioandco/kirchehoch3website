@@ -112,11 +112,13 @@
     sheet.addEventListener('click', (e) => { if (e.target.closest('a')) sheet.close(); });
   }
 
-  // One sign at a time: while the whole one of a section stands in sight, the small one in the header steps back (.beside). On the start page
+  // One sign at a time: while the whole one of a section or of the foot stands in sight, the small one in the header steps back (.beside). On the start page
   // the header takes its paper, and the small sign, when the large one of the opening has gone up behind it (.down).
   const bar = document.querySelector('.kh3-bar');
   const whole = document.querySelector('.kh3-opening .logo-whole');
-  const signs = [whole, ...document.querySelectorAll('.kh3-horizon .kh3-logo')].filter(Boolean);
+  // On a page as short as the window the small one stays: there it is the way to the start page.
+  const foot = document.querySelector('.kh3-foot .sign img');
+  const signs = [whole, ...document.querySelectorAll('.kh3-horizon .kh3-logo'), foot.getBoundingClientRect().top + scrollY > innerHeight && foot].filter(Boolean);
   if (signs.length) {
     const seen = new Set();
     const see = new IntersectionObserver((entries) => {

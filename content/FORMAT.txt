@@ -89,6 +89,8 @@ TEXT
                   A line `in backticks` directly below it is its caption. It says what the photo shows, in a few words.
                   In a section one photo stands below the heading, beside the text; several photos of a section stand side by side on one line,
                   whatever their shapes. Below a word in "steps" or "sunday" it belongs to this word and shows exactly this.
+                  White things (a sheet of paper, a plate) do not belong at the edge of a photo: the page is almost white too, and the
+                  photo loses its edge there. Move the point that matters, or show the photo closer.
                   Photos come from phones, so none stands broader than its half of the page (660 px). One exception: the room of the start
                   page (the right half of the window). The room takes only a photo of the church's own, never an example.
                   Files: <id>-<width>.avif in several widths and the largest as .jpg too (README, "Ein Foto austauschen").
@@ -126,6 +128,8 @@ steps             the same words with ### on an inner page, larger. Each has at 
                   the place of the photo, as large as its column. If there is only one photo, it stands large at the left and all words
                   beside it. Without any photo the words stand alone.
 answers           questions with ###, each answered by a line like **Ja.** and a sentence or two, with a photo if there is one
+                  On an inner page a question can be a heading with ## too. The first answer of a page that has no photo stands on the
+                  light over the whole window. Nothing is marked for it, and the quiet pages never have it.
 sign COLOUR       inside a section: its headline stands on the light, the church's whole sign on the edge of the paper, and the text
                   beside it. mint, both or rose as in "plate". Once on a page.
 contact           upright line: name, mailbox, phone. "contact big" sets them large (Kontakt)
@@ -134,6 +138,7 @@ rows              rows between hairlines; each begins with ###, then `facts` and
                   "rows days" = dates or other short entries, set large and side by side; "rows large" = a few short names, set large;
                   "rows three" = three short entries side by side
 large             one sentence, set large on the light over the whole width of the page. *In asterisks* = the italic voice. At most one on a page.
+                  If it stands directly below a heading, the heading goes up onto the light with it, small above the sentence.
 each LIST         one row for every entry of the list that is not over; {{eintrag}} is the entry,
                   "each LIST spaeter" leaves out those the notice at the top already names;
                   {{eintrag.name}} a field of it. A line whose field is empty is left out.

@@ -65,7 +65,7 @@ function tieWords(s) {
     if (!next) return;
     // "Such dir einen Sonntag aus und …": before "und" the small word belongs to the verb. The same holds for "harmed you or a child".
     const small = (/^(und|oder|and|or)$/.test(next) ? false : SMALL.test(w) || WHO_EN.test(w)) || /^erst einmal$/.test(`${w} ${next}`) || (WHO.test(next) && /[\wäöüß]$/.test(w));
-    if (!small || /\*/.test(w + next) || [...group, next].join(' ').length > 18) groups.push([]);
+    if (!small || /\*/.test(w + next) || [...group, next].join(' ').length > 21) groups.push([]);
   });
   // The brackets of a link stay outside.
   return groups.map((g) => (g.length < 2 ? g[0] : g.join(' ').replace(/^(\[?)(.*?)(\]\(.*)?$/, `$1${TIE}$2${END}$3`))).join(' ');
@@ -85,13 +85,13 @@ const breaths = (s) => {
 export function inParts(s) {
   if (s.includes('{{')) return s;
   const parts = s.split(/(?<=[^*]) (?=\*)|(?<=\*) (?=[^*])/).flatMap((run) => { const voice = /^\*.*\*$/.test(run) ? '*' : ''; return breaths(run.replace(/^\*|\*$/g, '')).map((p) => [voice, p]); });
-  if (parts.length < 2) return s;
+  if (parts.length < 2) return tie(s);
   // "kennen" is not to stand without its "sich".
   return parts.map(([voice, p]) => `\uE006${voice}${tie(p).replace(/(?<!\uE002[^\uE003]*)\bsich \p{L}+/u, `${TIE}$&${END}`)}${voice}\uE007`).join(' ');
 }
-// A long sentence said large: "der in Jesus Christus" stays whole, and the last words of each voice stay together, up to 21 letters, so no line
+// A long sentence said large: what belongs together in the sentence of the start page stays whole ("der in Jesus Christus"), and the last words of each voice stay together, up to 21 letters, so no line
 // ends the sentence with a single word.
-export const tieLong = (s) => s.replace(/(?:der in )?Jesus Christus/g, `${TIE}$&${END}`).split(/(?<=\*) /).map((part) => {
+export const tieLong = (s) => s.replace(/(?:der in )?Jesus Christus|Berliner Rauschen|auf den Gott,/g, `${TIE}$&${END}`).split(/(?<=\*) /).map((part) => {
   const words = part.replace(/\*$/, '').split(' ');
   let n = 1;
   while (n < words.length - 1 && words.slice(-n - 1).join(' ').length <= 21 && !words.at(-n - 1).includes(END)) n += 1;
@@ -377,11 +377,12 @@ const HALF = [['(min-width:90em)', '660px'], ['(min-width:44em)', '46vw']];
 const PHONE = 'calc(100vw - 48px)';
 const own = (ratio) => (ratio > 1 ? 1.25 : 0.8);
 const square = (ratio) => Math.max(1, own(ratio));
+const lower = (ratio) => (ratio > 1 ? 1.5 : 1.25);
 const WIDE = [[...HALF[0], 1.5], ['(min-width:64em)', '46vw', 1.5], [...HALF[1], 1.25]];
 export const SIZES = {
   figure: [[...HALF[0], square], ['(min-width:64em)', '46vw', square], ['(min-width:44em)', 'calc(100vw - 96px)', (ratio) => (ratio > 1 ? 1.5 : 1.25)], ['', PHONE]], // in a text
   head: [...WIDE, ['', PHONE, 1.25]], // of a page, and below a question
-  step: [[...HALF[0], square], ['(min-width:64em)', '46vw', square], HALF[1], ['', PHONE]],
+  step: [[...HALF[0], lower], ['(min-width:64em)', '46vw', lower], HALF[1], ['', PHONE]],
   one: [[...HALF[0], 1.25], [...HALF[1], 1.25], ['', PHONE]], // the only photo of a Sunday
   three: [['(min-width:90em)', '432px'], ['(min-width:44em)', '31vw'], ['', PHONE]],
   row: [['(min-width:44em)', '30vw', 0.8], ['', '288px', 0.8]],
@@ -477,7 +478,7 @@ function box(ctx, n, opts) {
     case 'rows': return rows(ctx, n.body, n.arg);
     case 'steps': { const { before, items, after } = readSteps(ctx, n.body); return [blocks(ctx, before), steps(ctx, items, { large: true }), after.length && `<div class="kh3-steps-end">${blocks(ctx, after)}</div>`].filter(Boolean).join('\n'); }
     case 'answers': return answers(ctx, n.body);
-    case 'large': return `<div class="kh3-large field kh3-light--rose"><p>${inline(ctx, inParts(n.body.flatMap((p) => p.parts).join(' ')))}</p></div>`;
+    case 'large': return `<div class="kh3-large field kh3-light--rose">${opts.head ? `${opts.head}\n` : ''}<p>${inline(ctx, inParts(n.body.flatMap((p) => p.parts).join(' ')))}</p></div>`;
     case 'jump': return `<nav class="kh3-jump" aria-label="${attr(ctx.words.sprungliste)}">${list(ctx, n.body[0])}</nav>`;
     case 'account': return account(ctx, n.arg);
     case 'button': { const [a, ...rest] = n.body[0].parts; return `<div class="kh3-button"><p>${inline(ctx, a)}</p><p class="kh3-small">${inline(ctx, rest.join(' '))}</p></div>`; }

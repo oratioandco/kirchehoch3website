@@ -189,7 +189,7 @@ const isWide = (n) => isBox('steps')(n) || isBox('large')(n);
 function section(ctx, { head, body }) {
   if (body.some(isBox('sign'))) return horizon(ctx, { head, body });
   if (body.some(isBox('row'))) return photoRow(ctx, { head, body });
-  if (isAnswered(body)) return `<section class="kh3-section kh3-section--answer" id="${head.id}"><div class="in content">\n${answer(ctx, `<h2>${inline(ctx, tie(head.text))}</h2>`, body)}\n</div></section>`;
+  if (isAnswered(body)) return `<section class="kh3-section kh3-section--answer" id="${head.id}"><div class="in content">\n${answer(ctx, `<h2>${inline(ctx, tie(head.text))}</h2>`, body, { lit: ctx.lit === head })}\n</div></section>`;
   const figure = body.filter((n) => n.t === 'img');
   const note = figure.length ? body.find(isBox('photo-note')) : undefined;
   const rest = body.filter((n) => n.t !== 'img' && n !== note);
@@ -200,10 +200,12 @@ function section(ctx, { head, body }) {
   if (at < 0) return `<section class="kh3-section"${head.id ? ` id="${head.id}"` : ''}><div class="in content">\n${h2}\n<div class="body">${blocks(ctx, rest)}</div>${pictures}\n</div></section>`;
   const last = rest.findLastIndex(isWide);
   const [before, wide, after] = [rest.slice(0, at), rest.slice(at, last + 1), rest.slice(last + 1)];
-  return `<section class="kh3-section kh3-section--wide" id="${head.id}"><div class="in content">
+  // A heading with nothing below it but that sentence goes with it into the light.
+  const joined = !before.length && !head.up && isBox('large')(wide[0]);
+  return `<section class="kh3-section kh3-section--wide" id="${head.id}">${joined ? '' : `<div class="in content">
 ${h2}${before.length ? `\n<div class="body">${blocks(ctx, before)}</div>` : ''}
-</div>
-${blocks(ctx, wide)}
+</div>`}
+${joined ? [blocks(ctx, wide.slice(0, 1), { head: h2 }), blocks(ctx, wide.slice(1))].filter(Boolean).join('\n') : blocks(ctx, wide)}
 <div class="in content${figure.length ? ' has-photo' : ''}">
 <div class="body">${blocks(ctx, after)}</div>${pictures}
 </div></section>`;
@@ -251,6 +253,10 @@ export function innerPage(ctx, nodes) {
   const [title, under] = headline(ctx, h1, all[0], onLight);
   const top = (under ? all.slice(1) : all).filter((n) => !besideWords(n));
   const { stand: since } = ctx;
+  // Light instead of a photo that is not there: on a page that invites, the first question answered in one word stands on it. One is enough.
+  const bodyOf = (i) => { const end = rest.findIndex((n, j) => j > i && isSection(n)); return rest.slice(i + 1, end < 0 ? undefined : end); };
+  const asked = ctx.invites ? rest.findIndex((n, i) => isSection(n) && isAnswered(bodyOf(i))) : -1;
+  if (asked >= 0 && !bodyOf(asked).some((n) => n.t === 'img')) ctx.lit = rest[asked];
   const stand = ctx.meta.show_date
     ? `<p class="kh3-stand">${ctx.words.stand.replace('{{seite.stand}}', `<time datetime="${since}">${inline(ctx, formatDate(since, ctx.lang))}</time>`)}</p>` : '';
   const jump = top.find(isBox('jump'));

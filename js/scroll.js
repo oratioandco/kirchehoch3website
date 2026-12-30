@@ -152,6 +152,20 @@
       const watch = new MutationObserver(door);
       watch.observe(root, { attributeFilter: ['class'] });
       let [w, h, ask] = [innerWidth, innerHeight, 0];
+      // Turned, a phone gives the opening another height, and below it the browser loses the place where somebody reads. So the first thing
+      // in sight is remembered, with how much of it has gone up behind the header, and comes back to where it stood.
+      const TOP = 90;
+      let [reads, wait] = [null, 0];
+      const note = () => {
+        if (innerWidth !== w) return;
+        reads = null;
+        if (entrance.getBoundingClientRect().bottom > TOP) return;
+        for (const e of document.querySelectorAll('.kh3-entrance ~ * :is(h2, h3, p, figure)')) {
+          const { top, bottom, height } = e.getBoundingClientRect();
+          if (height && bottom > TOP) { reads = { e, gone: Math.max(0, (TOP - top) / height), at: Math.max(TOP, top) }; return; }
+        }
+      };
+      addEventListener('scroll', () => { clearTimeout(wait); wait = setTimeout(note, 120); }, { passive: true });
       // The address bar of a phone comes and goes: that changes the height a little, and is no other window.
       const again = () => {
         if (innerWidth === w && Math.abs(innerHeight - h) <= 120) return;
@@ -160,6 +174,9 @@
           [w, h] = [innerWidth, innerHeight];
           if (!calm.matches && !root.classList.contains('grown')) kh3Door(root);
           ScrollTrigger.refresh();
+          if (!reads) return;
+          const { top, height } = reads.e.getBoundingClientRect();
+          scrollBy({ top: top + reads.gone * height - Math.min(reads.at, innerHeight * 0.6), behavior: 'instant' });
         }, 200);
       };
       addEventListener('resize', again);
