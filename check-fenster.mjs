@@ -26,6 +26,8 @@ const facts = JSON.parse(read('content/facts.json'));
 const long = { ...facts, besondere_gottesdienste: [{ datum: '2027-01-01', uhrzeit: '17:00', name: 'Gemeinsamer Neujahrsgottesdienst der Gemeinden in Pankow', ort: 'Evangelische Kirche, Musterstraße 12, 13156 Berlin' }] };
 const SITES = {
   'without a photo': {}, 'with a photo': { texts: { 'start.md': withPhoto } },
+  // The place of a service somewhere else stands beside its day, in the first window: that is one more line.
+  'the week before a service at another place': { clock: '2027-01-04' }, 'the week before a service at another place, with a photo': { clock: '2027-01-04', texts: { 'start.md': withPhoto } },
   'long special service': { factsText: JSON.stringify(long) }, 'long special service, with a photo': { factsText: JSON.stringify(long), texts: { 'start.md': withPhoto } },
 };
 const WINDOWS = [[320, 568], [375, 553], [360, 560], [390, 664], [390, 844], [600, 900], [667, 375], [820, 1180], [844, 390], [900, 600], [1024, 540], [1024, 1366], [1280, 585], [1366, 650], [1440, 900], [1920, 960]];
@@ -51,7 +53,7 @@ const look = () => {
   const all = (q, name) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).flatMap((e) => ink(e, name));
   const open = document.querySelector('.sheet').classList.contains('gone');
   const opens = document.documentElement.classList.contains('opens');
-  const parts = [box(document.querySelector('.kh3-opening .logo-whole'), 'logo'), ...all('.kh3-opening .when strong, .kh3-opening .when a > span, .kh3-opening .when .place', 'day'), ...all('.kh3-opening .name', 'name')];
+  const parts = [box(document.querySelector('.kh3-opening .logo-whole'), 'logo'), ...all('.kh3-opening .when strong, .kh3-opening .when a > span, .kh3-opening .when .place, .kh3-opening .when .also', 'day'), ...all('.kh3-opening .name', 'name')];
   if (!open) parts.push(...all('.kh3-opening h1 .line > *', 'words'));
   if (open || !opens) {
     const faded = Number(document.querySelector('.kh3-opening .logo-whole').style.opacity || 1) < 0.1;
@@ -101,7 +103,7 @@ for (const [name, how] of Object.entries(SITES)) {
     const faults = [];
     try {
       for (const [w, h] of WINDOWS) {
-        const { page, context } = await visit(browser, site.url, w, h);
+        const { page, context } = await visit(browser, site.url, w, h, how.clock ?? DAY);
         const { opens } = await see(page, `${w}x${h}`, faults);
         // A low window has the room below the opening, any other behind it.
         if (opens !== (h >= 544)) faults.push(`${w}x${h}: opens is ${opens}`);
@@ -109,7 +111,7 @@ for (const [name, how] of Object.entries(SITES)) {
       }
       // A phone is turned and turned back, a window is enlarged to 175 % and back.
       for (const [from, to] of [[[390, 844], [844, 390]], [[1440, 900], [823, 514]]]) {
-        const { page, context } = await visit(browser, site.url, ...from);
+        const { page, context } = await visit(browser, site.url, ...from, how.clock ?? DAY);
         for (const [w, h] of [to, from]) {
           await page.setViewportSize({ width: w, height: h });
           await page.waitForTimeout(700);
@@ -154,7 +156,7 @@ const inWindows = async (how, sizes, look) => {
   const faults = [];
   try {
     for (const [w, h, path = ''] of sizes) {
-      const { page, context } = await visit(browser, site.url + path, w, h, 'clock' in how ? how.clock : how.day, how.calm ? { reducedMotion: 'reduce' } : {});
+      const { page, context } = await visit(browser, site.url + path, w, h, 'clock' in how ? how.clock : how.day, { ...(how.calm ? { reducedMotion: 'reduce' } : {}), ...(how.js === false ? { javaScriptEnabled: false } : {}) });
       await look({ page, context, w, h, say: (s) => faults.push(`${w}x${h}: ${s}`) });
       await context.close();
     }
@@ -321,6 +323,20 @@ test('the row of people shows every photo whole while it passes, with three, fou
   }
 });
 
+test('the row of people stays whole when somebody pushes it sideways and then scrolls on', { skip }, () => {
+  const row = read('content/start.md').replace(/^::: row\n[\s\S]*?^:::$/m, `::: row\n${Array(5).fill(PHOTO.split('\n')[0]).join('\n\n')}\n:::`);
+  return inWindows({ texts: { 'start.md': row } }, [[820, 1180], [1024, 768], [1440, 900]], async ({ page, w, h, say }) => {
+    const top = await page.evaluate(() => document.querySelector('.kh3-row ul').getBoundingClientRect().top + scrollY);
+    await walk(page, top - h * 0.6, 8);
+    await page.waitForFunction(() => window.gsap);
+    await page.evaluate(() => { window.gsap.globalTimeline.timeScale(30); document.querySelector('.kh3-row ul').parentElement.scrollLeft = 9999; });
+    await walk(page, top - 80, 20);
+    await page.waitForTimeout(700);
+    const right = await page.evaluate(() => document.querySelector('.kh3-row li:last-child').getBoundingClientRect().right);
+    if (right < w - 100) say(`the last photo ends at ${Math.round(right)}, and beside it is a hole`);
+  });
+});
+
 test('the weekday of the closing invitation never stands in the line below it', { skip }, async () => {
   for (const day of ['2027-09-04', '2027-11-06', '2027-12-04']) {
     await inWindows({ day, factsText: JSON.stringify({ ...facts, brunch: { ...facts.brunch, termine: [day.replace(/\d\d$/, (d) => String(Number(d) + 1).padStart(2, '0'))] } }) }, [[1024, 768], [1200, 800], [1440, 900]], async ({ page, say }) => {
@@ -374,7 +390,7 @@ test('a long word in the opening becomes smaller and stays on the screen, and to
 });
 
 // On a bad night nobody looks for a number: it stands in the first window, on a small phone too, above the church's own mailbox.
-test('the emergency number stands in the first window of the page for somebody to talk to', { skip }, () => inWindows({}, [[360, 640, 'reden/'], [390, 664, 'reden/'], [390, 844, 'reden/'], [1440, 900, 'reden/']], async ({ page, h, say }) => {
+test('the emergency number stands in the first window of the page for somebody to talk to', { skip }, () => inWindows({}, [[320, 568, 'reden/'], [360, 640, 'reden/'], [375, 553, 'reden/'], [390, 664, 'reden/'], [390, 844, 'reden/'], [1440, 900, 'reden/']], async ({ page, h, say }) => {
   const { bottom, before } = await page.evaluate(() => { const [call, mail] = ['main a[href="tel:112"]', 'main a[href^="mailto:"]'].map((q) => document.querySelector(q).getBoundingClientRect()); return { bottom: call.bottom, before: call.bottom <= mail.top }; });
   if (bottom > h - 8) say(`112 ends at ${Math.round(bottom)} of ${h}`);
   if (!before) say('the mailbox stands above 112');
@@ -398,6 +414,40 @@ test('where nothing opens, no word of the opening ever runs through the header',
     const now = await apart();
     if (now !== null && Math.abs(now - first) > 1) { say(`at ${y} the words have come ${first - now} px closer to the clear header`); break; }
   }
+}));
+
+// The turning layer of light was too small: its own corner came into the window as a sharp white wedge, and there the page rests.
+test('no edge of the light ever shows in the window while it turns', { skip }, () => inWindows({}, [[390, 664], [820, 1180], [1024, 768], [1440, 900]], async ({ page, w, h, say }) => {
+  for (const y of [100, 160, 320]) {
+    await walk(page, y, 4);
+    await page.waitForTimeout(1900);
+    const shot = (await page.screenshot({ type: 'png' })).toString('base64');
+    // Along the upper edge and down both sides the colour changes by a breath from one square to the next (the light has a grain), never by a step.
+    const step = await page.evaluate(async ([src, high]) => {
+      const img = new Image(); img.src = `data:image/png;base64,${src}`; await img.decode();
+      const c = document.createElement('canvas'); [c.width, c.height] = [img.width, img.height];
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const square = (x, at) => { const { data } = ctx.getImageData(x, at, 16, 16); return [0, 1, 2].map((k) => { let sum = 0; for (let i = k; i < data.length; i += 4) sum += data[i]; return sum / 256; }); };
+      const row = (n, at) => Array.from({ length: n }, (_, i) => square(...at(i)));
+      const all = [row(Math.floor(c.width / 16), (i) => [i * 16, 0]), row(high, (i) => [0, i * 16]), row(high, (i) => [c.width - 16, i * 16])];
+      return Math.round(Math.max(...all.flatMap((l) => l.slice(1).map((q, i) => Math.max(...q.map((v, k) => Math.abs(v - l[i][k])))))));
+    }, [shot, Math.floor((h * 0.4) / 16)]);
+    if (step > 12) say(`after ${y} px a step of ${step} in the colour at the edge of the window`);
+  }
+}));
+
+// The words of the day come with the script. What they need is reserved in the style sheet, or the light jumps up when they arrive.
+test('the paper of the opening is high enough for its lines, before the script and without it', { skip }, async () => {
+  for (const how of [{ calm: true, clock: null, js: false }, { clock: DAY }, { clock: '2027-01-04' }, { clock: '2027-01-11' }]) await inWindows(how, [[320, 568], [375, 553], [390, 664], [390, 844], [600, 900], [820, 1180], [1024, 768], [1440, 900], [1920, 1080]], async ({ page, say }) => {
+    const { least, need } = await page.evaluate(() => { const g = document.querySelector('.kh3-opening .ground'); const least = parseFloat(getComputedStyle(g).minHeight); g.style.minHeight = 0; return { least: Math.round(least), need: g.offsetHeight }; });
+    if (need > least + 1) say(`${how.clock ?? 'without script'}: ${need} px are needed and ${least} are reserved`);
+  });
+});
+
+// A lying photo is the first photo most churches have. It stood a little narrower than the words above it.
+test('a lying photo in the room of the start page fills its column on a phone', { skip }, () => inWindows({ texts: { 'start.md': withPhoto } }, [[360, 740], [390, 844], [430, 932]], async ({ page, w, say }) => {
+  const wide = await page.evaluate(() => document.querySelector('.kh3-room.lying .pane').getBoundingClientRect().width);
+  if (Math.abs(wide - (w - 48)) > 1) say(`the photo is ${Math.round(wide)} px wide`);
 }));
 
 // A thumb that lifts moves back by a hair. The light took that for a change of mind and fell shut under it.
@@ -437,6 +487,37 @@ test('with more room between letters no headline leaves the window', { skip }, (
   if (out.wide > 0) say(`the page can be pushed sideways by ${out.wide}`);
 }));
 
+// Letters twice as large, as many people set them on their phone.
+test('with letters twice as large a mail address never breaks inside a word, and a small word keeps clear of the large one', { skip }, () => inWindows({}, [[360, 740], [390, 844], [390, 844, 'kontakt/'], [390, 844, 'reden/']], async ({ page, w, h, say }) => {
+  await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+  await page.setViewportSize({ width: w, height: h - 1 });
+  await page.waitForTimeout(600);
+  const { grown, broken, close } = await page.evaluate(() => {
+    const broken = [];
+    for (const a of document.querySelectorAll('a[href^="mailto:"]')) for (const n of a.childNodes) if (n.nodeType === 3) for (const m of n.data.matchAll(/[a-z0-9]+/g)) {
+      const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+      if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) broken.push(m[0]);
+    }
+    const close = [...document.querySelectorAll('.hoch')].filter((e) => { const [word, tag] = [e.querySelector('h1,h2,h3'), e.querySelector('.tag')].map((x) => x?.getBoundingClientRect()); return tag && tag.top > word.top + 10 && tag.top < word.bottom + 2; }).map((e) => e.textContent.trim().slice(0, 30));
+    return { grown: document.documentElement.classList.contains('grown'), broken: [...new Set(broken)], close };
+  });
+  if (!grown) say('the page has not noticed the large letters');
+  if (broken.length) say(`broken inside: ${broken}`);
+  if (close.length) say(`too close below the word: ${close}`);
+}));
+
+// WCAG 2.5.8 asks for 24 px. A link inside a sentence was as low as its letters.
+test('every link in a sentence is high enough for a finger', { skip }, () => inWindows({}, ['', 'gottesdienst/', 'kinder/', 'reden/', 'alphakurs/', 'english/'].map((p) => [390, 844, p]), async ({ page, say }) => {
+  const low = await page.evaluate(() => [...document.querySelectorAll('main :is(p,li) a')].filter((a) => [...a.getClientRects()].some((r) => r.width > 1 && r.height < 24)).map((a) => a.textContent.trim().slice(0, 30)));
+  if (low.length) say(`too low: ${low}`);
+}));
+
+// The ear of the g ran into the crossbar of the t. The pair is part of the font (umzug/schriften.py).
+test('g and t stand apart in every cut of the large type', { skip }, () => inWindows({}, [[1440, 900]], async ({ page, say }) => {
+  const tight = await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); return ['400', '700', 'italic 400'].filter((cut) => { c.font = `${cut} 200px "KH3 Serif"`; return c.measureText('gt').width - c.measureText('g').width - c.measureText('t').width < 4; }); });
+  if (tight.length) say(`no room between g and t in ${tight}`);
+}));
+
 test('a very long word in a sentence said large breaks and is not cut off', { skip }, () => {
   const text = read('content/taufe.md').replace(/(::: large\n)[^\n]+/, '$1Verantwortungsgemeinschaftsversammlung, *und Mitgliederversammlungsvorbereitung für alle.*');
   assert.notEqual(text, read('content/taufe.md'));
@@ -457,6 +538,22 @@ test('what is said about the one example photo stands right below it, and words 
     if (new Set(sizes).size !== 1) say(`three sizes for three words: ${sizes}`);
   });
 });
+
+// The large closing once stood on wide windows only. On a phone the same sentence was a bold line in a ruled box.
+test('on a phone the end of a page is as large and calm as on a wide window', { skip }, () => inWindows({}, ['kinder/', 'taufe/', 'paare/', 'kontakt/', 'english/', 'freizeit/'].flatMap((p) => [[390, 844, p], [820, 1180, p]]), async ({ page, say }) => {
+  const { voice, heading, box, left, line, under } = await page.evaluate(() => {
+    const type = (e) => { const s = getComputedStyle(e); return [s.fontFamily.split(',')[0], s.fontWeight, s.fontSize].join(' '); };
+    const [first, next] = ['.kh3-closing .kh3-next:not(.kh3-next--long)>p:first-child:not(.kh3-go)', '.kh3-closing .kh3-next'].map((q) => document.querySelector(q));
+    // The headline of an ordinary section: the ones in the light are a question above a large sentence, the bold ones are names.
+    const h2 = [...document.querySelectorAll('main :is(.kh3-section, .kh3-short) h2')].find((e) => !e.closest('.kh3-large') && getComputedStyle(e).fontWeight === '400');
+    const s = getComputedStyle(next);
+    const also = [...document.querySelectorAll('.kh3-closing .kh3-also')].filter((e) => e.previousElementSibling || e.closest('.kh3-closing').previousElementSibling?.classList.contains('kh3-closing'));
+    return { voice: first && type(first), heading: type(h2), box: [s.borderLeftWidth, s.borderTopWidth, s.paddingLeft].map(parseFloat).filter(Boolean), left: next.getBoundingClientRect().left, line: h2.getBoundingClientRect().left, under: also.filter((e) => !parseFloat(getComputedStyle(e).borderTopWidth)).length };
+  });
+  if (voice && voice !== heading) say(`the closing is ${voice}, a section ${heading}`);
+  if (box.length || Math.abs(left - line) > 1) say(`the closing stands in a box or ${Math.round(left - line)} px away from the line of the sections`);
+  if (under) say('no hairline above the last row');
+}));
 
 test('on a wide window the end of a page begins at the left like every section', { skip }, () => inWindows({}, ['kinder/', 'taufe/', 'paare/', 'kontakt/', 'english/'].map((p) => [1440, 900, p]), async ({ page, say }) => {
   const { head, line, text, go } = await page.evaluate(() => { const left = (q) => Math.round(document.querySelector(q).getBoundingClientRect().left); return { head: left('.kh3-closing .kh3-next>p:first-child'), line: left('main .kh3-section h2, main .kh3-short h2'), text: left('.kh3-closing .kh3-next>:nth-child(2)'), go: document.querySelector('.kh3-closing .kh3-next .kh3-go a') !== null }; });
