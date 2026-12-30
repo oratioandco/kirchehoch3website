@@ -847,7 +847,9 @@ test('no caption tells of the church under a photo that does not show it', () =>
 machine('the start page stays small: under 160 KB, and its first words come early', () => {
   const html = Buffer.from(buildSite({ day: SAMPLE_DAY, factsText: sample() }).out['index.html']);
   assert.ok(html.length < 160 * 1024, `index.html: ${Math.round(html.length / 1024)} KB`);
-  assert.ok(html.indexOf('<h1') < 80 * 1024, `the first words begin after ${Math.round(html.indexOf('<h1') / 1024)} KB`);
+  // 82 and not 80 since a service at another place always stands with its place in the first window: how much paper it needs there is written
+  // down for every window, so that the edge of the light stands still from the first moment. As a phone loads it that is 0.4 KB more.
+  assert.ok(html.indexOf('<h1') < 82 * 1024, `the first words begin after ${Math.round(html.indexOf('<h1') / 1024)} KB`);
 });
 const heavy = (page) => {
   const html = Buffer.from(page);
