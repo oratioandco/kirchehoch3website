@@ -302,9 +302,9 @@ test('Formular: was nur einmal gilt, steht in keinem Text einer Seite, wie immer
   const [, text] = pages.find(([n]) => n === 'gruppen');
   const p = places(text).find((x) => x.kind === 'absatz');
   const says = (s) => pageFaults(change(text, p, `${p.text} ${s}`), text).map(([, no]) => no).join(' ');
-  for (const [s, words] of [['Wir treffen uns am 13. januar.', '13. januar'], ['Es geht erst um halb acht los.', 'halb acht'], ['Kommt um sieben Uhr.', 'sieben Uhr'], ['Das gilt nur diesmal.', 'nur diesmal'], ['Nächsten Mittwoch fällt der Kreis aus.', 'Nächsten Mittwoch'], ['Wir sind heute Abend da.', 'heute Abend'], ['Diese Woche ist Pause.', 'Diese Woche']]) assert.ok(says(s).includes(`„${words}“`), `${s}: ${says(s)}`);
+  for (const [s, words] of [['Wir treffen uns am 13. januar.', '13. januar'], ['Es geht erst um halb acht los.', 'halb acht'], ['Kommt um sieben Uhr.', 'sieben Uhr'], ['Das gilt nur diesmal.', 'nur diesmal'], ['Nächsten Mittwoch fällt der Kreis aus.', 'Nächsten Mittwoch'], ['Wir sind heute Abend da.', 'heute Abend'], ['Diese Woche ist Pause.', 'Diese Woche'], ['Heute kein Hauskreis!', 'Heute kein'], ['Morgen fällt der Kreis aus.', 'Morgen fällt'], ['Der Kreis fällt heute aus.', 'fällt heute']]) assert.ok(says(s).includes(`„${words}“`), `${s}: ${says(s)}`);
   assert.match(says('Nächsten Mittwoch fällt der Kreis aus.'), /Ankündigung auf der Startseite/);
-  for (const s of ['Wir treffen uns jeden Mittwoch am Abend.', 'Halb so schlimm, wenn du später kommst.', 'Es sind meist sieben oder acht Leute.', 'Im Januar ist es kalt.', 'An diesem Abend essen wir zusammen.', 'Der nächste Schritt ist klein.']) assert.equal(says(s), '', s);
+  for (const s of ['Wir treffen uns jeden Mittwoch am Abend.', 'Halb so schlimm, wenn du später kommst.', 'Es sind meist sieben oder acht Leute.', 'Im Januar ist es kalt.', 'An diesem Abend essen wir zusammen.', 'Der nächste Schritt ist klein.', 'Die Bibel hat mit unserem Leben heute zu tun.', 'Auch wer heute kein Christ ist, kann kommen.']) assert.equal(says(s), '', s);
 });
 
 test('Formular: der eine große Satz einer Seite bleibt ein Satz', () => {

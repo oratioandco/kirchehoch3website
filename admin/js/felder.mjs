@@ -67,7 +67,7 @@ export const LOCKED = [
 export const CLOSED = { hilfe: 'Hilfe für Menschen in Not', kinderschutz: 'Schutz von Kindern', geld: 'Geld und Konto', kontakt: 'So erreicht man euch', recht: 'Pflichtangaben' };
 
 const fixed = (name, label, more = {}) => f(name, label, { ...shut, ...more });
-const group = (name, label, more = [], place = f('ort', 'Ort')) => part(name, label, [weekday, time('von', 'Beginn'), ...more, place,
+const group = (name, label, more = [], place = f('ort', 'Ort')) => part(name, label, [weekday, time('von', 'Beginn', { hint: 'Gilt für jedes Treffen. Nur ein einziges Mal anders? Das kündigst du unter „Termine“ an.' }), ...more, place,
   { name: 'termine', label: 'Einzelne Termine', label_singular: 'Termin', widget: 'list', required: false, hint: 'Nur wenn ihr sie wisst. Vergangene verschwinden von selbst.', field: date('tag', 'Tag') }], { collapsed: true, summary: '{{fields.tag}}, {{fields.ort}}' });
 // english: null: no page needs it.
 const open = (name, label, wo, { german = {}, english = { ...shut, hint: `Steht unter „English“. ${CARE}` } } = {}) => part(name, label, [words('text', 'Text', { ...free, mehrzeilig: true, hint: wo, ...german }), ...(english ? [words('text_en', 'Auf Englisch', { ...free, mehrzeilig: true, ...english })] : [])], { collapsed: true, summary: '{{fields.text}}' });
@@ -76,13 +76,13 @@ const year = (y) => part(y, `Jahr ${y}`, [f('thema', 'Thema des Jahres', free), 
 
 export const TABS = [
   { name: 'termine', label: 'Termine', fields: [
-    { name: 'ausfaelle', label: 'Sonntage ohne Gottesdienst', label_singular: 'Sonntag', widget: 'list', required: false, hint: 'Der Gottesdienst fällt aus? Trag hier den Sonntag ein. War an dem Tag Brunch, verschwindet der Brunch von selbst. Platz ist für 20 Sonntage.', collapsed: true, summary: DAY('datum'), fields: [date('datum', 'Sonntag')] },
+    { name: 'ausfaelle', label: 'Sonntage ohne Gottesdienst', label_singular: 'Sonntag', widget: 'list', required: false, hint: 'Der Gottesdienst fällt aus? Trag hier den Sonntag ein. War an dem Tag Brunch, verschwindet der Brunch von selbst. Ganz oben auf der Startseite steht der Ausfall ab acht Tagen vorher. Platz ist für 20 Sonntage.', collapsed: true, summary: DAY('datum'), fields: [date('datum', 'Sonntag')] },
     part('brunch', 'Brunch', [{ name: 'termine', label: 'Brunch-Termine', label_singular: 'Termin', widget: 'list', required: false, hint: 'Meist der erste Sonntag im Monat. Ein anderer Sonntag geht auch. Vergangene Termine verschwinden von selbst. Platz ist für 20, die noch kommen.', collapsed: true, summary: DAY('tag'), field: date('tag', 'Tag') }, time('uhrzeit', 'Uhrzeit beim Brunch')]),
     { name: 'besondere_gottesdienste', label: 'Besondere Gottesdienste', label_singular: 'Gottesdienst', widget: 'list', required: false, hint: 'Zum Beispiel Heiligabend, oder ein einzelner Sonntag zu einer anderen Uhrzeit. 14 Tage vorher steht er ganz oben auf der Startseite. Platz ist für 20, die noch kommen.', collapsed: true, summary: `${DAY('datum')}: {{fields.name}}`, fields: [
       choice('name', 'Was feiert ihr?', Object.keys(SERVICES), { hint: 'Was es sonst zu sagen gibt, passt unten in den Satz dazu.' }), date('datum', 'Tag'), time('uhrzeit', 'Uhrzeit'),
       { name: 'sonntag', label: 'Wenn es ein Sonntag ist: Was ist mit dem gewöhnlichen Gottesdienst?', hint: 'Steht es noch nicht fest, nennt die Website an diesem Tag nur den besonderen und sagt, wen man fragen kann.', widget: 'select', required: false, options: [{ label: 'Kein Sonntag, oder Zeit und Ort wie immer', value: '' }, { label: 'Er fällt dafür aus', value: 'entfaellt' }, { label: 'Er findet auch statt', value: 'bleibt' }, { label: 'Das steht noch nicht fest', value: 'offen' }] }, f('ort', 'Anderer Ort', { ...free, hint: 'Nur wenn ihr woanders feiert, mit Straße und Hausnummer. Er steht auf der Seite Gottesdienst. Überall sonst steht: an einem anderen Ort.' }),
       f('text', 'Ein Satz dazu', { ...free, widget: 'text', hint: 'Steht auf der Seite Gottesdienst.' })] },
-    part('gast', 'Ankündigung auf der Startseite', [choice('text', 'Was kündigt ihr an?', [{ label: 'Gerade nichts', value: '' }, ...Object.keys(GUEST).map((value) => ({ label: guest(value), value }))], { ...free, hint: 'Sie führt von selbst zur passenden Seite und verschwindet, wenn der Tag vorbei ist. Fehlt hier etwas, das bei euch öfter vorkommt? Dann ergänzt es {wer} für euch. Schreib {wem} kurz.' }),
+    part('gast', 'Ankündigung auf der Startseite', [choice('text', 'Was kündigt ihr an?', [{ label: 'Gerade nichts', value: '' }, ...Object.keys(GUEST).map((value) => ({ label: guest(value), value }))], { ...free, hint: 'Sie führt von selbst zur passenden Seite und verschwindet, wenn der Tag vorbei ist. Es gibt immer nur eine: Eine neue ersetzt die alte. Fehlt hier etwas, das bei euch öfter vorkommt? Dann ergänzt es {wer} für euch. Schreib {wem} kurz.' }),
       date('tag', 'An welchem Tag?', free), time('uhrzeit', 'Um wie viel Uhr?', { ...free, hint: 'Nur wenn oben „Uhrzeit“ steht.' })]),
   ] },
   { name: 'zeiten', label: 'Zeit, Adresse, Telefon', fields: [
@@ -91,7 +91,7 @@ export const TABS = [
     part('anfahrt', 'Bus und Tram', [f('tram', 'Trams', { hint: 'Mit Komma dazwischen' }), f('bus', 'Busse', { hint: 'Mit Komma dazwischen' })]),
   ] },
   { name: 'freizeit', label: 'Freizeit', fields: [part('freizeit', 'Freizeit', [
-    date('beginn', 'Beginn', { hint: 'Der Donnerstag an Himmelfahrt. Das Ende, vier Tage später, rechnet die Website aus.' }), time('anreise_bis', 'Anreise bis'), time('abreise_gegen', 'Abreise gegen'), f('anmeldung_ab', 'Anmeldung ab', { hint: 'Zum Beispiel: Januar 2027' }),
+    date('beginn', 'Beginn', { hint: 'Der Donnerstag an Himmelfahrt. Das Ende, der Sonntag danach, kommt von selbst.' }), time('anreise_bis', 'Anreise bis'), time('abreise_gegen', 'Abreise gegen'), f('anmeldung_ab', 'Anmeldung ab', { hint: 'Zum Beispiel: Januar 2027' }),
     date('fruehpreis_bis', 'Frühbucherpreis bis'), date('bezahlt_bis', 'Alles bezahlt bis'), f('haus', 'Name des Hauses'), f('haus_strasse', 'Straße'), f('haus_ort', 'Postleitzahl und Ort'),
     part('preise', 'Preise', [euro('einzelzimmer', 'Einzelzimmer mit Bad'), euro('mehrbett_eigenes_bad', 'Mehrbettzimmer mit Bad'), euro('mehrbett_gemeinschaftsbad', 'Mehrbettzimmer mit Gemeinschaftsbad'), euro('kinder_6_bis_18', '6 bis 18 Jahre'), euro('kinder_2_bis_5', '2 bis 5 Jahre')]),
   ])] },
@@ -102,7 +102,7 @@ export const TABS = [
       part('ehekurs', 'Ehekurs', [date('beginn', 'Erster Abend', { ...free, hint: 'Sobald der Tag feststeht. Danach verschwindet er von selbst.' })])]),
   ] },
   { name: 'menschen', label: 'Namen und E-Mail', fields: [
-    part('personen', 'Namen', [f('aelteste_1', 'Älteste, erste Person'), f('aelteste_2', 'Älteste, zweite Person'), f('gemeinderat', 'Gemeinderat', { widget: 'text' }), f('gemeinderat_zeit', 'Gemeinderat, gewählt von bis'), fixed('paarberatung_1', 'Beratung für Paare, erstes Team'), fixed('paarberatung_1_en', 'Dasselbe auf Englisch'), fixed('paarberatung_2', 'Beratung für Paare, zweites Team'), fixed('ehekurs', 'Ehekurs'), fixed('ehekurs_en', 'Dasselbe auf Englisch')], { hint: 'Die Namen für die Beratung von Paaren, den Ehekurs und die Vertrauenspersonen ändert {wer} für euch. Schreib {wem} kurz.' }),
+    part('personen', 'Namen', [f('aelteste_1', 'Älteste, erste Person'), f('aelteste_2', 'Älteste, zweite Person'), f('gemeinderat', 'Gemeinderat', { widget: 'text' }), f('gemeinderat_zeit', 'Gemeinderat, für welche Jahre'), fixed('paarberatung_1', 'Beratung für Paare, erstes Team'), fixed('paarberatung_1_en', 'Dasselbe auf Englisch'), fixed('paarberatung_2', 'Beratung für Paare, zweites Team'), fixed('ehekurs', 'Ehekurs'), fixed('ehekurs_en', 'Dasselbe auf Englisch')], { hint: 'Die Namen für die Beratung von Paaren, den Ehekurs und die Vertrauenspersonen ändert {wer} für euch. Schreib {wem} kurz.' }),
     part('kontakte', 'E-Mail-Adressen', [fixed('alles', 'Allgemein'), fixed('alpha', 'Alpha-Kurs'), fixed('gruppen', 'Gruppen'), fixed('leitung', 'Leitung'), fixed('heimlich', 'Beratung für Paare, erstes Team'), fixed('lin', 'Beratung für Paare, zweites Team'), fixed('ehekurs', 'Ehekurs'), fixed('karow', 'Karow und Buch'), fixed('buecher', 'Bücher')], { hint: CARE }),
   ] },
   { name: 'predigten', label: 'Predigten', fields: [part('predigten', 'Predigten', [f('letzte_drei', 'Link zu den letzten drei Predigten'), year('2027')])] },

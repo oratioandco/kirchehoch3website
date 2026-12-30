@@ -59,7 +59,7 @@ export const BY_HAND = [
   // The same as somebody types it in a hurry: "am 13. januar erst um halb acht, nur diesmal". Such a sentence stayed online for weeks.
   ['Datum', /\b\d{1,2}\. ?(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)(?!\p{L})/iu],
   ['Uhrzeit', new RegExp(`(?<!\\p{L})(?:(?:halb|viertel (?:vor|nach)|dreiviertel) (?:${SAID})|(?:${SAID}) Uhr)(?!\\p{L})`, 'iu')],
-  ['Einmal', new RegExp(`(?<!\\p{L})(?:nur (?:diesmal|dieses Mal|heute)|heute Abend|morgen Abend|(?:nächsten|kommenden|diesen) (?:${WEEKDAY})|(?:nächste|kommende|diese) Woche|(?:nächstes|kommendes|dieses) Wochenende)(?!\\p{L})`, 'iu')],
+  ['Einmal', new RegExp(`(?<!\\p{L})(?:nur (?:diesmal|dieses Mal|heute)|heute Abend|morgen Abend|(?:heute|morgen) (?:kein(?:e[nr]?)?(?! Christ)|leider|ausnahmsweise|erst um|fällt|fallen|entfällt)|(?:fällt|fallen|entfällt) (?:heute|morgen)|(?:nächsten|kommenden|diesen) (?:${WEEKDAY})|(?:nächste|kommende|diese) Woche|(?:nächstes|kommendes|dieses) Wochenende)(?!\\p{L})`, 'iu')],
 ];
 // The name of the file of a photo has digits of its own, and so has the point that matters in it.
 export const byHand = (raw) => {

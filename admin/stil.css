@@ -149,6 +149,9 @@ button[aria-label="Website ansehen"]:has(>.logo){width:auto!important;padding-in
 .field::after,.field::before{display:none!important}
 .field[data-field-type=object] .field{padding-inline:0}
 .sui.button.primary:not([disabled]){background:#1f5446;color:#fff}
+/* What a field is for is said in the colour and the size of every other explanation here. The editor had it too pale and too small. */
+.hint{color:#55524d!important;font-size:15px!important}
+:root{--sui-textbox-font-size:16px!important}
 .field>header h4{font-size:16px;color:#2b2a28}
 .field:not([data-key-path*="."])>header h4{font-size:21px}
 section.field:not([data-key-path*="."]):not(:first-child){margin-top:20px;border-top:1px solid #e4dfd5;padding-top:20px}
