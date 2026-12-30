@@ -12,7 +12,7 @@ show_date: true
 ---
 
 # Gottesdienst.
-^ gottesdienst
+^ sonntags
 *Kann ich einfach kommen?*
 
 Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal eine Kirche besuchst.
@@ -26,7 +26,17 @@ Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst
 *{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
 `{{gemeinde.strasse}}`
 `{{gemeinde.plz}} {{gemeinde.ort}}`
+
+::: when naechster brunch
+[Am {{eintrag.tag}}: {{eintrag.name}}](/brunch/)
 :::
+
+::: when naechster special
+[Am {{eintrag.tag}}, {{eintrag.zeit}}: {{eintrag.name}}](#besondere)
+:::
+:::
+
+> Ist der nächste Gottesdienst ein Brunch oder ein besonderer, steht das von selbst als letzte Zeile unter der Adresse.
 
 ::: when besondere-kommt
 ## Besondere Gottesdienste {#besondere}
@@ -47,9 +57,9 @@ Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst
 ## So läuft ein Sonntag ab {#ablauf}
 
 ::: when brunch-kommt
-Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am gleichen Ort, zum Beispiel am {{brunch.regel}}. Dann läuft der Vormittag anders. An den übrigen Sonntagen gehört das hier dazu:
+Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Der nächste ist am {{brunch.kommend}}. Dann läuft der Vormittag anders. An den übrigen Sonntagen gehört das hier dazu:
 ::: else
-Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am gleichen Ort. Dann läuft der Vormittag anders. An den übrigen Sonntagen gehört das hier dazu:
+Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Dann läuft der Vormittag anders. An den übrigen Sonntagen gehört das hier dazu:
 :::
 
 ::: each ausfaelle spaeter
@@ -84,14 +94,14 @@ Wir trinken ihn im Stehen. Du kannst das Gehörte in Ruhe verdauen oder jemanden
 :::
 :::
 
-> Platz für ein eigenes Foto: ein Sonntag in unserem Raum, von hinten gesehen, bei Tageslicht. Beschreibung dann zum Beispiel: Menschen sitzen in Reihen, vorn steht jemand am Mikrofon.
-
 ## Muss ich mitmachen? {#mitmachen}
 
 **Nein.**
 Es geht entspannt und ungezwungen zu, und du kannst einfach dabeisitzen und zuhören. Auch Abendmahl und Gebet sind Angebote. Zum Abendmahl sind alle eingeladen, die verbindlich mit Jesus Christus leben möchten. Wenn das für dich nicht passt oder du dir nicht sicher bist, musst du nichts nehmen. Du bist genauso willkommen.
 
 Der Gottesdienst ist offen für alle, die neu sind, zweifeln oder Gott suchen. Komm allein, zu zweit oder mit deinen Kindern.
+
+> Platz für ein eigenes Foto: ein Sonntag in unserem Raum, von hinten gesehen, bei Tageslicht. Es steht links unter der Frage. Beschreibung dann zum Beispiel: Menschen sitzen in Reihen, vorn steht jemand am Mikrofon.
 
 ::: slot sprache
 :::
@@ -112,11 +122,6 @@ Die meisten Predigten nehmen wir auf. [Hör dir eine der letzten drei an](/predi
 ## So kommst du hin {#anfahrt}
 
 {{block.anfahrt}}
-
-::: next-step
-Such dir einen Sonntag aus und schau nach dem Weg.
-[Route öffnen (Google Maps)]({{anfahrt.karte}})
-:::
 
 ::: also-asked
 - [Was machen meine Kinder?](/kinder/)

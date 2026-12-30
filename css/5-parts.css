@@ -1,5 +1,7 @@
 /* Block: rows between hairlines (kh3-rows) */
 .kh3-rows{border-bottom:1px solid var(--hair)}
+/* The last list of a section needs no line below it: the next section begins with one, or with light. */
+.kh3-questions .kh3-rows,.body>.kh3-rows:last-child,.kh3-short section:last-child{border-bottom:0}
 .body>.kh3-rows{max-width:none}
 .kh3-rows>li{border-top:1px solid var(--hair);padding:1.25rem 0;position:relative}
 .kh3-rows h3{font-size:var(--name);line-height:1.25}
@@ -44,6 +46,7 @@
 /* "rows large": what comes one after the other, each with a large word or year. */
 .kh3-rows--large h3{font-weight:400;font-size:min(10.6vw,2.75rem);line-height:1.05;letter-spacing:-.01em;font-variant-numeric:lining-nums}
 .kh3-rows--large li>div{margin-top:.6rem}
+.kh3-rows.kh3-rows--large{border-bottom:0}
 .body>.kh3-rows--large>li{padding-block:1.5rem 1.75rem}
 @media(min-width:48em){.body>.kh3-rows--large>li{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}}
 @media(min-width:64em){.kh3-section:has(>.in>.body>.kh3-rows--large) .in{display:block}.kh3-section .body:has(>.kh3-rows--large){margin-top:2.5rem}

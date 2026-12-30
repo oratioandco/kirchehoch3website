@@ -105,9 +105,29 @@
     sheet.addEventListener('click', (e) => { if (e.target.closest('a')) sheet.close(); });
   }
 
-  // On the start page the header takes its paper and the small sign when the large logo has gone up behind it.
+  // On the start page the header takes its paper when the large logo has gone up behind it, and the small sign as long as no large one is in
+  // sight: one sign at a time.
   const bar = document.querySelector('.start .kh3-bar');
-  if (bar) new IntersectionObserver(([e]) => bar.classList.toggle('down', !e.isIntersecting), { rootMargin: `-${bar.offsetHeight}px 0px 0px` }).observe(document.querySelector('.kh3-opening .logo-whole'));
+  if (bar) {
+    const large = [document.querySelector('.kh3-opening .logo-whole'), ...document.querySelectorAll('.kh3-horizon .kh3-logo')];
+    const seen = new Set();
+    const see = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) seen[isIntersecting ? 'add' : 'delete'](target);
+      bar.classList.toggle('down', !seen.has(large[0]));
+      bar.classList.toggle('beside', seen.size > 0 && !seen.has(large[0]));
+    }, { rootMargin: `-${bar.offsetHeight}px 0px 0px` });
+    for (const e of large) see.observe(e);
+  }
+
+  // How much paper the words below the sign of the opening need, if it is more than the style sheet expects: a long name of a special service.
+  const [entrance, ground] = ['.kh3-entrance', '.kh3-opening .ground'].map((q) => document.querySelector(q));
+  if (ground) {
+    new ResizeObserver(() => {
+      const least = parseFloat(getComputedStyle(ground).minHeight);
+      const more = ground.offsetHeight > least + 1;
+      if (more) entrance.style.setProperty('--ground', `${ground.offsetHeight}px`); else entrance.style.removeProperty('--ground');
+    }).observe(ground);
+  }
 
   // "Nummer kopieren"
   for (const box of document.querySelectorAll('.kh3-account')) {

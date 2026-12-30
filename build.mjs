@@ -30,8 +30,9 @@ const AGEING = /\{\{(brunch|freizeit|gruppen|kurse|beratung|personen|predigten|k
 const QUIET = ['/kinder-schuetzen/', '/reden/', '/impressum/', '/datenschutz/', '/404.html'];
 const UNINVITING = [...QUIET, '/paare/', '/spenden/'];
 // Before the first paint: may the light of the opening turn like a door here? Then the room lies behind it (css, .opens). For somebody who
-// wants no movement or has enlarged the words, on a very low screen and without a script it stands below it instead.
-const DOOR = "(function(r){matchMedia('(prefers-reduced-motion:reduce)').matches||innerHeight<520||parseFloat(getComputedStyle(r).fontSize)>20||!CSS.supports('overflow','clip')||!CSS.supports('container-type','size')||r.classList.add('opens')})(document.documentElement)";
+// wants no movement or has enlarged the words, in a low window (34 lines of 16 px, as in css/3-start.css) and without a script it stands below
+// it instead. js/scroll.js asks again when the window changes.
+const DOOR = "(window.kh3Door=function(r){var s=parseFloat(getComputedStyle(r).fontSize);r.classList.toggle('opens',!(matchMedia('(prefers-reduced-motion:reduce)').matches||innerHeight<544||s>20||!CSS.supports('overflow','clip')||!CSS.supports('container-type','size')))})(document.documentElement)";
 const known = new Map();
 const read = (p) => known.get(p) ?? known.set(p, readFileSync(join(ROOT, p), 'utf8')).get(p);
 
@@ -126,7 +127,10 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
     const canonical = !draft && !lost ? `\n<link rel="canonical" href="${base}${meta.path.slice(1)}">` : '';
     const pair = !draft && (start || meta.path === '/english/')
       ? `\n<link rel="alternate" hreflang="de" href="${base}">\n<link rel="alternate" hreflang="en" href="${base}english/">\n<link rel="alternate" hreflang="x-default" href="${base}">` : '';
-    const steps = ctx.later.length ? `<script>${today}(${JSON.stringify(ctx.later).replace(/</g, '\\u003c')})</script>\n` : '';
+    // What waits for a later day. The places of the first window come in the head, all others behind the page, so its words arrive first.
+    const before = `${top}${main.split('<!--today-->')[0]}`;
+    const [soon, rest] = parted(ctx.later, before);
+    const steps = ctx.later.length ? `<script>${today}(${soon})</script>\n` : '';
     const fonts = ['kh3-serif-400', ...(main.includes('kh3-head--light') || start ? ['kh3-serif-400-italic'] : []), ...(start ? [] : ['inter-400'])];
     const style = css.replace(/url\((["']?)\.\.\//g, `url($1${ctx.asset('')}`);
     const html = `<!doctype html>
@@ -171,7 +175,8 @@ ${end}
 </html>
 `;
     const file = lost ? '404.html' : `${meta.path.slice(1)}index.html`;
-    out[file] = spaced(html.replace(/<!--today-->/g, steps ? '<script>kh3Today()</script>' : '')).replace(/\n{2,}/g, '\n');
+    const calls = ['kh3Today()', `kh3Today(${rest})`];
+    out[file] = spaced(html.replace(/<!--today-->/g, () => { const call = calls.shift(); return steps ? `<script>${call}</script>` : ''; })).replace(/\n{2,}/g, '\n');
     if (!lost) listed.push({ path: meta.path, updated: updated[meta.path], title, description, language: ctx.lang });
   }
 
@@ -190,6 +195,16 @@ ${end}
     }
   }
   return { out, warnings, draft, day, base, pages: listed, later };
+}
+// The list of what waits, in two halves: the places that stand in this part of the page, with those inside them, and all others.
+function parted(later, html) {
+  const first = new Set();
+  const look = (s) => { for (const [, n] of s.matchAll(/<!--(\d+)-->/g)) if (!first.has(n)) { first.add(n); for (const [, words] of later[n]) look(words); } };
+  look(html);
+  // Words that come back, a Sunday after a Sunday, are written once.
+  const once = (steps) => steps.map(([day, words], i) => { const k = steps.findIndex((x) => x[1] === words); return [day, k < i ? k : words]; });
+  const say = (test) => JSON.stringify(Object.fromEntries(later.map((steps, n) => [n, once(steps)]).filter(([n]) => test(String(n))))).replace(/</g, '\\u003c');
+  return [say((n) => first.has(n)), say((n) => !first.has(n))];
 }
 // Whoever reads only the words of a page, a search engine or an assistant, must not find two of them grown together.
 const spaced = (html) => html.replace(/(<\/(?:h[1-6]|p|li|dt|dd|th|td|tr|div|ul|ol|nav|section|figcaption)>|<\/a>(?=<(?:a|button)\b))(?=<)/g, '$1\n');

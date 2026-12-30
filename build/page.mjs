@@ -1,7 +1,7 @@
 // The frame around every page: head, header, menu, letterhead, notice, foot.
 
 import { contains, tableOf, LINK_LINE } from './parse.mjs';
-import { attr, blocks, flat, inline, inlineText, later, link, list, open, paragraph, photo, rows, tie, verbatim, formatDate } from './render.mjs';
+import { attr, blocks, flat, inline, inlineText, later, link, list, open, paragraph, photo, rows, tie, tieLong, verbatim, formatDate } from './render.mjs';
 import { comingLine, invitation, onNext } from './naechster.mjs';
 import { em } from './breite.mjs';
 import { pull, withDay } from './hoch.mjs';
@@ -189,6 +189,7 @@ const isWide = (n) => isBox('steps')(n) || isBox('large')(n);
 // with several links for a menu and leaves it out. For the same reason no block is called "contact".
 function section(ctx, { head, body }) {
   if (body.some(isBox('sign'))) return horizon(ctx, { head, body });
+  if (body.some(isBox('row'))) return photoRow(ctx, { head, body });
   if (isAnswered(body)) return `<section class="kh3-section kh3-section--answer" id="${head.id}"><div class="in content">\n${answer(ctx, `<h2>${inline(ctx, tie(head.text))}</h2>`, body)}\n</div></section>`;
   const figure = body.filter((n) => n.t === 'img');
   const note = figure.length ? body.find(isBox('photo-note')) : undefined;
@@ -209,9 +210,27 @@ ${blocks(ctx, wide)}
 </div></section>`;
 }
 
+// Block: row (kh3-row), "::: row": three to six photos of people in frames of one shape, over the whole window and cut at both edges. js/scroll.js
+// lets them pass while the section does; on a phone a thumb moves them. With fewer than three photos the whole section is left out.
+const [ROW_LEAST, ROW_MOST] = [3, 6];
+function photoRow(ctx, { head, body }) {
+  const box = body.find(isBox('row'));
+  const photos = box.body.filter((n) => n.t === 'img');
+  if (photos.length > ROW_MOST) throw new BuildError(`content/${ctx.file}: In "::: row" stehen ${photos.length} Fotos. Mehr als ${ROW_MOST} sind zu viele, eine Reihe hat drei bis sechs.`);
+  if (photos.length < ROW_LEAST) return '';
+  const rest = [...body.filter((n) => n !== box), ...box.body.filter((n) => n.t !== 'img')];
+  const frame = (n) => photo(ctx, n, { sizes: '(min-width:44em) 30vw, 288px' }).replace('class="pane"', 'class="pane upright"');
+  return `<section class="kh3-row" id="${head.id}">
+<div class="in">${withDay(ctx, head, { cls: 'hoch--big' })}</div>
+<div class="scroller" role="group" tabindex="0" aria-label="${attr(inlineText(inline(ctx, head.text)).replace(/[.!]$/, ''))}"><ul>
+${photos.map((n) => `<li>${frame(n)}</li>`).join('\n')}
+</ul></div>${rest.length ? `\n<div class="in">${blocks(ctx, rest)}</div>` : ''}
+</section>`;
+}
+
 // The head of a page that has the light: the word of the page across its line, its When raised behind it, and the light that goes up from the
-// lower left corner. The photo of the page stands half on the light and half on the paper. ::: plate mint, both or rose says how far the light
-// has gone up, and holds the one fact of the page. Without a photo the fact takes its place, so nothing is missing.
+// lower left corner. The light ends where the photo of the page begins, beside the words. ::: plate mint, both or rose says how far the light
+// has gone up, and holds the one fact of the page.
 const LIGHT = ['mint', 'both', 'rose'];
 const lightOf = (ctx, box, what) => {
   if (box.arg && !LIGHT.includes(box.arg)) throw new BuildError(`content/${ctx.file}: Hinter "::: ${what}" steht mint, both oder rose.`);
@@ -259,7 +278,7 @@ function horizon(ctx, { head, body }) {
   const rest = body.filter((n) => n !== box);
   const long = inlineText(inline(ctx, head.text)).length > 40;
   return `<section class="kh3-horizon kh3-light--${lightOf(ctx, box, 'sign')}" id="${head.id}">
-<div class="sky">${RAYS}<div class="in"><h2${long ? ' class="long"' : ''}>${inline(ctx, tie(head.text))}</h2></div></div>
+<div class="sky">${RAYS}<div class="in"><h2${long ? ' class="long"' : ''}>${inline(ctx, (long ? tieLong : tie)(head.text))}</h2></div></div>
 <div class="ground"><div class="in">${logo(ctx)}
 <div class="text">${blocks(ctx, box.body)}</div></div></div>
 </section>${rest.length ? `\n${section(ctx, { head: { ...head, id: '', text: '' }, body: rest })}` : ''}`;
@@ -278,7 +297,7 @@ const PARTS = {
     const style = `--em:${Math.max(...words.map((w) => em(w)), last).toFixed(2)};--wide:${Math.max(first, last).toFixed(2)};--last:${last.toFixed(2)};--lines:${words.length + 1}`;
     return `<section class="kh3-opening" style="${style}">
 <div class="sky"><div class="sheet">${RAYS}<div class="still">
-<h1>${[...words, `<em>${italic}</em>`].map((x) => `<span class="line"><span>${x}</span></span>`).join(' ')}</h1></div></div></div>
+<h1>${[...words, `<em>${italic}</em>`].map((x) => `<span class="line"><span>${x}</span></span>`).join(' ')}</h1></div></div><span class="trail" aria-hidden="true"></span></div>
 <div class="ground">${logo(ctx, 'logo-whole')}
 ${coming(ctx)}
 <p class="name">${name ? inline(ctx, name.text) : ''}</p></div>
@@ -302,6 +321,7 @@ ${ctx.now()}`;
     const size = `--em:${most(lines.map((l) => [bare(l), voice(l)]))};--half:${most(halves.flatMap((h, i) => h.map((x) => [x, voice(lines[i])])))};--n:${halves.flat().length}`;
     const words = halves.map((h, i) => { const x = h.map((t) => `<span class="half">${inline(ctx, t)}</span>`).join(' '); return `<span class="line">${voice(lines[i]) === 'italic' ? `<em>${x}</em>` : x}</span>`; }).join(' ');
     const shape = img && (ctx.photo(img.id)?.upright === false ? 'lying' : 'upright');
+    const HALF = '(min-width:44em) and (min-aspect-ratio:1/1) 50vw, (min-width:44em) 60vw, calc(100vw - 48px)';
     return `<section class="kh3-room ${shape ?? 'bare'}" id="${head.id}" style="${size}">
 <h2>${words}</h2>${img ? `\n${photo(ctx, img, { sizes: HALF, note: body.find(isBox('photo-note')) })}` : ''}${rest.length ? `\n<div class="text">${blocks(ctx, rest)}</div>` : ''}
 </section>`;
@@ -318,18 +338,19 @@ ${ctx.now()}`;
       return { head: b.body[0], ...readSteps(ctx, b.body.slice(1)) };
     };
     const [brunch, usual] = [boxes.find((b) => b.arg === 'brunch'), boxes.find((b) => b.arg !== 'brunch')].map((b) => b && read(b));
-    const draw = (kind) => {
-      const { head, before, items, after } = kind === 'brunch' && brunch ? brunch : usual ?? brunch;
-      const photos = items.some((i) => i.photo);
-      return `<section class="kh3-sunday kh3-light--mint${photos ? ' has-photos' : ''}" id="${head.id || 'sonntag'}" style="--n:${items.length}"><div class="field" aria-hidden="true"></div>
+    const make = ({ head, before, items, after }) => {
+      const photos = items.filter((i) => i.photo).length;
+      return `<section class="kh3-sunday kh3-light--mint${photos ? ' has-photos' : ''}${photos === 1 ? ' has-one' : ''}" id="${head.id || 'sonntag'}" style="--n:${items.length}"><div class="field" aria-hidden="true"></div>
 <div class="in">${withDay(ctx, { ...head, up: head.up || 'sonntag' }, { cls: 'hoch--big' })}
 <div class="when-where">${blocks(ctx, before)}</div>
 ${steps(ctx, items)}
 <div class="below">${blocks(ctx, after)}</div>
 </div></section>`;
     };
-    // Which Sunday it is changes here, and everything inside for itself.
-    return onNext(ctx, ['usual', 'brunch'], (s) => draw(s?.kind ?? 'usual'));
+    // Which Sunday it is changes here, and everything inside for itself. So each of the two is drawn once, however often they take turns.
+    const drawn = new Map();
+    const draw = (which) => drawn.get(which) ?? drawn.set(which, make(which)).get(which);
+    return onNext(ctx, ['usual', 'brunch'], (s) => draw(s?.kind === 'brunch' && brunch ? brunch : usual ?? brunch));
   },
 
   questions: (ctx, { head, body }) => `<section class="kh3-questions" id="${head.id}">
@@ -342,12 +363,12 @@ ${blocks(ctx, body)}
     const words = body.filter((n) => !besideWords(n));
     const at = words.findIndex(isBox('contact'));
     const end = words.findLastIndex(isBox('contact')) + 1;
-    return `<section class="kh3-services" id="${head.id}"><div class="in">
-${withDay(ctx, head, { cls: 'hoch--big' })}
+    return `<section class="kh3-services${img ? ' has-photo' : ''}" id="${head.id}"><div class="in">
+${withDay(ctx, head, { cls: 'hoch--big' })}${img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: '(min-width:64em) 528px, (min-width:44em) 44vw, calc(100vw - 48px)', note: body.find(isBox('photo-note')) })}` : ''}
 <div class="words">
 ${verbatim(ctx, words.slice(0, at))}${end < words.length ? `\n${blocks(ctx, words.slice(end))}` : ''}</div>
 <div class="where">
-${blocks(ctx, words.slice(at, end))}</div>${img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: HALF, note: body.find(isBox('photo-note')) })}` : ''}
+${blocks(ctx, words.slice(at, end))}</div>
 </div></section>`;
   },
 };

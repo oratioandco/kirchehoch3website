@@ -6,6 +6,7 @@
 import { parse, contains, LINK_LINE } from './parse.mjs';
 import { coming } from './days.mjs';
 import { answers, readSteps, steps } from './steps.mjs';
+import { nextIs } from './naechster.mjs';
 import { BuildError } from './error.mjs';
 
 const MONTHS = {
@@ -69,6 +70,14 @@ function tieWords(s) {
   // The brackets of a link stay outside.
   return groups.map((g) => (g.length < 2 ? g[0] : g.join(' ').replace(/^(\[?)(.*?)(\]\(.*)?$/, `$1${TIE}$2${END}$3`))).join(' ');
 }
+// A long sentence said large: "Jesus Christus" stays one name, and the last words of each voice stay together, up to 21 letters, so no line
+// ends the sentence with a single word.
+export const tieLong = (s) => s.replace(/Jesus Christus/g, `${TIE}$&${END}`).split(/(?<=\*) /).map((part) => {
+  const words = part.replace(/\*$/, '').split(' ');
+  let n = 1;
+  while (n < words.length - 1 && words.slice(-n - 1).join(' ').length <= 21 && !words.at(-n - 1).includes(END)) n += 1;
+  return `${words.slice(0, -n).join(' ')} ${TIE}${words.slice(-n).join(' ')}${END}${/\*$/.test(part) ? '*' : ''}`;
+}).join(' ');
 const bare = (s) => s.replace(/[\uE002\uE003]/g, '');
 // A name with a remark in brackets behind it: the brackets stay whole.
 const tieName = (s) => { const [, name, remark] = /^(.*?)(?: (\([^()]+\)))?$/.exec(s); return tie(name) + (remark ? ` ${TIE}${remark}${END}` : ''); };
@@ -182,7 +191,7 @@ export function inline(ctx, text) {
   const html = hardSpaces(esc(numbers(fill(links(text)))))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/\d{5} Berlin(-Pankow)?|Berlin-Pankow|App-Store|E-Mail(?!-)/g, '<span class="nw">$&</span>')
+    .replace(/\d{5} Berlin(-Pankow)?|Berlin-Pankow|App-Store|E-Mail(?!-)|Himmelfahrt-Freizeit/g, '<span class="nw">$&</span>')
     .replaceAll(TIE, '<span class="tie">').replaceAll(END, '</span>');
   const back = (s) => s.replace(/\uE000(\d+)\uE001/g, (_, n) => back(kept[n]));
   return withMarks(back(html));
@@ -219,6 +228,8 @@ export const flat = (ctx, day, more = {}) => ({ ...ctx, ...more, flat: true, day
 
 // ::: when … ::: else …
 function when(ctx, node, draw) {
+  // "when naechster brunch": the next service is one of this kind. Inside, {{eintrag}} is that service. It changes when the service is over.
+  if (/^naechster\b/.test(node.arg)) return nextIs(ctx, node.arg.split(' ')[1], (c) => draw(c, node.body), () => (node.other ? draw(flat(ctx, ctx.day), node.other) : ''));
   const [name, arg] = [node.name === 'slot' ? 'slot' : node.arg.split(' ')[0], node.arg.split(' ')[1]];
   const yes = () => draw(ctx, node.body);
   const no = () => (node.other ? draw(ctx, node.other) : '');
@@ -338,18 +349,18 @@ export function account(ctx, name) {
 
 // The photo decides its frame: lying 5:4 or standing 4:5 (bilder.mjs). A photo from the form in admin/ comes as JPG only: no browser can
 // write AVIF.
-export function picture(ctx, id, alt, { sizes, first = false } = {}) {
+export function picture(ctx, id, alt, { sizes, first = false, cut } = {}) {
   const { avif, jpg, width, height } = ctx.photo(id) ?? { avif: [], jpg: [1088], width: 1088, height: 1360 };
   const src = (w, type) => ctx.asset(`images/${id}-${w}.${type}`);
   const set = (type, widths) => `srcset="${widths.map((w) => `${src(w, type)} ${w}w`).join(', ')}" sizes="${sizes}"`;
-  const img = `<img${avif.length ? '' : ` ${set('jpg', jpg)}`} src="${src(jpg.at(-1), 'jpg')}" alt="${attr(alt)}" width="${width}" height="${height}"${first ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low" decoding="async"'}>`;
+  const img = `<img${avif.length ? '' : ` ${set('jpg', jpg)}`} src="${src(jpg.at(-1), 'jpg')}" alt="${attr(alt)}" width="${width}" height="${height}"${cut ? ` style="--x:${cut.x}%;--y:${cut.y}%;--near:${cut.scale}"` : ''}${first ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low" decoding="async"'}>`;
   return `<picture>${avif.length ? `<source type="image/avif" ${set('avif', avif)}>` : ''}${img}</picture>`;
 }
 // With what stands below it: its caption, what and when, and the remark that says an example is one.
 export function photo(ctx, node, { cls = '', note, ...more } = {}) {
   const upright = ctx.photo(node.id)?.upright ?? true;
   const under = [node.caption && fact(ctx, { text: node.caption }, 'kh3-small'), note && blocks(ctx, [note])].filter(Boolean).join('\n');
-  return `<figure${cls && ` class="${cls}"`}><div class="pane${upright ? ' upright' : ''}">${picture(ctx, node.id, node.alt, more)}</div>${under ? `\n<figcaption>${under}</figcaption>` : ''}</figure>`;
+  return `<figure${cls && ` class="${cls}"`}><div class="pane${upright ? ' upright' : ''}">${picture(ctx, node.id, node.alt, { ...more, cut: node.cut })}</div>${under ? `\n<figcaption>${under}</figcaption>` : ''}</figure>`;
 }
 
 // Rows between hairlines: each begins with ###, what follows belongs to it.

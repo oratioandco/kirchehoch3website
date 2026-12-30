@@ -3,7 +3,7 @@ path: /
 language: de
 title: "Kirchehoch3 – Freie evangelische Gemeinde in Berlin-Pankow"
 description: "Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow. Gottesdienst: {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}. Komm, wie du bist, Christ oder nicht."
-updated: 2026-12-29
+updated: 2026-12-30
 area: ""
 letterhead: none
 notice: false
@@ -18,13 +18,10 @@ show_date: false
 
 ## Ein Raum für Fragen. *Ein Ort fürs Leben.* {#vision}
 
-> Das ist der Raum hinter dem Licht. Hier darf ein eigenes Foto stehen, quer oder hoch: ein Tisch, an dem ihr zusammen sitzt. Darunter eine Zeile in `Akzenten`, was darauf ist. Ohne Foto wird der Satz größer, und nichts fehlt.
+> Das ist der Raum hinter dem Licht. Hier darf ein eigenes Foto stehen, quer oder hoch: euer Raum, ein Tisch, an dem ihr zusammen sitzt. Darunter eine Zeile in `Akzenten`, was darauf ist. An diese Stelle kommt nur ein eigenes Foto, nie ein Beispielbild. Ohne Foto wird der Satz größer, und nichts fehlt.
 
-![Ein kleiner Holztisch mit Kaffeekanne und Tassen, dahinter Fenster und Pflanzen.](1445116572660-236099ec97a0)
-`Kaffee nach dem Gottesdienst`
-
-::: photo-note
-Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
+::: band schlicht
+Glaube • Liebe • Hoffnung • Kirchehoch3 •
 :::
 
 ## Kann ich einfach kommen? {#willkommen}
@@ -38,7 +35,14 @@ Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow und feiert {{go
 [So läuft ein Sonntag ab](/gottesdienst/#ablauf)
 [Mehr über uns](/wer-wir-sind/)
 
-> Es folgt der nächste Sonntag: der Brunch oder ein anderer Sonntag. Beide stehen hier, und die Website zeigt von selbst den, der als Nächstes kommt. Der Tag hinter dem Wort kommt aus facts.json. Unter jedes Wort mit ### darf ein Foto, das genau dieses Wort zeigt. Fehlt eines, steht dort das Licht. Fehlen alle, werden die Worte größer.
+## Menschen. {#menschen}
+
+> Eine Reihe eigener Fotos von euch, drei bis sechs, hochkant oder quer: Leute, die lachen, reden, basteln, zuhören. Sie zieht vorbei, während man scrollt, und auf dem Telefon schiebt man sie mit dem Daumen. Jedes Foto steht in einer eigenen Zeile, zum Beispiel ![Zwei Frauen lachen miteinander.](name-des-fotos). Solange hier weniger als drei stehen, zeigt die Website diesen Teil nicht.
+
+::: row
+:::
+
+> Es folgt der nächste Sonntag: der Brunch oder ein anderer Sonntag. Beide stehen hier, und die Website zeigt von selbst den, der als Nächstes kommt. Der Tag hinter dem Wort kommt aus facts.json. Unter jedes Wort mit ### darf ein Foto, das genau dieses Wort zeigt. Fehlt eines, steht dort das Wort selbst, so groß wie seine Spalte.
 
 ::: sunday brunch
 ## Brunch. {#sonntag}
@@ -55,7 +59,7 @@ Es gibt, was alle mitgebracht haben.
 
 ### *Singen.*
 ^ gegen Ende
-Wir loben Gott mit Musik und hören eine kurze Predigt für Kinder.
+Wir singen Lieder, die Gott loben, und es gibt eine Predigt für Kinder. Beides ist kurz.
 
 ::: photo-note
 Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
@@ -84,16 +88,16 @@ Wir trinken ihn im Stehen. Du kannst das Gehörte in Ruhe verdauen oder jemanden
 
 ## Vielleicht fragst du dich {#fragen}
 
-> Oben fragt ein Gast, unten antwortet die Gemeinde. Die fette Zeile ist die Antwort in einem Wort und steht sehr groß. Zwei solche Fragen sind genug, die anderen stehen klein darunter.
+> Oben fragt ein Gast, unten antwortet die Gemeinde. Die fette Zeile ist die Antwort in einem oder drei Worten und steht sehr groß. Zwei solche Fragen sind genug, die anderen stehen klein darunter.
 
 ::: answers
-### [Und die Kinder?](/kinder/)
-**Die auch.**
-Während des Gottesdienstes haben sie ihr eigenes Programm. Beim Brunch spielen sie mit Bausteinen.
+### [Was machen meine Kinder?](/kinder/)
+**Ihr eigenes Programm.**
+Während des Gottesdienstes, mit qualifizierter Betreuung. Beim Brunch spielen sie mit Bausteinen.
 
 ### [Muss ich mitmachen?](/gottesdienst/#mitmachen)
 **Nein.**
-Es geht entspannt und ungezwungen zu, und du kannst einfach dabeisitzen und zuhören.
+Du kannst einfach dabeisitzen und zuhören.
 :::
 
 ::: rows three
@@ -109,19 +113,19 @@ Jemand aus unserer Gemeinde. Schreib uns einen Satz.
 
 ## *Mitten im Berliner Rauschen halten wir inne* und vertrauen auf den Gott, der in Jesus Christus Mensch geworden ist. {#innehalten}
 
-::: sign rose
+::: sign both
 Wir heißen Kirchehoch3, weil Glaube, Liebe und Hoffnung für uns im Mittelpunkt stehen und uns zusammenhalten.
 
 [Warum Kirche hoch drei?](/wer-wir-sind/#name)
 :::
 
-::: band schlicht
+::: band warm
 Sonntags • In Pankow • Jeder ist willkommen •
 :::
 
 ## Gottesdienste. {#gatherings}
 
-Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Wir singen, hören eine Predigt und trinken danach Kaffee.
+Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Wir singen, hören eine Predigt und trinken danach Kaffee. Am ersten Sonntag im Monat ist Brunch.
 
 Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 
@@ -145,7 +149,7 @@ Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 ::: contact
 ### [Brunch-Gottesdienst](/brunch/)
 `Erster Sonntag im Monat, {{brunch.uhrzeit}}`
-`{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}`
+`Am selben Ort`
 
 ::: when brunch-kommt
 `{{brunch.termine|liste}}`
@@ -159,4 +163,4 @@ Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 [{{gast.text}}]({{gast.seite}})
 :::
 
-> Hier darf ein eigenes Foto stehen, am besten hochkant: der Raum von hinten, wenn wir singen. Es steht dann rechts neben den Worten. Ohne Foto fehlt nichts.
+> Hier darf ein eigenes Foto stehen, am besten hochkant: der Raum von hinten, wenn wir singen, oder die Haustür. Es steht dann rechts neben dem großen Wort. Ohne Foto geht das Wort über die ganze Breite.

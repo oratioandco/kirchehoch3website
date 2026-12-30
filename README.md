@@ -82,12 +82,14 @@ Zwei Dinge gehören dazu:
 
 Die Fotos sind Beispielbilder und zeigen nicht die Gemeinde. Eigene Fotos sind besser. Wer darauf zu erkennen ist, muss vorher zustimmen, bei Kindern die Eltern.
 
-Der Rahmen richtet sich nach dem Foto. **Ein quer aufgenommenes Foto steht quer (5:4), ein hochkant aufgenommenes hochkant (4:5).** Einstellen muss man dafür nichts. Was am Rand über dieses Verhältnis hinausgeht, schneidet die Seite ab.
+Der Rahmen richtet sich nach dem Foto. **Ein quer aufgenommenes Foto steht quer (5:4), ein hochkant aufgenommenes hochkant (4:5).** Einstellen muss man dafür nichts. Was am Rand über dieses Verhältnis hinausgeht, schneidet die Seite ab. Drei Stellen haben ihren festen Rahmen: Oben auf einer Seite steht jedes Foto quer, neben „Gottesdienste.“ und in der Reihe „Menschen.“ steht jedes hochkant.
+
+Ist das Wichtige am Rand, sag der Seite, worauf es ankommt: `![Was zu sehen ist](name-des-fotos){Mitte 50 80, näher 1.3}`. Die erste Zahl zählt in Prozent von links, die zweite von oben. „näher“ geht von 1 bis 1.6 und darf fehlen. Ein Foto aus dem Formular ist schon zugeschnitten und braucht das nicht.
 
 Jedes Foto liegt im Ordner `images` in zwei Größen als AVIF und in der großen Größe auch als JPG. Die Zahl im Dateinamen ist die Breite in Pixeln, zum Beispiel `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`:
 
-- Fotos unter „Bauen.“, „Essen.“ und den anderen Worten auf der Startseite: 432 und 864 Pixel breit
-- Foto oben auf einer Seite, auf der Seite Brunch und im Raum hinter dem Licht auf der Startseite: 544 und 1088 Pixel breit
+- Fotos unter „Bauen.“, „Essen.“ und den anderen Worten auf der Startseite und in der Reihe „Menschen.“: 432 und 864 Pixel breit
+- alle anderen: 544 und 1088 Pixel breit
 
 Eine AVIF-Datei soll nicht schwerer als 90 KB sein.
 
@@ -95,13 +97,13 @@ So geht es:
 
 1. Speichere das neue Foto unter den alten Dateinamen. **Tausch immer alle drei Dateien aus.** Fast alle Browser zeigen eine der beiden AVIF-Dateien. Ist nur das JPG neu, sehen die Besucher weiter das alte Bild.
 2. Pass die Bildbeschreibung im Text an. Das ist der Satz in eckigen Klammern hinter dem Ausrufezeichen.
-3. Unter einem Foto kann eine kurze Zeile stehen, die sagt, was es zeigt, zum Beispiel „Kaffee nach dem Gottesdienst“. Sie steht im Text direkt unter dem Foto zwischen `` ` ``.
+3. Unter einem Foto kann eine kurze Zeile stehen, die sagt, was es zeigt. Sie steht im Text direkt unter dem Foto zwischen `` ` ``. Nennt sie etwas von euch, zum Beispiel „Kaffee nach dem Gottesdienst“, muss es auch euer Foto sein. Unter einem Beispielbild lässt die Prüfung das nicht zu.
 4. Der Satz „Dieses Foto ist von Unsplash“ unter den Fotos verschwindet von selbst, sobald dort keine Beispielbilder mehr stehen. Der Bildnachweis im Impressum ändert sich mit.
 5. Bauen und prüfen (Teil 2). Die Prüfung erkennt am Inhalt der Dateien, wo noch ein Beispielbild steht. Sie sagt, welche Datei noch die alte ist und welcher Satz fehlt oder zu viel ist.
 
 ### Lichtfeld oder eigenes Foto oben auf einer Seite
 
-Auf Brunch, Gottesdienst, Kinder, Kontakt, Wer wir sind, Taufe, Gruppen, Freizeit und English steht die Überschrift auf einem Feld aus Licht, darunter die wichtigste Angabe der Seite, zum Beispiel „Sonntags, 11 Uhr“. Ein eigenes Foto kommt an die Stelle dieser Angabe und steht dann halb auf dem Licht und halb auf dem Papier. In der Datei der Seite steht es zwischen `::: plate` und `:::`, vor dem ersten Abschnitt mit `##`.
+Auf Brunch, Gottesdienst, Kinder, Kontakt, Wer wir sind, Taufe, Gruppen, Freizeit und English steht die Überschrift auf einem Feld aus Licht, darunter die wichtigste Angabe der Seite, zum Beispiel „Sonntags, 11 Uhr“. Mit einem eigenen Foto endet das Licht dort, wo das Foto beginnt, und nichts liegt auf dem Foto. In der Datei der Seite steht die Angabe zwischen `::: plate` und `:::`, vor dem ersten Abschnitt mit `##`.
 
 - **Foto statt Feld:** Schreib in der Datei der Seite über den ersten Abschnitt mit `##` eine Zeile wie `![Was auf dem Foto zu sehen ist](name-des-fotos)`. Die drei Dateien dazu heißen `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`.
 - **Andere Worte:** Die erste Zeile zwischen Sternchen steht groß, die Zeilen zwischen `` ` `` stehen klein darunter. Die Farben macht die Website selbst.
@@ -113,10 +115,11 @@ Reden, Paare und Kinder schützen haben mit Absicht nichts davon. Dort kommt die
 
 Die Startseite steht in `content/start.md`, von oben nach unten in der Reihenfolge der Datei. Abschnitte lassen sich umstellen, streichen und dazuschreiben.
 
-- **Der Raum hinter dem Licht** ist der erste Abschnitt. Darin steht ein Satz und ein Foto, quer oder hoch. Ohne Foto wird der Satz größer.
+- **Der Raum hinter dem Licht** ist der erste Abschnitt. Darin steht ein Satz und ein Foto, quer oder hoch. Ohne Foto wird der Satz größer. **An diese Stelle kommt nur ein Foto von eurem eigenen Tisch oder Raum, nie ein Beispielbild.** Auf einem großen Bildschirm füllt es die rechte Hälfte des Fensters.
+- **Menschen** ist eine Reihe mit drei bis sechs eigenen Fotos. Sie stehen zwischen `::: row` und `:::`, jedes in einer eigenen Zeile. Mit weniger als drei zeigt die Website diesen Teil nicht.
 - **Der nächste Sonntag** steht zweimal in der Datei, einmal als Brunch (`::: sunday brunch`) und einmal als gewöhnlicher Sonntag (`::: sunday`). Zu sehen ist immer der, der als Nächstes kommt.
-- **Fotos unter „Bauen.“, „Essen.“ und den anderen Worten:** Die Zeile mit dem Foto kommt direkt unter die Zeile mit `###`. Nimm nur ein Foto, das genau dieses Wort zeigt. Fehlt eins, steht dort auf großen Bildschirmen das Licht, und auf dem Telefon rücken die Worte zusammen.
-- **Handyfotos sind richtig hier.** Kein Foto steht breiter als 520 Pixel, und keins muss eine Seite allein tragen.
+- **Fotos unter „Bauen.“, „Essen.“ und den anderen Worten:** Die Zeile mit dem Foto kommt direkt unter die Zeile mit `###`. Nimm nur ein Foto, das genau dieses Wort zeigt. Fehlt eins, steht das Wort selbst an seiner Stelle, so groß wie seine Spalte. Gibt es nur eins, steht es groß links, und alle drei Worte stehen daneben.
+- **Handyfotos sind richtig hier.** Nur das Foto im Raum hinter dem Licht steht groß, das einzelne Foto beim Sonntag 660 Pixel breit. Alle anderen sind höchstens 520 bis 530 Pixel breit, und keins muss eine Seite allein tragen.
 
 ### Die Einladung am Ende einer Seite
 
@@ -131,9 +134,10 @@ Wer einen Link per WhatsApp oder E-Mail weitergibt, sieht `images/vorschau.jpg`.
 
    ```js
    document.head.insertAdjacentHTML('beforeend', `<style>.kh3-bar, .kh3-opening .when { display: none !important }
-     :root { --bar: 2rem } .kh3-entrance { --ground: 6.5rem !important; --logo: 17.5rem !important }
+     :root { --bar: 2rem } .kh3-entrance { --paper-least: 6.5rem !important; --ground: 6.5rem !important; --logo: 17.5rem !important }
+     .kh3-opening { --size: calc(var(--big) / var(--wide)) !important }
      .kh3-opening .ground { grid-template-columns: 1fr !important }
-     .kh3-opening .name { grid-column: 1 !important; font-size: 1.5rem !important; white-space: nowrap }</style>`);
+     .kh3-opening .name { grid-column: 1 !important; padding-top: .95rem !important; font-size: 1.5rem !important; white-space: nowrap }</style>`);
    ```
 3. Im Menü der Geräteansicht „Screenshot aufnehmen“ wählen, als JPG unter 100 KB speichern.
 4. Die Zeichenfolge aus der Meldung in `images/vorschau.json` eintragen.
@@ -158,6 +162,8 @@ node --test check.mjs     prüft alles, dauert etwa zwei Minuten
 ```
 
 Hat `facts.json` oder ein Text einen Fehler, baut das Programm nichts. Es sagt auf Deutsch, in welcher Datei und meist auch in welcher Zeile der Fehler steckt. Beginnt eine Meldung mit „Hinweis“, wird gebaut, aber jemand sollte etwas nachtragen, zum Beispiel neue Brunch-Termine.
+
+Wer an `css/` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Startseite in 16 Fenstergrößen, auch in kleinen und gedrehten, und meldet, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa fünf Minuten.
 
 Die Prüfung findet unter anderem: tote Links, von Hand getippte Angaben, alte Adressen, fehlende Bildbeschreibungen, Verbindungen zu fremden Servern, zu schwere Seiten und Seiten, die nicht zum letzten Bau passen.
 
@@ -246,7 +252,7 @@ Diese ziehen um:
 | `site.json` | Schalter Entwurf oder echt, Adressen |
 | `content/` | Texte und Angaben. `FORMAT.txt` erklärt die Schreibweise |
 | `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete. `build/page.mjs` setzt sie zusammen, die Reihenfolge der Startseite steht dort in einer Liste. `build/naechster.mjs` nennt den nächsten Gottesdienst, `build/bilder.mjs` misst die Fotos, `build/breite.mjs` weiß, wie breit ein großes Wort wird |
-| `check.mjs`, `check-formular.mjs`, `check-server.mjs` | die Prüfungen für die Seiten, für das Formular und für das Programm, das veröffentlicht |
+| `check.mjs`, `check-formular.mjs`, `check-server.mjs`, `check-fenster.mjs` | die Prüfungen für die Seiten, für das Formular, für das Programm, das veröffentlicht, und für das erste Bild in vielen Fenstern |
 | `admin/` | das Formular. `editor/` ist Sveltia CMS mit seinen Lizenzen, etwa 4 MB. Keine öffentliche Seite lädt etwas daraus |
 | `css/` | Gestaltung, ein Abschnitt je Block. Steht nach dem Bau in jeder Seite |
 | `images/` | Fotos, Zeichen, Vorschaubild. `vorschau.json` merkt sich, welche Eröffnung das Vorschaubild zeigt, `beispielbilder.json`, welche Fotos nur Beispiele sind |
@@ -275,13 +281,14 @@ Jeder Abschnitt hat einen Klassennamen und kann später ein WordPress-Block werd
 | `kh3-room` | der Raum hinter dem Licht: ein großer Satz und, wenn es eins gibt, ein Foto |
 | `kh3-coming` | der nächste Gottesdienst unten im Menü |
 | `kh3-band` | Band, das sich mit dem Scrollen bewegt |
+| `kh3-row` | Reihe mit drei bis sechs Fotos von Menschen, die beim Scrollen vorbeizieht |
 | `kh3-sunday` | der nächste Sonntag: „Brunch.“ oder „Sonntag.“, dahinter hochgestellt der Tag. Welcher es ist, weiß die Website von selbst |
 | `kh3-steps` | was der Reihe nach oder gleichzeitig passiert: ein Wort, sein Wann, ein Satz und, wenn es eins gibt, ein Foto genau davon |
-| `kh3-answer` | eine Frage, die mit einem Wort beantwortet ist: „Ja.“ |
+| `kh3-answer` | eine Frage, die mit einem Wort oder wenigen beantwortet ist: „Ja.“ |
 | `kh3-horizon` | ein Satz auf dem Licht, darunter das ganze Zeichen auf der Kante des Papiers und was es heißt |
 | `hoch` | ein Wort und hochgestellt dahinter sein Wann. In der Datei ist das eine Zeile mit `^` direkt unter der Überschrift |
 | `kh3-questions` | „Vielleicht fragst du dich“ |
-| `kh3-services` | Gottesdienste: links die Worte und wer Fragen beantwortet, rechts wann und wo |
+| `kh3-services` | Gottesdienste: links die Worte und wer Fragen beantwortet, rechts wann und wo. Mit einem Foto steht dieses rechts, und wann und wo stehen unter den Worten |
 | `kh3-large` | ein Satz, groß auf dem Licht |
 | `kh3-invite` | Einladung am Ende einer Seite. Ihr Licht kommt aus dem Zeichen in der Fußzeile darunter |
 | `kh3-notice` | Hinweis auf einen Ausfall, ganz oben |

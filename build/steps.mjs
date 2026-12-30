@@ -1,6 +1,7 @@
 // Block: steps (kh3-steps): what happens, in its true order. Each step has one word, its When raised behind it, a sentence and, if there is
 // one, a photo that belongs to this very word. A photo keeps its own shape, and all of them stand on one line. A step without a photo, next
-// to others that have one, has the light instead. Without any photo the words stand alone, and larger.
+// to others that have one, sets its word in the place of the photo, as large as the place is broad. If only one of them has a photo, that one
+// stands large at the left and all words beside it. Without any photo the words stand alone, and larger.
 //
 //   ::: steps               on an inner page: the first two stand side by side, the last one below them across the page
 //   ::: sunday brunch       on the start page (page.mjs): the next Sunday. "::: sunday" is every other one
@@ -42,29 +43,30 @@ const voiceOf = (word) => (/^\*/.test(word) ? 'italic' : 'upright');
 const upOf = (ctx, item) => (item.up ? { text: noLonger(ctx, item.word, inlineText(inline(ctx, item.up))).replace(/ (?=\d)|(?<=\d) /g, '\u00a0') } : null);
 
 export function steps(ctx, items, { large = false } = {}) {
-  const photos = items.some((i) => i.photo);
+  const count = items.filter((i) => i.photo).length;
+  const photos = count > 0;
   // The longest word, with its When, decides how large all of them stand.
   const words = items.map((i) => ({ word: i.word.replace(/\*/g, ''), voice: voiceOf(i.word), up: upOf(ctx, i)?.text }));
   const most = (f) => Math.max(...words.map(f), 2.4).toFixed(2);
   const one = (w) => Number(/--one:([\d.]+)/.exec(raised(w.word, w.up, w.voice))[1]);
-  const sizes = large ? '(min-width:64em) 520px, (min-width:44em) 44vw, calc(100vw - 48px)' : '(min-width:90em) 432px, (min-width:44em) 31vw, calc(100vw - 48px)';
+  const sizes = large ? '(min-width:64em) 520px, (min-width:44em) 44vw, calc(100vw - 48px)' : count === 1 ? '(min-width:90em) 660px, (min-width:44em) 46vw, calc(100vw - 48px)' : '(min-width:90em) 432px, (min-width:44em) 31vw, calc(100vw - 48px)';
   const li = (item, i) => {
     const up = upOf(ctx, item);
     const lying = item.photo && ctx.photo(item.photo.id)?.upright === false;
     const caption = item.photo?.caption;
-    const picture = item.photo ? photo(ctx, { ...item.photo, caption: undefined }, { sizes })
-      : photos ? `<div class="figure light"><div class="pane field" aria-hidden="true"></div></div>` : '';
-    return `<li class="${[item.photo ? (lying ? 'lying' : 'upright') : photos ? 'lying' : 'bare', !item.photo && 'without'].filter(Boolean).join(' ')}" style="--i:${i}">${picture}
+    const picture = item.photo ? photo(ctx, { ...item.photo, caption: undefined }, { sizes }) : '';
+    return `<li class="${[item.photo ? (lying ? 'lying' : 'upright') : !photos && 'bare', !item.photo && 'without'].filter(Boolean).join(' ')}" style="--i:${i}">${picture}
 <div class="words">${hoch(ctx, { tag: 'h3', text: item.word, up })}
 <div class="text">${blocks(ctx, item.rest)}${caption ? `\n${fact(ctx, { text: caption }, 'kh3-small')}` : ''}</div></div></li>`;
   };
-  const cls = ['kh3-steps', large && 'kh3-steps--large', !photos && 'kh3-steps--words'].filter(Boolean).join(' ');
+  const cls = ['kh3-steps', large && 'kh3-steps--large', !photos && 'kh3-steps--words', count === 1 && 'kh3-steps--one'].filter(Boolean).join(' ');
   return `<ol class="${cls}" style="--n:${items.length};--both:${most(one)}">
 ${items.map(li).join('\n')}
 </ol>`;
 }
 
-// Block: answers (kh3-answers): somebody asks, in the voice that asks, and the church answers in one word, as large as it is short.
+// Block: answers (kh3-answers): somebody asks, in the voice that asks, and the church answers in one word, as large as it is short, or in
+// up to three words on two lines. A photo among the words of the answer stands below the question.
 export function answers(ctx, nodes) {
   const items = [];
   for (const n of nodes) {
@@ -74,13 +76,25 @@ export function answers(ctx, nodes) {
   }
   return `<div class="kh3-answers">${items.map(({ head, rest }) => answer(ctx, `<h3>${inline(ctx, head.text)}</h3>`, rest)).join('\n')}</div>`;
 }
-const ANSWER = /^\*\*([^*]{2,16}[.!])\*\*$/;
+const ANSWER = /^\*\*([^*]{2,23}[.!])\*\*$/;
+const LINE = 13; // letters of an answer that still stand on one line
+// "Ihr eigenes Programm." breaks where both lines are about as long.
+const linesOf = (word) => {
+  const words = word.split(' ');
+  if (word.length <= LINE || words.length < 2) return [word];
+  const broad = (c) => Math.max(...c.map((x) => em(x)));
+  return words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]).sort((a, b) => broad(a) - broad(b))[0];
+};
 export const isAnswered = (rest) => rest[0]?.t === 'p' && ANSWER.test(rest[0].parts[0] ?? '');
 export function answer(ctx, question, [first, ...rest]) {
   const [, word] = ANSWER.exec(first?.parts?.[0] ?? '') ?? [];
-  if (!word) throw new BuildError(`content/${ctx.file}: Unter "${inlineText(question)}" steht zuerst die Antwort in einem Wort, fett und mit Punkt: **Ja.** Sie hat höchstens 17 Zeichen.`);
-  const more = [...(first.parts.length > 1 ? [{ ...first, parts: first.parts.slice(1) }] : []), ...rest];
-  return `<div class="kh3-answer"><div class="asks">${question}</div>
-<div class="says"><p class="word rise" style="--em:${Math.max(em(word), 1.6).toFixed(2)}">${inline(ctx, word)}</p>
+  if (!word) throw new BuildError(`content/${ctx.file}: Unter "${inlineText(question)}" steht zuerst die Antwort in einem Wort oder in wenigen, fett und mit Punkt: **Ja.** Sie hat höchstens 24 Zeichen.`);
+  const img = rest.find((n) => n.t === 'img');
+  const note = img && rest.find((n) => n.t === 'box' && n.name === 'photo-note');
+  const more = [...(first.parts.length > 1 ? [{ ...first, parts: first.parts.slice(1) }] : []), ...rest.filter((n) => n !== img && n !== note)];
+  const lines = linesOf(word);
+  const picture = img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: '(min-width:64em) 520px, (min-width:44em) 44vw, calc(100vw - 48px)', note })}` : '';
+  return `<div class="kh3-answer${img ? ' has-photo' : ''}"><div class="asks">${question}</div>${picture}
+<div class="says"><p class="word rise${lines.length > 1 ? ' two' : ''}" style="--em:${Math.max(...lines.map((l) => em(l)), 1.6).toFixed(2)}">${lines.length > 1 ? lines.map((l) => `<span class="line">${inline(ctx, l)}</span>`).join(' ') : inline(ctx, word)}</p>
 <div class="text">${more.map((n) => { const v = n.t === 'p' && n.parts.length === 1 && /^\*([^*]+)\*$/.exec(n.parts[0]); return v ? `<p class="kh3-voice">${inline(ctx, v[1])}</p>` : blocks(ctx, [n]); }).join('\n')}</div></div></div>`;
 }

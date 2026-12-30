@@ -4,6 +4,7 @@
 import { attr, flat, formatDate, formatTime, inline, mark } from './render.mjs';
 import { tableOf } from './parse.mjs';
 import { broad } from './breite.mjs';
+import { BuildError } from './error.mjs';
 
 const WAY = {
   de: { usual: '/gottesdienst/', brunch: '/brunch/', special: '/gottesdienst/#besondere' },
@@ -28,6 +29,13 @@ const say = (ctx, moment, words, s) => inline(flat(ctx, dayOf(moment), s ? { ent
 
 // draw(service) for the next service of one of these kinds, null if none is known. It changes by itself, three hours after that service began.
 export const onNext = (ctx, kinds, draw) => through(ctx, (moment) => draw(ctx.services.find((s) => s.until > moment && kinds.includes(s.kind)) ?? null));
+
+// "::: when naechster brunch" (render.mjs): yes(context) while the next service is of this kind, no() otherwise.
+export function nextIs(ctx, kind, yes, no) {
+  if (!['brunch', 'usual', 'special'].includes(kind)) throw new BuildError(`"::: when naechster ${kind ?? ''}" gibt es nicht. Dahinter steht brunch, usual oder special.`);
+  const at = (moment) => { const s = nextAt(ctx, moment); return s?.kind === kind ? yes(flat(ctx, dayOf(moment), { entry: entryOf(ctx, s) })) : no(); };
+  return ctx.flat ? at(ctx.day) : through(ctx, at);
+}
 
 const mapOf = (ctx, s) => (s?.entry?.ort ? ctx.facts.anfahrt.karte.replace(/query=.*/, `query=${encodeURIComponent(s.entry.ort)}`) : ctx.facts.anfahrt.karte);
 

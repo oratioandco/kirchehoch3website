@@ -16,6 +16,16 @@ export function readPage(source, name) {
 
 const PLAIN = new Set(['when', 'slot', 'each']);
 export const LINK_LINE = /^\[[^\]]+\]\([^)]*\)$/;
+// ![what is to be seen](name){Mitte 50 80, näher 1.3}: the brackets at the end say which point of the photo matters, in percent from the left
+// and from above, and how much closer it is shown. Both may be missing.
+export const PHOTO_LINE = /^!\[([^\]]*)\]\(([^)]+)\)(?:\{([^}]*)\})?$/;
+const CUT = /^(?:Mitte (\d{1,3}) (\d{1,3}))?(?:, )?(?:näher (\d(?:[.,]\d+)?))?$/;
+function cutOf(words, at) {
+  const [all, x, y, near = '1'] = CUT.exec(words.trim()) ?? [];
+  const scale = Number(near.replace(',', '.'));
+  if (!all || x > 100 || y > 100 || scale < 1 || scale > 1.6) throw new BuildError(`${at}: Mit "{${words}}" ist nichts anzufangen. Hinter einem Foto steht zum Beispiel {Mitte 50 80, näher 1.3}: der Punkt, auf den es ankommt, in Prozent von links und von oben, und wie viel näher es gezeigt wird, von 1 bis 1.6.`);
+  return { x: Number(x ?? 50), y: Number(y ?? 50), scale };
+}
 
 // above: how many lines of the file stand over this text.
 export function parse(text, name = '', above = 0) {
@@ -62,7 +72,7 @@ export function parse(text, name = '', above = 0) {
       }
       const h = /^(#{1,3}) (.*?)(?:\s*\{#([\w-]+)\})?$/.exec(line);
       const one = /^`([^`]+)`$/.exec(line);
-      const img = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
+      const img = PHOTO_LINE.exec(line);
       const include = /^\{\{block\.([\w-]+)\}\}$/.exec(line);
       // Right below a headline: what stands raised behind its word, always a When ("^ brunch", "^ seit {{gemeinde.seit}}").
       if (line.startsWith('^ ')) {
@@ -73,7 +83,7 @@ export function parse(text, name = '', above = 0) {
       // In the line right below a photo it is the caption of the photo.
       if (one && nodes.at(-1)?.t === 'img' && lines[i - 1].trim().startsWith('![')) { nodes.at(-1).caption = one[1]; i += 1; continue; }
       if (one) { end(); nodes.push({ t: 'fact', text: one[1] }); i += 1; continue; }
-      if (img) { end(); nodes.push({ t: 'img', alt: img[1], id: img[2] }); i += 1; continue; }
+      if (img) { end(); nodes.push({ t: 'img', alt: img[1], id: img[2], ...(img[3] && { cut: cutOf(img[3], at) }) }); i += 1; continue; }
       if (include) { end(); nodes.push({ t: 'include', name: include[1] }); i += 1; continue; }
       if (/^(- |\d+\. )/.test(line)) {
         end();

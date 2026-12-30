@@ -15,12 +15,12 @@ show_date: true
 ^ brunch
 `Erster Sonntag im Monat, {{brunch.uhrzeit}}`
 
-Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder spielen mit Tausenden Bausteinen, und alle bringen etwas zu essen mit. Gegen Ende loben wir Gott mit Musik und hören eine kurze Predigt für Kinder.
+Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder spielen mit Tausenden Bausteinen, und alle bringen etwas zu essen mit. Gegen Ende singen wir Lieder, die Gott loben, und es gibt eine kurze Predigt für Kinder.
 
 ::: jump
 - [Ablauf](#was-passiert)
 - [Termine](#termine)
-- [Essen und Kosten](#frage)
+- [Fragen](#frage)
 - [Anfahrt](#anfahrt)
 :::
 
@@ -30,7 +30,7 @@ Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uh
 `{{gemeinde.plz}} {{gemeinde.ort}}`
 :::
 
-> Hier passt ein eigenes Foto: der volle Tisch oder die Bausteine, ohne Karton und ohne Schriftzug der Marke. Es steht halb auf dem Licht. Ohne Foto wird das Licht größer.
+> Hier passt ein eigenes Foto: der volle Tisch oder die Bausteine, ohne Karton und ohne Schriftzug der Marke. Es steht unter dem Licht, neben dem Text. Ohne Foto fehlt nichts.
 
 ![Viele bunte Spielsteine zum Zusammenstecken liegen durcheinander auf einem Haufen.](1587654780291-39c9404d746b)
 
@@ -51,7 +51,7 @@ Wir brunchen. Es gibt, was alle mitgebracht haben.
 
 ### *Singen.*
 ^ gegen Ende
-Eine kurze Zeit lang loben wir Gott mit Musik und hören eine kurze Predigt für Kinder.
+Wir singen Lieder, die Gott loben, und es gibt eine Predigt für Kinder. Beides ist kurz.
 :::
 
 ::: large
@@ -79,11 +79,11 @@ Wir wünschen uns, dass alle etwas Ermutigendes aus der guten Nachricht von Jesu
 An jedem ersten Sonntag im Monat um {{brunch.uhrzeit}}.
 :::
 
-## Essen, Anmeldung, Kosten {#frage}
+## Noch Fragen? {#frage}
 
 ::: slot brunch_praktisch
 ::: else
-Komm einfach, wie du bist. Ob du auch beim ersten Mal schon etwas zu essen mitbringen sollst, sagen wir dir gern: {{gemeinde.telefon}} oder {{kontakte.alles}}. Frag uns auch, ob du dich anmelden sollst, ob der Brunch etwas kostet und wie lange er dauert.
+Komm einfach, wie du bist. Was du beim ersten Mal mitbringst, ob der Brunch etwas kostet und wie lange er dauert, sagen wir dir gern: {{gemeinde.telefon}} oder {{kontakte.alles}}.
 :::
 
 ## So kommst du hin {#anfahrt}

@@ -25,7 +25,7 @@
 @media(min-height:30.01em){.js .start .kh3-bar{position:fixed}}
 .start .kh3-bar:is(.down,.solid){background:var(--paper)}
 .start .kh3-bar.down{border-color:var(--hair)}
-.start .kh3-bar.down .logo,.start .kh3-bar .logo:focus-visible{opacity:1;visibility:visible}
+.start .kh3-bar.down:not(.beside) .logo,.start .kh3-bar .logo:focus-visible{opacity:1;visibility:visible}
 @media(max-width:43.99em){.start:has(.kh3-room figure) .kh3-bar.solid .logo{opacity:1;visibility:visible}}
 @media(prefers-reduced-motion:no-preference){.start .kh3-bar,.start .kh3-bar .logo{transition:background .3s ease,border-color .3s ease,opacity .3s ease,visibility .3s}}
 
@@ -33,7 +33,7 @@
    paper follows it. It closes at once. */
 .kh3-sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--paper);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
 .kh3-sheet[open]{display:flex;flex-direction:column;animation:kh3-sheet .5s cubic-bezier(.5,0,.15,1) .06s backwards}
-.kh3-sheet::backdrop{background:conic-gradient(from 0deg at 0 100%,#a5c9c4 28.3deg,#f1e8db 33deg,#ecdccd 41deg,#f3e4d8 46deg,#ebcfc2 51.8deg,#f1dad0 57deg,#e6c0b5 90deg);animation:kh3-sheet .42s cubic-bezier(.35,0,.15,1) backwards}
+.kh3-sheet::backdrop{background:conic-gradient(from 0deg at 0 100%,#a5c9c4 24deg,#d6e3da 38deg,#cbddd5 47deg,#f5ece0 57deg,#f0e2d4 65deg,#f4e6db 74deg,#e6c0b5 90deg);animation:kh3-sheet .42s cubic-bezier(.35,0,.15,1) backwards}
 @keyframes kh3-sheet{from{clip-path:polygon(0 100%,300% 100%,300% 100%)}to{clip-path:polygon(0 100%,300% 100%,0 -200%)}}
 @media(prefers-reduced-motion:reduce){.kh3-sheet::backdrop{animation:none}}
 /* The pages without the light have none here either. */

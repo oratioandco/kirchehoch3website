@@ -40,9 +40,14 @@ const all = (re, s) => [...s.matchAll(re)];
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const noScripts = (html) => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
 const textOf = (html) => decode(noScripts(html).replace(/<!--[\s\S]*?-->/g, '').replace(/<wbr>/g, '').replace(/<[^>]+>/g, ' ')).replace(/[\s\u00a0]+/g, ' ');
-// The sentences that wait for a later day.
-const laterOf = (html) => { const m = /\}\)\((\[\[\[[\s\S]*?\]\]\])\)<\/script>/.exec(html); return m ? JSON.parse(m[1]) : []; };
-const waiting = (html) => laterOf(html).flat().map(([, h]) => h).join('\n');
+// The sentences that wait for a later day: those of the first window in the head, all others at the end of the page. A number means the words
+// of that step again.
+const laterOf = (html) => {
+  const parts = [/\}\)\((\{"[\s\S]*?\]\]\})\)<\/script>/, /kh3Today\((\{"[\s\S]*?\]\]\})\)<\/script>/].map((re) => JSON.parse(re.exec(html)?.[1] ?? '{}'));
+  for (const n of Object.keys(parts[0])) assert.ok(!(n in parts[1]), `place ${n} is written twice`);
+  return Object.fromEntries(Object.entries({ ...parts[0], ...parts[1] }).map(([n, steps]) => [n, steps.map(([d, w]) => [d, typeof w === 'number' ? steps[w][1] : w])]));
+};
+const waiting = (html) => Object.values(laterOf(html)).flat().map(([, h]) => h).join('\n');
 const jsonLd = (html) => all(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, html).map((m) => JSON.parse(m[1]));
 const entries = (html) => jsonLd(html).flatMap((d) => d['@graph'] ?? [d]);
 const sizeOf = (html) => gzipSync(html).length;
@@ -363,8 +368,9 @@ function photoFaults(html, isOne) {
   const credit = all(/[^.]*Unsplash/g, textOf(html['impressum/index.html'])).join();
   for (const [file, h] of Object.entries(html)) {
     if (file === 'impressum/index.html') continue;
-    const photos = photosOf(h).map((files) => ({ files, old: files.filter(isOne) })).filter(({ old }) => old.length);
-    const says = /Unsplash|zeig(t|en) nicht unsere Gemeinde/.test(textOf(h));
+    // A photo of the Sunday after this one is not on the page yet. It counts all the same.
+    const photos = [...new Set(photosOf(h + waiting(h)).map(String))].map((s) => s.split(',')).map((files) => ({ files, old: files.filter(isOne) })).filter(({ old }) => old.length);
+    const says = /Unsplash|zeig(t|en) nicht unsere Gemeinde/.test(textOf(h) + textOf(waiting(h)));
     const name = file === 'index.html' ? 'Startseite' : textOf(/<h1[^>]*>([\s\S]*?)(?:<em|<\/h1>)/.exec(h)[1]).trim().replace(/\.$/, '');
     for (const { files, old } of photos) if (old.length < files.length) faults.push(`Auf der Seite ${name} ist ein Foto erst zum Teil ausgetauscht. Diese Dateien im Ordner images zeigen noch das Beispielbild: ${old.join(', ')}. Ein Foto besteht aus drei Dateien, und die meisten Browser zeigen eine AVIF-Datei.`);
     if (photos.length && !says) faults.push(`Auf der Seite ${name} steht noch ein Beispielbild (${photos.map(({ old }) => old.at(-1)).join(', ')}). Dann muss darunter stehen, dass es nicht eure Gemeinde zeigt (::: photo-note).`);
@@ -416,7 +422,8 @@ machine('the build leaves nothing behind when a remark under a photo or a photo 
     assert.ok(!/<figcaption>\s*<\/figcaption>|<p[^>]*><\/p>/.test(html), 'an empty remark is left behind');
   }
   const last = all(/^!\[.*$/gm, start).at(-1)?.[0];
-  if (last) assert.equal(inPictures(buildSite({ day: DAY, texts: { 'start.md': start.replace(last, '') } }).out['index.html']), inPictures(now.out['index.html']) - 1);
+  const inPicturesNow = inPictures(now.out['index.html']);
+  if (last && inPicturesNow) assert.equal(inPictures(buildSite({ day: DAY, texts: { 'start.md': start.replace(last, '') } }).out['index.html']), inPicturesNow - 1);
 });
 
 machine('the draft says that it is one and keeps out of search engines, the real website does neither', () => {
@@ -635,7 +642,7 @@ machine('a brunch on another Sunday, and one Sunday at another hour, stand on th
   const moved = page((f) => { f.brunch.termine = ['2027-03-14', '2027-04-04']; });
   assert.match(moved('brunch/index.html'), /14\. März 2027 11 Uhr diesmal am zweiten Sonntag im Monat/);
   assert.equal(moved('brunch/index.html').match(/diesmal/g).length, 1);
-  assert.match(moved('gottesdienst/index.html'), /Am ersten Sonntag im Monat feiern wir um 11 Uhr Brunch-Gottesdienst, am gleichen Ort, zum Beispiel am 4\. April/);
+  assert.match(moved('gottesdienst/index.html'), /Am ersten Sonntag im Monat feiern wir um 11 Uhr Brunch-Gottesdienst, am selben Ort\. Der nächste ist am 14\. März/);
   const early = (sonntag) => page((f) => { f.brunch.termine = ['2027-04-04']; f.besondere_gottesdienste = [{ name: 'Gottesdienst', name_en: '', datum: '2027-03-14', uhrzeit: '10:30', ort: '', text: '', text_en: '', sonntag }]; });
   assert.match(early('entfaellt')('index.html'), /14\. März[^.]{0,12}um 11 Uhr kein Gottesdienst/);
   assert.match(early('entfaellt')('index.html'), /10:30 Uhr/);
@@ -704,26 +711,63 @@ machine('the parts of the start page stand in the order of the file, and a new s
   assert.equal(moved.at(-1), 'fragen');
 });
 
-machine('a photo is never needed: without any the words stand alone, and the light takes the place of one that is missing', () => {
+machine('a photo is never needed: without any the words stand alone, and a word takes the place of a photo that is missing', () => {
   const drop = (t) => t.replace(/!\[[^\]]*\]\([^)]+\)\n(`[^`]*`\n)?/g, '').replace(/::: photo-note\n[\s\S]*?\n:::\n/g, '');
   const none = noScripts(startWith(drop));
   assert.doesNotMatch(none, /<picture|Unsplash/);
   assert.match(none, /class="kh3-room bare"/);
   assert.match(none, /kh3-steps--words/);
-  assert.match(noScripts(now.out['index.html']).match(/class="kh3-steps"[\s\S]*?<\/ol>/)?.[0] ?? 'class="figure light"', /class="figure light"/);
+  // One photo stands large beside the three words, and there is no empty frame for the other two.
+  const [bricks] = /^!\[Viele bunte Spielsteine[^\n]*$/m.exec(START) ?? [`![Viele bunte Spielsteine zum Zusammenstecken.](1587654780291-39c9404d746b-quer)`];
+  const put = (...words) => (t) => words.reduce((s, w) => s.replace(new RegExp(`^### \\*?${w}\\.\\*?\\n(\\^.*\\n)?`, 'm'), `$&${bricks}\n`), drop(t));
+  const [one, two, three] = [put('Bauen'), put('Bauen', 'Essen'), put('Bauen', 'Essen', 'Singen')].map((f) => noScripts(startWith(f)));
+  assert.match(one, /class="kh3-sunday[^"]* has-photos has-one"/);
+  assert.match(two, /class="kh3-sunday[^"]* has-photos"[\s\S]*<li[^>]*class="without"/);
+  assert.match(three, /class="kh3-sunday[^"]* has-photos"/);
+  assert.doesNotMatch(three, /<li[^>]*class="without"/);
+  for (const html of [one, two, three]) assert.equal(photosOf(/class="kh3-sunday[\s\S]*?<\/ol>/.exec(html)[0]).length, [one, two, three].indexOf(html) + 1);
+});
+
+machine('a row of people begins with three photos and ends with six, and a photo may be cut around a point', () => {
+  const people = (n, cut = '') => startWith((t) => t.replace(/^::: row\n[\s\S]*?^:::$/m, `::: row\n${Array(n).fill(`![Viele bunte Spielsteine zum Zusammenstecken.](1587654780291-39c9404d746b-quer)${cut}`).join('\n\n')}\n:::`));
+  assert.doesNotMatch(noScripts(pages['index.html']), /class="kh3-row"|>Menschen\.</);
+  assert.doesNotMatch(noScripts(people(2)), /class="kh3-row"|>Menschen\.</);
+  assert.equal(all(/<li><figure/g, noScripts(people(3)).match(/class="kh3-row"[\s\S]*?<\/section>/)[0]).length, 3);
+  const german = (says) => (e) => e instanceof BuildError && says.test(e.message);
+  assert.throws(() => people(7), german(/start\.md: In "::: row" stehen 7 Fotos/));
+  assert.match(people(3, '{Mitte 40 70, näher 1.3}'), /style="--x:40%;--y:70%;--near:1.3"/);
+  for (const cut of ['{Mitte 40 170}', '{näher 3}', '{links}']) assert.throws(() => people(3, cut), german(/start\.md/), cut);
+});
+
+// The caption of an example photo once said "coffee after the service", and the line below it that the photo does not show the church.
+test('no caption tells of the church under a photo that does not show it', () => {
+  const OWN = /Gottesdienst|Brunch|Gemeinde|Kirche|Hauskreis|Taufe|Freizeit|Alpha|bei uns|\bunser|\bwir\b/i;
+  each((file, html) => {
+    for (const [figure] of all(/<figure[\s\S]*?<\/figure>/g, html + waiting(html))) {
+      const example = photosOf(figure).flat().some(isExample);
+      const caption = textOf(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(figure)?.[1] ?? '').replace(/[^.]*(Unsplash|nicht unsere Gemeinde)[^.]*\./g, '');
+      assert.ok(!example || !OWN.test(caption), `${file}: Unter einem Beispielbild steht „${caption.trim()}“. Das Foto zeigt aber nicht eure Gemeinde. Nimm die Unterschrift heraus oder setz ein eigenes Foto ein.`);
+    }
+  });
+});
+
+test('the start page stays small: under 160 KB, and its first words come early', () => {
+  const html = Buffer.from(pages['index.html']);
+  assert.ok(html.length < 160 * 1024, `index.html: ${Math.round(html.length / 1024)} KB`);
+  assert.ok(html.indexOf('<h1') < 80 * 1024, `the first words begin after ${Math.round(html.indexOf('<h1') / 1024)} KB`);
 });
 
 test('a word that stands very large has a limit, and the build says so in German', () => {
   const no = (a, b, says) => assert.throws(() => startWith((t) => t.replace(a, b)), (e) => e instanceof BuildError && says.test(e.message), b);
   no('### Bauen.', '### Miteinander spielen und bauen.', /start\.md: "Miteinander spielen und bauen\." ist zu lang/);
-  no('**Nein.**', '**Nein, das musst du ganz bestimmt nicht.**', /start\.md: Unter ".*Muss ich mitmachen\?.*" steht zuerst die Antwort in einem Wort/);
+  no('**Nein.**', '**Nein, das musst du ganz bestimmt nicht.**', /start\.md: Unter ".*Muss ich mitmachen\?.*" steht zuerst die Antwort/);
 });
 
 test('the light turns only where it can: the start page is whole without the script and for whoever wants no motion', () => {
   const html = pages['index.html'];
-  assert.match(html, /<script>\(function\(r\)\{matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\|\|/);
+  assert.match(html, /<script>\(window\.kh3Door=function\(r\)\{[^<]*!\(matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\|\|innerHeight<544/);
   assert.match(html, /js\/scroll\.js[^>]*onerror="document\.documentElement\.classList\.remove\('opens'\)"/);
-  each((file, h) => { if (file !== 'index.html') assert.doesNotMatch(h, /classList\.add\('opens'\)/, file); });
+  each((file, h) => { if (file !== 'index.html') assert.doesNotMatch(h, /kh3Door/, file); });
   // What lies behind the light stands in the page as words, before anything turns.
   assert.ok(textOf(html).indexOf('Ein Raum für Fragen.') > textOf(html).indexOf('Hoffnung.'));
 });

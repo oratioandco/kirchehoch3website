@@ -29,13 +29,15 @@ Fragen, auch aus der Nachbarschaft und von der Presse, beantworten wir unter {{g
 
 ::: plate mint
 *Glaube, Liebe, Hoffnung*
-`Seit {{gemeinde.seit}} in {{gemeinde.ort}}`
+`Freikirche in {{gemeinde.ort}}`
 :::
 
 ## Warum Kirche hoch drei? {#name}
 
 ::: sign both
 Wir heißen Kirchehoch3, weil Glaube, Liebe und Hoffnung für uns im Mittelpunkt stehen und uns zusammenhalten. Wir wollen Raum geben für jeden Menschen, für Begegnung miteinander und mit Gott. Und wir vertrauen auf den dreieinigen Gott, der in Jesus Christus Mensch geworden ist. Dreieinig heißt: Vater, Sohn und Heiliger Geist sind ein Gott.
+
+Unser Zeichen steht für dreierlei: für Vater, Sohn und Heiligen Geist, für eine Krone und für Kirche hoch drei.
 :::
 
 ## Was wir glauben {#glaube}
@@ -64,9 +66,15 @@ Von ihm bewegt dienen wir den Menschen in unserem Umfeld, suchen das Beste für 
 
 ## Wie wir leben {#leben}
 
-Wir sind eine junge Gemeinde für alle Generationen. Singles und Paare, Alleinerziehende und Familien haben hier Platz, und sie kommen aus verschiedenen Kulturen. Kinder nehmen wir ernst, und Eltern möchten wir den Rücken stärken. Auch die Gemeinde ist für uns eine Familie: Wir halten zusammen und helfen einander im Alltag.
+::: large
+Wir sind Nachbarn in Pankow.
+:::
 
-Wir sind Nachbarn in Pankow. Wir möchten, dass die Menschen hier von Jesus hören, und wir möchten mit anpacken, wo es dem Stadtteil hilft.
+> Hier darf ein eigenes Foto von euch stehen, zum Beispiel aus dem Stadtteil. Ohne Foto bleibt der Satz allein auf dem Licht.
+
+Wir möchten, dass die Menschen hier von Jesus hören, und wir möchten mit anpacken, wo es dem Stadtteil hilft.
+
+Wir sind eine junge Gemeinde für alle Generationen. Singles und Paare, Alleinerziehende und Familien haben hier Platz, und sie kommen aus verschiedenen Kulturen. Kinder nehmen wir ernst, und Eltern möchten wir den Rücken stärken. Auch die Gemeinde ist für uns eine Familie: Wir halten zusammen und helfen einander im Alltag.
 
 ## Unser Weg {#weg}
 
@@ -103,11 +111,6 @@ Zusammen mit den Diakoninnen und Diakonen bilden sie den Gemeinderat. Diakonin o
 ## Mit wem wir arbeiten {#partner}
 
 Wir arbeiten mit Christen anderer Konfessionen zusammen, unter anderem im [Ökumenischen Rat Berlin-Brandenburg (oerbb.de)]({{links.oekumenischer_rat}}) und bei [Gemeinsam für Berlin (gfberlin.de)]({{links.gemeinsam_fuer_berlin}}). Zum Bund Freier evangelischer Gemeinden findest du mehr unter [feg.de]({{links.feg}}).
-
-::: next-step
-Lern uns an einem Sonntag kennen.
-[Wann und wo](/gottesdienst/)
-:::
 
 ::: also-asked
 - [Kann ich einfach kommen?](/gottesdienst/)

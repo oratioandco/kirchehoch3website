@@ -70,19 +70,24 @@ TEXT
                   never anything else, at most 18 letters. "^ brunch", "^ sonntag" and "^ gottesdienst" below a # or ## are the next
                   real day of that kind, and they change by themselves. Everything else stands as written: "^ gegen Ende",
                   "^ seit {{gemeinde.seit}}". The build works out how large both may stand.
-**Ja.**           alone, directly below a question (## or ###): the answer in one word, set very large. At most 17 letters with the full
-                  stop. The words behind it say more. One or two on a page.
+**Ja.**           alone, directly below a question (## or ###): the answer in one word or a few, set very large. At most 24 letters with
+                  the full stop; from 14 letters on it stands on two lines. The words behind it say more. One or two on a page.
+                  Under a question of "answers" a photo may follow (![words](id)): it stands below the question.
 `in backticks`    a fact: a time, a place, a name of something, in ordinary letters (write normally, the style sheet does the rest)
 ## Heading {#id}  section with its address
 > at the start of a line   a note for the builder, not text of the page
 [words](/path/)   inside links start at the root of the site; the build makes them relative
 ![words](id)      picture; the id is the number of the photo at images.unsplash.com, saved in the own site.
-                  In the head of a page it stands below the headline, half on the light and half on the paper.
+                  In the head of a page it stands below the headline on the paper. The light ends where the photo begins.
                   Its frame follows the photo: 5:4 if it is wider than high, 4:5 otherwise. Nothing is marked here.
+                  Three places have a frame of their own: the head of a page and a question 5:4, "Gottesdienste." and "row" 4:5.
+                  ![words](id){Mitte 50 80, näher 1.3}   the point that matters, in percent from the left and from the top, and how
+                  much closer the photo is shown, from 1 to 1.6 ("näher" may be left out).
                   A line `in backticks` directly below it is its caption. It says what the photo shows, in a few words.
-                  In a section it stands beside or below the text; several photos of a section stand side by side on one line,
+                  In a section one photo stands below the heading, beside the text; several photos of a section stand side by side on one line,
                   whatever their shapes. Below a word in "steps" or "sunday" it belongs to this word and shows exactly this.
-                  No photo stands broader than 520 px on any screen: they come from phones.
+                  Photos come from phones, so none stands broader than 530 px. Two exceptions: the only photo of a Sunday (660 px) and the
+                  room of the start page (the right half of the window). The room takes only a photo of the church's own, never an example.
 Large words       "Brunch.", "Gottesdienst." and the date of the closing invitation fill their line on every screen. The build
                   works out how broad a word is (build/breite.mjs), nothing is marked here. A long word is set smaller.
 Short sections    Neighbouring sections of at most 300 characters each, without a box, share one block: rows between
@@ -96,21 +101,27 @@ THE START PAGE
 Its parts stand in the order of the file. What a section holds says how it is drawn, so a section can be moved, added or taken out:
 the first section  the room behind the light: its headline as one large sentence, one photo (lying or upright) with a caption, or none.
                   Without a photo the sentence is larger and the light stands behind it.
+                  A photo fills the right half of a wide window, and the sentence stands beside it in short lines.
+::: row           a section with it: three to six photos of people that pass while one scrolls, see below
 ::: sunday        the next Sunday, see below. Two of them stand behind each other, and one is shown.
 ::: answers       a section with it: questions, answered in one word
 ::: sign          a section with it: one sentence on the light, with the whole sign below
-::: contact       a section with it: when and where
+::: contact       a section with it: when and where. With a photo below the heading this one stands at the right, upright, and when and where
+                  stand below the words
 Every other section looks like a section on any other page.
 
 PARTS, from "::: name" to ":::" (they can stand inside each other)
-band              a running band of the start page (schlicht = paper, warm = warm ground)
+band              a running band of the start page, in capitals between two hairlines (schlicht = paper, warm = warm ground)
+row               three to six photos of people, each on a line of its own, nothing else. All stand upright (4:5) and pass while one
+                  scrolls; a thumb moves them on a phone. With fewer than three the whole section, heading and all, is left out.
 sunday brunch     on the start page: the next Sunday, when it is a brunch. "sunday" alone is every other Sunday. Which one is shown
                   changes by itself, three hours after a service began. Begins with ## and one word, the day is raised behind it by
                   itself. Then `time and place`, then two to four words with ###, as in "steps".
 steps             the same words with ### on an inner page, larger. Each has at most 16 letters, may have a When (^), a photo that shows
-                  exactly this word, and at most 260 letters of text. Without a photo next to others the light stands there on a wide
-                  screen, and only the word on a phone. Without any photo the words stand alone.
-answers           questions with ###, each answered by a line like **Ja.** and a sentence or two
+                  exactly this word, and at most 260 letters of text. Next to others that have a photo, a word without one takes
+                  the place of the photo, as large as its column. If there is only one photo, it stands large at the left and all words
+                  beside it. Without any photo the words stand alone.
+answers           questions with ###, each answered by a line like **Ja.** and a sentence or two, with a photo if there is one
 sign COLOUR       inside a section: its headline stands on the light, the church's whole sign on the edge of the paper, and the text
                   beside it. mint, both or rose as in "plate". Once on a page.
 contact           upright line: name, mailbox, phone. "contact big" sets them large (Kontakt)
@@ -133,8 +144,8 @@ jump              jump links. If they need more than one line, they share the li
 plate COLOUR      the light behind the headline, and the one fact of the page. The word says how far the light has gone up:
                   mint = still low, both = as in the sign of the church, rose = far. It is one light on the whole website.
                   Stands before the first section: *the fact* large, below it lines `in backticks`.
-                  A picture before the first section takes the place of the fact, with the photo-note below it as its line.
-                  The light stays. A page without the box has no light (pages for a hard moment, legal pages).
+                  A picture before the first section stands below the light, with the photo-note as its line. On a wide window the
+                  fact stays on the light above it. A page without the box has no light (pages for a hard moment, legal pages).
 account NAME      account number with the copy button
 button            the one framed link, with the sentence that says where it leads
 next-step         the one next step, set apart by the upright line
@@ -170,6 +181,8 @@ besondere-kommt   a date in "besondere_gottesdienste" is not over
 termine NAME      a date in NAME.termine is not over
 ehekurs-termin    kurse.ehekurs.beginn is filled in and not over
 alpha-termin      kurse.alpha.beginn, uhrzeit and ort are all filled in, and beginn is not over
+naechster KIND    the next service is one of this KIND: brunch, special or usual. Inside it {{eintrag.tag}}, {{eintrag.zeit}} and
+                  {{eintrag.name}} name it. It changes three hours after a service began, like everything about the next service.
 alpha-wann        kurse.alpha.beginn is empty, and until and including kurse.alpha.wann_gilt_bis
 gast              gast.text is filled in and gast.bis is not over
 predigtjahr 2027  predigten.2027.thema and predigten.2027.ganzes_jahr are both filled in

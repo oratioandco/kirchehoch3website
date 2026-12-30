@@ -5,12 +5,14 @@ const WHEN = {
   ausfall: 'ein Sonntag ausfällt', danach: 'danach etwas Besonderes kommt', 'brunch-kommt': 'ein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis gilt',
   'freizeit-vorbei': 'die Freizeit vorbei ist', 'besondere-kommt': 'ein besonderer Gottesdienst eingetragen ist', 'ehekurs-termin': 'der Beginn des Ehekurses eingetragen ist',
   'alpha-termin': 'der Beginn des Alpha-Kurses eingetragen ist', 'alpha-wann': 'der Alpha-Kurs erst ungefähr feststeht', gast: 'eine Ankündigung eingetragen ist',
-  'vertrauen-telefon-fehlt': 'noch keine Telefonnummer eingetragen ist', entwurf: 'die Website noch ein Entwurf ist', termine: 'Termine eingetragen sind', predigtjahr: 'das Jahr eingetragen ist',
+  'vertrauen-telefon-fehlt': 'noch keine Telefonnummer eingetragen ist', entwurf: 'die Website noch ein Entwurf ist', termine: 'Termine eingetragen sind', predigtjahr: 'das Jahr eingetragen ist', naechster: 'der nächste Gottesdienst kein gewöhnlicher ist',
 };
 const NOT = { 'brunch-kommt': 'kein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis vorbei ist', 'freizeit-vorbei': 'die Freizeit noch kommt', 'alpha-termin': 'kein Beginn des Alpha-Kurses eingetragen ist', 'ehekurs-termin': 'kein Beginn des Ehekurses eingetragen ist' };
 const LISTS = { 'brunch.termine': 'Hier stehen die Brunch-Termine:', ausfaelle: 'Hier stehen die Sonntage ohne Gottesdienst:', besondere_gottesdienste: 'Hier stehen die besonderen Gottesdienste:' };
 const SILENT = new Set(['jump', 'also-asked', 'band', 'account']);
 const CHIP = /\{\{[^}]*\}\}/g;
+// Behind a photo may stand which part of it matters, {Mitte 50 80, näher 1.3}. A photo from the form is cut already and needs none.
+const PHOTO = /^!\[([^\]]*)\]\(([^)]+)\)(?:\{[^}]*\})?$/;
 const onlyChips = (s) => !/\p{L}{2}/u.test(s.replace(CHIP, ''));
 const LINE = [
   ['ueberschrift', /^(#{2,3} \[)(.*)(\]\([^)]*\)(?:\s*\{#[\w-]+\})?)$/], ['ueberschrift', /^(#{2,3} )(.*?)(\s*\{#[\w-]+\})?$/], ['punkt', /^(- \[)([^\]]*)(\]\([^)]*\))$/], ['punkt', /^(- |\d+\. )(.*)()$/],
@@ -36,10 +38,15 @@ export function places(source) {
     if (!line.startsWith('|')) table = false;
     if (!line.trim() || line.startsWith('>')) continue;
     if (line === '::: else') { open.at(-1).other = true; continue; }
-    if (line === ':::') { open.pop(); continue; }
+    if (line === ':::') {
+      // A row of people has room for photos until there are six. The next one comes behind the last.
+      const { name, line: first } = open.pop() ?? {};
+      if (name === 'row') { const n = lines.slice(first, i).filter((l) => PHOTO.test(l)).length; if (n < 6) out.push({ kind: 'flaeche', line: i, row: n }); }
+      continue;
+    }
     const box = /^::: ([\w-]+)\s*(.*)$/.exec(line);
     if (box) {
-      open.push({ name: box[1], arg: box[2] });
+      open.push({ name: box[1], arg: box[2], line: i });
       if (box[1] === 'each') { const [list] = box[2].split(' '); fixed(i, LISTS[list] ?? 'Diese Liste entsteht von selbst.', '', list in LISTS ? list : undefined); }
       if (box[1] === 'account') fixed(i, 'Hier steht die Kontonummer.', 'konto');
       if (box[1] === 'plate') out.push({ kind: 'flaeche', line: i, ziel: 'kopf' });
@@ -49,7 +56,7 @@ export function places(source) {
     if (inside('verbatim') || inside('each') || inside('photo-note') || inside('plate') || [...SILENT].some(inside)) continue;
     if (line.startsWith('|')) { if (!table) fixed(i, 'Hier steht eine Tabelle.', /freizeit/.test(lines[i + 2] ?? '') ? 'freizeit' : ''); table = true; continue; }
     if (/^\{\{block\./.test(line)) { fixed(i, line.includes('anfahrt') ? 'Hier stehen Adresse und Anfahrt.' : 'Hier steht der nächste Termin. Er kommt von selbst.', line.includes('anfahrt') ? 'zeiten' : 'termine'); continue; }
-    const photo = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
+    const photo = PHOTO.exec(line);
     if (photo) { out.push({ kind: 'foto', line: i, alt: photo[1], id: photo[2] }); continue; }
     if (/^# /.test(line)) { out.push({ kind: 'titel', line: i, text: line.slice(2) }); continue; }
     // What stands raised behind a headline is a day that comes by itself. Behind a word further down it is a word of its own.
@@ -59,10 +66,10 @@ export function places(source) {
     const [kind, m] = LINE.map(([k, re]) => [k, re.exec(line)]).find(([, x]) => x) ?? ['absatz', ['', '', line, '']];
     if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2] }); continue; }
     // Words that stand very large have less room.
-    const most = m[1] === '^ ' ? 18 : m[1] === '**' && ['###', '## '].some((h) => (lines.slice(0, i).filter((l) => l.trim()).at(-1) ?? '').startsWith(h)) ? 17 : kind === 'ueberschrift' && m[1] === '### ' && ['steps', 'sunday'].some(inside) ? 16 : undefined;
+    const most = m[1] === '^ ' ? 18 : m[1] === '**' && ['###', '## '].some((h) => (lines.slice(0, i).filter((l) => l.trim()).at(-1) ?? '').startsWith(h)) ? 24 : kind === 'ueberschrift' && m[1] === '### ' && ['steps', 'sunday'].some(inside) ? 16 : undefined;
     out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when(), ...(most && { most }) });
-    // Below every one of the large words, and in the room of the start page, there is room for a photo as long as none stands there.
-    if (kind === 'ueberschrift' && (line.includes('{#vision}') || (m[1] === '### ' && ['steps', 'sunday'].some(inside)))) {
+    // Below every one of the large words, in the room of the start page and beside "Gottesdienste." there is room for a photo as long as none stands there.
+    if (kind === 'ueberschrift' && (/\{#(vision|gatherings)\}/.test(line) || (m[1] === '### ' && ['steps', 'sunday'].some(inside)))) {
       const end = lines.findIndex((l, k) => k > i && /^(#{2,3} |:::)/.test(l));
       if (!lines.slice(i, end).some((l) => l.startsWith('!['))) out.push({ kind: 'flaeche', line: lines[i + 1]?.startsWith('^ ') ? i + 2 : i + 1, below: m[2].replace(/\*/g, '') });
     }
@@ -114,12 +121,14 @@ export const stamp = (source, day = today()) => source.replace(/^updated: .*$/m,
 
 // ----- photos
 
-// Which cut a photo needs, by the place it stands in: larger beside a headline and in the room of the start page, smaller below a word and in the middle of a text.
+// Which cut a photo needs, by the place it stands in: larger beside a headline, in the room and at the services of the start page, smaller in the row of
+// people, below a word and in the middle of a text.
 export function shapeOf(source, line) {
   const lines = source.split('\n');
   const start = /^path: \/$/m.test(source);
   const section = lines.slice(0, line).filter((l) => l.startsWith('## ')).at(-1) ?? '';
-  const big = start ? section.includes('#vision') : !section;
+  const big = start ? /\{#(vision|gatherings)\}/.test(section) : !section;
+  if (start && /\{#menschen\}/.test(section)) return { widths: [432, 864], ratio: [4, 5] };
   return big ? { widths: [544, 1088], ratio: [4, 5] } : { widths: [432, 864], ratio: [10, 13] };
 }
 export const setPhoto = (source, line, id, alt) => at(source, (l) => { l[line] = `![${clean(alt).trim()}](${id})`; });
