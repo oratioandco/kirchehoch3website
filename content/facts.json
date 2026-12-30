@@ -11,7 +11,7 @@
   ],
 
   "_hinweis_stand": "Der Tag, an dem jemand die Angaben in dieser Datei zuletzt durchgesehen hat. Er steht unten auf den Seiten. Änderst du hier etwas oder hast du alles geprüft, trag das Datum von heute ein.",
-  "stand": "2026-12-26",
+  "stand": "2026-12-30",
 
   "gemeinde": {
     "_hinweis": "Ändert sich Adresse oder Telefon, ändert ihr nur diese Zeilen. Der Link zur Karte und die Nummer mit +49 entstehen daraus von selbst.",
@@ -47,7 +47,26 @@
 
   "_hinweis_besondere_gottesdienste": "Zum Beispiel Karfreitag oder Heiligabend. Im Namen steht das Wort Gottesdienst oder Andacht, damit jeder weiß, was da stattfindet. Er steht auch ganz oben auf anderen Seiten, darum sucht man ihn im Formular aus. Der Satz bei text steht nur auf der Seite Gottesdienst. Der Termin erscheint 14 Tage vorher ganz oben auf der Startseite, und sofort weiter unten auf der Startseite, auf der Seite Gottesdienst und auf der Seite English. Danach verschwindet er von selbst. Schreib Brunch, nicht LEGO Brunch: LEGO ist eine Marke.",
   "_hinweis_ort": "Bei ort nur dann etwas eintragen, wenn ihr woanders feiert, mit Straße. Dann steht dieser Ort auf der Seite Gottesdienst, und überall sonst: an einem anderen Ort. Liegt der Termin auf einem Sonntag, sag bei sonntag dazu, was mit dem Gottesdienst um 11 Uhr ist: entfaellt oder bleibt. Entfällt er, steht überall: um 11 Uhr kein Gottesdienst, und daneben der besondere.",
-  "besondere_gottesdienste": [],
+  "besondere_gottesdienste": [
+    {
+      "name": "Gottesdienst zur Allianz-Gebetswoche",
+      "name_en": "Prayer week service",
+      "datum": "2027-01-10",
+      "uhrzeit": "10:30",
+      "ort": "Treffpunkt-Familienkirche, Hauptstraße 64, 13127 Berlin",
+      "text": "Wir eröffnen die Allianz-Gebetswoche in Berlin-Pankow, zusammen mit der Treffpunkt-Familienkirche.",
+      "sonntag": "entfaellt"
+    },
+    {
+      "name": "Gottesdienst für verfolgte Christen",
+      "name_en": "Service for persecuted Christians",
+      "datum": "2027-01-17",
+      "uhrzeit": "11:00",
+      "ort": "",
+      "text": "Damit endet die Allianz-Gebetswoche.",
+      "sonntag": ""
+    }
+  ],
   "_beispiel_besondere_gottesdienste": [
     {
       "name": "Gottesdienst an Heiligabend",

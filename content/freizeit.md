@@ -2,7 +2,7 @@
 path: /freizeit/
 language: de
 title: "Himmelfahrt-Freizeit vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} – Kirchehoch3"
-description: "Himmelfahrt-Freizeit von Kirchehoch3 aus Berlin-Pankow: {{freizeit.beginn|tag}} bis {{freizeit.ende}} im {{freizeit.haus}} in Wünsdorf, mit Bibel, Workshops und freien Nachmittagen."
+description: "Himmelfahrt-Freizeit von Kirchehoch3 aus Berlin-Pankow: {{freizeit.beginn|tag}} bis {{freizeit.ende}} im {{freizeit.haus}} in {{freizeit.haus_ort|ort}}, mit Bibel, Workshops und freien Nachmittagen."
 updated: 2026-12-30
 area: ""
 letterhead: none
@@ -18,9 +18,9 @@ show_date: true
 Die Himmelfahrt-Freizeit von Kirchehoch3 vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} ist vorbei. Nach der nächsten kannst du unter {{kontakte.alles}} fragen.
 ::: else
 ::: when fruehpreis
-Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himmelfahrt ins {{freizeit.haus}} nach Wünsdorf: vier Tage zusammen, außerhalb von Berlin. Erwachsene zahlen als Frühbucher ab {{freizeit.preise.mehrbett_gemeinschaftsbad.frueh}} Euro, Kinder von 2 bis 5 Jahren {{freizeit.preise.kinder_2_bis_5.frueh}} Euro. Diese Preise gelten bis {{freizeit.fruehpreis_bis}}. Anmelden kannst du dich ab {{freizeit.anmeldung_ab}}.
+Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himmelfahrt ins {{freizeit.haus}} nach {{freizeit.haus_ort|ort}}: vier Tage zusammen, außerhalb von Berlin. Erwachsene zahlen als Frühbucher ab {{freizeit.preise.mehrbett_gemeinschaftsbad.frueh}} Euro, Kinder von 2 bis 5 Jahren {{freizeit.preise.kinder_2_bis_5.frueh}} Euro. Diese Preise gelten bis {{freizeit.fruehpreis_bis}}. Anmelden kannst du dich ab {{freizeit.anmeldung_ab}}.
 ::: else
-Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himmelfahrt ins {{freizeit.haus}} nach Wünsdorf: vier Tage zusammen, außerhalb von Berlin. Erwachsene zahlen ab {{freizeit.preise.mehrbett_gemeinschaftsbad.spaeter}} Euro, Kinder von 2 bis 5 Jahren {{freizeit.preise.kinder_2_bis_5.spaeter}} Euro.
+Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himmelfahrt ins {{freizeit.haus}} nach {{freizeit.haus_ort|ort}}: vier Tage zusammen, außerhalb von Berlin. Erwachsene zahlen ab {{freizeit.preise.mehrbett_gemeinschaftsbad.spaeter}} Euro, Kinder von 2 bis 5 Jahren {{freizeit.preise.kinder_2_bis_5.spaeter}} Euro.
 :::
 :::
 
@@ -35,7 +35,7 @@ Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himme
 :::
 
 ::: plate rose
-*Wünsdorf*
+*{{freizeit.haus_ort|ort}}*
 `{{freizeit.haus}}`
 :::
 
@@ -108,7 +108,7 @@ Wenn du dich wieder abmeldest, können Stornogebühren anfallen. Wir empfehlen d
 [In den Kalender übernehmen (Datei)](/termine/freizeit.ics)
 
 ::: next-step
-Fragen zur Anmeldung beantworten wir hier:
+Fragen zur Anmeldung?
 {{kontakte.alles}}
 :::
 :::

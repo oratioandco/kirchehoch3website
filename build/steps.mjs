@@ -13,6 +13,7 @@ import { BuildError } from './error.mjs';
 
 const WORD = 16; // letters
 const TEXT = 260; // letters of the sentences below a word
+const isNote = (n) => n.t === 'box' && n.name === 'photo-note';
 
 export function readSteps(ctx, nodes) {
   const no = (words) => { throw new BuildError(`content/${ctx.file}: ${words}`); };
@@ -24,7 +25,7 @@ export function readSteps(ctx, nodes) {
     if (n.t === 'h') items.push({ word: n.text, up: n.up, rest: [] });
     else if (!now) before.push(n);
     else if (n.t === 'img') { if (now.photo) no(`Unter "${now.word}" stehen zwei Fotos. Zu jedem Wort gehört eines.`); now.photo = n; }
-    else if (n.t === 'box' && n.name === 'photo-note') after.push(n);
+    else if (isNote(n)) after.push(n);
     // A link that stands alone behind the last step belongs to all of them.
     else if (n.t === 'p' && n.parts.every((x) => typeof x === 'string' && /^\[[^\]]+\]\([^)]*\)$/.test(x))) after.push(n);
     else now.rest.push(n);
@@ -36,13 +37,16 @@ export function readSteps(ctx, nodes) {
     const long = rest.flatMap((n) => n.parts ?? []).filter((x) => typeof x === 'string').join(' ').length;
     if (long > TEXT) no(`Unter "${bare}" stehen ${long} Zeichen. Es sollen höchstens ${TEXT} sein. Mehr passt unter eine eigene Überschrift.`);
   }
-  return { before, items, after };
+  // With one photo, what is said about it belongs to it. What is said about several stands below all of them.
+  const note = items.filter((i) => i.photo).length === 1 ? after.find(isNote) : undefined;
+  return { before, items, note, after: after.filter((n) => n !== note) };
 }
 
 const voiceOf = (word) => (/^\*/.test(word) ? 'italic' : 'upright');
 const upOf = (ctx, item) => (item.up ? { text: noLonger(ctx, item.word, inlineText(inline(ctx, item.up))).replace(/ (?=\d)|(?<=\d) /g, '\u00a0') } : null);
 
-export function steps(ctx, items, { large = false } = {}) {
+// note: that a photo is an example. It stands right below the photo it speaks of, as its caption.
+export function steps(ctx, items, { large = false, note } = {}) {
   const count = items.filter((i) => i.photo).length;
   const photos = count > 0;
   // The longest word, with its When, decides how large all of them stand.
@@ -54,7 +58,7 @@ export function steps(ctx, items, { large = false } = {}) {
     const up = upOf(ctx, item);
     const lying = item.photo && ctx.photo(item.photo.id)?.upright === false;
     const caption = item.photo?.caption;
-    const picture = item.photo ? photo(ctx, { ...item.photo, caption: undefined }, { sizes }) : '';
+    const picture = item.photo ? photo(ctx, { ...item.photo, caption: undefined }, { sizes, note }) : '';
     return `<li class="${[item.photo ? (lying ? 'lying' : 'upright') : !photos && 'bare', !item.photo && 'without'].filter(Boolean).join(' ')}" style="--i:${i}">${picture}
 <div class="words">${hoch(ctx, { tag: 'h3', text: item.word, up })}
 <div class="text">${blocks(ctx, item.rest)}${caption ? `\n${fact(ctx, { text: caption }, 'kh3-small')}` : ''}</div></div></li>`;
@@ -86,14 +90,15 @@ const linesOf = (word) => {
   const broad = (c) => Math.max(...c.map((x) => em(x)));
   return words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]).sort((a, b) => broad(a) - broad(b))[0];
 };
-const isNote = (n) => n.t === 'box' && n.name === 'photo-note';
 const says = (nodes) => nodes.find((n) => n.t !== 'img' && !isNote(n));
 export const isAnswered = (nodes) => { const first = says(nodes); return first?.t === 'p' && ANSWER.test(first.parts[0] ?? ''); };
 // lit: question and answer stand on the light, and the words below them on paper (page.mjs, section).
 export function answer(ctx, question, nodes, { lit = false } = {}) {
   const first = says(nodes);
   const rest = nodes.filter((n) => n !== first);
-  const [, word] = ANSWER.exec(first?.parts?.[0] ?? '') ?? [];
+  const [, raw] = ANSWER.exec(first?.parts?.[0] ?? '') ?? [];
+  // An answer from facts.json, such as the street, is measured by its value, not by its name.
+  const word = raw?.includes('{{') ? inlineText(inline(ctx, raw)).replace(/\u00a0/g, ' ') : raw;
   if (!word) throw new BuildError(`content/${ctx.file}: Unter "${inlineText(question)}" steht zuerst die Antwort in einem Wort oder in wenigen, fett und mit Punkt: **Ja.** Sie hat höchstens 24 Zeichen.`);
   const img = rest.find((n) => n.t === 'img');
   const note = img && rest.find(isNote);

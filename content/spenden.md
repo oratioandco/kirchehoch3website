@@ -3,7 +3,7 @@ path: /spenden/
 language: de
 title: "Spenden: Konto und Online-Spende – Kirchehoch3 Berlin-Pankow"
 description: "Das Spendenkonto von Kirchehoch3, Freie evangelische Gemeinde Berlin-Pankow: {{konten.gemeinde.iban}}. Online spenden kannst du über das Portal der Bank."
-updated: 2026-12-26
+updated: 2026-12-30
 area: ""
 letterhead: full
 notice: false
@@ -40,7 +40,7 @@ Die [Initiative in Karow und Buch](/gruppen/#karow) hat ein eigenes Spendenkonto
 :::
 
 ::: next-step
-Fragen zu deiner Spende beantworten wir hier:
+Fragen zu deiner Spende?
 {{kontakte.alles}}
 :::
 :::

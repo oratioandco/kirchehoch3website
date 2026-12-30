@@ -16,6 +16,7 @@ import { addDays, changeDays } from './build/days.mjs';
 import { formatDate, formatTime } from './build/render.mjs';
 import { berlinTime } from './build/files.mjs';
 import { byHand, grown, mobiles, outOfDate } from './build/regeln.mjs';
+import { SERVICES } from './admin/js/felder.mjs';
 
 // The server that publishes the church's changes checks the pages only. The form, the build and that server's own program were checked
 // before they came there, on facts made up for it. Run on the facts of the day, such a check would refuse something that is right.
@@ -188,7 +189,8 @@ function leaks(out, raw) {
     for (const [k, v] of Object.entries(o)) {
       const n = note || k.startsWith('_') || k === 'wo';
       if (typeof v === 'object' && v) walk(v, n);
-      else if (n && typeof v === 'string' && v.length > 25 && !released.includes(v) && online.includes(v)) found.push(`a note reached the website: ${v.slice(0, 60)}`);
+      // What the form offers to choose from is named in the notes as well. On the website it is what the church has chosen.
+      else if (n && typeof v === 'string' && v.length > 25 && !Object.hasOwn(SERVICES, v) && !released.includes(v) && online.includes(v)) found.push(`a note reached the website: ${v.slice(0, 60)}`);
     }
   };
   walk(JSON.parse(raw));
@@ -212,6 +214,17 @@ test('notes, examples and proposals of facts.json stay out of the website, also 
   assert.equal(leaks(out, sample()).length > 4, true, 'the same pages without the yes of the church are');
   assert.match(leaks({ a: 'Ruf an: 116\u00a0123' }, raw.replace(/116 123/g, '116 124')).join(), /116 123/);
   assert.match(leaks({ a: JSON.parse(FACTS)._lies_mich[0] }, FACTS).join(), /a note/);
+});
+
+// "Gottesdienst zur Allianz-Gebetswoche" stands in the notes of facts.json too, as one of the names to choose from. A church that chose it was refused.
+machine('every name the form offers for a special service can be chosen', () => {
+  const names = Object.entries(SERVICES);
+  assert.ok(names.length > 20);
+  // All of them at once, one a week.
+  const raw = sample((f) => { f._namen = names.map(([n]) => n); f.ausfaelle = []; f.besondere_gottesdienste = names.map(([name, name_en], i) => ({ name, name_en, datum: addDays('2027-01-06', 7 * i), uhrzeit: '19:00', ort: '', text: '' })); });
+  const { out } = buildSite({ day: '2026-12-30', factsText: raw, ahead: false });
+  for (const [name] of names) assert.ok(textOf(out['gottesdienst/index.html']).includes(` ${name} `), name);
+  assert.deepEqual(leaks(out, raw), []);
 });
 
 test('every page has a title and a description of its own, in a length that is shown', () => {
@@ -347,6 +360,11 @@ test('nothing is loaded from another server, and nothing is stored on the device
   for (const n of ['js/site.js', 'js/scroll.js', 'js/today.js']) {
     assert.ok(!/localStorage|sessionStorage|document\.cookie|indexedDB|https?:|fetch\(|sendBeacon/.test(read(n)), n);
   }
+});
+
+// Safari cuts a light off at the edge of its box all the same; Chromium does not, so no picture from there shows it. A letter may reach over by a hair (em).
+test('no light reaches out of its box by a clip-path', () => {
+  for (const n of readdirSync(join(ROOT, 'css'))) for (const [, value] of all(/clip-path:([^;}]+)/g, read(`css/${n}`))) assert.doesNotMatch(value, /inset\((?:[^)]*\s)?(?:calc\(\s*-|-[\d.]+(?:px|v\w+|%|rem))/, `css/${n}: clip-path:${value}`);
 });
 
 test('a long word in the headline of the start page becomes smaller instead of running off the screen', () => {
@@ -577,11 +595,28 @@ machine('that also holds with a special service, two cancelled Sundays, an Alpha
   assert.match(says('index.html', '2027-03-27'), /Sonntag, 28\. März, 10 Uhr Gottesdienst an Ostern, an einem anderen Ort/);
   assert.match(says('gottesdienst/index.html', '2027-03-27'), /Am 28\. März 2027 ist um 11 Uhr kein Gottesdienst\. 28\. März 2027, 10 Uhr: Gottesdienst an Ostern an einem anderen Ort/);
   assert.match(says('gottesdienst/index.html', '2027-03-27'), /Gottesdienst an Ostern 28\. März 2027, 10 Uhr Am Beispielplatz 1, 10115 Berlin Draußen\./);
-  assert.match(says('english/index.html', '2027-03-27'), /28 March 2027, 10 am: Easter service in another place/);
+  assert.match(says('english/index.html', '2027-03-27'), /28 March 2027, 10 am: Easter service at another location/);
   assert.match(says('alphakurs/index.html', '2027-04-13'), /13\. April 2027/);
   assert.doesNotMatch(says('alphakurs/index.html', '2027-04-14'), /13\. April 2027/);
   assert.match(out['termine/besondere.ics'], /LOCATION:Am Beispielplatz 1/);
-  assert.equal(entries(out['gottesdienst/index.html']).length, 2);
+  // The two special services, and the four ordinary Sundays that come next: none that is cancelled, no brunch, and all in the order of the calendar.
+  const events = entries(out['gottesdienst/index.html']);
+  assert.deepEqual(events.map((e) => e.startDate.slice(0, 10)), ['2027-01-24', '2027-01-31', '2027-02-21', '2027-02-28', '2027-03-26', '2027-03-28']);
+  assert.equal(events[0].name, `Gottesdienst in ${JSON.parse(sample()).gemeinde.ort}`);
+  assert.equal(events[5].location.name, 'Am Beispielplatz 1');
+  for (const e of events) assert.ok(e.location && e.image && e.eventAttendanceMode && e.description && e.endDate !== e.startDate, e.name);
+  // Whoever asks a machine about the Sunday of Easter hears where the service is, and not that there is none.
+  const { out: live } = buildSite({ day: '2027-01-20', factsText: JSON.stringify(f), live: true, ahead: false });
+  assert.match(live['llms.txt'], /Kein Gottesdienst: 7\. Februar 2027, 14\. Februar 2027\./);
+  assert.match(live['llms.txt'], /Gottesdienst an Ostern am 28\. März 2027 um 10 Uhr, Am Beispielplatz 1, 10115 Berlin\. Draußen\./);
+});
+
+// On a bad night somebody opens this page and reads the first lines, or has them read aloud. The number that answers at once comes before the
+// mailbox that may answer tomorrow.
+test('on the page for somebody to talk to, the emergency number stands before the ways to write to the church', () => {
+  const html = noScripts(pages['reden/index.html']);
+  const [title, call, mail, next] = ['<h1', 'href="tel:112"', 'href="mailto:', '<h2'].map((x, i, l) => html.indexOf(x, i ? html.indexOf(l[0]) : 0));
+  assert.ok(title > 0 && call > title && call < mail && call < next, 'reden: Der Notruf 112 steht nicht mehr vor der E-Mail-Adresse und vor der ersten Zwischenüberschrift.');
 });
 
 test('the first page names the next service, and stays true without scripts', () => {
@@ -713,10 +748,13 @@ machine('the build says when the last brunch dates are running out', () => {
 const START = read('content/start.md');
 const startWith = (change, more = {}) => { const text = change(START); assert.notEqual(text, START); return buildSite({ day: '2026-12-30', factsText: sample(), texts: { 'start.md': text }, ...more }).out['index.html']; };
 
-test('raised behind a word stands its When: the next real day, or the words of the file, and never too much of it', () => {
+test('raised behind the headline of the brunch stands the next brunch there is', () => {
   const day = (file, d) => /class="hoch hoch--title"[\s\S]*?<\/h1>\s*<p class="tag"><span><time datetime="([\d-]+)">/.exec(onDay(now.out[file], d))?.[1];
   const next = facts.brunch.termine.find((d) => d >= DAY && !(facts.ausfaelle ?? []).some((a) => a.datum === d));
   assert.equal(day('brunch/index.html', DAY), next);
+});
+
+machine('raised behind a word stands its When: the words of the file, and never too much of it', () => {
   assert.match(textOf(now.out['wer-wir-sind/index.html']), new RegExp(`Wer wir sind\\. seit ${facts.gemeinde.seit} `));
   assert.throws(() => startWith((t) => t.replace('^ gleichzeitig', '^ zur gleichen Zeit wie das Bauen')), (e) => e instanceof BuildError && /start\.md: Hinter "Essen\." steht hochgestellt .* zu lang/.test(e.message));
   assert.throws(() => startWith((t) => t.replace('Es gibt, was alle mitgebracht haben.', 'Es gibt, was alle mitgebracht haben.\n^ danach')), (e) => e instanceof BuildError && /start\.md, Zeile \d+: Eine Zeile mit \^ steht direkt unter einer Überschrift/.test(e.message));
@@ -778,15 +816,37 @@ test('no caption tells of the church under a photo that does not show it', () =>
   });
 });
 
-test('the start page stays small: under 160 KB, and its first words come early', () => {
-  const html = Buffer.from(pages['index.html']);
+// What stands before the first words are the styles and the sentences for the days to come. With an ordinary calendar the page keeps to a size in letters.
+// With every day the church enters it grows, by sentences that are alike and weigh little on their way. So there the weight counts, as a phone loads it,
+// and as many days as the form takes always have room: nobody is refused for a calendar that is filled in well.
+machine('the start page stays small: under 160 KB, and its first words come early', () => {
+  const html = Buffer.from(buildSite({ day: SAMPLE_DAY, factsText: sample() }).out['index.html']);
   assert.ok(html.length < 160 * 1024, `index.html: ${Math.round(html.length / 1024)} KB`);
   assert.ok(html.indexOf('<h1') < 80 * 1024, `the first words begin after ${Math.round(html.indexOf('<h1') / 1024)} KB`);
 });
+const heavy = (page) => {
+  const html = Buffer.from(page);
+  const kb = (part) => Math.round(gzipSync(part).length / 102.4) / 10;
+  const [whole, before] = [kb(html), kb(html.subarray(0, html.indexOf('<h1')))];
+  const less = 'Meist sind es zu viele Termine. Nimm die heraus, die erst in vielen Monaten sind.';
+  return whole >= 36 ? `Die Startseite ist zu schwer: ${whole} KB, Platz ist für 36. ${less}` : before >= 22 ? `Auf der Startseite kommen die ersten Worte zu spät: nach ${before} KB, Platz ist für 22. ${less}` : '';
+};
+test('the start page is light on its way, and its first words come early', () => assert.equal(heavy(pages['index.html']), ''));
+machine('as many days as the form takes have room on the start page', () => {
+  const names = Object.entries(SERVICES);
+  const many = (step, from, make) => Array.from({ length: 20 }, (_, i) => make(addDays(from, step * i), i));
+  const f = JSON.parse(sample());
+  f.ausfaelle = many(28, '2027-01-10', (datum) => ({ datum }));
+  f.brunch.termine = many(28, '2027-01-17', (d) => d);
+  f.besondere_gottesdienste = many(14, '2027-01-06', (datum, i) => { const [name, name_en] = names[(3 * i) % names.length]; return { name, name_en, datum, uhrzeit: '19:00', ort: i % 2 ? 'Beispielkirche, Am Beispielplatz 1, 10115 Berlin' : '', text: 'Mit Musik.' }; });
+  assert.equal(heavy(buildSite({ day: SAMPLE_DAY, factsText: JSON.stringify(f) }).out['index.html']), '');
+});
 
-test('a word that stands very large has a limit, and the build says so in German', () => {
+machine('a word that stands very large has a limit, and the build says so in German', () => {
   const no = (a, b, says) => assert.throws(() => startWith((t) => t.replace(a, b)), (e) => e instanceof BuildError && says.test(e.message), b);
   no('### Bauen.', '### Miteinander spielen und bauen.', /start\.md: "Miteinander spielen und bauen\." ist zu lang/);
+  no('## Sonntag. {#sonntag}', '## Am nächsten Sonntag bei uns. {#sonntag}', /start\.md: Die Überschrift "Am nächsten Sonntag bei uns\." ist zu lang/);
+  no('## Gottesdienste. {#gatherings}', '## Gottesdienste und Brunch. {#gatherings}', /start\.md: Die Überschrift "Gottesdienste und Brunch\." ist zu lang/);
   no('**Nein.**', '**Nein, das musst du ganz bestimmt nicht.**', /start\.md: Unter ".*Muss ich mitmachen\?.*" steht zuerst die Antwort/);
 });
 
@@ -808,7 +868,7 @@ test('every page is light: under 150 KB on the first visit, pictures not counted
   });
 });
 
-test('a photo at a question stands before or behind the answer in the file: the page shows the question, its answer, then the photo', () => {
+machine('a photo at a question stands before or behind the answer in the file: the page shows the question, its answer, then the photo', () => {
   const photo = '![Viele bunte Spielsteine.](1587654780291-39c9404d746b-quer)';
   const order = (html, head) => {
     const part = html.split('<div class="kh3-answer').find((x) => x.includes('class="asks"') && textOf(x.slice(0, 900)).includes(head)) ?? '';
@@ -831,7 +891,7 @@ test('a photo at a question stands before or behind the answer in the file: the 
   }
 });
 
-test('a photo that its frame cuts off is loaded as large as it is really shown', () => {
+machine('a photo that its frame cuts off is loaded as large as it is really shown', () => {
   const lying = '![Viele bunte Spielsteine.](1587654780291-39c9404d746b-quer)';
   const row = read('content/start.md').replace(/^::: row\n[\s\S]*?^:::$/m, `::: row\n${Array(3).fill(lying).join('\n\n')}\n:::`);
   const html = buildSite({ day: DAY, texts: { 'start.md': row } }).out['index.html'];

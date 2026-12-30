@@ -131,6 +131,8 @@ function format(v, lang, filter) {
   if (/^\d{4}-\d\d-\d\d$/.test(s)) return formatDate(s, lang, filter);
   if (/^\d\d:\d\d$/.test(s)) return formatTime(s, lang, filter);
   if (filter === 'und') return s.replace(/, (?=[^,]*$)/, lang === 'en' ? ' and ' : ' und ');
+  // "15806 Zossen, Ortsteil Wünsdorf": the name people know the place by.
+  if (filter === 'ort') return s.replace(/^\d{5}\s+/, '').replace(/^.*,\s*/, '').replace(/^Ortsteil\s+/, '');
   return filter === 'gross' ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
@@ -476,7 +478,7 @@ function box(ctx, n, opts) {
     case 'when': case 'each': case 'slot': return open(ctx, n, (c, list0) => blocks(c, list0, opts));
     case 'contact': return `<div class="kh3-reach${n.arg && ` kh3-reach--${n.arg}`}">${blocks(ctx, n.body)}</div>`;
     case 'rows': return rows(ctx, n.body, n.arg);
-    case 'steps': { const { before, items, after } = readSteps(ctx, n.body); return [blocks(ctx, before), steps(ctx, items, { large: true }), after.length && `<div class="kh3-steps-end">${blocks(ctx, after)}</div>`].filter(Boolean).join('\n'); }
+    case 'steps': { const { before, items, note, after } = readSteps(ctx, n.body); return [blocks(ctx, before), steps(ctx, items, { large: true, note }), after.length && `<div class="kh3-steps-end">${blocks(ctx, after)}</div>`].filter(Boolean).join('\n'); }
     case 'answers': return answers(ctx, n.body);
     case 'large': return `<div class="kh3-large field kh3-light--rose">${opts.head ? `${opts.head}\n` : ''}<p>${inline(ctx, inParts(n.body.flatMap((p) => p.parts).join(' ')))}</p></div>`;
     case 'jump': return `<nav class="kh3-jump" aria-label="${attr(ctx.words.sprungliste)}">${list(ctx, n.body[0])}</nav>`;

@@ -2,7 +2,7 @@
 path: /alphakurs/
 language: de
 title: "Glaubenskurs Alpha und Gespräche in Berlin-Pankow – Kirchehoch3"
-description: "Bei Kirchehoch3 in Berlin-Pankow kannst du über Glauben reden, auch wenn du selbst nicht glaubst: zu zweit im Gespräch oder mit anderen im Alpha-Kurs."
+description: "Bei Kirchehoch3 in Berlin-Pankow kannst du über Glauben und Zweifel reden, auch wenn du selbst nicht glaubst: zu zweit oder mit anderen im Alpha-Kurs."
 updated: 2026-12-30
 area: ""
 letterhead: none

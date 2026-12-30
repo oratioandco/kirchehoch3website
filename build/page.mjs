@@ -222,7 +222,7 @@ function photoRow(ctx, { head, body }) {
   const rest = [...body.filter((n) => n !== box), ...box.body.filter((n) => n.t !== 'img')];
   const frame = (n) => photo(ctx, n, { sizes: SIZES.row }).replace('class="pane"', 'class="pane upright"');
   return `<section class="kh3-row" id="${head.id}">
-<div class="in">${withDay(ctx, head, { cls: 'hoch--big' })}</div>
+<div class="in">${withDay(ctx, large(ctx, head), { cls: 'hoch--big' })}</div>
 <div class="scroller" role="group" tabindex="0" aria-label="${attr(inlineText(inline(ctx, head.text)).replace(/[.!]$/, ''))}"><ul>
 ${photos.map((n) => `<li>${frame(n)}</li>`).join('\n')}
 </ul></div>${rest.length ? `\n<div class="in">${blocks(ctx, rest)}</div>` : ''}
@@ -240,7 +240,18 @@ const lightOf = (ctx, box, what) => {
 const besideWords = (n) => n.t === 'img' || isBox('photo-note')(n) || isBox('plate')(n);
 // The one fact of the page is a line with something from facts.json in it. On a phone with a photo it alone stays above the photo (.stays).
 const isFact = (n) => n.t === 'p' && n.parts.length === 1 && /^\*[^*]*\{\{[^*]*\*$/.test(n.parts[0]);
-const plate = (ctx, nodes) => nodes.map((n) => { const html = verbatim(ctx, [n]); return isFact(n) ? html.replace('class="kh3-voice"', 'class="kh3-voice stays"') : html; }).join('\n');
+// Here the room is small: a line in the voice that says, and small ones below it. The form says the same numbers (admin/js/text.mjs).
+const PLATE = { voice: 32, small: 44 };
+const fits = (ctx, s, most) => {
+  const own = s.replace(/\{\{[^}]*\}\}|\*/g, '');
+  if (own.length > most) throw new BuildError(`content/${ctx.file}: "${own}" ist zu lang. Neben der großen Überschrift hat die Zeile höchstens ${most} Zeichen.`);
+};
+const plate = (ctx, nodes) => nodes.map((n) => {
+  if (n.t === 'fact') fits(ctx, n.text, PLATE.small);
+  for (const s of n.t === 'p' ? n.parts : []) if (typeof s === 'string') fits(ctx, s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'), /^\*[^*]+\*$/.test(s) ? PLATE.voice : PLATE.small);
+  const html = verbatim(ctx, [n]);
+  return isFact(n) ? html.replace('class="kh3-voice"', 'class="kh3-voice stays"') : html;
+}).join('\n');
 
 const isPages = (n) => n.t === 'include' && n.name === 'seiten';
 
@@ -297,6 +308,14 @@ function horizon(ctx, { head, body }) {
 
 /* ---- the start page: parts, and their order ------------------------------------ */
 
+// A heading that stands as large as its line is broad. The form says the same number (admin/js/text.mjs, roomFor).
+export const HEAD = 22; // letters
+const large = (ctx, head) => {
+  const words = inlineText(inline(ctx, head.text)).replace(/\u00a0/g, ' ');
+  if (words.length > HEAD) throw new BuildError(`content/${ctx.file}: Die Überschrift "${words}" ist zu lang. Sie steht hier sehr groß und hat mit dem Punkt höchstens ${HEAD} Zeichen.`);
+  return head;
+};
+
 const PARTS = {
   // The sheet of light hangs above the ground line of the sign and is hinged at the corner where its three lines begin. Behind it lies the
   // room (the first section of the file) with its photo. js/scroll.js turns the sheet up, and it never stops half way.
@@ -348,12 +367,12 @@ ${ctx.now()}`;
       return { head: b.body[0], ...readSteps(ctx, b.body.slice(1)) };
     };
     const [brunch, usual] = [boxes.find((b) => b.arg === 'brunch'), boxes.find((b) => b.arg !== 'brunch')].map((b) => b && read(b));
-    const make = ({ head, before, items, after }) => {
+    const make = ({ head, before, items, note, after }) => {
       const photos = items.filter((i) => i.photo).length;
       return `<section class="kh3-sunday kh3-light--mint${photos ? ' has-photos' : ''}${photos === 1 ? ' has-one' : ''}" id="${head.id || 'sonntag'}" style="--n:${items.length}"><div class="field" aria-hidden="true"></div>
-<div class="in">${withDay(ctx, { ...head, up: head.up || 'sonntag' }, { cls: 'hoch--big' })}
+<div class="in">${withDay(ctx, { ...large(ctx, head), up: head.up || 'sonntag' }, { cls: 'hoch--big' })}
 <div class="when-where">${blocks(ctx, before)}</div>
-${steps(ctx, items)}
+${steps(ctx, items, { note })}
 <div class="below">${blocks(ctx, after)}</div>
 </div></section>`;
     };
@@ -374,7 +393,7 @@ ${blocks(ctx, body)}
     const at = words.findIndex(isBox('contact'));
     const end = words.findLastIndex(isBox('contact')) + 1;
     return `<section class="kh3-services${img ? ' has-photo' : ''}" id="${head.id}"><div class="in">
-${withDay(ctx, head, { cls: 'hoch--big' })}${img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: SIZES.services, note: body.find(isBox('photo-note')) })}` : ''}
+${withDay(ctx, large(ctx, head), { cls: 'hoch--big' })}${img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: SIZES.services, note: body.find(isBox('photo-note')) })}` : ''}
 <div class="words">
 ${verbatim(ctx, words.slice(0, at))}${end < words.length ? `\n${blocks(ctx, words.slice(end))}` : ''}</div>
 <div class="where">

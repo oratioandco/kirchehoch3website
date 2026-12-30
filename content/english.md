@@ -12,6 +12,7 @@ show_date: true
 ---
 
 # Welcome.
+^ {{gottesdienst.tag|gross}}
 *Can I just come?*
 
 Kirchehoch3 is a Free Evangelical Church in Berlin-Pankow. Our service is on {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}} at {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}. You can just come as you are, whether you are a Christian or not.
@@ -26,8 +27,7 @@ Kirchehoch3 is a Free Evangelical Church in Berlin-Pankow. Our service is on {{g
 :::
 
 ::: plate rose
-*{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
-`{{gemeinde.strasse}}`
+*{{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}*
 `{{gemeinde.plz}} {{gemeinde.ort}}`
 :::
 
@@ -44,7 +44,7 @@ This page is in English. The rest of our website is in German.
 
 ## What happens on a Sunday? {#sunday}
 
-On the first Sunday of the month we have our [brunch service](#brunch), at {{brunch.uhrzeit}} in the same place. The other Sundays are relaxed and informal. This is what happens:
+On the first Sunday of the month we have our [brunch service](#brunch). The other Sundays are relaxed and informal:
 
 ::: rows large
 ### Songs
@@ -53,11 +53,11 @@ We make music and sing songs that praise God.
 
 ### Sermon
 `During the service`
-Someone talks about what the Bible has to do with our lives today. [Recordings of our sermons (page in German)](/predigtarchiv/)
+Someone talks about what the Bible has to do with our lives today. [Recordings (in German)](/predigtarchiv/)
 
 ### Communion
 `At least once a month`
-We share bread and the cup, as Jesus did with his friends on the evening before he died, and so we remember him. Everyone who wants to live a committed life with Jesus Christ is invited. If that is not for you, or you are not sure, you do not have to take anything. You are just as welcome.
+We share bread and the cup, as Jesus did with his friends. Everyone who wants to live a committed life with Jesus Christ is invited. If that is not for you, or you are not sure, you do not have to take anything. You are just as welcome.
 
 ### Prayer and blessing
 `Afterwards, if you like`
@@ -91,21 +91,21 @@ We drink it standing up. Take your time.
 ::: fest kinderschutz
 ## What about my children? {#children}
 
-During the service, children have their own program with qualified care.
+**Their own program.**
+During the service, with qualified care.
 
 ::: slot kinder_alter
 ::: else
 You can just come. If you would like to know first which ages it is for and whether you can stay with your child, ask us: {{gemeinde.telefon}} or {{kontakte.alles}}.
 :::
 
-On the first Sunday of the month, at the [brunch service](#brunch), there are thousands of bricks for them to play with, and a short sermon for children.
-
+At the [brunch service](#brunch) there are thousands of bricks for them to play with, and a short sermon for children.
 ::: slot kinder_brunch
 ::: else
-Ask us whether the children’s program runs on that morning too: {{gemeinde.telefon}} or {{kontakte.alles}}.
+Ask us whether the children’s program runs on that morning too.
 :::
 
-Everyone who works with us signs a code of conduct. Everyone also shows an enhanced police record check (erweitertes Führungszeugnis) to one of our two contact people for child protection, {{personen.vertrauen}}.
+Everyone who works with us signs a code of conduct and shows an enhanced police record check (erweitertes Führungszeugnis) to one of our two contact people for child protection, {{personen.vertrauen}}.
 
 ::: contact
 **If someone has harmed you or a child**
@@ -124,13 +124,11 @@ On the first Sunday of the month our service is a brunch, at {{brunch.uhrzeit}} 
 ::: when brunch-kommt
 The next dates: {{brunch.termine|und}}.
 :::
-There are thousands of LEGO® bricks for children to play with. At the same time we have a potluck brunch, which means that everyone brings something to eat. Towards the end there is a short time of worship and a short sermon for children.
-
-Grown-ups may build too, and stories from the Bible are recreated with the bricks. What matters most to us is that people get to know each other and talk.
+Children play with thousands of LEGO® bricks, and grown-ups may build too. At the same time we eat what everyone has brought. Towards the end there is a short time of worship and a short sermon for children. What matters most to us is that people get to know each other and talk.
 
 ::: slot brunch_praktisch
 ::: else
-Come just as you are. Ask us whether you should bring food when you are here for the first time, whether to sign up, whether it costs anything and how long it takes: {{gemeinde.telefon}} or {{kontakte.alles}}.
+Come just as you are. Is it your first time? Ask us whether to bring food or sign up, what it costs and how long it takes: {{gemeinde.telefon}} or {{kontakte.alles}}.
 :::
 
 ## Getting here {#getting-here}
@@ -153,11 +151,11 @@ Do you need step-free access, or are you coming with a stroller? Ask us what the
 Kirchehoch3 is German for *“church to the third power”.*
 :::
 
-Faith, love and hope are at our center and hold us together. We want to make room for every person, to meet one another and God. And we trust in the triune God, who became man in Jesus Christ. Triune means: Father, Son and Holy Spirit are one God.
+The three are faith, love and hope: they are at our center and hold us together. We trust in the triune God, who became man in Jesus Christ.
 
-We have been a church in Pankow since {{gemeinde.seit}}. We belong to the federation of Free Evangelical Churches in Germany (Bund FeG), are independent of the state and do not collect church tax. We work together with Christians from other churches, for example in the [Ökumenischer Rat Berlin-Brandenburg (oerbb.de)]({{links.oekumenischer_rat}}) and with [Gemeinsam für Berlin (gfberlin.de)]({{links.gemeinsam_fuer_berlin}}). We chose the name Kirchehoch3 in 2018, and we have met at {{gemeinde.strasse}} since {{gemeinde.dort_seit}}.
+We have been a church in Pankow since {{gemeinde.seit}}. We belong to the federation of Free Evangelical Churches in Germany (Bund FeG), are independent of the state and do not collect church tax. We baptize people who believe in Jesus themselves. We gladly bless infants and their parents.
 
-We baptize people who believe in Jesus themselves. We do not baptize infants, but we gladly bless them and their parents. Every person should decide for themselves what they believe in.
+This is how we say it ourselves:
 
 ::: verbatim
 *Discover faith, follow Jesus, spread hope.*
@@ -186,7 +184,7 @@ It may be a while before we answer, especially at night. **If you cannot go on, 
 
 ::: slot reden_vertraulich
 ::: else
-Your email goes to our general mailbox. That is one more reason why one sentence is enough.
+Your email goes to our general mailbox, so do not write yet what it is about.
 :::
 
 The Alpha course is for talking about faith with others, whether you believe or not: {{kurse.alpha.treffen}} sessions about life’s big questions, each with a film, a few thoughts and conversation.
@@ -201,7 +199,7 @@ Ask us whether you can take part in English, and what it costs: {{kontakte.alpha
 
 ## Can someone help us as a couple? {#couples}
 
-At Kirchehoch3 you can get counseling as a couple, before the wedding and after it, with or without a church background. You talk with {{personen.paarberatung_1}} or with {{personen.paarberatung_2}}. Lin counsels couples and individuals in German and Chinese, {{beratung.lin_kurz}}. When Lin prepares couples for marriage, the Christian faith plays a central part. Ask in your first email whether you can talk in English and what it costs.
+At Kirchehoch3 you can get counseling, before the wedding and after it, with or without a church background: from {{personen.paarberatung_1}} or from {{personen.paarberatung_2}}. Lin counsels couples and individuals, {{beratung.lin_kurz}}. When Lin prepares couples for marriage, the Christian faith plays a central part. Ask in your first email whether you can talk in English and what it costs.
 
 ::: contact
 **{{personen.paarberatung_1}}**
@@ -216,8 +214,7 @@ At Kirchehoch3 you can get counseling as a couple, before the wedding and after 
 ::: slot gewalt
 :::
 
-The marriage course runs over {{kurse.ehekurs.abende}} evenings. You eat together and have time to talk as a couple. You do not have to be married.
-
+The marriage course runs over {{kurse.ehekurs.abende}} evenings, with a meal and time to talk as a couple. You do not have to be married.
 ::: when ehekurs-termin
 It starts on {{kurse.ehekurs.beginn}}. Sign up: {{kontakte.ehekurs}}.
 ::: else
@@ -240,7 +237,7 @@ Write to our contact people for child protection, {{personen.vertrauen}}: {{kont
 ::: slot vertrauen_telefon
 :::
 
-**Are you a child or a teenager?** What happened is not your fault. You may talk about it, even if someone told you to keep it secret. Write to us, or show this page to an adult you trust.
+**Are you a child or a teenager?** What happened is not your fault. It is okay to talk about it, even if someone told you to keep it secret. Write to us, or show this page to an adult you trust.
 
 **Is it about one of our two contact people?** Then do not write to this address. Go straight to N.I.N.A. e. V., which offers help and advice in cases of abuse: [nina-info.de]({{links.nina}}). You can also do that if you would rather talk to someone who does not know us, or if it is about someone who leads this church.
 
@@ -248,7 +245,7 @@ Write to our contact people for child protection, {{personen.vertrauen}}: {{kont
 :::
 
 ::: when vertrauen-telefon-fehlt
-Phone numbers will follow here. Until then, you will find both on the first page of our [handout (PDF in German)]({{links.handout_kinderschutz}}).
+The phone numbers of both are on the first page of our [handout (PDF in German)]({{links.handout_kinderschutz}}).
 :::
 :::
 

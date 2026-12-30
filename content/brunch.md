@@ -1,7 +1,7 @@
 ---
 path: /brunch/
 language: de
-title: "Brunch-Gottesdienst in Berlin-Pankow – Kirchehoch3"
+title: "Brunch-Gottesdienst mit Kindern in Berlin-Pankow – Kirchehoch3"
 description: "Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in {{gemeinde.ort}}: Die Kinder spielen mit Bausteinen, alle bringen etwas zu essen mit."
 updated: 2026-12-30
 area: /brunch/
@@ -13,7 +13,7 @@ show_date: true
 
 # Brunch.
 ^ brunch
-`Erster Sonntag im Monat, {{brunch.uhrzeit}}`
+`Erster Sonntag im Monat`
 
 Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder spielen mit Tausenden Bausteinen, und alle bringen etwas zu essen mit. Gegen Ende singen wir Lieder, die Gott loben, und es gibt eine kurze Predigt für Kinder.
 
@@ -25,8 +25,7 @@ Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uh
 :::
 
 ::: plate both
-*Komm, wie du bist.*
-`{{gemeinde.strasse}}`
+*{{brunch.uhrzeit}}, {{gemeinde.strasse}}*
 `{{gemeinde.plz}} {{gemeinde.ort}}`
 :::
 

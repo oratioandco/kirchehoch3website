@@ -2,7 +2,7 @@
 path: /
 language: de
 title: "Kirchehoch3 – Freie evangelische Gemeinde in Berlin-Pankow"
-description: "Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow. Gottesdienst: {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}. Komm, wie du bist, Christ oder nicht."
+description: "Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow, eine Freikirche. Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. Komm, wie du bist."
 updated: 2026-12-30
 area: ""
 letterhead: none

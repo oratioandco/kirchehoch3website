@@ -64,13 +64,15 @@
     };
     let gone = false; // the window with the opening and the room has begun to go up. Asked every time: a page may be opened far below it
     const now = { shown: 0 };
-    const REACH = 0.71; // the rest of the way, a quarter of the window, belongs to the open room
+    const REACH = 0.45; // the light turns over half a window, and the rest of the way, more than another half, belongs to the open room: one flick of a thumb never carries past its sentence
     let [led, was, down] = [0, 0, true];
     const go = (to, duration, ease) => gsap.to(now, { shown: to, duration, ease, overwrite: true, onUpdate: () => draw(now.shown) });
     const follow = ({ progress }) => {
       const at = clamp(progress / REACH);
-      if (at === was) return;
-      down = at > was;
+      // A thumb that lifts moves back by a hair, and some browsers round the last step. Only a real way back turns the light around.
+      const back = down ? was - at : at - was;
+      if (back > (at > 0 && at < 1 ? 0.03 : 0)) down = !down;
+      else if (back >= 0) return;
       // From where the sheet stands to wide open at the end of the way, and to shut at its beginning.
       led = down ? 1 - (1 - led) * ((1 - at) / (1 - was)) : led * (at / was);
       was = at;
@@ -113,7 +115,7 @@
       const header = document.querySelector('.kh3-bar').offsetHeight;
       const go = gsap.quickTo(list, 'x', { duration: 0.35, ease: 'power2.out' });
       const move = ({ progress, start, end }) => {
-        const whole = (list.offsetHeight * 0.9) / (end - start); // from here on the photos stand in the window, all but a tenth
+        const whole = list.offsetHeight / (end - start); // from here on the photos stand whole in the window
         const side = parseFloat(getComputedStyle(list).paddingInlineEnd);
         const far = Math.min(0, innerWidth - list.offsetWidth + Math.max(0, side - 48)); // the last photo stands 48 px from the edge
         // It is through a little before the photos leave the window, so the last one is seen too, also by somebody who scrolls fast.

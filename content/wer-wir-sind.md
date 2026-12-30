@@ -37,8 +37,6 @@ Fragen, auch aus der Nachbarschaft und von der Presse, beantworten wir unter {{g
 
 ::: sign both
 Wir heißen Kirchehoch3, weil Glaube, Liebe und Hoffnung für uns im Mittelpunkt stehen und uns zusammenhalten. Wir wollen Raum geben für jeden Menschen, für Begegnung miteinander und mit Gott. Und wir vertrauen auf den dreieinigen Gott, der in Jesus Christus Mensch geworden ist. Dreieinig heißt: Vater, Sohn und Heiliger Geist sind ein Gott.
-
-In unserem Zeichen steckt dreierlei: der dreieinige Gott, eine Krone und unser Name, „Kirche hoch drei“.
 :::
 
 ## Was wir glauben {#glaube}

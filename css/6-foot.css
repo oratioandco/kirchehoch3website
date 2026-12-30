@@ -15,7 +15,7 @@
 .kh3-foot .kh3-go{text-wrap:balance}
 .kh3-foot .kh3-go a{padding:.625rem 0}
 /* Contact and the short links stand side by side on a phone, the mail address on one line. */
-.kh3-foot .ways .kh3-go{display:inline-block;margin-inline-end:1.25rem}
+.kh3-foot .ways .kh3-go{display:inline-block;margin-inline-end:1rem}
 .kh3-foot .ways>div:nth-child(2) .kh3-go{display:block}
 .kh3-pages{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--line);columns:2;column-gap:1rem}
 .kh3-pages>div{break-inside:avoid;padding-bottom:.75rem}
@@ -75,4 +75,11 @@ main .kh3-pages h2{margin-bottom:.35rem;font:400 var(--label)/1.4 var(--sans);le
 @media print{.kh3-bar,.kh3-sheet,.kh3-band,.kh3-pages,.kh3-jump,.kh3-invite .kh3-buttons{display:none!important}.kh3-foot,.field{background:none;color:var(--ink)}.kh3-foot .sign img{filter:invert(1)}.rays,.kh3-invite::after{display:none}.waits{clip-path:none;transform:none}
 /* On paper nothing opens (js/scroll.js shuts the door before printing): the opening is as high as its words, the room stands below it. */
 .kh3-opening{height:calc(var(--least) + var(--ground))}.kh3-opening .still{height:var(--least)}.kh3-room.bare::before,.kh3-room.bare::after{display:none}
-.kh3-row .scroller{overflow:visible}.kh3-row ul{flex-wrap:wrap;width:auto;transform:none!important}.kh3-row li{width:9rem}}
+.kh3-row .scroller{overflow:visible}.kh3-row ul{flex-wrap:wrap;width:auto;transform:none!important}.kh3-row li{width:9rem}
+/* Black on white, a heading stays with its words, and the invitation takes one line, not half a sheet. */
+.kh3-foot,.kh3-foot *,.kh3-button a{color:var(--ink)!important;background:none!important}
+h1,h2,h3,.kh3-name,.kh3-label,.kh3-foot h3{break-after:avoid}h1,h2,.kh3-foot,.kh3-invite .in,.kh3-rows>*{break-inside:avoid}
+.kh3-invite,.kh3-foot,.kh3-foot .in{padding-block:1rem!important}.kh3-invite .in{display:block;min-height:0;padding-block:0}
+.kh3-invite .date,.kh3-invite .date :is(.weekday,time){display:inline!important;font-size:2rem!important;padding:0;margin:0}.kh3-invite .way{margin-top:.5rem}}
+/* Whoever has the system draw everything in dark on light gets the sign in the foot dark as well. */
+@media(forced-colors:active) and (prefers-color-scheme:light){.kh3-foot .sign img{filter:invert(1)}}

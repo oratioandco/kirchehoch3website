@@ -7,7 +7,7 @@
    What the opening holds shares the height that is there (--free): first the paper, then the sign, and the words are as large as the rest
    allows. So nothing ever touches, in no window and with no long name of a special service. In a very low window the words keep a size
    that can be read, and the opening is higher than the window. */
-.kh3-entrance{--far:145vmax;--logo:clamp(6.5rem,36vw,17svh);--paper-least:12.5rem;--ground:var(--paper-least);--hold:84svh;--ox:calc(var(--side) + var(--logo)*.0142);--free:calc(100svh - var(--bar) - var(--ground));position:relative}
+.kh3-entrance{--far:145vmax;--logo:clamp(6.5rem,36vw,17svh);--paper-least:12.5rem;--ground:var(--paper-least);--hold:115svh;--ox:calc(var(--side) + var(--logo)*.0142);--free:calc(100svh - var(--bar) - var(--ground));position:relative}
 .kh3-entrance:has(.when--long){--paper-least:15.5rem}
 @media(max-width:43.99em){.kh3-opening:has(.when--long) .name{display:none}}
 .door{position:relative}
@@ -105,6 +105,8 @@
 .opens .kh3-room.bare h2{font-size:min(var(--big)/var(--fit),(var(--free) - .8*var(--logo) - 2rem)/var(--rows,var(--n)))}
 }
 @media(min-width:30em){.kh3-room{--rows:2}}
+/* On a larger phone the sentence is never smaller than on a small one, where it stands on two lines: rather the photo gives up a little of its height. */
+@media(max-width:43.99em) and (min-height:47.01em){.opens .kh3-room.lying h2{font-size:min(var(--big)/var(--fit),max(var(--big)/var(--em),(var(--free) - min(var(--big),var(--photo))*.8 - 4.5rem)/var(--rows,var(--n))))}}
 @media(max-width:43.99em) and (max-height:47em){.opens .kh3-room:not(.bare) h2{font-size:min(var(--big)/var(--em),7rem)}.opens .kh3-room:not(.bare) .half{display:inline}.opens .kh3-room:not(.bare) em .half+.half{margin:0}.opens .kh3-room .pane.upright{--shape:1}}
 @media(min-width:44em){
 .opens .kh3-room figure:has(.kh3-photo-note){--under:4.75rem}
@@ -132,9 +134,11 @@
 }
 /* Without a photo the room is not empty: the same light stands in it, later in the morning. Only the light turns. The grain lies still on a
    small layer of its own: on the turning one the browser would work the noise out anew all the time, and a phone would stutter. */
-.opens .kh3-room.bare::after{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--bar)) 0 0;background:var(--grain)}
-.opens .kh3-room.bare::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--bar) - 30vmax) -30vmax -30vmax;rotate:calc(var(--settle,0)*1deg);transform-origin:var(--at);background:conic-gradient(from 180deg at var(--at),var(--mint) 180deg,transparent 180deg),var(--light)}
-.opens .kh3-room.bare{--a:10deg;--b:26deg;--c:44deg;--at:calc(var(--ox) + 30vmax) calc(100% - 30vmax);isolation:isolate;clip-path:inset(calc(-1*var(--bar)) 0 0)}
+.opens .kh3-room.bare::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--grain)}
+.opens .kh3-room.bare::before{content:"";position:absolute;z-index:-1;inset:-30vmax;rotate:calc(var(--settle,0)*1deg);transform-origin:var(--at);background:conic-gradient(from 180deg at var(--at),var(--mint) 180deg,transparent 180deg),var(--light)}
+/* The room itself reaches up behind the header and cuts its own light off. A clip-path beyond its edge did the same in Chromium, but Safari cut
+   the light off below the header. */
+.opens .kh3-room.bare{--a:10deg;--b:26deg;--c:44deg;--at:calc(var(--ox) + 30vmax) calc(100% - 30vmax);isolation:isolate;top:0;padding-top:var(--bar);overflow:hidden}
 /* While it is shut nobody sees the photo behind it. So it is not painted either, and the page stands sooner. */
 .opens .kh3-entrance:not(.ajar) .kh3-room img{opacity:0}
 .opens .kh3-room img{scale:var(--settle,1)}
@@ -277,6 +281,7 @@
 
 /* Block: services (kh3-services): when, where, and who answers a question. A photo stands beside the word and everything below it; without
    one the word goes across the page. */
+.kh3-services{scroll-margin-top:-1rem} /* whoever jumps here sees this part, not half of the band above it */
 .kh3-services .in{max-width:var(--page);margin:0 auto;padding:4.5rem var(--edge) 5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
 .kh3-services :is(.words,.where)>*+*{margin-top:1.25rem}
 .kh3-services .words>.kh3-go+.kh3-go{margin-top:0}

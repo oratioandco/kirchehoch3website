@@ -70,8 +70,8 @@ const look = () => {
   return { opens, open, bad: [...new Set(bad)] };
 };
 
-const visit = async (browser, url, w, h, day = DAY) => {
-  const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 1000, hasTouch: w < 1000, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+const visit = async (browser, url, w, h, day = DAY, more = {}) => {
+  const context = await browser.newContext({ ...more, viewport: { width: w, height: h }, isMobile: w < 1000, hasTouch: w < 1000, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
   if (day) await context.clock.install({ time: new Date(`${day}T10:00:00+01:00`) });
   const page = await context.newPage();
   await page.goto(url, { waitUntil: 'load' });
@@ -154,7 +154,7 @@ const inWindows = async (how, sizes, look) => {
   const faults = [];
   try {
     for (const [w, h, path = ''] of sizes) {
-      const { page, context } = await visit(browser, site.url + path, w, h, 'clock' in how ? how.clock : how.day);
+      const { page, context } = await visit(browser, site.url + path, w, h, 'clock' in how ? how.clock : how.day, how.calm ? { reducedMotion: 'reduce' } : {});
       await look({ page, context, w, h, say: (s) => faults.push(`${w}x${h}: ${s}`) });
       await context.close();
     }
@@ -372,3 +372,93 @@ test('a long word in the opening becomes smaller and stays on the screen, and to
     });
   }
 });
+
+// On a bad night nobody looks for a number: it stands in the first window, on a small phone too, above the church's own mailbox.
+test('the emergency number stands in the first window of the page for somebody to talk to', { skip }, () => inWindows({}, [[360, 640, 'reden/'], [390, 664, 'reden/'], [390, 844, 'reden/'], [1440, 900, 'reden/']], async ({ page, h, say }) => {
+  const { bottom, before } = await page.evaluate(() => { const [call, mail] = ['main a[href="tel:112"]', 'main a[href^="mailto:"]'].map((q) => document.querySelector(q).getBoundingClientRect()); return { bottom: call.bottom, before: call.bottom <= mail.top }; });
+  if (bottom > h - 8) say(`112 ends at ${Math.round(bottom)} of ${h}`);
+  if (!before) say('the mailbox stands above 112');
+}));
+
+// Without movement the words of the opening scroll away, and the clear header stood still: they ran through each other.
+test('where nothing opens, no word of the opening ever runs through the header', { skip }, () => inWindows({ calm: true }, [[390, 844], [820, 1180], [1440, 900]], async ({ page, say }) => {
+  if (await page.evaluate(() => document.documentElement.classList.contains('opens'))) say('the light opens although no movement is wanted');
+  // While the header is clear, it goes with the words: they keep the distance they had at the top.
+  const apart = () => page.evaluate(() => {
+    const bar = document.querySelector('.kh3-bar');
+    const { bottom } = bar.getBoundingClientRect();
+    if (bottom < 1 || !/rgba\(.*, 0\)|transparent/.test(getComputedStyle(bar).backgroundColor)) return null;
+    return Math.round(document.querySelector('.kh3-opening h1').getBoundingClientRect().top - bottom);
+  });
+  const first = await apart();
+  if (first === null) say('the header is not clear at the top');
+  for (let y = 60; y < 1500; y += 60) {
+    await page.evaluate((to) => { document.documentElement.classList.remove('glides'); scrollTo(0, to); }, y);
+    await page.waitForTimeout(400);
+    const now = await apart();
+    if (now !== null && Math.abs(now - first) > 1) { say(`at ${y} the words have come ${first - now} px closer to the clear header`); break; }
+  }
+}));
+
+// A thumb that lifts moves back by a hair. The light took that for a change of mind and fell shut under it.
+test('the light does not turn around for a hair, and does for a real way back', { skip }, () => inWindows({}, [[390, 844], [1440, 900]], async ({ page, say }) => {
+  const end = await page.evaluate(() => document.querySelector('.kh3-entrance').offsetHeight - innerHeight);
+  const gone = () => page.evaluate(() => document.querySelector('.sheet').classList.contains('gone'));
+  await walk(page, end * 0.6);
+  await page.waitForTimeout(1200);
+  if (!await gone()) say('the light has not gone up at 60 % of its way');
+  await walk(page, end * 0.6 - 6, 2);
+  await page.waitForTimeout(1200);
+  if (!await gone()) say('six pixels back, and the light falls shut');
+  await walk(page, 0);
+  await page.waitForTimeout(1200);
+  if (await gone()) say('back at the top the light is still up');
+}));
+
+// The paper of the opening is higher when a special service is announced. What is left was too little for four lines, and the sentence shrank.
+test('the sentence beside a lying photo is never smaller on a larger phone, also when a special service is announced', { skip }, async () => {
+  const sizes = [];
+  const special = { ...facts, besondere_gottesdienste: [{ datum: '2027-01-10', uhrzeit: '10:30', name: 'Gottesdienst zur Allianz-Gebetswoche', ort: 'Beispielkirche, Musterstraße 12, 13156 Berlin', sonntag: 'entfaellt' }] };
+  await inWindows({ factsText: JSON.stringify(special), texts: { 'start.md': withPhoto } }, [[360, 740], [360, 780], [375, 812], [390, 844], [412, 915], [430, 932]], async ({ page, w }) => { sizes.push([w, await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.kh3-room h2')).fontSize))]); });
+  for (const [i, [w, size]] of sizes.entries()) if (i) assert.ok(size >= sizes[i - 1][1] - 0.5, `${sizes[i - 1]} and then ${[w, size]}`);
+});
+
+// WCAG 1.4.12: letters and words further apart, as some people need them.
+test('with more room between letters no headline leaves the window', { skip }, () => inWindows({}, ['', 'brunch/', 'wer-wir-sind/', 'english/', 'gottesdienst/', 'kontakt/'].flatMap((p) => [[390, 844, p], [820, 1180, p]]), async ({ page, w, h, say }) => {
+  await page.addStyleTag({ content: '*{letter-spacing:.12em!important;word-spacing:.16em!important;line-height:1.5!important}' });
+  await page.setViewportSize({ width: w, height: h - 1 });
+  await page.waitForTimeout(500);
+  // By the width that was asked for: a phone zooms out until everything has room, and innerWidth grows with it.
+  const out = await page.evaluate((width) => {
+    const all = [...document.querySelectorAll('main :is(h1, h2, h3, .tag, .word)')].flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((x) => x.right > width + 1 || x.left < -8).map(() => e.textContent.trim().slice(0, 30)); });
+    return { all: [...new Set(all)], wide: document.documentElement.scrollWidth - width };
+  }, w);
+  if (out.all.length) say(`cut off: ${out.all.join(', ')}`);
+  if (out.wide > 0) say(`the page can be pushed sideways by ${out.wide}`);
+}));
+
+test('a very long word in a sentence said large breaks and is not cut off', { skip }, () => {
+  const text = read('content/taufe.md').replace(/(::: large\n)[^\n]+/, '$1Verantwortungsgemeinschaftsversammlung, *und Mitgliederversammlungsvorbereitung für alle.*');
+  assert.notEqual(text, read('content/taufe.md'));
+  return inWindows({ texts: { 'taufe.md': text } }, [[320, 568, 'taufe/'], [390, 844, 'taufe/'], [820, 1180, 'taufe/']], async ({ page, say }) => {
+    const far = await page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.kh3-large p')); return Math.max(...[...r.getClientRects()].map((x) => x.right)) - document.documentElement.clientWidth; });
+    if (far > 0) say(`it leaves the window by ${Math.round(far)}`);
+  });
+});
+
+test('what is said about the one example photo stands right below it, and words without photos have one size', { skip }, async () => {
+  await inWindows({}, [[390, 844], [820, 1180], [1440, 900]], async ({ page, say }) => {
+    const gap = await page.evaluate(() => { const n = document.querySelector('.kh3-sunday .kh3-photo-note'); return n && n.getBoundingClientRect().top - document.querySelector('.kh3-sunday .pane').getBoundingClientRect().bottom; });
+    if (gap === null || gap < 0 || gap > 20) say(`${gap} px between the photo and what is said about it`);
+  });
+  const none = read('content/brunch.md').replace(/(\n### [^\n]*\n(?:\^[^\n]*\n)?)!\[[^\n]*\n/g, '$1');
+  await inWindows({ texts: { 'brunch.md': none } }, [[390, 844, 'brunch/'], [820, 1180, 'brunch/'], [1440, 900, 'brunch/']], async ({ page, say }) => {
+    const sizes = await page.evaluate(() => [...document.querySelectorAll('.kh3-steps h3')].map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize))));
+    if (new Set(sizes).size !== 1) say(`three sizes for three words: ${sizes}`);
+  });
+});
+
+test('on a wide window the end of a page begins at the left like every section', { skip }, () => inWindows({}, ['kinder/', 'taufe/', 'paare/', 'kontakt/', 'english/'].map((p) => [1440, 900, p]), async ({ page, say }) => {
+  const { head, line, text, go } = await page.evaluate(() => { const left = (q) => Math.round(document.querySelector(q).getBoundingClientRect().left); return { head: left('.kh3-closing .kh3-next>p:first-child'), line: left('main .kh3-section h2, main .kh3-short h2'), text: left('.kh3-closing .kh3-next>:nth-child(2)'), go: document.querySelector('.kh3-closing .kh3-next .kh3-go a') !== null }; });
+  if (Math.abs(head - line) > 1 || text <= head + 300 || !go) say(`the closing begins at ${head}, the sections at ${line}, what to do at ${text}`);
+}));

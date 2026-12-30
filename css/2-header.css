@@ -27,7 +27,10 @@
    (.solid, js/scroll.js), and the small sign when the large one has gone up out of sight (.down): one sign at a time. */
 .start .kh3-bar{position:absolute;inset-inline:0;background:none;border-color:transparent}
 .start .kh3-bar .logo{opacity:0;visibility:hidden}
-@media(min-height:30.01em){.js .start .kh3-bar{position:fixed}}
+@media(min-height:30.01em){.js .start .kh3-bar{position:fixed}
+/* Where nothing opens (no movement wanted, a low window, large type) the words of the opening scroll. There the clear header goes up with them,
+   and comes back on paper when they have gone: words never run through it. */
+.js:not(.opens) .start .kh3-bar:not(.down){position:absolute}}
 .start .kh3-bar:is(.down,.solid){background:var(--paper)}
 .start .kh3-bar.down{border-color:var(--hair)}
 .start .kh3-bar.down:not(.beside) .logo{opacity:1;visibility:visible}

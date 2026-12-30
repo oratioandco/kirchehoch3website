@@ -28,9 +28,9 @@
   /* Voices, from loud to quiet. Headlines are bound to the width of a phone: whoever sets larger type gets larger text, but no headline
      that breaks inside a word. */
   --title:min(12.3vw,3rem);           /* one per page */
-  --h2:min(8vw,1.875rem);             /* a section */
-  --name:min(6vw,1.375rem);           /* a question, an entry, a date in a list */
-  --voice:min(6.4vw,1.5rem);          /* italic: what somebody asks or says, the next service */
+  --h2:max(min(8vw,1.875rem),1.35rem);     /* a section. None of these three is ever smaller than the text below it, however large it is set */
+  --name:max(min(6vw,1.375rem),1.12rem);   /* a question, an entry, a date in a list */
+  --voice:max(min(6.4vw,1.5rem),1.2rem);   /* italic: what somebody asks or says, the next service */
   --text:1.0625rem; --lead:1.55;
   --fact:1rem;                        /* header, times, addresses, captions, buttons */
   --label:.8125rem;                   /* small capitals: at most three words, never a fact */
@@ -73,7 +73,7 @@ a:hover{text-decoration-color:currentColor}
    its words, so nothing is cut off. */
 .nw,.tel,.tie{white-space:nowrap}
 /* One breath of a sentence said large (build/render.mjs, inParts). */
-.part{display:inline-block}
+.part{display:inline-block;max-width:100%}
 .mail{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:22.4em){.kh3-go a,li .nw{white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:19.99em){.nw:not(.when *),.tie{white-space:normal;overflow-wrap:anywhere}}
@@ -148,6 +148,8 @@ background:var(--grain),var(--light)}
 .hoch .tag{flex:none;font:italic 400 .46em/1 var(--serif);letter-spacing:-.01em;margin-inline-start:.19em;white-space:nowrap;margin-top:-.04em}
 .grown .hoch{flex-wrap:wrap}
 .grown .hoch>:is(h1,h2,h3){white-space:normal}
+/* Whoever sets the letters further apart gets the word as much smaller as that needs, not cut at the edge. */
+.grown .hoch:is(.hoch--big,.hoch--title){font-size:min(.76*var(--room)/var(--em),30vw,24svh)}
 @media(max-width:43.99em){
 .hoch:is(.hoch--big,.hoch--title){font-size:min(var(--room)/var(--em),30vw,24svh);flex-direction:column-reverse;align-items:stretch;width:fit-content}
 .hoch:is(.hoch--big,.hoch--title) .tag{text-align:end;margin:0 0 -.02em}

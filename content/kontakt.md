@@ -22,7 +22,7 @@ show_date: true
 
 [Du brauchst jemanden zum Reden?](/reden/)
 
-Kirchehoch3 feiert Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Hier sind wir seit {{gemeinde.dort_seit}}, und das ist auch unsere Postanschrift. Frühere Adressen gelten nicht mehr.
+Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Hier sind wir seit {{gemeinde.dort_seit}}, und das ist auch unsere Postanschrift. Frühere Adressen gelten nicht mehr.
 
 ::: jump
 - [So kommst du hin](#anfahrt)
@@ -31,11 +31,13 @@ Kirchehoch3 feiert Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}}
 :::
 
 ::: plate both
-*{{gemeinde.strasse}}*
-`{{gemeinde.plz}} {{gemeinde.ort}}`
+*{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
+`{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}`
 :::
 
-## So kommst du hin {#anfahrt}
+## Wo finde ich euch? {#anfahrt}
+
+**{{gemeinde.strasse}}.**
 
 {{block.anfahrt}}
 
@@ -91,7 +93,9 @@ In unserer App stehen Termine, Kontakte und kurzfristige Änderungen. Such im Ap
 :::
 
 ::: next-step
-Wenn du nicht weißt, wem du schreiben sollst, nimm diese Adresse:
+Du weißt nicht, wem du schreiben sollst?
+
+Nimm diese Adresse:
 {{kontakte.alles}}
 :::
 :::

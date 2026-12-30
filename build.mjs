@@ -193,6 +193,7 @@ ${end}
     ...(draft ? {} : { 'sitemap.xml': files.sitemap(base, listed), 'llms.txt': files.llms(ctx, base, listed) }),
     'robots.txt': files.robots(!draft && base),
     'umzug/weiterleitungen.htaccess': files.htaccess(redirects),
+    'umzug/weiterleitungen.caddy': files.caddy(redirects),
   });
   if (!draft) {
     for (const [from, to] of redirects) {

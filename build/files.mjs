@@ -21,13 +21,15 @@ export function structuredData(ctx, base) {
   const g = f.gemeinde;
   const cal = Object.fromEntries(Object.entries(tableOf(ctx.frame.kalender ?? [{ t: 'table', rows: [] }])).map(([k, v]) => [k, v.words]));
   const organizer = { '@type': 'Organization', '@id': `${base}#gemeinde`, name: g.name, url: base };
-  const here = { '@type': 'Church', name: g.name, address: address(g) };
+  const here = { '@type': 'Church', '@id': `${base}#ort`, name: g.name, address: address(g) };
   const event = (page, date, time, more) => ({
     '@type': 'Event',
     '@id': `${base}${page}/#${date}`,
     url: `${base}${page}/`,
     startDate: time ? berlinTime(date, time) : date,
     eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    image: `${base}images/vorschau.jpg`,
     location: here,
     organizer,
     ...more,
@@ -46,7 +48,9 @@ export function structuredData(ctx, base) {
     graph = coming(f.brunch.termine, ctx.day).map((d) => event('brunch', d, f.brunch.uhrzeit, { name: cal['brunch-name'], description: cal['brunch-text'] }));
   }
   if (meta.path === '/gottesdienst/') {
-    graph = coming(f.besondere_gottesdienste, ctx.day).map((s) => event('gottesdienst', s.datum, s.uhrzeit, { name: s.name, ...(s.text ? { description: s.text } : {}), ...(s.ort ? { location: { '@type': 'Place', name: s.ort, address: s.ort } } : {}) }));
+    const special = coming(f.besondere_gottesdienste, ctx.day).map((s) => event('gottesdienst', s.datum, s.uhrzeit, { name: s.name, ...(s.text ? { description: s.text } : {}), ...(s.ort ? { location: { '@type': 'Place', name: s.ort.split(', ')[0], address: s.ort } } : {}) }));
+    const usual = ctx.services.filter((s) => s.kind === 'usual').slice(0, 4).map((s) => event('gottesdienst', s.datum, s.uhrzeit, { name: `${cal['gottesdienst-name']} in ${g.ort}`, description: inlineText(inline(ctx, meta.description)) }));
+    graph = [...special, ...usual].sort((a, b) => a.startDate.localeCompare(b.startDate));
   }
   if (meta.path === '/freizeit/' && ctx.day <= f.freizeit.ende) {
     const z = f.freizeit;
@@ -134,13 +138,14 @@ export function llms(ctx, base, pages) {
   const f = ctx.facts;
   const g = f.gemeinde;
   const c = flat(ctx, ctx.day);
-  const off = coming(f.ausfaelle, ctx.day).map((a) => formatDate(a.datum, 'de'));
+  const special = coming(f.besondere_gottesdienste, ctx.day);
+  const off = coming(f.ausfaelle, ctx.day).filter((a) => !special.some((x) => x.datum === a.datum)).map((a) => formatDate(a.datum, 'de'));
   const brunch = coming(f.brunch.termine, ctx.day).map((d) => formatDate(d, 'de'));
   const say = (t) => inlineText(inline(c, t)).replace(/\u00a0/g, ' ');
   return `# ${g.name}
 
 > ${g.name} ist die ${g.zusatz}. Gottesdienst ${f.gottesdienst.tag} um ${formatTime(f.gottesdienst.uhrzeit, 'de')} in der ${g.strasse}, ${g.plz} ${g.ort}. Telefon ${g.telefon}, E-Mail ${f.kontakte.alles}.
-${off.length ? `\nKein Gottesdienst: ${off.join(', ')}.\n` : ''}${brunch.length ? `\nBrunch-Gottesdienst am ersten Sonntag im Monat um ${formatTime(f.brunch.uhrzeit, 'de')}: ${brunch.join(', ')}.\n` : ''}
+${off.length ? `\nKein Gottesdienst: ${off.join(', ')}.\n` : ''}${special.map((x) => `\n${x.name} am ${formatDate(x.datum, 'de')} um ${formatTime(x.uhrzeit, 'de')}, ${x.ort || `${g.strasse}, ${g.plz} ${g.ort}`}.${x.text ? ` ${x.text}` : ''}${f.ausfaelle.some((a) => a.datum === x.datum) ? ` An diesem Tag ist um ${formatTime(f.gottesdienst.uhrzeit, 'de')} kein Gottesdienst in der ${g.strasse}.` : ''}\n`).join('')}${brunch.length ? `\nBrunch-Gottesdienst am ersten Sonntag im Monat um ${formatTime(f.brunch.uhrzeit, 'de')}: ${brunch.join(', ')}.\n` : ''}
 ## Seiten
 
 ${pages.map((p) => `- [${p.title}](${base}${p.path.slice(1)}): ${say(p.description)}`).join('\n')}
@@ -159,6 +164,21 @@ RewriteEngine On
 ErrorDocument 404 /404.html
 
 ${redirects.map(rule).join('\n')}
+`;
+}
+/* The same list for Caddy. Its own file, because the Caddyfile is written by hand and this list is not. An old link may stand somewhere with or
+   without the last stroke; what comes after a question mark is not looked at. */
+export function caddy(redirects) {
+  const lines = redirects.flatMap(([from, to]) => (from.endsWith('/') ? [from.slice(0, -1), from] : [from]).map((f) => `\t${f} ${to}`));
+  return `# Weiterleitungen für den Umzug von der alten auf die neue Website, für den Webserver Caddy.
+# Erzeugt von build.mjs aus umzug/weiterleitungen.json. umzug/server/Caddyfile holt diese Datei selbst.
+
+map {path} {umzug} {
+${lines.join('\n')}
+\tdefault ""
+}
+@umzug expression \`{umzug} != ""\`
+redir @umzug {umzug} 301
 `;
 }
 export const forwarding = (ctx, site, to) => {

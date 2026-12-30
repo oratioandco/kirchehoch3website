@@ -98,7 +98,7 @@ Wir trinken ihn im Stehen. Du kannst das Gehörte in Ruhe verdauen oder jemanden
 **Nein.**
 Es geht entspannt und ungezwungen zu, und du kannst einfach dabeisitzen und zuhören. Auch Abendmahl und Gebet sind Angebote. Zum Abendmahl sind alle eingeladen, die verbindlich mit Jesus Christus leben möchten. Wenn das für dich nicht passt oder du dir nicht sicher bist, musst du nichts nehmen. Du bist genauso willkommen.
 
-Der Gottesdienst ist offen für alle, die neu sind, zweifeln oder Gott suchen. Komm allein, zu zweit oder mit deinen Kindern.
+Der Gottesdienst von Kirchehoch3 in Pankow ist offen für alle, die neu sind, zweifeln oder Gott suchen. Komm allein, zu zweit oder mit deinen Kindern.
 
 > Platz für ein eigenes Foto: ein Sonntag in unserem Raum, von hinten gesehen, bei Tageslicht. Es steht links unter der Frage. Beschreibung dann zum Beispiel: Menschen sitzen in Reihen, vorn steht jemand am Mikrofon.
 

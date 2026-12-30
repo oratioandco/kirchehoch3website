@@ -11,7 +11,7 @@
 @media(min-width:64em){.kh3-notice{padding-block:.625rem}.kh3-notice span{display:inline}.kh3-notice span+span{margin-inline-start:.75rem}}
 
 /* Block: page head (kh3-head) with the letterhead (kh3-letterhead) */
-.kh3-head{max-width:var(--page);margin:0 auto;padding:3rem var(--edge) 4.5rem}
+.kh3-head{max-width:var(--page);margin:0 auto;padding:1rem var(--edge) 4.5rem}
 .kh3-letterhead{font-size:var(--fact);line-height:1.5;color:var(--ink-65)}
 .kh3-letterhead p{text-wrap:pretty}
 .kh3-letterhead .kh3-name{font:400 1em/1.5 var(--sans);color:var(--ink);margin-top:.15rem}
@@ -29,7 +29,7 @@
 .kh3-head .words>.kh3-reach+p,.kh3-head .title+.words{margin-top:2rem}
 .kh3-head .kh3-letterhead+.title{margin-top:2rem}
 .kh3-head .in>.kh3-pages{margin-top:3.5rem}
-@media(min-width:48em){.kh3-head{padding:4.5rem var(--edge) 6rem}.kh3-head .kh3-letterhead+.title{margin-top:3rem}.kh3-head h1 em{margin-top:1rem}}
+@media(min-width:48em){.kh3-head{padding:2rem var(--edge) 6rem}.kh3-head .kh3-letterhead+.title{margin-top:3rem}.kh3-head h1 em{margin-top:1rem}}
 /* Name and question stand at the left edge, and the answer beside them, where all words of the page stand: it is in sight at once. */
 @media(min-width:64em){.kh3-head:not(.kh3-head--light)>.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
 .kh3-head:not(.kh3-head--light)>.in>:is(.kh3-letterhead,.kh3-pages){grid-column:1/-1}
@@ -62,7 +62,7 @@
 .kh3-head--light{padding-bottom:5rem;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto 1fr;column-gap:1.5rem}
 .kh3-head--light>.in>:is(.hoch,.kh3-letterhead){grid-column:1/-1}
 .kh3-head--light .hoch{margin-top:3.5rem}
-.kh3-head--light>.in>.facts{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;padding:1.25rem 0 3rem;align-content:start}
+.kh3-head--light>.in>.facts{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;padding:1.25rem 0 3rem;align-content:start;align-items:baseline}
 .kh3-head--light:not(.has-photo)>.in>.facts{min-height:14rem}
 .kh3-head--light>.in>.kh3-plate{grid-column:2;grid-row:3/6}
 .kh3-head--light .words{grid-row:3;padding-top:2.5rem;max-width:33rem}
@@ -118,24 +118,32 @@ figcaption{margin-top:.5rem}
 .kh3-section:not(.kh3-section--wide)>.in:has(>.kh3-figures:not(.several)){grid-template-rows:auto 1fr}
 .kh3-section:not(.kh3-section--wide)>.in>.kh3-figures:not(.several){grid-area:2/1}
 .kh3-section:not(.kh3-section--wide)>.in:has(>.kh3-figures:not(.several))>.body{grid-area:1/2/3/3}
+.kh3-section h2{max-width:calc(100% - 3rem)}
 .kh3-section .body,.kh3-short .body{margin-top:.2rem}
 .kh3-short .body>.kh3-account{margin-top:.2rem}
 /* A link that stands alone has air above it for the thumb. Where the words begin with one, they begin that much higher. */
 .kh3-section .body:has(>.kh3-go:first-child,>ul:first-child>.kh3-go:first-child){margin-top:-.3rem}
 .kh3-short .body>.kh3-go:first-child{margin-top:-.5rem}
 .kh3-short .body:has(>ul:first-child>.kh3-go:first-child){margin-top:-.3rem}
+/* The end of a page is built as every section above it: what it says at the left, where to go beside it, and below a hairline the neighbours. */
 .kh3-closing .in>*{margin-inline-start:var(--axis)}
-.kh3-closing .in>.kh3-also{margin-inline-start:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem;align-items:baseline}.kh3-also ul{margin-top:0}
+.kh3-closing .in>:is(.kh3-next,.kh3-also){margin-inline-start:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
+.kh3-closing .in>.kh3-also{align-items:baseline;border-top:1px solid var(--hair);padding-top:1.5rem}.kh3-closing .in>.kh3-also:first-child{border:0;padding:0}.kh3-also ul{margin-top:0}
+.kh3-closing .in>.kh3-stand{margin-top:1rem}.kh3-closing .in>.kh3-stand:first-child{margin-top:0}
+.kh3-closing .in>.kh3-next{border:0;padding:0;align-items:start}
+.kh3-closing .kh3-next>*{grid-column:2}
+.kh3-closing .kh3-next:not(.kh3-next--long)>p:first-child:not(.kh3-go){grid-column:1;grid-row:1/span 9;font:400 var(--h2)/1.2 var(--serif);max-width:min(30rem,100% - 3rem);margin:0}
+.kh3-closing .kh3-next>p:first-child+.kh3-go{margin-top:-.3rem}.kh3-closing .kh3-next>p:first-child+.kh3-name{margin-top:.2rem}
 }
 
 /* When something bad has happened, the way to help comes before everything else. */
-.quiet .kh3-head{padding-top:1rem;padding-bottom:3rem}
+.quiet .kh3-head{padding-bottom:3rem}
 .quiet .kh3-head .kh3-letterhead+.title{margin-top:1.25rem}
 .quiet .kh3-head h1{font-size:min(10.6vw,var(--title))}
 .quiet .kh3-head .title>.kh3-voice{font-size:var(--voice);line-height:1.3;margin-top:.35rem}
 .quiet .kh3-head .title+.words{margin-top:1rem}
 .quiet .kh3-head .kh3-reach{margin-top:1.25rem}
-@media(min-width:48em){.quiet .kh3-head{padding-top:2rem;padding-bottom:6rem}.quiet .kh3-head .kh3-letterhead+.title{margin-top:3rem}.quiet .kh3-head .title>.kh3-voice{font-size:min(7.4vw,2.25rem);line-height:1.2;margin-top:.6rem}.quiet .kh3-head .title+.words{margin-top:1.75rem}}
+@media(min-width:48em){.quiet .kh3-head{padding-bottom:6rem}.quiet .kh3-head .kh3-letterhead+.title{margin-top:3rem}.quiet .kh3-head .title>.kh3-voice{font-size:min(7.4vw,2.25rem);line-height:1.2;margin-top:.6rem}.quiet .kh3-head .title+.words{margin-top:1.75rem}}
 @media(min-width:64em){.quiet .kh3-head .title+.words{margin-top:3rem}}
 
 /* Block: steps across a page: the first two side by side, because they happen at the same time, the last one below them. */
@@ -157,12 +165,13 @@ figcaption{margin-top:.5rem}
 .kh3-steps--large:not(.kh3-steps--one) li:last-child:nth-child(odd):not(.bare,.without){grid-column:1/-1;grid-row:auto;grid-template:auto/repeat(2,minmax(0,1fr));column-gap:1.5rem}
 .kh3-steps--large:not(.kh3-steps--one) li:last-child:nth-child(odd)>figure+.words{align-self:end}
 }
-/* Beside a photo, a word without one takes the place of a photo, as large as its column and on the same ground line, as on the start page. */
+/* Beside a photo, a word without one takes the place of a photo, as large as its column and on the same ground line, as on the start page.
+   Without any photo there is no such place, and all words have one size. */
 @media(min-width:44em){
-.kh3-steps--large:not(.kh3-steps--one) .without:not(:last-child) .words{grid-row:1/3;display:grid;grid-template-rows:subgrid;padding:0;border:0}
-.kh3-steps--large:not(.kh3-steps--one) .without:not(:last-child) .hoch{align-self:end;font-size:min(var(--w)/var(--em),13.75rem);flex-direction:column-reverse;align-items:stretch;width:fit-content;margin-bottom:-.2em}
-.kh3-steps--large:not(.kh3-steps--one) .without:not(:last-child) .tag{text-align:end;margin:0;font-size:.3em}
-.kh3-steps--large:not(.kh3-steps--one) .without:not(:last-child) .text{padding-top:2.25rem}
+.kh3-steps--large:not(.kh3-steps--one,.kh3-steps--words) .without:not(:last-child) .words{grid-row:1/3;display:grid;grid-template-rows:subgrid;padding:0;border:0}
+.kh3-steps--large:not(.kh3-steps--one,.kh3-steps--words) .without:not(:last-child) .hoch{align-self:end;font-size:min(var(--w)/var(--em),13.75rem);flex-direction:column-reverse;align-items:stretch;width:fit-content;margin-bottom:-.2em}
+.kh3-steps--large:not(.kh3-steps--one,.kh3-steps--words) .without:not(:last-child) .tag{text-align:end;margin:0;font-size:.3em}
+.kh3-steps--large:not(.kh3-steps--one,.kh3-steps--words) .without:not(:last-child) .text{padding-top:2.25rem}
 /* Only one photo: it stands large at the left, and all words beside it between hairlines, as below the next Sunday (3-start.css). */
 .kh3-steps--large.kh3-steps--one{grid-template-rows:repeat(var(--n),auto)}
 .kh3-steps--large.kh3-steps--one li{display:contents}
@@ -176,7 +185,7 @@ figcaption{margin-top:.5rem}
 
 /* Block: one sentence said large (kh3-large), on the light that has gone up far. Below it a photo at the right and the rest of the words. */
 .kh3-large{position:relative;margin-top:4.5rem}
-.kh3-section--wide .kh3-large p{font:400 min(8.1vw,2.5rem)/1.14 var(--serif);letter-spacing:-.01em;text-wrap:balance;max-width:19em}
+.kh3-section--wide .kh3-large p{hyphens:auto;hyphenate-limit-chars:12 5 5;font:400 min(8.1vw,2.5rem)/1.14 var(--serif);letter-spacing:-.01em;text-wrap:balance;max-width:19em}
 .kh3-large.field{padding:4rem var(--side) 4.5rem}
 /* If the sentence follows its heading at once, the heading stands small above it, in the same light. */
 .kh3-section--wide .kh3-large h2{font:400 var(--text)/1.5 var(--sans);margin-bottom:.75rem}

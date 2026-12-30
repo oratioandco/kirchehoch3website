@@ -1,7 +1,7 @@
 ---
 kind: frame
 language: en
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Frame of the English page
@@ -131,7 +131,7 @@ There is no service{{ausfall.um}} on {{ausfall.datum}}.
 |---|---|
 | termin-usual | service |
 | termin-brunch | brunch service |
-| anderer-ort | in another place |
+| anderer-ort | at another location |
 | sprungliste | Quick links |
 | stand | Last updated: {{seite.stand}} |
 

@@ -14,7 +14,7 @@ show_date: true
 # Gruppen.
 ^ unter der Woche
 
-Kirchehoch3 in Berlin-Pankow trifft sich auch unter der Woche in kleinen Gruppen: Hauskreis, Psalmengebet, Musikteam und Teenagerkreis. Schreib vorher kurz, dann erfährst du den nächsten Termin. Die Adresse ist die vom Gemeinderat. Dort sind die Leute, die bei uns Verantwortung tragen.
+Kirchehoch3 in Berlin-Pankow trifft sich auch unter der Woche in kleinen Gruppen: Hauskreis, Psalmengebet, Musikteam und Teenagerkreis. Schreib vorher kurz, dann erfährst du den nächsten Termin. Deine E-Mail geht an den Gemeinderat, also an die Leute, die bei uns Verantwortung tragen.
 
 ::: jump
 - [Termine](#termine)

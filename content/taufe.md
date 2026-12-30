@@ -69,7 +69,9 @@ Im [Formular]({{links.taufformular}}) kannst du dich anmelden oder erst einmal F
 :::
 
 ::: next-step
-Du möchtest wissen, wann die nächste Taufe ist, oder lieber erst mit jemandem reden? Schreib an die Gemeindeleitung.
+Wann ist die nächste Taufe?
+
+Das erfährst du von der Gemeindeleitung. Schreib ihr auch, wenn du lieber erst mit jemandem reden möchtest.
 {{kontakte.leitung}}
 :::
 

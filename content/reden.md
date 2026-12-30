@@ -3,7 +3,7 @@ path: /reden/
 language: de
 title: "Seelsorge und Gebet: jemand zum Reden in Pankow – Kirchehoch3"
 description: "Bei Kirchehoch3 in Berlin-Pankow kannst du ein Gespräch mit jemandem vereinbaren, der bei uns mitarbeitet. Ein Satz per E-Mail genügt."
-updated: 2026-12-29
+updated: 2026-12-30
 area: ""
 letterhead: name
 notice: false
@@ -15,7 +15,12 @@ show_date: false
 *Wer hört mir zu?*
 
 ::: fest hilfe
-Bei Kirchehoch3 in Berlin-Pankow kannst du ein Gespräch mit jemandem vereinbaren, der bei uns mitarbeitet. Schreib uns einen Satz an {{kontakte.alles}}. Wir verabreden einen Termin.
+Jemand, der bei Kirchehoch3 in Berlin-Pankow mitarbeitet. Schreib uns einen Satz oder ruf an, dann verabreden wir ein Gespräch.
+
+> Der Notruf steht vor unserer Adresse und im ersten Fenster eines Handys (check.mjs, check-fenster.mjs). Wer ihn braucht, sucht nicht. Die Nummern für die Nacht kommen gleich danach, sobald die Gemeinde sie bestätigt hat.
+
+Es kann dauern, bis du eine Antwort bekommst, besonders in der Nacht. **Hältst du es gerade nicht mehr aus, oder denkst du daran, dir das Leben zu nehmen? Dann warte nicht auf uns. Wähl den Notruf.**
+[Notruf wählen: {{notruf.rettung}}](tel:{{notruf.rettung}})
 
 ::: slot nachts
 :::
@@ -25,16 +30,13 @@ Bei Kirchehoch3 in Berlin-Pankow kannst du ein Gespräch mit jemandem vereinbare
 {{gemeinde.telefon}}
 :::
 
-Es kann dauern, bis du eine Antwort bekommst, besonders in der Nacht. **Hältst du es gerade nicht mehr aus, oder denkst du daran, dir das Leben zu nehmen? Dann warte nicht auf uns. Wähl den Notruf.**
-[Notruf wählen: {{notruf.rettung}}](tel:{{notruf.rettung}})
-
 ## Ein Satz genügt {#ein-satz}
 
-Vielleicht trauerst du. Vielleicht bist du krank oder viel allein, oder du weißt selbst nicht genau, was los ist. „Ich möchte mit jemandem reden“ reicht. Worum es geht, erzählst du im Gespräch. In der Kirche heißt so ein Gespräch Seelsorge.
+Vielleicht trauerst du, auch um ein Kind. Vielleicht bist du krank, oder dein Kind ist es. Vielleicht bist du viel allein oder weißt selbst nicht genau, was los ist. „Ich möchte mit jemandem reden“ reicht. Worum es geht, erzählst du im Gespräch. In der Kirche heißt so ein Gespräch Seelsorge.
 
 ::: slot reden_vertraulich
 ::: else
-Deine E-Mail kommt in unserem allgemeinen Postfach an. Auch darum genügt dieser eine Satz.
+Deine E-Mail kommt in unserem allgemeinen Postfach an. Schreib darum noch nicht, worum es geht.
 :::
 
 {{personen.paarberatung_2}} berät auch Einzelne, auf Deutsch und auf Chinesisch. {{beratung.lin_kurz}}. Frag gleich in der ersten E-Mail, was die Beratung kostet: {{kontakte.lin}}.
@@ -60,8 +62,6 @@ Hast du Angst vor deinem Partner oder deiner Partnerin? Dann hol dir zuerst Hilf
 
 Hat jemand dir oder einem Kind etwas angetan, oder hast du Angst davor? Schreib unseren Vertrauenspersonen, oder hol dir Hilfe außerhalb der Gemeinde.
 [So erreichst du die Vertrauenspersonen und Hilfe von außen](/kinder-schuetzen/)
-
-Trauerst du um ein Kind, oder ist dein Kind krank? Dann bist du hier richtig. Schreib uns: {{kontakte.alles}}.
 
 ::: next-step
 Schreib uns, wenn du so weit bist.
