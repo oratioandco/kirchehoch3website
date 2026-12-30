@@ -20,7 +20,7 @@ Der Entwurf sagt unten auf jeder Seite, dass er einer ist, und bittet Suchmaschi
 | Besonderer Gottesdienst (Karfreitag, Heiligabend) | `content/facts.json`, bei `besondere_gottesdienste`. Der Name ist einer aus der Liste `SERVICES` in `admin/js/felder.mjs`. Liegt er auf einem Sonntag, sag bei `sonntag` dazu, ob euer Gottesdienst zur gewohnten Zeit `entfaellt` oder `bleibt`. Solange dort `offen` steht, nennt die Website ihn an diesem Tag nicht und sagt, wen man fragt |
 | Uhrzeit, Adresse, Telefon, E-Mail, Konto | `content/facts.json` |
 | Preise und Fristen der Freizeit | `content/facts.json`, bei `freizeit` |
-| Ankündigung auf der Startseite | `content/facts.json`, bei `gast`. Der Satz ist einer aus der Liste `GUEST` in `admin/js/felder.mjs` |
+| Ankündigung auf der Startseite | `content/facts.json`, bei `gast`. Der Satz ist einer aus der Liste `GUEST` in `admin/js/felder.mjs`. Er steht auch auf der Seite, zu der er führt. Es gibt immer nur eine Ankündigung, eine neue ersetzt die alte |
 | Eine Angabe, für die schon Platz vorbereitet ist | `content/facts.json`, bei `offen` |
 | Ein Satz auf einer Seite | die Datei mit dem Namen der Seite, zum Beispiel `content/taufe.md` |
 | Menü, Fußzeile, Hinweise | `content/_rahmen.de.md`, auf Englisch `content/_rahmen.en.md` |
@@ -53,7 +53,7 @@ In `facts.json` stehen bei `offen` Plätze für Angaben, die noch fehlen, zum Be
 
 Vergangene Termine verschwinden, ohne dass jemand die Website baut. Der nächste Gottesdienst auf der Startseite, im Menü und in der Einladung am Ende einer Seite, der Hinweis oben auf den Seiten, die Brunch-Liste, der Frühbucherpreis und die Ankündigung der Freizeit richten sich nach dem Datum in Berlin.
 
-Der nächste Gottesdienst wechselt drei Stunden nach seinem Beginn. Kommt in den zwei Wochen danach ein besonderer Gottesdienst, steht er auf der Startseite mit dabei.
+Der nächste Gottesdienst wechselt drei Stunden nach seinem Beginn. Kommt in den zwei Wochen danach ein besonderer Gottesdienst, steht er auf der Startseite mit dabei und führt zur Seite Gottesdienst.
 
 Ohne JavaScript zeigt die Seite den Stand vom letzten Bau. Auch der stimmt, denn jeder Termin steht dort mit seinem Datum. **Bau die Website trotzdem regelmäßig neu, am besten jeden Montag, mindestens am Montag nach dem Brunch.** Dann nennt sie auch Suchmaschinen und KI-Assistenten den nächsten Termin und nicht den letzten.
 
@@ -173,7 +173,7 @@ node --test check.mjs     prüft alles, dauert einige Minuten
 
 Hat `facts.json` oder ein Text einen Fehler, baut das Programm nichts. Es sagt auf Deutsch, in welcher Datei und meist auch in welcher Zeile der Fehler steckt. Beginnt eine Meldung mit „Hinweis“, wird gebaut, aber jemand sollte etwas nachtragen, zum Beispiel neue Brunch-Termine.
 
-Wer an `css/`, an `js/scroll.js` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Website in einem echten Browser. In 16 Fenstergrößen, auch in kleinen und gedrehten, meldet es, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dann scrollt es und prüft, was sich bewegt: das Licht über den Fotos, den Wechsel der beiden großen Sätze, die Reihe der Fotos, den Kopf nach dem Neuladen, das Telefon, das jemand dreht, lange Worte, weit gesetzte Buchstaben und den Notruf im ersten Bild von „Reden“. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa sechs Minuten. Wer am Fotofenster des Formulars etwas ändert (`admin/js/foto.mjs`, `licht.mjs`, `ausschnitt.mjs`), startet genauso `node --test check-foto-fenster.mjs`. Das dauert eine halbe Minute.
+Wer an `css/`, an `js/scroll.js` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Website in einem echten Browser. In 16 Fenstergrößen, auch in kleinen und gedrehten, meldet es, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dann scrollt es und prüft, was sich bewegt: das Licht über den Fotos, den Wechsel der beiden großen Sätze, die Reihe der Fotos, den Kopf nach dem Neuladen, das Telefon, das jemand dreht, lange Worte, weit gesetzte und doppelt so große Buchstaben und den Notruf im ersten Bild von „Reden“. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa zehn Minuten. Wer am Fotofenster des Formulars etwas ändert (`admin/js/foto.mjs`, `licht.mjs`, `ausschnitt.mjs`), startet genauso `node --test check-foto-fenster.mjs`. Das dauert eine halbe Minute.
 
 Die Prüfung findet unter anderem: tote Links, von Hand getippte Angaben, alte Adressen, fehlende Bildbeschreibungen, Verbindungen zu fremden Servern, zu schwere Seiten und Seiten, die nicht zum letzten Bau passen.
 
