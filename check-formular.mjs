@@ -533,6 +533,16 @@ test('Formular: der Anfang sagt, wessen Website es ist, und „Seiten“ steht d
   assert.doesNotMatch(JSON.parse(read('admin/editor/locales/de.json')).contents, /Seiten/);
 });
 
+test('Formular: was unter einem Feld steht, kann man lesen, und das Bild lässt sich mit zwei Fingern vergrößern', () => {
+  const css = read('admin/stil.css');
+  const [, colour, size] = /\n\.hint\{color:#([0-9a-f]{6})!important;font-size:(\d+)px!important\}/.exec(css);
+  const lit = (hex) => hex.match(/../g).map((x) => parseInt(x, 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  assert.ok((lit('f3f1ec') + 0.05) / (lit(colour) + 0.05) >= 4.5 && Number(size) >= 15, `${colour}, ${size}`);
+  assert.match(css, /--sui-textbox-font-size:16px!important/);
+  assert.doesNotMatch(read('admin/editor/sveltia-cms.js'), /maximum-scale|user-scalable/);
+  assert.doesNotMatch(read('admin/index.html'), /maximum-scale|user-scalable/);
+});
+
 test('Formular: wer etwas verwirft, wird gefragt, und der große Knopf wirft nichts weg', () => {
   const main = read('admin/editor/sveltia-cms.js');
   assert.match(main, /okLabel:`Ja, verwerfen`,cancelLabel:`Nein, behalten`/);
