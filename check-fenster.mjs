@@ -218,13 +218,15 @@ test('two headlines are never read at once: the words of the opening are gone be
 
 test('a page opened again further down has the paper of its header', { skip }, () => inWindows({}, [[390, 844], [1440, 900]], async ({ page, say }) => {
   await page.evaluate(() => { document.documentElement.classList.remove('glides'); scrollTo(0, document.querySelector('.kh3-entrance').offsetHeight - innerHeight + 130); });
-  await page.waitForTimeout(900);
   const paper = () => page.evaluate(() => getComputedStyle(document.querySelector('.kh3-bar')).backgroundColor);
+  // On a busy machine the header takes its paper later than usual. What is checked is the page that is opened again.
+  for (let i = 0; i < 20 && await paper() !== 'rgb(247, 246, 242)'; i++) await page.waitForTimeout(250);
   const first = await paper();
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(1400);
   if (await page.evaluate(() => scrollY) < 200) say('the browser did not come back to the place');
-  if (first !== 'rgb(247, 246, 242)' || await paper() !== first) say(`the header is ${await paper()}`);
+  const again = await paper();
+  if (first !== 'rgb(247, 246, 242)' || again !== first) say(`the header is ${first}, and opened again ${again}`);
 }));
 
 // The browser holds on to what lies at the middle of the upper edge. That was the header, which stands still, and so it went to the top.
