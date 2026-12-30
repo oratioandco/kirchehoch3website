@@ -90,8 +90,10 @@ test('Geschlossen: ein Ort ist zu, nicht ein Wort: ganze Seiten und ganze Abschn
     const words = (from, to) => lines.slice(from, to).filter((l) => l.trim());
     const own = areasOf(text);
     const title = lines.findIndex((l) => l.startsWith('# '));
+    // The raised When belongs to the title. Here it is one value of the church's own, never typed words.
+    const head = (a) => words(title + 1, a.from).filter((l) => !/^\^ \{\{[\w.]+\}\}$/.test(l));
     for (const a of own) {
-      const above = words(title + 1, a.from);
+      const above = head(a);
       assert.ok(/^## /.test(lines[a.from + 1]) || !above.length || (above.length === 1 && /^[*`]/.test(above[0])), `${name}, Zeile ${a.from + 1}: Ein Bereich beginnt an einer Überschrift oder gleich unter dem Titel.`);
       if (isRoom(name, lines, a)) {
         // One photo of the church's own with its caption, then the band, and nothing else before the next closed place.
@@ -102,7 +104,7 @@ test('Geschlossen: ein Ort ist zu, nicht ein Wort: ganze Seiten und ganze Abschn
       const [next] = words(a.to + 1);
       assert.ok(!next || /^(## |::: fest )/.test(next), `${name}, Zeile ${a.to + 1}: Ein Bereich endet vor der nächsten Überschrift oder am Ende der Seite, hier folgt: ${next}`);
     }
-    if (SHUT.includes(name)) assert.ok(own.length === 1 && !words(own[0].to + 1).length && words(title + 1, own[0].from).length === 1, name);
+    if (SHUT.includes(name)) assert.ok(own.length === 1 && !words(own[0].to + 1).length && head(own[0]).length === 1, name);
   }
   // The legal pages and the page about the protection of children: everything on them, the title too.
   for (const n of ['impressum', 'datenschutz', 'kinder-schuetzen']) {
@@ -185,7 +187,7 @@ test('Geschlossen: oben auf den Seiten stehen nur Tag, Uhrzeit und feste Worte, 
     const way = (p) => new RegExp(`<a class="kh3-cta" href="${p}">(?:Wo das ist|Where it is)</a>`);
     for (const [p, to] of [['index.html', 'gottesdienst/#besondere'], ['kontakt/index.html', '../gottesdienst/#besondere'], ['kinder/index.html', '../gottesdienst/#besondere'], ['wer-wir-sind/index.html', '../gottesdienst/#besondere'], ['english/index.html', '#sunday']]) assert.match(plain(p), way(to), `${day}, ${p}`);
     for (const p of ['kontakt', 'kinder', 'taufe', 'reden', 'spenden']) assert.match(plain(`${p}/index.html`).replace(/<[^>]*>/g, ''), /26\. März, 15 Uhr\s+Gottesdienst an Karfreitag, an einem anderen Ort/, `${day}, ${p}: der Fuß des Menüs`);
-    assert.ok(has('an einem anderen Ort').includes('index.html') && has('in another place').includes('english/index.html'), day);
+    assert.ok(has('an einem anderen Ort').includes('index.html') && has('at another location').includes('english/index.html'), day);
     if (ausfall) for (const words of ['Gottesdienst an Karfreitag', 'an einem anderen Ort']) for (const p of ['kontakt', 'kinder', 'brunch', 'gottesdienst']) assert.ok(has(words).includes(`${p}/index.html`), `${p}: ${words}`);
   }
 });
