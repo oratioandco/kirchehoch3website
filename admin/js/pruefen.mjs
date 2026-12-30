@@ -12,7 +12,16 @@ import { places, today } from './text.mjs';
 import { NO_DAY, NO_PRICE, NO_TIME, valueFaults } from './werte.mjs';
 import { LONG, notAnyMore, wordFaults } from './worte.mjs';
 
-const noSpace = (s) => `Fehlt hier ein Leerzeichen? „${grown(s).trim().split(/\s+/).find((w) => grown(w)) ?? grown(s).trim()}“`;
+// Ordinary spellings are no mistake of whoever writes them. They only look different here: the message says how, with their own numbers.
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+function noSpace(s) {
+  const spot = grown(s).trim().split(/\s+/).find((w) => grown(w)) ?? grown(s).trim();
+  const [, d, m, y] = /(?<!\d)(\d{1,2})\.(1[0-2]|0?[1-9])\.(\d{4}|\d\d)?(?!\d)/.exec(spot) ?? [];
+  if (d) return `Auf der Website steht der Monat als Wort. Schreib „${Number(d)}. ${MONTHS[m - 1]}${y ? ` ${y.length < 4 ? `20${y}` : y}` : ''}“ statt „${d}.${m}.${y ?? ''}“.`;
+  const [time, h, min] = /(?<![\d.])([01]?\d|2[0-4])\.([0-5]\d)(?![\d.])/.exec(spot) ?? [];
+  if (time) return `Auf der Website stehen Uhrzeiten mit Doppelpunkt. Schreib „${h}:${min}“ statt „${time}“.`;
+  return `Fehlt hier ein Leerzeichen? „${spot}“`;
+}
 const DATE = /^\d{4}-\d\d-\d\d$/;
 const day = (d) => new Date(`${d}T00:00:00Z`);
 const say = (d) => new Intl.DateTimeFormat('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(day(d));

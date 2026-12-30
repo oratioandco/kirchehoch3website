@@ -311,6 +311,11 @@ test('Formular: Fehler heißen auf Deutsch, was zu tun ist', () => {
   assert.match(faults((f) => { f.ausfaelle = [{ datum: '2027-01-11' }]; }), /Montag, 11\. Januar 2027 ist kein Sonntag\. Meinst du Sonntag, 10\. Januar 2027/);
   assert.notEqual(faults((f) => { f.gottesdienst.uhrzeit = ''; }), '');
   assert.match(faults((f) => { f.offen.sprache.text = 'Setzt euch neben mich.Dann hört ihr gut.'; }), /Fehlt hier ein Leerzeichen\? „mich\.Dann“/);
+  // Somebody who writes a day or a time as everybody does is told how it stands here, and not that a space is missing.
+  for (const [written, told] of [['Wir treffen uns am 14.1. wieder.', '14. Januar'], ['Am 03.02.27 geht es los.', '3. Februar 2027'], ['Wir sind um 19.30 Uhr da.', '19:30']]) {
+    const said = faults((f) => { f.offen.sprache.text = written; });
+    assert.ok(said.includes(`Schreib „${told}“`) && !said.includes('Leerzeichen'), `${written}: ${said}`);
+  }
   assert.equal(faults((f) => { f.offen.sprache.text = 'Fragt gern in der WhatsApp-Gruppe, wir sind ab 10:30 Uhr da.'; }), '');
   assert.match(faults((f) => { f.offen.sprache.text = 'Früher stand hier 13187 Berlin.'; }), /„13187“ gehört zu einer alten Adresse/);
   const [name, text] = pages.find(([n]) => n === 'brunch');
