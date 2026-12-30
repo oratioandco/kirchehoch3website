@@ -14,6 +14,7 @@ show_date: true
 # Paare.
 *Wer hilft uns als Paar?*
 
+::: fest hilfe
 Bei Kirchehoch3 in Berlin-Pankow könnt ihr euch als Paar beraten lassen, vor der Hochzeit und danach, mit und ohne kirchlichen Hintergrund. Die Paar- und Eheberatung übernehmen {{personen.paarberatung_1}} oder {{personen.paarberatung_2}}. Dazu gibt es einen [Ehekurs](#ehekurs). Eine kurze E-Mail genügt.
 
 ::: contact
@@ -78,4 +79,5 @@ Es reicht, wenn erst einmal einer von euch schreibt.
 
 ::: also-asked
 - [Wer hört mir zu?](/reden/)
+:::
 :::

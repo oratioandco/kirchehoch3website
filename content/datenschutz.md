@@ -11,6 +11,7 @@ switch: /english/
 show_date: true
 ---
 
+::: fest recht
 # Datenschutz.
 
 Die Website von Kirchehoch3 setzt keine Cookies, zählt keine Besuche und lädt nichts von anderen Anbietern. Trotzdem hinterlässt jeder Besuch im Internet Spuren. Hier steht, welche das bei uns sind.
@@ -41,3 +42,4 @@ Dann erreicht uns, was du uns mitteilst, dazu deine E-Mail-Adresse oder deine Nu
 ## Wen kann ich fragen? {#fragen}
 
 Kirchehoch3, Freie evangelische Gemeinde Berlin-Pankow, {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}, {{gemeinde.telefon}}, {{kontakte.alles}}. Dort erfährst du auch, was wir über dich gespeichert haben.
+:::

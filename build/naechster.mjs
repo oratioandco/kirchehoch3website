@@ -19,11 +19,14 @@ const nextAt = (ctx, moment, only) => {
   const list = ctx.services.filter((s) => s.until > moment);
   return list.find((s) => s.kind === only) ?? list[0];
 };
+// A special service held somewhere else. Everywhere but on the page Gottesdienst it is only "an einem anderen Ort", and the way there leads to
+// that page: what somebody has typed never comes into the frame of the pages, not even inside a link.
+const elsewhere = (s) => Boolean(s?.entry?.ort);
 // A service as "eintrag" of a line in _rahmen: {{eintrag.wann}}, {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}.
 function entryOf(ctx, s) {
   const [day, date, time] = [formatDate(s.datum, ctx.lang, 'wochentag'), formatDate(s.datum, ctx.lang, 'ohne_jahr'), formatTime(s.uhrzeit, ctx.lang)];
   const name = s.entry ? (ctx.lang === 'en' && s.entry.name_en) || s.entry.name : ctx.words[`termin-${s.kind}`];
-  return { datum: s.datum, wochentag: day, tag: date, zeit: time, wann: `${day}, ${date}, ${time}`, name: name[0].toUpperCase() + name.slice(1), ort: s.entry?.ort, platz: s.entry?.ort };
+  return { datum: s.datum, wochentag: day, tag: date, zeit: time, wann: `${day}, ${date}, ${time}`, name: name[0].toUpperCase() + name.slice(1), ort: s.entry?.ort, platz: elsewhere(s) ? ctx.words['anderer-ort'] : '' };
 }
 const say = (ctx, moment, words, s) => inline(flat(ctx, dayOf(moment), s ? { entry: entryOf(ctx, s) } : {}), words);
 
@@ -36,8 +39,6 @@ export function nextIs(ctx, kind, yes, no) {
   const at = (moment) => { const s = nextAt(ctx, moment); return s?.kind === kind ? yes(flat(ctx, dayOf(moment), { entry: entryOf(ctx, s) })) : no(); };
   return ctx.flat ? at(ctx.day) : through(ctx, at);
 }
-
-const mapOf = (ctx, s) => (s?.entry?.ort ? ctx.facts.anfahrt.karte.replace(/query=.*/, `query=${encodeURIComponent(s.entry.ort)}`) : ctx.facts.anfahrt.karte);
 
 // make(moment) for every moment after which something reads differently. "delivered" is what stands there without a script.
 function through(ctx, make, delivered) {
@@ -59,13 +60,14 @@ const whole = (s) => s.split(/(?<=[:,]) (?=\D|\d{5})| (?=am )/).map((x) => (x.re
 export function comingLine(ctx, secondLine, targetOff) {
   if (ctx.comingLine) return ctx.comingLine;
   const row = tableOf(ctx.frame.termin);
-  // The place is a link of its own: it opens the map, everything else leads to the page about that service.
+  // The place is a link of its own: it opens the map, everything else leads to the page about that service. "In another place" is no place on
+  // the map: it stands in the same line, and that page says where it is.
   const [two, place] = row.naechster.target.split(/,\s*(?=\{\{eintrag\.platz)/);
   const open = row['ohne-datum'].target.split(' / ');
   // also: a line about another day, below all of it.
-  const draw = (href, first, line, { under = false, where = '', map = ctx.facts.anfahrt.karte, also = [] } = {}) => {
+  const draw = (href, first, line, { under = false, where = '', also = [] } = {}) => {
     const words = line && `\n<span>${under ? `<span class="to">${whole(line)}</span>` : whole(where ? `${line},` : line)}</span>`;
-    return `<div class="when${`${first}${line}`.replace(/<[^>]+>/g, '').length > 74 ? ' when--long' : ''}"><a href="${ctx.url(href)}"><strong>${under ? first : `<span class="to">${first}</span>`}</strong>${words}</a>${where && `\n<a class="place" href="${attr(map)}" rel="noopener"><span class="to">${whole(where)}</span></a>`}${also.filter(Boolean).map((l) => `\n<span class="also">${whole(l)}</span>`).join('')}</div>`;
+    return `<div class="when${`${first}${line}`.replace(/<[^>]+>/g, '').length > 74 ? ' when--long' : ''}"><a href="${ctx.url(href)}"><strong>${under ? first : `<span class="to">${first}</span>`}</strong>${words}</a>${where && `\n<a class="place" href="${attr(ctx.facts.anfahrt.karte)}" rel="noopener"><span class="to">${whole(where)}</span></a>`}${also.filter(Boolean).map((l) => `\n<span class="also">${whole(l)}</span>`).join('')}</div>`;
   };
   // Day and hour change every week, the words around them seldom: so they are a place of their own.
   const when = through(ctx, (t) => { const s = nextAt(ctx, t); return s ? say(ctx, t, row.naechster.words, s) : ''; });
@@ -82,7 +84,7 @@ export function comingLine(ctx, secondLine, targetOff) {
     if (!s) return standing(day);
     const more = ctx.services.find((x) => x.kind === 'special' && x.until > s.until && days(day, x.datum) <= 14);
     const also = more ? say(ctx, t, row.dazu.words, more) : offNear ? say(ctx, t, row.ausfall.words) : '';
-    return draw(wayTo(ctx, s.kind), when, say(ctx, t, two, s), { where: say(ctx, t, place, s), map: mapOf(ctx, s), also: [also] });
+    return elsewhere(s) ? draw(wayTo(ctx, s.kind), when, say(ctx, t, `${two}, ${place}`, s), { also: [also] }) : draw(wayTo(ctx, s.kind), when, say(ctx, t, two, s), { where: say(ctx, t, place, s), also: [also] });
   };
   // Without a script it says only what stays true for months.
   ctx.comingLine = through(ctx, at, standing(ctx.day));
@@ -95,7 +97,8 @@ export function invitation(ctx) {
   const t = tableOf(ctx.frame.einladung);
   const only = ctx.meta.path === '/brunch/' ? 'brunch' : undefined;
   const next = (moment) => nextAt(ctx, moment, only);
-  const route = (s) => `<a class="kh3-cta" href="${attr(mapOf(ctx, s))}" rel="noopener">${t.route.words}<span class="vh"> (Google Maps)</span></a>`;
+  const route = (s) => (elsewhere(s) ? `<a class="kh3-cta" href="${ctx.url(wayTo(ctx, s.kind))}">${t.woanders.words}</a>`
+    : `<a class="kh3-cta" href="${attr(ctx.facts.anfahrt.karte)}" rel="noopener">${t.route.words}<span class="vh"> (Google Maps)</span></a>`);
   const day = through(ctx, (m) => {
     const s = next(m);
     if (!s) return '';

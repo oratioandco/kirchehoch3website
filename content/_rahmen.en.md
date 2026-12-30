@@ -91,7 +91,7 @@ Draft, not yet reviewed by the church. The official website is [kirchehoch3.berl
 There is no service{{ausfall.um}} on {{ausfall.datum}}.
 ::: when danach
 `{{danach.datum}}, {{danach.uhrzeit}}: {{danach.name}}`
-`{{danach.ort}}`
+`{{danach.woanders}}`
 ::: else
 ::: when ausfall-weiter
 `No service on {{ausfall.weiterer}} either`
@@ -122,6 +122,7 @@ There is no service{{ausfall.um}} on {{ausfall.datum}}.
 | besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. |
 | ohne-datum | {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. You can just come as you are. |
 | route | Directions |
+| woanders | Where it is |
 | kalender | Add to calendar |
 
 ## Small words {#worte}
@@ -130,6 +131,7 @@ There is no service{{ausfall.um}} on {{ausfall.datum}}.
 |---|---|
 | termin-usual | service |
 | termin-brunch | brunch service |
+| anderer-ort | in another place |
 | sprungliste | Quick links |
 | stand | Last updated: {{seite.stand}} |
 

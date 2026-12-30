@@ -17,10 +17,10 @@ Der Entwurf sagt unten auf jeder Seite, dass er einer ist, und bittet Suchmaschi
 |---|---|
 | Ein Sonntag fällt aus | `content/facts.json`, bei `ausfaelle` |
 | Brunch-Termine | `content/facts.json`, bei `brunch` |
-| Besonderer Gottesdienst (Karfreitag, Heiligabend) | `content/facts.json`, bei `besondere_gottesdienste` |
+| Besonderer Gottesdienst (Karfreitag, Heiligabend) | `content/facts.json`, bei `besondere_gottesdienste`. Der Name ist einer aus der Liste `SERVICES` in `admin/js/felder.mjs` |
 | Uhrzeit, Adresse, Telefon, E-Mail, Konto | `content/facts.json` |
 | Preise und Fristen der Freizeit | `content/facts.json`, bei `freizeit` |
-| Ankündigung auf der Startseite | `content/facts.json`, bei `gast` |
+| Ankündigung auf der Startseite | `content/facts.json`, bei `gast`. Der Satz ist einer aus der Liste `GUEST` in `admin/js/felder.mjs` |
 | Eine Angabe, für die schon Platz vorbereitet ist | `content/facts.json`, bei `offen` |
 | Ein Satz auf einer Seite | die Datei mit dem Namen der Seite, zum Beispiel `content/taufe.md` |
 | Menü, Fußzeile, Hinweise | `content/_rahmen.de.md`, auf Englisch `content/_rahmen.en.md` |
@@ -129,7 +129,7 @@ Die Startseite steht in `content/start.md`, von oben nach unten in der Reihenfol
 
 ### Die Einladung am Ende einer Seite
 
-Fast jede Seite endet mit dem Tag des nächsten Gottesdienstes, „Route“ und „In den Kalender“. Auf der Seite Brunch ist es der nächste Brunch. Die Tage kommen aus `facts.json`, die Worte aus `content/_rahmen.de.md` bei „Einladung“. Reden, Paare, Kinder schützen, Spenden, Impressum und Datenschutz enden ohne Einladung. Welche das sind, steht in `build.mjs`.
+Fast jede Seite endet mit dem Tag des nächsten Gottesdienstes, „Route“ und „In den Kalender“. Auf der Seite Brunch ist es der nächste Brunch. Feiert ihr einen besonderen Gottesdienst woanders, steht dort „an einem anderen Ort“, und statt „Route“ führt „Wo das ist“ zur Seite Gottesdienst. Die Tage kommen aus `facts.json`, die Worte aus `content/_rahmen.de.md` bei „Einladung“. Reden, Paare, Kinder schützen, Spenden, Impressum und Datenschutz enden ohne Einladung. Welche das sind, steht in `build.mjs`.
 
 ### Das Bild, das beim Weiterleiten erscheint
 
@@ -155,6 +155,9 @@ Wer einen Link per WhatsApp oder E-Mail weitergibt, sieht `images/vorschau.jpg`.
 - LEGO ist eine Marke. Die Veranstaltung heißt **Brunch**, nie „LEGO Brunch“.
 - Änderst du eine Seite, dann ändere oben in der Datei auch das Datum bei `updated`.
 - Manche Texte sind euer eigener Wortlaut, zum Beispiel zum Kinderschutz und zur Vision. Sie stehen zwischen `::: verbatim` und `:::`. Die Prüfung meldet jede Änderung daran. Ist die Änderung gewollt, steht in der Meldung, was in `check.mjs` einzutragen ist.
+- Zwischen `::: fest hilfe` und `:::` steht, worauf sich Menschen verlassen: Hilfe, Schutz von Kindern (`kinderschutz`), Geld (`geld`), Telefon und Postfächer (`kontakt`), Pflichtangaben (`recht`). Das sind immer ganze Abschnitte, von Überschrift zu Überschrift. „Jemand zum Reden“, „Für Paare“, „Kinder“, „Kontakt“ und „Spenden“ sind ganz fest. Auf der Startseite sind es der Satz im Raum hinter dem Licht, unter den trotzdem ein eigenes Foto darf, und die beiden Abschnitte mit den Fragen. Die beiden Zeilen sind auf der Website nicht zu sehen. Im Formular lassen sich diese Stellen nur lesen, und dieselbe Regel gilt auf dem Server. In der Datei änderst du sie wie jeden Text. Danach gehört auf dem Server ein Abgleich dazu (`umzug/BEARBEITEN.md`).
+- Angaben, die an einer festen Stelle stehen, zum Beispiel Telefon, Adresse und Postfächer, zeigt das Formular nur an (`readonly` in `admin/js/felder.mjs`). Uhrzeiten und Tage bleiben offen, auch einzelne Preise. Was ganz oben auf den Seiten steht, sucht man dort aus einer Liste aus. Wie lang ein Wert sein darf und was hineinpasst, steht in `admin/js/werte.mjs`. Danach richten sich das Formular und der Server.
+- Nach draußen führt ein Link nur, wenn sein Ziel in `content/facts.json` bei `links`, `predigten`, `kontakte` oder `notruf` steht. Sonst hält der Bau an und nennt den Link.
 
 ---
 
@@ -164,12 +167,12 @@ Dafür brauchst du [Node](https://nodejs.org/), Version 22 oder neuer. Sonst mus
 
 ```
 node build.mjs            baut alle Seiten
-node --test check.mjs     prüft alles, dauert etwa zwei Minuten
+node --test check.mjs     prüft alles, dauert einige Minuten
 ```
 
 Hat `facts.json` oder ein Text einen Fehler, baut das Programm nichts. Es sagt auf Deutsch, in welcher Datei und meist auch in welcher Zeile der Fehler steckt. Beginnt eine Meldung mit „Hinweis“, wird gebaut, aber jemand sollte etwas nachtragen, zum Beispiel neue Brunch-Termine.
 
-Wer an `css/`, an `js/scroll.js` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Website in einem echten Browser. In 16 Fenstergrößen, auch in kleinen und gedrehten, meldet es, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dann scrollt es und prüft, was sich bewegt: das Licht über den Fotos, den Wechsel der beiden großen Sätze, die Reihe der Fotos, den Kopf nach dem Neuladen und das Telefon, das jemand dreht. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa sechs Minuten.
+Wer an `css/`, an `js/scroll.js` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Website in einem echten Browser. In 16 Fenstergrößen, auch in kleinen und gedrehten, meldet es, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dann scrollt es und prüft, was sich bewegt: das Licht über den Fotos, den Wechsel der beiden großen Sätze, die Reihe der Fotos, den Kopf nach dem Neuladen, das Telefon, das jemand dreht, und ein langes Wort in der ersten Überschrift. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa sechs Minuten.
 
 Die Prüfung findet unter anderem: tote Links, von Hand getippte Angaben, alte Adressen, fehlende Bildbeschreibungen, Verbindungen zu fremden Servern, zu schwere Seiten und Seiten, die nicht zum letzten Bau passen.
 
@@ -179,7 +182,7 @@ Die Prüfung findet unter anderem: tote Links, von Hand getippte Angaben, alte A
 
 ### Ändern im Browser, ohne ein Programm
 
-Unter `/admin/` liegt ein Formular für Termine, Texte und Fotos. Es fragt nach Name und Passwort, sagt vor dem Speichern, was nicht stimmt, und zeigt danach, ob alles online ist. Wie man damit umgeht, steht dort unter „So geht’s“.
+Unter `/admin/` liegt ein Formular für Termine, Texte und Fotos. Es fragt nach Name und Passwort, sagt vor dem Speichern, was nicht stimmt, und zeigt danach, ob alles online ist. Wie man damit umgeht, steht dort unter „So geht’s“. Wer die Website betreut, bekommt nach jeder Änderung eine Notiz, was jetzt anders ist.
 
 **Es ist noch nicht eingeschaltet.** Es braucht einen Server, der die Konten verwaltet und die Seiten nach jeder Änderung baut und prüft. Auf einem Rechner ist das ausprobiert, im Internet noch nicht. `umzug/BEARBEITEN.md` beschreibt die Einrichtung.
 
@@ -258,12 +261,12 @@ Diese ziehen um:
 | `site.json` | Schalter Entwurf oder echt, Adressen |
 | `content/` | Texte und Angaben. `FORMAT.txt` erklärt die Schreibweise |
 | `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete. `build/page.mjs` setzt sie zusammen, die Reihenfolge der Startseite steht dort in einer Liste. `build/naechster.mjs` nennt den nächsten Gottesdienst, `build/bilder.mjs` misst die Fotos, `build/breite.mjs` weiß, wie breit ein großes Wort wird |
-| `check.mjs`, `check-formular.mjs`, `check-server.mjs`, `check-fenster.mjs` | die Prüfungen für die Seiten, für das Formular, für das Programm, das veröffentlicht, und für das erste Bild in vielen Fenstern |
+| `check.mjs`, `check-angaben.mjs`, `check-formular.mjs`, `check-geschlossen.mjs`, `check-notiz.mjs`, `check-server.mjs`, `check-fenster.mjs` | die Prüfungen für die Seiten, für Werte und Sätze, für das Formular, für die festen Stellen, für die tägliche Notiz, für das Programm, das veröffentlicht, und für das erste Bild in vielen Fenstern. Jede läuft auch allein, zum Beispiel `node --test check-notiz.mjs` |
 | `admin/` | das Formular. `editor/` ist Sveltia CMS mit seinen Lizenzen, etwa 4 MB. Keine öffentliche Seite lädt etwas daraus |
 | `css/` | Gestaltung, ein Abschnitt je Block. Steht nach dem Bau in jeder Seite |
 | `images/` | Fotos, Zeichen, Vorschaubild. `vorschau.json` merkt sich, welche Eröffnung das Vorschaubild zeigt, `beispielbilder.json`, welche Fotos nur Beispiele sind |
 | `js/today.js` | wählt den Text, der zum heutigen Datum passt |
-| `js/site.js` | Menü, Nummer kopieren, sanftes Erscheinen, Rückweg von English zur passenden deutschen Seite, Hilfe bei sehr großer Schrift |
+| `js/site.js` | Menü, Nummer kopieren, sanftes Erscheinen, Rückweg von English zur passenden deutschen Seite, Hilfe bei sehr großer Schrift. Passt ein langes Wort in einer großen Überschrift nicht auf den Bildschirm, wird sie kleiner |
 | `js/scroll.js` | alles, was sich mit dem Scrollen bewegt: das Licht, die Bänder, die Fotoreihe auf breiten Bildschirmen. Lädt GSAP erst, wenn es gebraucht wird |
 | `fonts/` | Playfair Display und Inter als kleine Auszüge, mit ihren Lizenzen. In den Auszügen heißen sie „KH3 Serif“ und „KH3 Sans“, weil die Lizenz den Namen Playfair für veränderte Dateien schützt. `umzug/schriften.py` schneidet sie |
 | `termine/` | Kalenderdateien, vom Bau erzeugt: eine für jeden Gottesdienst der nächsten Wochen, dazu alle Brunch-Termine, alle besonderen Gottesdienste und die Freizeit |

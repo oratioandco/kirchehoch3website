@@ -45,8 +45,8 @@
     "termine": ["2027-01-03", "2027-02-07", "2027-03-07", "2027-04-04"]
   },
 
-  "_hinweis_besondere_gottesdienste": "Zum Beispiel Karfreitag oder Heiligabend. Im Namen steht das Wort Gottesdienst oder Andacht, damit jeder weiß, was da stattfindet. Der Termin erscheint 14 Tage vorher ganz oben auf der Startseite, und sofort weiter unten auf der Startseite, auf der Seite Gottesdienst und auf der Seite English. Danach verschwindet er von selbst. Schreib Brunch, nicht LEGO Brunch: LEGO ist eine Marke.",
-  "_hinweis_ort": "Bei ort nur dann etwas eintragen, wenn ihr woanders feiert, mit Straße. Dann steht dieser Ort statt unserer Adresse da. Liegt der Termin auf einem Sonntag, sag bei sonntag dazu, was mit dem Gottesdienst um 11 Uhr ist: entfaellt oder bleibt. Entfällt er, steht überall: um 11 Uhr kein Gottesdienst, und daneben der besondere.",
+  "_hinweis_besondere_gottesdienste": "Zum Beispiel Karfreitag oder Heiligabend. Im Namen steht das Wort Gottesdienst oder Andacht, damit jeder weiß, was da stattfindet. Er steht auch ganz oben auf anderen Seiten, darum sucht man ihn im Formular aus. Der Satz bei text steht nur auf der Seite Gottesdienst. Der Termin erscheint 14 Tage vorher ganz oben auf der Startseite, und sofort weiter unten auf der Startseite, auf der Seite Gottesdienst und auf der Seite English. Danach verschwindet er von selbst. Schreib Brunch, nicht LEGO Brunch: LEGO ist eine Marke.",
+  "_hinweis_ort": "Bei ort nur dann etwas eintragen, wenn ihr woanders feiert, mit Straße. Dann steht dieser Ort auf der Seite Gottesdienst, und überall sonst: an einem anderen Ort. Liegt der Termin auf einem Sonntag, sag bei sonntag dazu, was mit dem Gottesdienst um 11 Uhr ist: entfaellt oder bleibt. Entfällt er, steht überall: um 11 Uhr kein Gottesdienst, und daneben der besondere.",
   "besondere_gottesdienste": [],
   "_beispiel_besondere_gottesdienste": [
     {
@@ -56,14 +56,15 @@
       "uhrzeit": "SS:MM",
       "ort": "",
       "text": "Ein Satz dazu.",
-      "text_en": "One sentence about it.",
       "sonntag": ""
     }
   ],
 
   "gast": {
-    "_hinweis": "Eine einzige Ankündigung auf der Startseite. Nach dem Tag bei \"bis\" verschwindet sie. Ist nichts anzukündigen, bleibt \"text\" leer. Schreib Brunch, nicht LEGO Brunch: LEGO ist eine Marke.",
+    "_hinweis": "Eine einzige Ankündigung auf der Startseite. Nach dem Tag bei \"bis\" verschwindet sie. Ist nichts anzukündigen, bleibt \"text\" leer. Im Formular sucht man den Satz aus. Einen neuen trägt die Betreuung in admin/js/felder.mjs bei GUEST ein. Nennt er {{gast.tag}} oder {{gast.uhrzeit}}, gehören \"tag\" und \"uhrzeit\" dazu. Schreib Brunch, nicht LEGO Brunch: LEGO ist eine Marke.",
     "text": "Vier Tage zusammen wegfahren: Himmelfahrt-Freizeit, {{freizeit.beginn|tag}} bis {{freizeit.ende}}",
+    "tag": "",
+    "uhrzeit": "",
     "seite": "/freizeit/",
     "bis": "2027-05-09"
   },

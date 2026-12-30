@@ -14,6 +14,7 @@ show_date: true
 # Kinder.
 *Was machen meine Kinder?*
 
+::: fest kinderschutz
 Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder haben in dieser Zeit ihr eigenes Programm, mit qualifizierter Betreuung. Am ersten Sonntag im Monat ist Brunch, mit Bausteinen zum Spielen. Wir nehmen kleine Leute genauso ernst wie große.
 
 ::: plate rose
@@ -42,7 +43,7 @@ Ob an diesem Vormittag auch das Kinderprogramm läuft, erfährst du unter {{geme
 
 ## Was gibt es für Teenager? {#teenager}
 
-Für Teenager gibt es einen eigenen Kreis, der sich abends in {{gruppen.teenagerkreis.ort}} trifft (Angaben vom {{gruppen.angaben_vom}}). [Tag, Uhrzeit und Kontakt](/gruppen/#termine)
+Für Teenager gibt es einen eigenen Kreis, der sich abends in {{gruppen.teenagerkreis.ort}} trifft (Angaben vom {{gruppen.angaben_vom}}). [Tag, Uhrzeit und Kontakt](/gruppen/#teenagerkreis)
 
 ## Wie schützt ihr die Kinder? {#wer-passt-auf}
 
@@ -61,4 +62,5 @@ Frag uns alles, was du vor dem ersten Besuch wissen möchtest.
 ::: also-asked
 - [Was passiert beim Brunch?](/brunch/)
 - [Was steht im Schutzkonzept?](/kinder-schuetzen/#konzept)
+:::
 :::

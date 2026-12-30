@@ -130,7 +130,7 @@ Kirchehoch3, Freie evangelische Gemeinde Berlin-Pankow
 Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 ::: when danach
 `{{danach.datum}}, {{danach.uhrzeit}}: {{danach.name}}`
-`{{danach.ort}}`
+`{{danach.woanders}}`
 ::: else
 ::: when ausfall-weiter
 `Auch am {{ausfall.weiterer}} kein Gottesdienst`
@@ -140,11 +140,11 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 :::
 :::
 
-> Die Zeile mit dem Ort gibt es nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
+> Die letzte Zeile gibt es nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Wo, steht auf der Seite Gottesdienst: Im Rahmen der Seiten stehen nur Tag, Uhrzeit und feste Worte. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
 
 ## Der nächste Gottesdienst {#block-termin}
 
-> Steht in der Eröffnung und am Fuß des Menüs, als ein Link, und wechselt von selbst: drei Stunden nach dem Beginn eines Gottesdienstes steht dort der nächste. Ein ausgefallener Sonntag wird übersprungen. Fällt der nächste Sonntag aus und sind es bis dahin höchstens 8 Tage, steht zuerst das dort. Der Wochentag steht immer dabei, das Jahr nicht. `{{eintrag.platz}}` ist unsere Straße, nur bei einem besonderen Gottesdienst an einem anderen Ort der andere.
+> Steht in der Eröffnung und am Fuß des Menüs, als ein Link, und wechselt von selbst: drei Stunden nach dem Beginn eines Gottesdienstes steht dort der nächste. Ein ausgefallener Sonntag wird übersprungen. Fällt der nächste Sonntag aus und sind es bis dahin höchstens 8 Tage, steht zuerst das dort. Der Wochentag steht immer dabei, das Jahr nicht. `{{eintrag.platz}}` ist unsere Straße, nur bei einem besonderen Gottesdienst mit eigenem Ort steht dort `an einem anderen Ort`. Wo das ist, steht auf der Seite Gottesdienst, und dorthin führt die Zeile.
 
 | Lage | Erste Zeile | Zweite Zeile |
 |---|---|---|
@@ -157,7 +157,7 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 
 ## Einladung am Ende der Seite {#einladung}
 
-> Steht am Ende jeder Seite, die einlädt, und nennt denselben Gottesdienst wie die Eröffnung, auf der Seite Brunch den nächsten Brunch. Auf den Seiten für schwere Momente, bei den Spenden und auf den rechtlichen Seiten steht sie nicht.
+> Steht am Ende jeder Seite, die einlädt, und nennt denselben Gottesdienst wie die Eröffnung, auf der Seite Brunch den nächsten Brunch. Auf den Seiten für schwere Momente, bei den Spenden und auf den rechtlichen Seiten steht sie nicht. „woanders“ steht statt „route“, wenn ein besonderer Gottesdienst einen eigenen Ort hat: Der Knopf führt dann zur Seite Gottesdienst.
 
 | Schlüssel | Worte |
 |---|---|
@@ -167,6 +167,7 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 | besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. |
 | ohne-datum | {{gottesdienst.tag\|gross}} um {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. Du kannst einfach kommen. |
 | route | Route |
+| woanders | Wo das ist |
 | kalender | In den Kalender |
 
 ## Kleine Worte {#worte}
@@ -175,6 +176,7 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 |---|---|
 | termin-usual | Gottesdienst |
 | termin-brunch | Brunch-Gottesdienst |
+| anderer-ort | an einem anderen Ort |
 | sprungliste | Auf dieser Seite |
 | auch-gefragt | Auch gefragt |
 | stand | Stand: {{seite.stand}} |

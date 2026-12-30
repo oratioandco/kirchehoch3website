@@ -9,18 +9,20 @@ import { listOf, rawFacts, setFacts, valueOf } from './admin/js/angaben.mjs';
 import { after, placeOf, saved, unsaved } from './admin/js/offen.mjs';
 import { partOf } from './admin/js/wege.mjs';
 import { behind, sentence } from './admin/js/zeile.mjs';
-import { complete, inOrder, write } from './admin/js/fakten.mjs';
-import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
+import { unsigned } from './admin/js/absender.mjs';
+import { complete, inOrder, typed, write } from './admin/js/fakten.mjs';
+import { GUEST, LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, otherSundays, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
+import { mayAdd } from './admin/js/bereiche.mjs';
 import { builtAnew, fixedFacts, onlyOffered } from './admin/js/fest.mjs';
 import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, shapeOf, words } from './admin/js/text.mjs';
-import { phone, service } from './admin/js/richten.mjs';
 import { takeBack } from './admin/js/zurueck.mjs';
 import { question } from './admin/js/letzte.mjs';
 import { changesIn, nameOf, spot } from './admin/js/unterschied.mjs';
 import { lost } from './admin/js/pruefen.mjs';
 import { reasonsOf } from './umzug/server/gruende.mjs';
+import { buildSite } from './build.mjs';
 import { readFacts } from './build/facts.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { readPage } from './build/parse.mjs';
@@ -31,6 +33,8 @@ const filesIn = (dir) => readdirSync(join(ROOT, dir), { recursive: true }).map(S
 const source = read('content/facts.json');
 const facts = JSON.parse(source);
 const pages = [...PAGES, ...LOCKED].map(([name]) => [name, read(`content/${name}.md`)]);
+// One of the announcements to choose from.
+const PARTY = Object.keys(GUEST)[1];
 const FOREIGN = /\b(commit|repository|repo|slug|frontmatter|branch|markdown|token)\b/i;
 
 test('Formular: jede Seite steht darin, zum Ändern oder zum Lesen', () => {
@@ -85,7 +89,7 @@ test('Formular: „Letzte Änderungen“ spricht in den Worten der Seite, nie im
 test('Formular: rückgängig machen stellt die Datei wieder her, bis auf den Tag der Änderung', () => {
   const same = (t) => t.replace(/"stand": "[\d-]+"|^updated: .*$/gm, '');
   const later = structuredClone(facts);
-  later.gast.text = 'Kommt gern.';
+  later.gast.text = PARTY;
   assert.equal(same(takeBack('content/facts.json', source, write(later), write(later))[0]), same(source));
   for (const [name, text] of pages.filter(([n]) => PAGES.some(([p]) => p === n))) {
     const p = places(text).find((x) => ['absatz', 'punkt'].includes(x.kind));
@@ -99,16 +103,16 @@ test('Formular: rückgängig machen nimmt nur diese eine Änderung zurück, nich
   const back = (...list) => { const [s, stays] = takeBack('content/facts.json', ...list.map(write)); return [JSON.parse(s), stays]; };
   const first = made(facts, (f) => { f.ausfaelle = []; f.brunch.termine = ['2027-02-07', '2027-03-07']; });
   const april = made(first, (f) => { f.brunch.termine.push('2027-04-04'); });
-  const number = made(april, (f) => { f.gemeinde.telefon = '030 / 11 22 33 44'; f.brunch.termine.push('2027-03-14'); f.gast.text = 'Kommt gern.'; });
+  const number = made(april, (f) => { f.gottesdienst.uhrzeit = '10:30'; f.brunch.termine.push('2027-03-14'); Object.assign(f.gast, { text: PARTY, tag: '2027-04-18' }); });
   const [f, stays] = back(first, april, number);
-  assert.deepEqual([f.brunch.termine, f.gemeinde.telefon, f.gast.text, stays], [['2027-02-07', '2027-03-07', '2027-03-14'], '030 / 11 22 33 44', 'Kommt gern.', []]);
+  assert.deepEqual([f.brunch.termine, f.gottesdienst.uhrzeit, f.gast.text, stays], [['2027-02-07', '2027-03-07', '2027-03-14'], '10:30', PARTY, []]);
   // Changed once more since: that stays, and the question says so.
-  const other = made(number, (x) => { x.gemeinde.telefon = '030 / 55 66 77 88'; });
+  const other = made(number, (x) => { x.gottesdienst.uhrzeit = '10:00'; });
   const [g, left] = back(april, number, other);
-  assert.deepEqual([g.gemeinde.telefon, g.gast.text, g.brunch.termine, left], ['030 / 55 66 77 88', facts.gast.text, april.brunch.termine, ['Adresse und Telefon, Telefon']]);
+  assert.deepEqual([g.gottesdienst.uhrzeit, g.gast.text, g.brunch.termine, left], ['10:00', facts.gast.text, april.brunch.termine, ['Gottesdienst, Uhrzeit']]);
   assert.deepEqual(back(first, april, first)[0].brunch.termine, first.brunch.termine);
 
-  const [name, text] = pages.find(([n]) => n === 'kinder');
+  const [name, text] = pages.find(([n]) => n === 'taufe');
   const [one, two] = places(text).filter((p) => p.kind === 'absatz');
   const a = change(text, one, `${one.text} Eins.`);
   const b = change(a, places(a).find((p) => p.line === two.line), `${two.text} Zwei.`);
@@ -119,10 +123,10 @@ test('Formular: rückgängig machen nimmt nur diese eine Änderung zurück, nich
 
 test('Formular: die Frage vor dem Rückgängigmachen nennt, was zurückgeht und was bleibt', () => {
   const now = structuredClone(facts);
-  now.gemeinde.telefon = '030 / 11 22 33 44';
+  now.gottesdienst.uhrzeit = '10:30';
   now.brunch.termine = [...facts.brunch.termine, '2027-10-03'];
-  const said = question('content/facts.json', write(now), source, ['Ankündigung auf der Startseite, Text']);
-  assert.ok(said.includes(`Telefon: ${facts.gemeinde.telefon}\n   statt: 030 / 11 22 33 44`), said);
+  const said = question('content/facts.json', write(now), source, ['Ankündigung auf der Startseite, Was kündigt ihr an?']);
+  assert.ok(said.includes(`Uhrzeit: ${facts.gottesdienst.uhrzeit} Uhr\n   statt: 10:30 Uhr`), said);
   assert.match(said, /Brunch-Termine: Sonntag, 3\. Oktober 2027 \(kommt wieder weg\)/);
   assert.match(said, /Das bleibt, weil es danach noch einmal geändert wurde: Ankündigung/);
   assert.equal(question('content/facts.json', source, source, []), '');
@@ -154,13 +158,9 @@ test('Formular: „Alles ist online“ steht erst da, wenn auch die letzte von z
   assert.match(says(s('c'), ''), /Alles ist online/);
 });
 
-test('Formular: ein Feiertag genügt als Name, und eine Telefonnummer darf man schreiben, wie man will', () => {
-  assert.deepEqual(['Karfreitag', ' Heiligabend ', 'Buß- und Bettag', 'Andacht im Advent', 'Grillen', ''].map(service), ['Gottesdienst an Karfreitag', 'Gottesdienst an Heiligabend', 'Gottesdienst am Buß- und Bettag', 'Andacht im Advent', 'Grillen', '']);
-  for (const s of ['030 23125014', '030/23125014', '(030) 23 12 50 14', '030-2312-5014', '+49 30 23125014', '+49 (0)30 / 231 250 14', '0049 30 23125014', '03023125014', ' 030 / 23125014 ', '030 / 23 12 50 14']) assert.equal(phone(s), '030 / 23 12 50 14', s);
-  assert.equal(phone('030 2312504'), '030 / 2 31 25 04');
-  assert.equal(phone('03301 123456'), '03301 / 12 34 56');
-  for (const s of ['23125014', '030', 'ruf an', '030 / 12 34 oder 56', '']) assert.equal(phone(s), s);
-  assert.match(factFaults({ ...facts, gemeinde: { ...facts.gemeinde, telefon: 'ruf an' } }, facts)['gemeinde.telefon'], /Vorwahl/);
+test('Formular: unter „Namen“ steht nur, was auf einer Seite zu lesen ist', () => {
+  const all = readdirSync(join(ROOT, 'content')).filter((n) => /\.md$/.test(n)).map((n) => read(`content/${n}`)).join('\n');
+  for (const f of TABS.flatMap((t) => t.fields).find((x) => x.name === 'personen').fields) assert.ok(all.includes(`{{personen.${f.name.replace(/_en$/, '')}`), f.label);
 });
 
 test('Formular: ist etwas nicht zu speichern, sagt die Zeile unten den Grund, bis er behoben ist', () => {
@@ -210,7 +210,9 @@ test('Formular: nichts, was man im Formular tun kann, gilt als Eingriff in den A
       const made = [];
       if (p.pre !== undefined) {
         for (const s of typed) made.push(change(text, p, words([...pieces(p.text), { t: 'text', text: ` ${s}` }], p.kind)), change(text, p, words([{ t: 'text', text: s }, ...pieces(p.text)], p.kind)));
-        if (['absatz', 'punkt'].includes(p.kind)) { const more = addAfter(text, p); made.push(more, remove(text, p)); for (const s of typed) made.push(change(more, places(more).find((x) => x.line > p.line), words([{ t: 'text', text: s }], p.kind))); }
+        if (['absatz', 'punkt'].includes(p.kind)) made.push(remove(text, p));
+        // Next to a closed area the form has no button for something new (check-geschlossen.mjs).
+        if (['absatz', 'punkt'].includes(p.kind) && mayAdd(text, text, p)) { const more = addAfter(text, p); made.push(more); for (const s of typed) made.push(change(more, places(more).find((x) => x.line > p.line), words([{ t: 'text', text: s }], p.kind))); }
       }
       if (p.kind === 'foto') made.push(setPhoto(text, p.line, 'foto-x-abcdefgh', 'Ein Tisch mit [bunten] Steinen'));
       if (p.kind === 'flaeche') made.push(addPhoto(text, p.line, 'foto-x-abcdefgh', 'Ein Tisch mit bunten Steinen'));
@@ -265,7 +267,8 @@ test('Formular: an jeden Satz bei „Termine und Angaben“ lässt sich ein Satz
   const tried = [];
   const walk = (o, path) => {
     for (const [k, v] of Object.entries(o)) {
-      if (k.startsWith('_') || /^(links|konten|website)$/.test(path[0] ?? k)) continue;
+      // Two of them are a choice (check-angaben.mjs).
+      if (k.startsWith('_') || ['kinder_brunch', 'gast'].includes(k) || /^(links|konten|website)$/.test(path[0] ?? k)) continue;
       if (v && typeof v === 'object') walk(v, [...path, k]);
       else if (/^(text|text_en|satz)$/.test(k) && typeof v === 'string') {
         const f = structuredClone(facts);
@@ -275,14 +278,14 @@ test('Formular: an jeden Satz bei „Termine und Angaben“ lässt sich ein Satz
     }
   };
   walk(facts, []);
-  assert.ok(tried.some(([k]) => k === 'gast.text') && tried.length > 5, `nur ${tried.length} Sätze gefunden`);
+  assert.ok(tried.some(([k]) => k === 'offen.sprache.text') && tried.length > 5, `nur ${tried.length} Sätze gefunden`);
   assert.deepEqual(tried.filter(([, no]) => Object.keys(no).length), []);
 });
 
 test('Formular: Internetadressen und Kontonummern haben ihren festen Platz und stehen in keinem Satz', () => {
   const says = (make) => { const f = structuredClone(facts); make(f); return JSON.stringify(factFaults(complete(facts, f), facts, '2027-01-04')); };
   for (const s of ['Meldet euch [hier](https://example.org/x) an, wir freuen uns', 'Alles unter https://example.org/x', 'Alles unter www.example.org', 'Spendet auf DE89 3704 0044 0532 0130 00']) {
-    assert.match(says((f) => { f.gast.text = s; }), /gast\.text.*(Internetadresse|Kontonummer)/, s);
+    assert.match(says((f) => { f.offen.sprache.text = s; }), /offen\.sprache\.text.*(Internetadresse|Kontonummer)/, s);
     assert.match(says((f) => { f.freizeit.haus = s; }), /freizeit\.haus/, s);
     assert.throws(() => readFacts(JSON.stringify({ ...facts, gast: { ...facts.gast, text: s } })), /Internetadresse|Kontonummer/, s);
   }
@@ -299,9 +302,9 @@ test('Formular: Fehler heißen auf Deutsch, was zu tun ist', () => {
   const faults = (make) => { const f = structuredClone(old); make(f); return Object.values(factFaults(complete(old, f), old, '2027-01-04')).join(' '); };
   assert.match(faults((f) => { f.ausfaelle = [{ datum: '2027-01-11' }]; }), /Montag, 11\. Januar 2027 ist kein Sonntag\. Meinst du Sonntag, 10\. Januar 2027/);
   assert.notEqual(faults((f) => { f.gottesdienst.uhrzeit = ''; }), '');
-  assert.match(faults((f) => { f.offen.tuer.text = 'Am Eingang sind keine Stufen.Parken geht an der Straße.'; }), /Fehlt hier ein Leerzeichen\? „Stufen\.Parken“/);
-  assert.equal(faults((f) => { f.offen.tuer.text = 'Fragt gern in der WhatsApp-Gruppe, wir sind ab 10:30 Uhr da.'; }), '');
-  assert.match(faults((f) => { f.gemeinde.plz = '13187'; }), /„13187“ gehört zu einer alten Adresse/);
+  assert.match(faults((f) => { f.offen.sprache.text = 'Setzt euch neben mich.Dann hört ihr gut.'; }), /Fehlt hier ein Leerzeichen\? „mich\.Dann“/);
+  assert.equal(faults((f) => { f.offen.sprache.text = 'Fragt gern in der WhatsApp-Gruppe, wir sind ab 10:30 Uhr da.'; }), '');
+  assert.match(faults((f) => { f.offen.sprache.text = 'Früher stand hier 13187 Berlin.'; }), /„13187“ gehört zu einer alten Adresse/);
   const [name, text] = pages.find(([n]) => n === 'brunch');
   const p = places(text).find((x) => x.kind === 'absatz');
   const [[, said]] = pageFaults(change(text, p, `${p.text} Beginn ist um 10 Uhr.`), text);
@@ -310,16 +313,21 @@ test('Formular: Fehler heißen auf Deutsch, was zu tun ist', () => {
 });
 
 test('Formular: ein Satz mit Angaben, die die Seite braucht, lässt sich nicht entfernen', () => {
-  for (const [name, text] of pages.filter(([n]) => ['gottesdienst', 'brunch', 'kinder', 'kontakt'].includes(n))) {
+  for (const [name, text] of pages.filter(([n]) => ['gottesdienst', 'brunch'].includes(n))) {
     assert.notDeepEqual(lost(remove(text, places(text).find((p) => p.kind === 'absatz')), text), [], name);
     assert.deepEqual(lost(text, text), [], name);
   }
+  // A short sentence counts with the values in it, as on the page.
+  setFacts(facts);
+  const [, start] = pages.find(([n]) => n === 'start');
+  const short = places(start).find((p) => p.kind === 'absatz' && /\{\{gemeinde\.telefon/.test(p.text));
+  assert.deepEqual(lost(remove(start, short), start), ['gemeinde.telefon', 'kontakte.alles']);
 });
 
 test('Formular: was die Prüfung ablehnt, kommt als deutscher Satz an', () => {
   const tap = ["  error: |-", "    Expected values to be strictly deep-equal:", "    + actual - expected", "    ", "    + [", "    +   'gottesdienst/index.html: \"11 Uhr\" steht dort in keinem ganzen Satz mehr.',", "    + ]", "    - []", "    ", "  code: 'ERR_ASSERTION'", ''].join('\n');
   assert.deepEqual(reasonsOf(tap), ['Seite „Gottesdienst“: "11 Uhr" steht dort in keinem ganzen Satz mehr.']);
-  for (const s of ['Expected values to be strictly equal', 'freizeit/index.html still says "11 Uhr" after facts.json was changed', 'content/facts.json: brunch/index.html is wrong on 2027-01-04']) assert.match(reasonsOf(`  error: '${s}'\n`).join(), /^[^"]*melde dich bei der Person/, s);
+  for (const s of ['Expected values to be strictly equal', 'freizeit/index.html still says "11 Uhr" after facts.json was changed', 'content/facts.json: brunch/index.html is wrong on 2027-01-04']) assert.match(reasonsOf(`  error: '${s}'\n`).join(), /^[^"]*hilft euch die Person/, s);
   // An English word that is quoted from a page does not make the sentence around it English.
   assert.match(reasonsOf(`  error: 'english/index.html: Hier sind zwei Worte zusammengewachsen, meist fehlt ein Leerzeichen: "is the.And of"'\n`)[0], /^Seite „English“: Hier sind/);
 });
@@ -365,6 +373,21 @@ test('Formular: der Editor bleibt klein genug, und seine Lizenzen liegen dabei',
 test('Formular: der Editor spricht mit den Worten aus worte.json', () => {
   const said = JSON.parse(read('admin/editor/locales/de.json'));
   for (const [key, text] of Object.entries(JSON.parse(read('umzug/editor/worte.json')))) assert.equal(key.split('.').reduce((o, k) => o?.[k], said), text, key);
+});
+
+test('Formular: wer wann gespeichert hat, sagt der Server und nicht der Browser, und keine private Adresse kommt in die Ablage', () => {
+  // The door of the store says no to every change that brings a name of its own (check-notiz.mjs). The editor would bring one.
+  const server = 'https://example.org/git';
+  const body = { branch: 'main', message: 'Im Formular geändert: x', files: [{ operation: 'update', path: 'x', author: 'stays' }] };
+  const sent = (url, options) => unsigned(url, options, server);
+  const save = `${server}/api/v1/repos/gemeinde/website/contents`;
+  const person = { name: 'anna', email: 'anna@example.org' };
+  const out = sent(save, { method: 'POST', headers: { a: 'b' }, body: JSON.stringify({ ...body, author: person, committer: person, dates: { author: '2020-01-01T00:00:00Z' } }) });
+  assert.deepEqual([JSON.parse(out.body), out.method, out.headers], [body, 'POST', { a: 'b' }]);
+  // Everything else goes on as it came.
+  for (const [url, o] of [[save, undefined], [save, { method: 'GET' }], [save, { method: 'POST', body: 'no json' }], [`${server}/api/v1/user`, { method: 'POST', body: JSON.stringify({ author: 1 }) }], ['https://example.net/contents', { method: 'POST', body: JSON.stringify({ author: 1 }) }]]) assert.equal(sent(url, o), o, url);
+  const start = readFileSync(new URL('admin/js/start.mjs', import.meta.url), 'utf8');
+  assert.ok(start.indexOf('saveUnsigned(server)') > 0 && start.indexOf('saveUnsigned(server)') < start.indexOf('CMS.init('), 'before the editor starts');
 });
 
 test('Formular: solange etwas nicht gespeichert ist, sagt die Zeile unten das', () => {
@@ -422,6 +445,24 @@ test('Formular: eine Änderung, die nicht online kam, steht in der Zeile unten i
   assert.equal(say(s('abgelehnt'), nothing, true)[1], 'Gespeichert.');
   assert.equal(say(s('online'), left, false)[1], 'Noch nicht online:');
   assert.match(say(s('online'), nothing, false)[1], /^Alles ist online, Stand Mo\./);
+});
+
+// Tried in the browser: the editor gives every new row a mark of its own, and the rule for foreign words took it for one. Then nobody could enter a
+// service, or a Sunday without one, any more.
+test('Formular: ein neuer Termin geht durch, auch mit den Zeichen, die der Editor an jede neue Zeile hängt', () => {
+  const MARKS = { __sc_item_id: 'c7c75281-c093-4314-b63a-f015f0a47f1c', __sc_item_original_key_path: 'besondere_gottesdienste.0' };
+  const row = { name: 'Gottesdienst an Silvester', datum: '2026-12-31', uhrzeit: '18:00', ort: 'Gemeindesaal am Beispielplatz', text: 'Mit Musik.', sonntag: '' };
+  const now = { ...structuredClone(facts), ausfaelle: [{ ...MARKS, datum: '2027-01-24' }], besondere_gottesdienste: [{ ...MARKS, ...row }] };
+  const f = complete(facts, typed(now), '2026-12-30');
+  assert.deepEqual(factFaults(f, facts, '2026-12-30'), {});
+  assert.deepEqual([f.ausfaelle, f.besondere_gottesdienste.map(({ name_en, ...rest }) => rest)], [[{ datum: '2027-01-24' }], [row]]);
+  assert.doesNotMatch(write(inOrder(f)), /__sc_/);
+  const start = read('admin/js/start.mjs');
+  assert.match(start, /factFaults\(complete\(rawFacts\(\), typed\(data\)\), rawFacts\(\)\)/);
+  assert.match(start, /write\(f\)/);
+  assert.match(start, /inOrder\(complete\(rawFacts\(\), typed\(value\)\)\)/);
+  // In a file nothing of that belongs, and any other foreign word is refused in the form as well.
+  for (const more of [MARKS, { anders: 'x' }]) assert.ok(Object.keys(factFaults(complete(facts, { ...now, ausfaelle: [], besondere_gottesdienste: [{ ...more, ...row }] }, '2026-12-30'), facts, '2026-12-30')).length);
 });
 
 test('Formular: der Anfang sagt, wessen Website es ist, und „Seiten“ steht dort nur über den Seiten', () => {
@@ -482,4 +523,38 @@ test('Formular: ein Foto wird so zugeschnitten und so groß gespeichert, wie sei
   assert.deepEqual(at('start', '### Bauen.'), { widths: [432, 864, 1088], ratio: [4, 5] });
   assert.equal(at('start', '## Ein Raum').widths.at(-1), 1440);
   assert.match(read('admin/js/foto.mjs'), /img\.width > img\.height && !shape\.fixed \? \[5, 4\] : shape\.ratio/);
+});
+
+// Where a word stands very large, or a sentence belongs to one, the page has little room. Too long, the build refuses the page. The form knows the
+// same measure and says it while somebody writes: whoever saves never meets a limit the form has not named before.
+test('Formular: wie viel Platz ein großes Wort hat, wissen das Formular und der Bau gleich', () => {
+  // What the build says to it, and how many very large answers the page then has.
+  const builds = (name, text) => { try { const { out } = buildSite({ day: '2027-01-04', texts: { [`${name}.md`]: text } }); return ['', out[`${name}/index.html`]?.match(/<p class="word /g)?.length ?? 0]; } catch (e) { return [e.message, 0]; } };
+  const seen = new Map();
+  for (const [name, text] of pages) for (const p of places(text).filter((x) => x.most && !chipsOf(x.text).length && !/LEGO/.test(x.text))) {
+    // As many letters as fit and one more, in words, so that nothing else is wrong with them.
+    const fill = (n) => { const end = p.answer ? 1 : 0; const w = 'Wir sind da und singen und essen und reden und '.repeat(9).slice(0, n - end); return `${w.endsWith(' ') ? `${w.slice(0, -1)}n` : w}${end ? '.' : ''}`; };
+    const [fits, not] = [p.most, p.most + 1].map((n) => change(text, p, fill(n)));
+    const what = `${name}, Zeile ${p.line + 1}, ${p.most}`;
+    assert.deepEqual(pageFaults(fits, text).filter(([l]) => l === p.line), [], what);
+    assert.match(pageFaults(not, text).find(([l]) => l === p.line)?.[1] ?? '', new RegExp(`zu lang: ${p.most + 1} Zeichen, Platz ist für ${p.most}`), what);
+    // The build once for every kind of place.
+    const kind = `${p.kind} ${p.pre} ${p.answer ? 'answer' : ''}`;
+    if (seen.has(kind)) continue;
+    seen.set(kind, [builds(name, fits), builds(name, not)]);
+  }
+  assert.ok(seen.size >= 5, [...seen.keys()].join());
+  for (const [kind, [[no, large], [refused, left]]] of seen) {
+    assert.equal(no, '', kind);
+    // One letter more: the build refuses the page, or the answer is no large one any more. Only the headline beside the sign may be longer there.
+    if (kind.endsWith('answer')) assert.ok(large > left, `${kind}: ${large}, ${left}`); else if (!kind.startsWith('ueberschrift ## ')) assert.match(refused, /zu lang|höchstens/, kind);
+  }
+  // An answer ends like a sentence, as **Ja.** does.
+  const text = read('content/gottesdienst.md');
+  const answer = places(text).find((p) => p.answer);
+  for (const bad of ['Nein', 'Nein,', 'x']) assert.match(pageFaults(change(text, answer, bad), text).map(([, f]) => f).join(), /endet mit einem Punkt|kein Wort/, bad);
+  for (const good of ['Ja.', 'Nur zu!']) assert.deepEqual(pageFaults(change(text, answer, good), text), [], good);
+  // The stars around a slanted word are no letters.
+  const word = places(read('content/start.md')).find((p) => p.text === '*Singen.*');
+  assert.deepEqual(pageFaults(change(read('content/start.md'), word, '*Zusammen essen.*'), read('content/start.md')), []);
 });

@@ -14,6 +14,7 @@ show_date: false
 # Reden.
 *Wer hört mir zu?*
 
+::: fest hilfe
 Bei Kirchehoch3 in Berlin-Pankow kannst du ein Gespräch mit jemandem vereinbaren, der bei uns mitarbeitet. Schreib uns einen Satz an {{kontakte.alles}}. Wir verabreden einen Termin.
 
 ::: slot nachts
@@ -65,4 +66,5 @@ Trauerst du um ein Kind, oder ist dein Kind krank? Dann bist du hier richtig. Sc
 ::: next-step
 Schreib uns, wenn du so weit bist.
 {{kontakte.alles}}
+:::
 :::

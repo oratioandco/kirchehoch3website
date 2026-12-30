@@ -299,3 +299,21 @@ test('on the page about the brunch no photo ever covers words, with none, one, t
     });
   }
 });
+
+// The headline stands in lines that never break. A longer word than today's makes all of them smaller, on the narrowest phone too.
+test('a long word in the opening becomes smaller and stays on the screen, and today no word has to', { skip }, async () => {
+  const long = read('content/start.md').replace('# Glaube. Liebe. *Hoffnung.*', '# Glaube. Liebe. *Zusammengehörigkeit.*');
+  for (const [texts, smaller] of [[{ 'start.md': long }, true], [{}, false]]) {
+    await inWindows({ texts }, [[320, 568], [390, 844], [820, 1180], [1440, 900]], async ({ page, w, say }) => {
+      const { lines, side, shrunk, wide } = await page.evaluate(() => {
+        const h = document.querySelector('.kh3-opening h1');
+        const lines = [...h.querySelectorAll('.line > *')].map((e) => { const words = document.createRange(); words.selectNodeContents(e); const { left, right } = words.getBoundingClientRect(); return [e.textContent, Math.round(left), Math.round(right)]; });
+        return { lines, side: document.documentElement.clientWidth, shrunk: h.style.fontSize !== '', wide: document.documentElement.scrollWidth - innerWidth };
+      });
+      if (lines.length < 3) say(`${lines.length} lines`);
+      for (const [word, left, right] of lines) if (left < 0 || right > side) say(`"${word}" stands from ${left} to ${right} of ${side}`);
+      if (wide > 0) say(`the page can be pushed sideways by ${wide}`);
+      if (w < 600 && shrunk !== smaller) say(smaller ? 'the long word is as large as a short one' : 'the words of today are made smaller');
+    });
+  }
+});

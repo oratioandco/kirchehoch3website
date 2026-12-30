@@ -16,14 +16,17 @@ show_date: false
 
 > Unter den drei Worten steht der nächste Gottesdienst. Er kommt aus facts.json und wechselt von selbst.
 
+::: fest hilfe
 ## Ein Raum für Fragen. *Ein Ort fürs Leben.* {#vision}
 
-> Das ist der Raum hinter dem Licht. Hier darf ein eigenes Foto stehen, quer oder hoch: euer Raum, ein Tisch, an dem ihr zusammen sitzt. Darunter eine Zeile in `Akzenten`: bei welchem Anlass und wann, zum Beispiel `Brunch im Januar`. Was man sieht, muss nicht dastehen. An diese Stelle kommt nur ein eigenes Foto, nie ein Beispielbild. Ohne Foto wird der Satz größer, und nichts fehlt.
+> Das ist der Raum hinter dem Licht. Hier darf ein eigenes Foto stehen, quer oder hoch: euer Raum, ein Tisch, an dem ihr zusammen sitzt. Darunter eine Zeile in `Akzenten`: bei welchem Anlass und wann, zum Beispiel `Brunch im Januar`. Was man sieht, muss nicht dastehen. An diese Stelle kommt nur ein eigenes Foto, nie ein Beispielbild. Ohne Foto wird der Satz größer, und nichts fehlt. Der Satz ist fest, das Foto kommt gleich unter die Marke.
+:::
 
 ::: band schlicht
 Glaube • Liebe • Hoffnung • Kirchehoch3 •
 :::
 
+::: fest hilfe
 ## Kann ich einfach kommen? {#willkommen}
 
 **Ja.**
@@ -34,6 +37,7 @@ Glaube • Liebe • Hoffnung • Kirchehoch3 •
 
 [So läuft ein Sonntag ab](/gottesdienst/#ablauf)
 [Mehr über uns](/wer-wir-sind/)
+:::
 
 ## Menschen. {#menschen}
 
@@ -86,6 +90,7 @@ Wir trinken ihn im Stehen. Du kannst das Gehörte in Ruhe verdauen oder jemanden
 [So läuft ein Sonntag ab](/gottesdienst/#ablauf)
 :::
 
+::: fest hilfe
 ## Vielleicht fragst du dich {#fragen}
 
 > Oben fragt ein Gast, unten antwortet die Gemeinde. Die fette Zeile ist die Antwort in einem oder drei Worten und steht sehr groß. Zwei solche Fragen sind genug, die anderen stehen klein darunter. Unter der Frage nach den Kindern darf ein eigenes Foto stehen: was sie während des Gottesdienstes tun, basteln oder spielen, am besten nur ihre Hände. Kein Kind soll zu erkennen sein, und es ist nicht das Foto, das schon unter „Bauen.“ steht.
@@ -109,6 +114,7 @@ Zu zweit im Gespräch oder mit anderen im Alpha-Kurs.
 
 ### [Wer hört mir zu?](/reden/)
 Jemand aus unserer Gemeinde. Schreib uns einen Satz.
+:::
 :::
 
 ## *Mitten im Berliner Rauschen halten wir inne* und vertrauen auf den Gott, der in Jesus Christus Mensch geworden ist. {#innehalten}
@@ -141,7 +147,7 @@ Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 ::: when besondere-kommt
 ::: each besondere_gottesdienste
 `{{eintrag.datum}}, {{eintrag.uhrzeit}}: {{eintrag.name}}`
-`{{eintrag.ort}}`
+`{{eintrag.woanders}}`
 :::
 :::
 :::

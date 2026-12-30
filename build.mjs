@@ -19,6 +19,7 @@ import * as page from './build/page.mjs';
 import * as files from './build/files.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { photosIn } from './build/bilder.mjs';
+import { places, strayLink } from './build/wohin.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const ASSETS = ['fonts', 'images', 'js', 'admin', 'build'];
@@ -195,6 +196,11 @@ ${end}
     for (const [from, to] of redirects) {
       if (from.endsWith('/')) out[`${from.slice(1)}index.html`] = files.forwarding(ctx, site, to);
     }
+  }
+  const known = places(facts, site);
+  for (const [file, html] of Object.entries(out)) {
+    const stray = file.endsWith('.html') && strayLink(html, known);
+    if (stray) throw new BuildError(`${file}: Der Link „${stray}“ führt an eine fremde Adresse. Nach draußen führt nur, was bei links, predigten, kontakte und notruf in facts.json steht.`);
   }
   return { out, warnings, draft, day, base, pages: listed, later };
 }

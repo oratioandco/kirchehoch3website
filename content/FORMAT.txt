@@ -52,10 +52,11 @@ Worked out from the lists, never typed (build, then again by the script in the b
                       So the site never says "no service" on a day with a service at the lake.
                       {{eintrag.um}} is the same for an entry of "ausfaelle"
 {{ausfall.weiterer}}  the next date in "ausfaelle", if it is at most 7 days after that one
-{{danach.datum}} {{danach.uhrzeit}} {{danach.name}} {{danach.ort}}   first named date after it (brunch or special
+{{danach.datum}} {{danach.uhrzeit}} {{danach.name}} {{danach.woanders}}   first named date after it (brunch or special
                       service), only if it is at most 7 days later. A special service on the same day counts too,
-                      a brunch on the same day does not. "ort" is empty unless the special service has a place
-                      of its own; a line that holds only an empty placeholder is left out.
+                      a brunch on the same day does not. "woanders" is empty unless the special service has a place
+                      of its own: then it says "an einem anderen Ort", never the place itself. A line that holds only
+                      an empty placeholder is left out. {{eintrag.woanders}} is the same for an entry of the list.
                       A later one is not named here: ordinary Sundays lie between.
 {{brunch.kommend}}    first brunch date that is not over
 {{brunch.regel}}      the same, but the first one that is the first Sunday of its month
@@ -137,7 +138,8 @@ each LIST         one row for every entry of the list that is not over; {{eintra
                   "each LIST spaeter" leaves out those the notice at the top already names;
                   {{eintrag.name}} a field of it. A line whose field is empty is left out.
                   "ort" of a special service is filled only if it is held somewhere else, and then
-                  the address of the church is not shown with it. The structured data of such a service
+                  the address of the church is not shown with it. The place and the sentence about such a service stand on the page
+                  Gottesdienst only; everywhere else it is "an einem anderen Ort". The structured data of such a service
                   and its calendar file take this place too.
 photo-note        one small grey line directly under a photo or a row of photos, in normal letters.
                   It goes when the church's own photo arrives, by itself: the build knows the example pictures. If only some of a
@@ -154,6 +156,16 @@ button            the one framed link, with the sentence that says where it lead
 next-step         the one next step, set apart by the upright line
 also-asked        at most two links to neighbours
 verbatim          the church's own words. Do not edit.
+fest KIND         a closed place: hilfe (help for people in need), kinderschutz (protection of children), geld (money and accounts),
+                  kontakt (telephone, mailboxes, the way to the church), recht (legal pages). It holds whole sections, from one "## "
+                  heading to the next, the heading included, or everything below the title. The two marks are no part of the page,
+                  nothing on it looks different. In the form the place can only be read, no text, photo or heading comes to it, and the
+                  server takes it from the owner's folder to the letter. Never inside another one of its kind.
+                  One of them holds a heading only, the sentence of the room on the start page: below its mark there is room for one
+                  photo of the church's own, and for nothing else.
+                  A value that is printed there is a time, a day, a number or an answer to choose from, or it is readonly in
+                  admin/js/felder.mjs. check-geschlossen.mjs and check-angaben.mjs watch over both.
+                  After a change there: sh umzug/server/einrichten.sh abgleich
 lang en           words in another language (the 404 page); becomes lang="en"
 when CONDITION    shown while it holds; "::: else" gives the other case.
                   Without an empty line between it and the text above or below, it belongs to the same paragraph.
@@ -166,9 +178,10 @@ slot NAME         a closed place from "offen" in facts.json; shows its text as s
 THE NEXT SERVICE AND THE CLOSING INVITATION
 Neither is written in a page. The build works out which service comes next (brunch, ordinary Sunday, special service; never one
 that is cancelled) and changes it three hours after it began. The words stand in _rahmen, tables {#block-termin} and {#einladung}, with
-{{eintrag.wochentag}} {{eintrag.tag}} {{eintrag.zeit}} {{eintrag.wann}} (all three) {{eintrag.name}} {{eintrag.platz}} (its own
-place, otherwise the street of the church). It stands in the opening, at the foot of the menu, and as the last block of every page
-that is not listed in QUIET or UNINVITING in build.mjs. The page /brunch/ invites to the next brunch.
+{{eintrag.wochentag}} {{eintrag.tag}} {{eintrag.zeit}} {{eintrag.wann}} (all three) {{eintrag.name}} {{eintrag.platz}} (the street
+of the church, or "an einem anderen Ort" if a special service has a place of its own: then the way there leads to the page
+Gottesdienst). It stands in the opening, at the foot of the menu, and as the last block of every page that is not listed in QUIET
+or UNINVITING in build.mjs. The page /brunch/ invites to the next brunch.
 Row "ohne-datum" is what stands there without a script, or when no date is known: it stays true for months.
 
 A brunch whose date also stands in "ausfaelle" is cancelled: it is not named anywhere, not even in the lists.
@@ -187,7 +200,8 @@ alpha-termin      kurse.alpha.beginn, uhrzeit and ort are all filled in, and beg
 naechster KIND    the next service is one of this KIND: brunch, special or usual. Inside it {{eintrag.tag}}, {{eintrag.zeit}} and
                   {{eintrag.name}} name it. It changes three hours after a service began, like everything about the next service.
 alpha-wann        kurse.alpha.beginn is empty, and until and including kurse.alpha.wann_gilt_bis
-gast              gast.text is filled in and gast.bis is not over
+gast              gast.text is filled in and gast.bis is not over. The text is one of the list GUEST in admin/js/felder.mjs;
+                  if it names {{gast.tag}} or {{gast.uhrzeit}}, these are filled in too
 predigtjahr 2027  predigten.2027.thema and predigten.2027.ganzes_jahr are both filled in
 vertrauen-telefon-fehlt   offen.vertrauen_telefon.text is still empty
 entwurf           site.json says "entwurf": true

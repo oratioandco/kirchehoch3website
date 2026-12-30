@@ -1,0 +1,10 @@
+# Vorlage für /etc/systemd/system/website-notiz.timer. Einschalten: systemctl enable --now website-notiz.timer
+[Unit]
+Description=Alle fünf Minuten die Notizen, was auf der Website neu ist
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

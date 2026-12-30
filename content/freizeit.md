@@ -43,6 +43,7 @@ Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himme
 
 ::: when freizeit-vorbei
 ::: else
+::: fest geld
 ## Was kostet das? {#preise}
 
 Im Preis enthalten sind drei Nächte und das Essen: Abendessen am {{freizeit.beginn|wochentag}}, alle Mahlzeiten am Freitag und Samstag, Frühstück am {{freizeit.ende|wochentag}}.
@@ -79,6 +80,7 @@ Anmeldung ab {{freizeit.anmeldung_ab}}. Öffnet ein Formular bei Microsoft Forms
 :::
 
 Wenn du dich wieder abmeldest, können Stornogebühren anfallen. Wir empfehlen dir dringend eine Reiserücktrittsversicherung.
+:::
 
 ## Was habt ihr vor? {#programm}
 

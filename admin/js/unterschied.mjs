@@ -1,9 +1,10 @@
-// What a change changed, in the words of the page: pairs of [where, before, after]. No line of the files is ever shown.
+// What a change changed, in the words of the page: rows of [where, before, after]. No line of the files is ever shown. For the note to whoever
+// looks after the website (umzug/server/notiz.mjs) a row says a little more: photo: the file of a new photo; dry: only days, times and numbers.
 
 import { PAGES, TABS } from './felder.mjs';
 import { valueOf } from './angaben.mjs';
 import { builtAnew, fixedFacts } from './fest.mjs';
-import { pieces, places } from './text.mjs';
+import { pieces, places, shapeOf } from './text.mjs';
 
 const flat = (list, lang) => list.map((p) => (p.t === 'text' ? p.text : p.t === 'fact' ? valueOf(p.raw, lang) : flat(p.in, lang))).join('');
 export const inWords = (text, lang = 'de') => flat(pieces(text), lang);
@@ -23,9 +24,14 @@ export function compare(a, b) {
 }
 export function pageChanges(before, after) {
   const lang = /^language: en$/m.test(after) ? 'en' : 'de';
-  const list = (source) => places(source).filter((p) => p.kind === 'foto' || p.pre !== undefined).map((p) => (p.kind === 'foto' ? `Foto\u0000${p.id}\u0000${p.alt}` : p.text));
-  const said = (s) => (s.startsWith('Foto\u0000') ? s.split('\u0000')[2] : inWords(s, lang));
-  const all = compare(list(before), list(after)).map(([a, b]) => [`${a}${b}`.includes('Foto\u0000') ? 'Foto' : '', said(a), said(b)]);
+  const [a, b] = [before, after].map((source) => { const all = places(source); return { texts: all.filter((p) => p.pre !== undefined).map((p) => p.text), photos: all.filter((p) => p.kind === 'foto') }; });
+  const file = (id) => `${id}-${shapeOf(after, b.photos.find((p) => p.id === id).line).widths[1]}.jpg`;
+  // A photo is compared with a photo, by its file: another one can have the same description.
+  const photo = (s) => s.split('\u0000')[1] ?? '';
+  const all = [
+    ...compare(a.texts, b.texts).map(([x, y]) => ['', inWords(x, lang), inWords(y, lang)]),
+    ...compare(...[a, b].map((x) => x.photos.map((p) => `${p.id}\u0000${p.alt}`))).map(([x, y]) => { const [was, is] = [x, y].map((s) => s.split('\u0000')[0]); const other = is && is !== was; return [other && was ? 'Anderes Foto' : 'Foto', photo(x), photo(y), other ? { photo: file(is) } : {}]; }),
+  ];
   return builtAnew(before, after) ? [...all, ['Aufbau der Seite', '', 'Hier ist etwas anders, das im Formular nicht zu sehen ist, zum Beispiel wohin ein Link führt.']] : all;
 }
 
@@ -45,9 +51,9 @@ function walk(fields, a, b, where, out) {
     if (f.widget === 'list') {
       const one = f.field ?? { fields: f.fields };
       const rows = (l) => (l ?? []).map((v) => said(one, v));
-      for (const [p, q] of compare(rows(x), rows(y))) out.push([[...where, f.label].join(', '), p, q]);
+      for (const [p, q] of compare(rows(x), rows(y))) out.push([[...where, f.label].join(', '), p, q, { dry: Boolean(f.field?.type) || f.fields?.every((g) => g.type) }]);
     } else if (f.widget === 'object') walk(f.fields, x, y, where.at(-1) === f.label ? where : [...where, f.label], out);
-    else if (said(f, x) !== said(f, y)) out.push([[...where, f.label].join(', '), said(f, x), said(f, y)]);
+    else if (said(f, x) !== said(f, y)) out.push([[...where, f.label].join(', '), said(f, x), said(f, y), { dry: Boolean(f.type || f.options) || f.widget === 'number' }]);
   }
   return out;
 }
@@ -63,7 +69,8 @@ export function nameOf(path) {
   const page = PAGES.find(([name]) => path === `content/${name}.md`);
   return page ? `Seite „${page[1]}“` : '';
 }
-export const changesIn = (path, before, after) => (path.endsWith('.json') ? factChanges : pageChanges)(before, after);
+export const changesInFull = (path, before, after) => (path.endsWith('.json') ? factChanges : pageChanges)(before, after);
+export const changesIn = (...a) => changesInFull(...a).map((row) => row.slice(0, 3));
 
 // Only the spot that is different, with a few words around it, so that it is found in a long sentence: [before it, itself, after it].
 const NEAR = 6;

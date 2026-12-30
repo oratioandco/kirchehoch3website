@@ -1,6 +1,11 @@
 // A page of content/ as the form shows it: a list of its places, in the order of the page. What a volunteer may not touch is marked,
 // what is no text (notes, jump links) is left out. Every place knows its line, so a change touches this line and nothing else.
 
+import { BOX, areasOf } from '../../build/bereiche.mjs';
+import { seenOnly } from '../../build/regeln.mjs';
+import { care } from './betreuung.mjs';
+import { CLOSED } from './felder.mjs';
+
 const WHEN = {
   ausfall: 'ein Sonntag ausfällt', danach: 'danach etwas Besonderes kommt', 'brunch-kommt': 'ein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis gilt',
   'freizeit-vorbei': 'die Freizeit vorbei ist', 'besondere-kommt': 'ein besonderer Gottesdienst eingetragen ist', 'ehekurs-termin': 'der Beginn des Ehekurses eingetragen ist',
@@ -19,8 +24,29 @@ const LINE = [
   ['klein', /^(`)([^`]*)(`)$/], ['klein', /^(\^ )(.*)()$/], ['gross', /^(\*\*)([^*]+)(\*\*)$/], ['gross', /^(\*)([^*]+)(\*)$/], ['link', /^(\[)([^\]]*)(\]\([^)]*\))$/],
 ];
 
+// How many letters fit, where words stand very large or a sentence belongs to such a word (build/steps.mjs, build/hoch.mjs), and whether it is
+// an answer, which ends like a sentence. Everywhere else there is as much room as for others of its kind (worte.mjs).
+function roomFor(lines, i, kind, pre, word) {
+  const above = lines.slice(0, i).filter(Boolean).at(-1) ?? '';
+  if (pre === '^ ') return { most: 18 };
+  if (pre === '**' && /^###? /.test(above)) return { most: 24, answer: true };
+  if (pre === '### ' && word) return { most: 16 };
+  const next = lines.findIndex((l, k) => k > i && /^(## |### |:::$)/.test(l));
+  if (pre === '## ' && lines.slice(i + 1, next < 0 ? lines.length : next).some((l) => l.startsWith('::: sign'))) return { most: 140 };
+  const head = lines.findLastIndex((l, k) => k < i && /^(## |### |::: )/.test(l));
+  if (kind !== 'absatz' || !word || !lines[head].startsWith('### ')) return {};
+  const others = lines.slice(head + 1, next < 0 ? lines.length : next).filter((l, k) => l && head + 1 + k !== i && !/^(\^ |!\[|>|\[[^\]]*\]\([^)]*\)$)/.test(l));
+  return { most: Math.max(1, 260 - others.join(' ').length) };
+}
+// The room of the start page: its sentence is closed, and below the mark there is room for one photo of the church's own (bereiche.mjs).
+export const roomBelow = (lines, a) => /^## .*\{#vision\}$/.test(lines[a.from + 1]?.trim() ?? '') && lines.slice(a.from + 2, a.to).every((l) => !l.trim() || l.trim().startsWith('>'));
+// The lines of the photos between the end of an area and the next heading.
+export const photosBelow = (lines, a) => { const end = lines.findIndex((l, k) => k > a.to && /^\s*## /.test(l)); return lines.flatMap((l, k) => (k > a.to && (end < 0 || k < end) && PHOTO.test(l.trim()) ? [k] : [])); };
+
 export function places(source) {
-  const lines = source.split('\n');
+  // The build does not see a blank before a line. So neither does this, or a sentence could be a mark for the one and not for the other.
+  const lines = source.split('\n').map((l) => l.trim());
+  const closed = areasOf(source);
   const out = [];
   const open = [];
   let from = lines.indexOf('---', 1) + 1;
@@ -35,16 +61,25 @@ export function places(source) {
   const fixed = (line, what, form, list) => { if (out.at(-1)?.what !== what || out.at(-1).kind !== 'fest') out.push({ kind: 'fest', line, what, form, list, text: '' }); };
   for (let i = from; i < lines.length; i += 1) {
     const line = lines[i];
+    // A closed area is one place. What stands in it can be read there, with the same lines.
+    const area = closed.find((a) => a.from === i);
+    if (area) {
+      out.push({ kind: 'fest', line: i, what: `${CLOSED[area.kind] ?? 'Feste Stelle'}: ${care()}`, form: '', text: '', in: places(lines.map((l, k) => (k > i && k < area.to ? l : '')).join('\n')) });
+      if (roomBelow(lines, area) && !photosBelow(lines, area).length) out.push({ kind: 'flaeche', line: area.to + 1, below: lines[i + 1].slice(3).replace(/\*|\s*\{#.*$/g, '') });
+      i = area.to;
+      table = false;
+      continue;
+    }
     if (!line.startsWith('|')) table = false;
     if (!line.trim() || line.startsWith('>')) continue;
-    if (line === '::: else') { open.at(-1).other = true; continue; }
+    if (line === '::: else') { if (open.length) open.at(-1).other = true; continue; }
     if (line === ':::') {
       // A row of people has room for photos until there are six. The next one comes behind the last.
       const { name, line: first } = open.pop() ?? {};
       if (name === 'row') { const n = lines.slice(first, i).filter((l) => PHOTO.test(l)).length; if (n < 6) out.push({ kind: 'flaeche', line: i, row: n }); }
       continue;
     }
-    const box = /^::: ([\w-]+)\s*(.*)$/.exec(line);
+    const box = BOX.exec(line);
     if (box) {
       open.push({ name: box[1], arg: box[2], line: i });
       if (box[1] === 'each') { const [list] = box[2].split(' '); fixed(i, LISTS[list] ?? 'Diese Liste entsteht von selbst.', '', list in LISTS ? list : undefined); }
@@ -64,12 +99,11 @@ export function places(source) {
     if (out.length === 1 && out[0].kind === 'titel' && i === out[0].line + 1 + (out[0].up ?? 0) && /^[*`]/.test(line)) { out[0].unter = line.slice(1, -1); continue; }
     if (/^LEGO® /.test(line)) { fixed(i, 'Hier steht der Hinweis auf die Marke LEGO. Er muss so bleiben.', ''); continue; }
     const [kind, m] = LINE.map(([k, re]) => [k, re.exec(line)]).find(([, x]) => x) ?? ['absatz', ['', '', line, '']];
-    if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2] }); continue; }
-    // Words that stand very large have less room.
-    const most = m[1] === '^ ' ? 18 : m[1] === '**' && ['###', '## '].some((h) => (lines.slice(0, i).filter((l) => l.trim()).at(-1) ?? '').startsWith(h)) ? 24 : kind === 'ueberschrift' && m[1] === '### ' && ['steps', 'sunday'].some(inside) ? 16 : undefined;
-    out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when(), ...(most && { most }) });
+    const word = ['steps', 'sunday'].some(inside);
+    if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2], ...roomFor(lines, i, kind, m[1], word) }); continue; }
+    out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when(), ...roomFor(lines, i, kind, m[1], word) });
     // Below every one of the large words, in the room of the start page and beside "Gottesdienste." there is room for a photo as long as none stands there.
-    if (kind === 'ueberschrift' && (/\{#(vision|gatherings)\}/.test(line) || (m[1] === '### ' && ['steps', 'sunday'].some(inside)))) {
+    if (kind === 'ueberschrift' && (/\{#(vision|gatherings)\}/.test(line) || (m[1] === '### ' && word))) {
       const end = lines.findIndex((l, k) => k > i && /^(#{2,3} |:::)/.test(l));
       if (!lines.slice(i, end).some((l) => l.startsWith('!['))) out.push({ kind: 'flaeche', line: lines[i + 1]?.startsWith('^ ') ? i + 2 : i + 1, below: m[2].replace(/\*/g, '') });
     }
@@ -101,8 +135,10 @@ const joinPieces = (list) => list.map((p) => {
   if (!words.trim()) return words;
   return p.t === 'link' ? `[${words}](${p.to})` : p.t === 'bold' ? `**${words}**` : `*${words}*`;
 }).join('');
-// Signs that mean something in the files. Typed by a person they are only signs.
-export const clean = (s) => s.replace(/\[/g, '(').replace(/\]/g, ')').replace(/[*`{}|]/g, '').replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ');
+// Whether there is anything on the page that somebody can change in the form.
+export const anyOpen = (source) => places(source).some((p) => p.pre !== undefined || ['foto', 'flaeche'].includes(p.kind));
+// Signs that mean something in the files. Typed by a person they are only signs. What nobody can see comes along when somebody pastes.
+export const clean = (s) => seenOnly(s.replace(/\[/g, '(').replace(/\]/g, ')').replace(/[*`{}|]/g, '').replace(/[\r\n\t]+/g, ' ')).replace(/ {2,}/g, ' ');
 // At the beginning of a line a sign would turn the sentence into something else, or hide it.
 const begin = (s) => s.replace(/^\s*(?:[>#^]+\s*|:::\s*|!(?=\[))+/, '').replace(/^\s*[-–•]\s+/, '– ').replace(/^(\d+\.) /, '$1\u00a0');
 export const words = (list, kind = 'absatz') => { const s = joinPieces(list).trim(); return kind === 'absatz' ? begin(s) : s; };

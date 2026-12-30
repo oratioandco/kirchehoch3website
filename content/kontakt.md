@@ -14,6 +14,7 @@ show_date: true
 # Kontakt.
 `Telefon, E-Mail, Anfahrt`
 
+::: fest kontakt
 ::: contact big
 {{gemeinde.telefon}}
 {{kontakte.alles}}
@@ -92,4 +93,5 @@ In unserer App stehen Termine, Kontakte und kurzfristige Änderungen. Such im Ap
 ::: next-step
 Wenn du nicht weißt, wem du schreiben sollst, nimm diese Adresse:
 {{kontakte.alles}}
+:::
 :::

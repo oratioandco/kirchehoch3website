@@ -1,3 +1,4 @@
+import { named } from '../../admin/js/betreuung.mjs';
 import { LOCKED, PAGES } from '../../admin/js/felder.mjs';
 
 // Out of the messages of the build and the checks: the sentences for people. The rest stays in the log.
@@ -13,5 +14,5 @@ export function reasonsOf(text) {
   const listed = [...text.matchAll(/^\s*\+\s+[\'"](.*?)[\'"],?$/gm)].map((m) => clean(m[1].replace(/\\'/g, "'")));
   // A whole page is no sentence either: some checks give back what they have read.
   const said = [...new Set([...failed, ...listed])].filter((s) => s.length < 400 && /[a-zäöü]{3} [a-zäöüA-ZÄÖÜ]/.test(s) && !/^(Expected|The |Cannot|Missing|\w*Error)/.test(s) && german(s));
-  return said.length ? said.slice(0, 5) : ['Die Prüfung hat etwas gefunden, das sich nicht in einem Satz sagen lässt. Bitte melde dich bei der Person, die eure Website betreut.'];
+  return said.length ? said.slice(0, 5) : [named('Die Prüfung hat etwas gefunden, das sich nicht in einem Satz sagen lässt. Da hilft euch {wer} weiter. Schreib {wem} kurz.')];
 }
