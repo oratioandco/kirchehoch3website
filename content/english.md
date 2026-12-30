@@ -82,7 +82,7 @@ We drink it standing up. Take your time.
 `{{eintrag.datum}}, {{eintrag.uhrzeit}}`
 `{{eintrag.woanders}}`
 ::: when eintrag-offen
-Ask us whether there is also a service at {{gottesdienst.uhrzeit}} at {{gemeinde.strasse}} on that day: {{gemeinde.telefon}} or {{kontakte.alles}}.
+[Ask us](#contact) whether there is also a service at {{gottesdienst.uhrzeit}} at {{gemeinde.strasse}} on that day.
 :::
 
 :::
