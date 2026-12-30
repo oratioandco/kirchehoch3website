@@ -391,7 +391,7 @@ export function blocks(ctx, nodes, opts = {}) {
       case 'table': return table(ctx, n);
       case 'h': return `<h${n.level}${n.id ? ` id="${n.id}"` : ''}>${inline(ctx, tie(n.text))}</h${n.level}>`;
       case 'include': return ctx.include(ctx, n.name);
-      case 'img': return photo(ctx, n, { cls: 'kh3-figure', sizes: '(min-width:33em) 440px, calc(100vw - 48px)' });
+      case 'img': return photo(ctx, n, { cls: 'kh3-figure', sizes: '(min-width:90em) 660px, (min-width:64em) 46vw, calc(100vw - 48px)' });
       case 'box': return box(ctx, n, opts);
       default: throw new BuildError(`content/${ctx.file}: Mit einem Teil dieser Datei ist nichts anzufangen (${n.t}).`);
     }
@@ -403,6 +403,8 @@ function box(ctx, n, opts) {
     case 'when': case 'each': case 'slot': return open(ctx, n, (c, list0) => blocks(c, list0, opts));
     case 'contact': return `<div class="kh3-reach${n.arg && ` kh3-reach--${n.arg}`}">${blocks(ctx, n.body)}</div>`;
     case 'rows': return rows(ctx, n.body, n.arg);
+    case 'at-once': return atOnce(ctx, n.body);
+    case 'large': return `<div class="kh3-large"><p>${n.body.map((p) => p.parts.map((x) => inline(ctx, x)).join(' ')).join(' ')}</p></div>`;
     case 'jump': return `<nav class="kh3-jump" aria-label="${attr(ctx.words.sprungliste)}">${list(ctx, n.body[0])}</nav>`;
     case 'account': return account(ctx, n.arg);
     case 'button': { const [a, ...rest] = n.body[0].parts; return `<div class="kh3-button"><p>${inline(ctx, a)}</p><p class="kh3-small">${inline(ctx, rest.join(' '))}</p></div>`; }
@@ -413,6 +415,17 @@ function box(ctx, n, opts) {
     case 'lang': return `<div lang="${n.arg}">${blocks(ctx, n.body)}</div>`;
     default: throw new BuildError(`content/${ctx.file}: "::: ${n.name}" gibt es nicht. Alle Bausteine stehen in content/FORMAT.txt.`);
   }
+}
+
+// What happens at the same time: strips of light below each other that all begin at the left, at the hour named above them. An entry with
+// a line of facts begins later, and that line says when. js/scroll.js lets the light run along them like the time of that morning.
+function atOnce(ctx, nodes) {
+  const start = nodes.findIndex((n) => n.t === 'h');
+  const items = [];
+  for (const n of nodes.slice(start)) { if (n.t === 'h') items.push({ head: n, facts: [], rest: [] }); else items.at(-1)[n.t === 'fact' ? 'facts' : 'rest'].push(n); }
+  return `<div class="kh3-once">${start > 0 ? `<div class="from">${blocks(ctx, nodes.slice(0, start))}</div>` : ''}<ul>
+${items.map(({ head, facts, rest }) => `<li${facts.length ? ' class="later"' : ''}><i aria-hidden="true"></i><div class="name">${blocks(ctx, facts)}<h3>${inline(ctx, tie(head.text))}</h3></div><div class="text">${blocks(ctx, rest)}</div></li>`).join('\n')}
+</ul></div>`;
 }
 
 // One short sentence stands large, a longer one in the size of the text.

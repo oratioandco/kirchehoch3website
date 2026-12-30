@@ -3,6 +3,7 @@
 
 import { attr, flat, formatDate, formatTime, inline, mark } from './render.mjs';
 import { tableOf } from './parse.mjs';
+import { broad } from './breite.mjs';
 
 const WAY = {
   de: { usual: '/gottesdienst/', brunch: '/brunch/', special: '/gottesdienst/#besondere' },
@@ -81,14 +82,14 @@ export function invitation(ctx) {
     const s = next(m);
     if (!s) return '';
     const e = entryOf(ctx, s);
-    return `${e.wochentag}<span class="comma">, </span><time datetime="${s.datum}">${inline(flat(ctx, dayOf(m), { entry: e }), '{{eintrag.tag}}')}</time>`;
+    return `<span class="date" style="${broad([`${e.wochentag},`], [e.tag, 'italic'])}">${e.wochentag}, <time datetime="${s.datum}">${inline(flat(ctx, dayOf(m), { entry: e }), '{{eintrag.tag}}')}</time></span>`;
   });
   const calendar = through(ctx, (m) => { const s = next(m); return s ? `<a class="kh3-cta kh3-cta--second" href="${ctx.asset(`termine/${s.file}.ics`)}">${t.kalender.words}</a>` : ''; });
-  const draw = (head, line, buttons) => `<h2>${head}</h2>\n<p>${line}</p>\n<p class="kh3-buttons">${buttons}</p>`;
-  const standing = (d) => draw(t.tag.words, say(ctx, d, t['ohne-datum'].words), route());
+  const draw = (head, line, buttons) => `<h2>${head}</h2>\n<div class="way"><p>${line.split(/(?<=\.) /).map((x) => `<span>${x}</span>`).join(' ')}</p>\n<p class="kh3-buttons">${buttons}</p></div>`;
+  const standing = (d) => draw(`<span class="date" style="${broad([t.tag.words])}">${t.tag.words}</span>`, say(ctx, d, t['ohne-datum'].words), route());
   const words = through(ctx, (m) => {
     const s = next(m);
     return s ? draw(day, say(ctx, m, t[s.kind === 'usual' ? 'gottesdienst' : s.kind === 'brunch' ? 'brunch' : 'besonderer'].words, s), `${route(s)} ${calendar}`) : standing(dayOf(m));
   }, standing(ctx.day));
-  return `<section class="kh3-invite field"><div class="in">${words}</div></section>`;
+  return `<section class="kh3-invite field"><span class="rays" aria-hidden="true"><i></i><i></i><i></i></span><div class="in">${words}</div></section>`;
 }

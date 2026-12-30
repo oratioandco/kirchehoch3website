@@ -22,9 +22,11 @@ show_date: false
 
 ## Ein Raum für Fragen. *Ein Ort fürs Leben.* {#vision}
 
-Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow. Wir sind eine bunte Mischung von Menschen. Egal, wo du herkommst, egal, ob du Christ bist oder nicht: Komm, wie du bist. Du bist willkommen.
+Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow und feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}. Wir sind eine bunte Mischung von Menschen. Egal, wo du herkommst, egal, ob du Christ bist oder nicht: Komm, wie du bist. Du bist willkommen.
 
 [Mehr über uns](/wer-wir-sind/)
+
+> Hier darf ein eigenes Foto stehen, quer oder hoch: ein Tisch, an dem ihr zusammen sitzt. Darunter eine Zeile in `Akzenten`, was darauf ist. Ohne Foto fehlt nichts.
 
 ## Sonntags. {#community}
 `Gemeinschaft erleben`
@@ -115,9 +117,4 @@ Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 
 [So läuft ein Sonntag ab](/gottesdienst/#ablauf)
 
-::: plate both
-*{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
-`{{gemeinde.strasse}}, Berlin-Pankow`
-:::
-
-> Hier zuerst ein eigenes Foto zeigen, am besten hochkant: der Raum von hinten, wenn wir singen. Es kommt über „::: plate“, dann macht das Feld ihm Platz.
+> Hier darf ein eigenes Foto stehen, am besten hochkant: der Raum von hinten, wenn wir singen. Es steht dann rechts neben den Worten. Ohne Foto fehlt nichts.

@@ -74,6 +74,10 @@ TEXT
                   In the head of a page it becomes the plate beside the headline.
                   Its frame follows the photo: 5:4 if it is wider than high, 4:5 otherwise. Nothing is marked here.
                   A line `in backticks` directly below it is its caption. It says what the photo shows, in a few words.
+                  In a section it stands beside or below the text; several photos of a section stand side by side on one line,
+                  whatever their shapes. On the start page one photo may stand in "Ein Raum für Fragen".
+Large words       "Brunch.", "Sonntags." and the date of the closing invitation fill their line on every screen. The build
+                  works out how broad a word is (build/breite.mjs), nothing is marked here. A long word is set smaller.
 Short sections    Neighbouring sections of at most 300 characters each, without a box, share one block: rows between
                   hairlines instead of a stage for every line. The build counts, nothing is marked here.
                   On a legal page (letterhead: legal) every section is such a row: a short text there is not less important.
@@ -83,10 +87,16 @@ Small words       "Fragen zum Glauben": the build keeps small words of a headlin
 
 PARTS, from "::: name" to ":::" (they can stand inside each other)
 band              a running band of the start page (schlicht = paper, warm = warm ground)
-frame warm        a field of light in the row of pictures, with one short sentence in it
+frame warm        a field of light in the row of pictures, with one short sentence in it. In the first of a row the light is still
+                  low, in the last it has gone up far. The build does this.
 contact           upright line: name, mailbox, phone. "contact big" sets them large (Kontakt)
 rows              rows between hairlines; each begins with ###, then `facts` and text.
-                  "rows stacked" = the text below its heading, for long texts; "rows whole" = the whole row is the link
+                  "rows stacked" = the text below its heading, for long texts; "rows whole" = the whole row is the link;
+                  "rows days" = dates or other short entries, set large and side by side
+at-once           what happens at the same time: strips of light below each other that begin at the left. `Facts` before the first ###
+                  say when that is. Each entry begins with ### and one or two words. An entry with a line of `facts` right below ###
+                  begins later, further to the right, and that line says when. Two to four entries.
+large             one sentence, set large over the whole width of the page. *In asterisks* = the italic voice. At most one on a page.
 each LIST         one row for every entry of the list that is not over; {{eintrag}} is the entry,
                   "each LIST spaeter" leaves out those the notice at the top already names;
                   {{eintrag.name}} a field of it. A line whose field is empty is left out.
@@ -98,8 +108,8 @@ photo-note        one small grey line directly under a photo or a row of photos,
                   row are examples, the words come from "Kleine Worte" in _rahmen.de.md.
 bildnachweis      shown while an example picture stands anywhere; {Bildnachweis} in it names the pages (Impressum)
 jump              jump links. If they need more than one line, they share the lines out evenly.
-plate COLOUR      the field of light beside the headline, with the one fact of the page in it. The colour (mint, rose, both) is kept
-                  from earlier and changes nothing: there is one light on the whole website.
+plate COLOUR      the field of light beside the headline, with the one fact of the page in it. The word says how far the light
+                  has gone up: mint = still low, both = as in the sign of the church, rose = far. It is one light on the whole website.
                   Stands before the first section: *the fact* large, below it lines `in backticks`. On the start page it stands
                   the same way in "Gottesdienste".
                   A picture in the same place takes its place, with the photo-note below it as its line.

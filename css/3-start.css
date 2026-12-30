@@ -1,75 +1,112 @@
-/* Block: opening (kh3-opening): the church's whole logo, the three words, the next service. Centred, in ink on the light. */
-.kh3-opening{min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.25rem var(--edge)}
-/* It begins in the mint of the morning and turns rosé because one scrolls. Without a script or without movement it stands in between. */
-@media(scripting:enabled) and (prefers-reduced-motion:no-preference){.kh3-opening,.kh3-invite{--p:0}}
-.kh3-opening>svg{flex:none;width:min(34vw,21svh);height:auto;aspect-ratio:305.42/303}
-.kh3-opening h1{font-weight:400;font-size:var(--opening);line-height:1;letter-spacing:-.02em;margin:auto 0;padding:1.25rem 0;text-wrap:initial}
+/* Block: opening (kh3-opening): three words on the light, the church's sign, the next service on the paper below its ground line.
+   --ox is where the three lines of the sign meet, --ground how much paper lies below them. */
+.kh3-entrance{position:relative;overflow:hidden;overflow:clip;--far:145vmax;--logo:clamp(6.5rem,36vw,17svh);--ground:12.25rem;--ox:calc(var(--side) + var(--logo)*.0142);margin-top:calc(-1*var(--top,0px))}
+.kh3-opening{display:contents}
+.kh3-opening .sky{position:relative;z-index:1;height:calc(100svh - var(--ground));min-height:calc(var(--bar) + 3*var(--opening) + .8*var(--logo) + 1rem);pointer-events:none}
+.kh3-opening .sheet{position:absolute;left:calc(var(--ox) - var(--far));bottom:0;width:calc(2*var(--far));height:var(--far);overflow:hidden;transform-origin:50% 100%;background:var(--mint)}
+.kh3-opening .rays{left:50%;bottom:0}
+.kh3-opening .still{position:absolute;bottom:0;left:calc(var(--far) - var(--ox));width:calc(100vw - var(--bars,0px));height:calc(100svh - var(--ground));min-height:calc(var(--bar) + 3*var(--opening) + .8*var(--logo) + 1rem);transform-origin:var(--ox) 100%}
+.kh3-opening .still::before{content:"";position:absolute;inset:0;background:var(--grain)}
+.kh3-opening h1{position:absolute;top:calc(var(--bar) - .5rem);inset-inline:var(--side);font-weight:400;font-size:var(--opening);line-height:.98;letter-spacing:-.02em;text-wrap:initial;margin-inline-start:-.035em}
 .kh3-opening h1 .line{display:block}
 /* A trace tighter, so the bars of the two f meet. */
 .kh3-opening h1 em{letter-spacing:-.03em}
-.kh3-opening .name{font-size:var(--fact);line-height:1.5;margin-top:auto;padding-top:1.25rem;text-wrap:balance}
-@media(prefers-reduced-motion:no-preference){.kh3-opening h1 .line>*{display:block;animation:kh3-line .7s var(--rise) backwards}.kh3-opening h1 .line+.line>*{animation-delay:.07s}.kh3-opening h1 .line+.line+.line>*{animation-delay:.14s}}
+.kh3-opening svg{position:absolute;left:var(--side);width:var(--logo);height:auto}
+/* The ground line of the sign is the edge of the paper: 238 of 303 units of the file lie above it. */
+.kh3-opening .sign{bottom:calc(var(--logo)*-.0131);aspect-ratio:305.42/242}
+.kh3-opening .ground{position:relative;min-height:var(--ground);padding:calc(var(--logo)*.2128 + 1.375rem) var(--side) 1.5rem;display:flex;flex-direction:column}
+.kh3-opening .logo-whole{top:calc(var(--logo)*-.7793);aspect-ratio:305.42/303}
+.kh3-opening .name{font-size:var(--fact);line-height:1.5;margin-top:auto;padding-top:.75rem;text-wrap:balance}
+@media(prefers-reduced-motion:no-preference){
+.kh3-opening h1 .line>*{display:block;animation:kh3-line .8s var(--rise) backwards}.kh3-opening h1 .line+.line>*{animation-delay:.08s}.kh3-opening h1 .line+.line+.line>*{animation-delay:.16s}
+.kh3-opening .rays i{animation:kh3-ray .9s cubic-bezier(.2,.7,.2,1) backwards}
+}
 @keyframes kh3-line{from{clip-path:inset(-.3em -1em 100%);transform:translateY(100%)}to{clip-path:inset(-.3em -1em -.4em)}}
-@media(min-width:48em){.kh3-opening{padding-block:3.5rem 3rem}.kh3-opening>svg{width:min(270px,30svh)}}
-@media(min-width:64em){.kh3-opening h1 .line:not(:last-child){display:inline-block}}
-@media(max-height:30em){.kh3-opening>svg{display:none}.kh3-opening{padding-top:4.5rem}}
+/* The light goes up once, each beam with its word. */
+@keyframes kh3-ray{from{transform:rotate(calc(-.35*var(--turn))) scale(4)}}
+/* On a long screen the light needs less room, and a phone less memory. */
+@media(max-aspect-ratio:10/16),(min-aspect-ratio:16/10){.kh3-entrance{--far:120vmax}}
+@media(min-width:48em){.kh3-entrance{--logo:min(24vw,30svh);--ground:8rem}
+.kh3-opening .ground{display:grid;grid-template-columns:minmax(var(--logo),1fr) minmax(0,max-content) fit-content(14rem);column-gap:1.5rem;padding-block:1.25rem 0;align-items:baseline;align-content:start}
+.kh3-opening .when{grid-column:2}
+.kh3-opening .name{grid-column:3;justify-self:end;max-width:14.5rem;margin:0;padding:0}}
+@media(min-width:48em) and (max-width:63.99em){.kh3-opening .when strong{font-size:1.625rem}.kh3-opening .ground{grid-template-columns:minmax(var(--logo),1fr) minmax(0,max-content) fit-content(9rem)}}
+@media(min-width:80em){.kh3-opening .ground{grid-template-columns:calc(50% - .75rem) minmax(0,max-content) minmax(9rem,1fr)}}
+@media(min-width:64em){.kh3-entrance{--logo:min(22.5vw,38svh,21.5rem)}
+.kh3-opening .sky,.kh3-opening .still{min-height:calc(var(--bar) + 2.1*var(--opening))}
+.kh3-opening h1 .line:not(:last-child){display:inline-block}
+.kh3-opening h1 .line:last-child{text-align:end;padding-inline-end:.04em}}
+/* While the scroll turns it (js/scroll.js): the light stays in the window, the page comes up underneath. */
+.opens .sky{position:sticky;top:0}
+.opens .sheet,.opens .still,.opens .rays i{will-change:transform}
+.opens .gone{visibility:hidden}
+@media(max-height:30em){.kh3-entrance{--logo:6rem;--ground:8rem}}
+
+/* Block: the room behind the light (kh3-welcome) */
+.kh3-welcome{max-width:var(--page);margin-inline:auto;padding:5rem var(--edge) 6rem;display:grid;gap:1.75rem}
+.kh3-welcome h2{font-weight:400;font-size:min(13.2vw,6rem);line-height:1;letter-spacing:-.015em;margin-inline-start:-.03em}
+.kh3-welcome h2 em{display:block}
+.kh3-welcome figure{order:1}
+.kh3-welcome .text{order:2}
+.kh3-welcome .text>*+*{margin-top:.75rem}
+.kh3-welcome p{max-width:34rem;text-wrap:pretty}
+@media(min-width:48em){.kh3-welcome{padding-block:7rem 9rem;gap:3rem}}
+@media(min-width:64em){.kh3-welcome{grid-template-columns:repeat(2,minmax(0,1fr));gap:4.5rem 1.5rem;align-items:end;padding-block:9rem}
+.kh3-welcome h2{grid-column:1/-1;font-size:min(8.2vw,15svh,7.5rem)}
+.kh3-welcome .text{grid-column:2}
+.kh3-welcome.has-photo .text{grid-column:1;order:0;max-width:30rem}}
 
 /* Block: band (kh3-band). It stands still until one scrolls (js/scroll.js). */
-.kh3-band{display:flex;justify-content:center;justify-content:safe center;overflow:hidden;white-space:nowrap;padding:1.125rem 0;border-bottom:1px solid var(--hair);font:italic 400 1.5rem/1.3 var(--serif)}
+.kh3-band{display:flex;justify-content:center;justify-content:safe center;overflow:hidden;white-space:nowrap;padding:1.125rem 0;border-block:1px solid var(--hair);font:italic 400 1.5rem/1.3 var(--serif)}
 .kh3-band--warm{background:var(--licht);border-block:0}
 .kh3-band p{flex:none;display:flex}
 .kh3-band.full{justify-content:flex-start}
 .kh3-band span{padding-inline-end:.35em}
 @media(min-width:48em){.kh3-band{font-size:1.875rem}}
 
-/* Block: who we are, in one breath (kh3-welcome) */
-.kh3-welcome,.kh3-questions,.kh3-people>*{max-width:80rem;margin-inline:auto;padding-inline:var(--edge)}
-.kh3-welcome{padding-block:6rem}
-.kh3-welcome h2{font-size:var(--title);line-height:1.05}
-.kh3-welcome h2 em{display:block}
-.kh3-welcome p{max-width:38rem;margin-top:1.5rem;text-wrap:pretty}
-.kh3-welcome p.kh3-go{margin-top:.75rem}
-@media(min-width:48em){.kh3-welcome{padding-block:9rem}.kh3-welcome p{margin-top:2.5rem}.kh3-welcome p.kh3-go{margin-top:1rem}}
-@media(min-width:64em){.kh3-welcome p{margin-inline-start:var(--axis)}}
-
 /* Block: the row (kh3-people): photos and fields of light on one ground line. Each photo keeps its own shape, so the upper edge goes up
    and down by itself, and the captions stand on one line below. It runs off to the right and is pushed by hand; on a wide screen it
    follows the scroll (js/scroll.js). */
-.kh3-people{padding-bottom:6rem}
-.kh3-people h2,.kh3-services h2{font-size:var(--title);line-height:1.05}
-.kh3-people .above{margin-top:.75rem}
-.kh3-people>.strip{max-width:none;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--stroke) transparent;scroll-snap-type:x mandatory;scroll-padding-inline:var(--start);margin-top:2rem;--start:var(--edge)}
+.kh3-people{padding-block:6rem}
+.kh3-people>*,.kh3-questions{max-width:var(--page);margin-inline:auto;padding-inline:var(--edge)}
+.kh3-people>.strip{max-width:none;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--stroke) transparent;scroll-snap-type:x mandatory;scroll-padding-inline:var(--side);margin-top:2rem}
 .strip:focus-visible{outline-offset:-2px}
-.strip ul{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;gap:0 .75rem;width:max-content;padding-inline:var(--start) var(--edge)}
-.strip li{display:grid;grid-row:1/3;grid-template-rows:subgrid;width:min(300px,78vw);scroll-snap-align:start}
-.strip li.upright{width:min(240px,62vw)}
+.strip ul{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;gap:0 .75rem;width:max-content;padding-inline:var(--side) var(--edge)}
+.strip li{display:grid;grid-row:1/3;grid-template-rows:subgrid;width:min(320px,82vw);scroll-snap-align:start}
+.strip li.upright{width:min(264px,68vw)}
 .strip figure{display:grid;grid-row:1/3;grid-template-rows:subgrid;min-width:0}
 .strip .pane{align-self:end}
 .strip figcaption{padding-bottom:.25rem}
-.strip .field{display:flex;align-items:flex-end;padding:min(1.5rem,6vw)}
-.strip .field p{font:italic 400 min(1.875rem,8vw)/1.2 var(--serif);text-wrap:balance}
+/* The corner of a field is the point the light comes from, so the words stand above. In the first field of a row the light is still low, in
+   the last it has gone up far. */
+.strip .field{padding:min(1.5rem,6vw)}
+.strip .field p{font:400 min(2.25rem,9.6vw)/1.12 var(--serif);font-style:italic;text-wrap:balance}
 .kh3-people .below{padding-top:1rem;display:grid;justify-items:start}
 .kh3-people .below .kh3-photo-note{margin-bottom:.75rem}
+@media(min-width:64em){.kh3-people .below{display:flex;flex-wrap:wrap;gap:0 2.5rem}.kh3-people .below .kh3-photo-note{flex:0 0 100%}}
 @media(hover:none){.strip{scrollbar-width:none}}
-@media(min-width:48em){.kh3-people{padding-bottom:9rem}.kh3-people>.strip{margin-top:2.5rem;--start:max(var(--edge),(100vw - 74rem)/2)}.strip ul{column-gap:1.5rem}.strip li{width:440px}.strip li.upright{width:352px}.strip .field{padding:1.5rem}.strip .field p{font-size:2.25rem}}
+@media(min-width:48em){.kh3-people{padding-block:9rem}.kh3-people>.strip{margin-top:4.5rem}.strip ul{column-gap:1.5rem}.strip li{width:540px}.strip li.upright{width:432px}.strip .field{padding:2rem}.strip .field p{font-size:3rem}}
 /* While the scroll leads it. */
 .kh3-people>.strip.led{scroll-snap-type:none;scrollbar-width:none}
 
-/* Block: five questions (kh3-questions) */
+/* Block: five questions (kh3-questions): what somebody asks stands large, the answer beside it. */
 .kh3-questions{padding-block:6rem}
 .kh3-questions h2{font:italic 400 var(--voice)/1.3 var(--serif)}
 .kh3-questions .kh3-rows{margin-top:1.5rem}
-@media(min-width:48em){.kh3-questions{padding-block:9rem}}
+.kh3-questions .kh3-rows h3{font-weight:400;font-size:min(8vw,2rem);line-height:1.15}
+@media(min-width:48em){.kh3-questions{padding-block:9rem}.kh3-questions .kh3-rows{margin-top:2.5rem}.kh3-questions .kh3-rows h3{font-size:3rem}}
+@media(min-width:64em){.kh3-questions .kh3-rows>li{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;align-items:baseline;padding-block:1.75rem}.kh3-questions .kh3-rows h3{font-size:min(3.4vw,3.0625rem)}.kh3-questions .kh3-rows h3 a{display:inline;text-underline-offset:.16em}}
+
+@media(max-width:63.99em){.kh3-questions .kh3-rows h3+div{margin-top:.6rem}}
+/* Under the pointer a question turns to the voice that asks. */
+@media(hover:hover){.kh3-questions .kh3-rows li:hover a{font-style:italic}}
 
 /* Block: services (kh3-services) */
-.kh3-services{border-top:1px solid var(--hair)}
-.kh3-services .in{max-width:80rem;margin:0 auto;padding:6rem var(--edge);display:grid;grid-template-columns:minmax(0,1fr);gap:3rem}
-.kh3-services .words>*+*{margin-top:1.5rem}
-.kh3-services .words>.kh3-reach{margin-top:2.5rem}
+.kh3-services .in{max-width:var(--page);margin:0 auto;padding:0 var(--edge) 6rem;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
+.kh3-services :is(.words,.where)>*+*{margin-top:1.5rem}
 .kh3-services .words p{max-width:34rem;text-wrap:pretty}
 .kh3-services .words>.kh3-voice{font:italic 400 var(--voice)/1.3 var(--serif);text-wrap:balance}
-.kh3-services .kh3-plate{order:-1;margin:0}
+.kh3-services .kh3-plate{margin:0;max-width:none}
 .kh3-services .kh3-plate figcaption{padding-inline:0}
-.kh3-services .kh3-plate--field .pane{min-height:62.5cqi}
-@media(min-width:48em){.kh3-services .in{padding-block:9rem}}
-@media(min-width:64em){.kh3-services .in{grid-template-columns:minmax(0,1fr) 477px;gap:6rem;align-items:center}.kh3-services .kh3-plate{order:0}.kh3-services .kh3-plate--field .pane{min-height:125cqi}}
+@media(min-width:48em){.kh3-services .in{padding-bottom:9rem;gap:3rem}}
+@media(min-width:64em){.kh3-services .in{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 1.5rem;align-items:start}.kh3-services h2{grid-column:1/-1;margin-bottom:2rem}.kh3-services .kh3-plate{grid-area:2/2/span 2}.kh3-services .where:last-child{grid-column:2;margin-top:.6rem}.kh3-services .kh3-plate .pane.upright{max-height:calc(100svh - 6rem)}.kh3-services .words>.kh3-voice{font-size:2.5rem;line-height:1.2}}

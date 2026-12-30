@@ -204,7 +204,7 @@ const plainWords = (frame) => Object.fromEntries(Object.entries(tableOf(frame.wo
 
 // What images/vorschau.jpg shows: the light, the logo and the words of the opening. If one of them changes, the picture is out of date.
 export function openingMark(from = read) {
-  const css = `${from('css/1-base.css')}\n${from('css/3-start.css')}`.split('\n').filter((l) => /^( *--paper:|\.field(::before|::after)?\{|\.kh3-opening( h1)?\{)/.test(l));
+  const css = `${from('css/1-base.css')}\n${from('css/3-start.css')}`.split('\n').filter((l) => /^( *--paper:|\.rays |\.kh3-opening (h1|h1 \.line|\.sheet|\.sign|\.name)\{)/.test(l));
   const words = /^# (.*)\n`(.*)`$/m.exec(from('content/start.md')).slice(1);
   return createHash('sha256').update([...css, ...words, from('images/logo.svg')].join('\n')).digest('hex').slice(0, 12);
 }

@@ -121,12 +121,9 @@ Wer einen Link per WhatsApp oder E-Mail weitergibt, sieht `images/vorschau.jpg`.
 2. In der Konsole ausführen:
 
    ```js
-   document.querySelectorAll('.kh3-bar, .kh3-opening .when').forEach((e) => e.remove());
-   const o = document.querySelector('.kh3-opening');
-   o.style.padding = '3rem';
-   o.style.setProperty('--p', 0.5);
-   o.querySelector('h1').style.fontSize = '7rem';
-   o.querySelector('.name').style.fontSize = '1.5rem';
+   document.head.insertAdjacentHTML('beforeend', `<style>.kh3-bar, .kh3-opening .when { display: none !important }
+     :root { --bar: 2.25rem; --opening: 11.4rem } .kh3-entrance { --ground: 6.75rem; --logo: 17rem }
+     .kh3-opening .ground .name { grid-column: 2 / -1; justify-self: end; max-width: none; font-size: 1.5rem; white-space: nowrap; padding-top: .7rem }</style>`);
    ```
 3. Im Menü der Geräteansicht „Screenshot aufnehmen“ wählen, als JPG unter 100 KB speichern.
 4. Die Zeichenfolge aus der Meldung in `images/vorschau.json` eintragen.
@@ -238,7 +235,7 @@ Diese ziehen um:
 |---|---|
 | `site.json` | Schalter Entwurf oder echt, Adressen |
 | `content/` | Texte und Angaben. `FORMAT.txt` erklärt die Schreibweise |
-| `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete. `build/page.mjs` setzt sie zusammen, die Reihenfolge der Startseite steht dort in einer Liste. `build/naechster.mjs` nennt den nächsten Gottesdienst, `build/bilder.mjs` misst die Fotos |
+| `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete. `build/page.mjs` setzt sie zusammen, die Reihenfolge der Startseite steht dort in einer Liste. `build/naechster.mjs` nennt den nächsten Gottesdienst, `build/bilder.mjs` misst die Fotos, `build/breite.mjs` weiß, wie breit ein großes Wort wird |
 | `check.mjs`, `check-formular.mjs`, `check-server.mjs` | die Prüfungen für die Seiten, für das Formular und für das Programm, das veröffentlicht |
 | `admin/` | das Formular. `editor/` ist Sveltia CMS mit seinen Lizenzen, etwa 4 MB. Keine öffentliche Seite lädt etwas daraus |
 | `css/` | Gestaltung, ein Abschnitt je Block. Steht nach dem Bau in jeder Seite |
@@ -263,14 +260,17 @@ Jeder Abschnitt hat einen Klassennamen und kann später ein WordPress-Block werd
 |---|---|
 | `kh3-bar` | Kopfzeile |
 | `kh3-sheet` | Menü |
+| `kh3-entrance` | die Eröffnung und der Raum dahinter: Das Licht geht beim Scrollen auf wie eine Tür |
 | `kh3-opening` | Auftakt der Startseite mit nächstem Gottesdienst |
 | `kh3-coming` | der nächste Gottesdienst unten im Menü |
 | `kh3-band` | Band, das sich mit dem Scrollen bewegt |
 | `kh3-welcome` | wer wir sind, in einem Atemzug |
 | `kh3-people` | Reihe aus Fotos und Lichtfeldern |
 | `kh3-questions` | „Vielleicht fragst du dich“ |
-| `kh3-services` | Gottesdienste mit Foto oder Lichtfeld |
-| `kh3-invite` | Einladung am Ende einer Seite. Mit der Klasse `hoch` am `body` oder am Block steht das Datum hochgestellt hinter dem Wort |
+| `kh3-services` | Gottesdienste: links die Worte, rechts ein Foto oder, ohne Foto, wann und wo |
+| `kh3-once` | was gleichzeitig passiert: Streifen aus Licht untereinander, wer später beginnt, steht weiter rechts |
+| `kh3-large` | ein Satz, groß über die ganze Breite |
+| `kh3-invite` | Einladung am Ende einer Seite. Ihr Licht kommt aus dem Zeichen in der Fußzeile darunter |
 | `kh3-notice` | Hinweis auf einen Ausfall, ganz oben |
 | `kh3-letterhead` | Zeile mit Name, Uhrzeit und Adresse |
 | `kh3-head` | Kopf einer Seite |
@@ -282,7 +282,7 @@ Jeder Abschnitt hat einen Klassennamen und kann später ein WordPress-Block werd
 | `kh3-account` | Konto mit „Nummer kopieren“ |
 | `kh3-prices` | Preistabelle |
 | `kh3-button` | Knopf zu einem Formular |
-| `kh3-figure` | Foto mitten im Text |
+| `kh3-figure`, `kh3-figures` | Foto in einem Abschnitt, mehrere nebeneinander |
 | `kh3-verbatim` | Wortlaut der Gemeinde, nicht verändern |
 | `kh3-jump` | Sprungliste |
 | `kh3-closing` | Ende einer Seite |

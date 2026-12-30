@@ -3,6 +3,7 @@
 import { contains, tableOf, LINK_LINE } from './parse.mjs';
 import { attr, blocks, flat, inline, inlineText, later, link, list, open, paragraph, photo, rows, tie, verbatim, formatDate } from './render.mjs';
 import { comingLine, invitation } from './naechster.mjs';
+import { broad } from './breite.mjs';
 import { BuildError } from './error.mjs';
 
 const isBox = (name) => (n) => n.t === 'box' && n.name === name;
@@ -135,11 +136,11 @@ const PULL = {
   upright: { A: 15, Ä: 15, B: -34, C: -43, D: -34, E: -34, F: -34, G: -43, H: -34, I: -34, J: 23, K: -34, L: -34, M: -35, N: -35, O: -43, P: -34, R: -34, S: -55, T: -25, U: -19, V: 12, W: 12, Z: -39 },
   italic: { A: 87, B: 33, C: -51, D: 30, F: 35, G: -50, I: 33, J: 144, K: 33, S: 18, W: -86 },
 };
-const pull = (text, voice) => { const n = PULL[voice][text[0]]; return n ? ` style="--pull:${n / 1000}em"` : ''; };
+const pull = (text, voice, more = '') => { const n = PULL[voice][text[0]]; const css = [n && `--pull:${n / 1000}em`, more].filter(Boolean).join(';'); return css && ` style="${css}"`; };
 
 function headline(ctx, node, second) {
   const voice = second?.t === 'p' && /^\*([^*]+)\*$/.exec(second.parts[0]);
-  const h1 = (more = '') => `<h1${pull(node.text, 'upright')}>${inline(ctx, tie(node.text))}${more}</h1>`;
+  const h1 = (more = '') => `<h1${pull(node.text, 'upright', broad([node.text]))}>${inline(ctx, tie(node.text))}${more}</h1>`;
   if (second?.t === 'fact') return [`${h1()}\n<p class="kh3-fact">${inline(ctx, second.text)}</p>`, true];
   if (voice && second.parts.length === 1) return [h1(` <em${pull(voice[1], 'italic')}>${inline(ctx, tie(voice[1]))}</em>`), true];
   return [h1(), false];
@@ -187,20 +188,34 @@ function sections(ctx, nodes, closing) {
   return out.filter(Boolean).join('\n');
 }
 
+const IN_TEXT = '(min-width:90em) 660px, (min-width:64em) 46vw, calc(100vw - 48px)';
+const isWide = (n) => isBox('at-once')(n) || isBox('large')(n);
+
 // "content" here and "text" in the rows are no styles. The reading view of a browser goes by such names: without them it takes a section
 // with several links for a menu and leaves it out. For the same reason no block is called "contact".
 function section(ctx, { head, body }) {
   const figure = body.filter((n) => n.t === 'img');
-  const rest = body.filter((n) => n.t !== 'img');
-  return `<section class="kh3-section" id="${head.id}"><div class="in content">
-<h2>${inline(ctx, tie(head.text))}</h2>
-<div class="body">${blocks(ctx, rest)}</div>${figure.length ? `\n${blocks(ctx, figure)}` : ''}
+  const note = figure.length ? body.find(isBox('photo-note')) : undefined;
+  const rest = body.filter((n) => n.t !== 'img' && n !== note);
+  const h2 = `<h2>${inline(ctx, tie(head.text))}</h2>`;
+  const pictures = figure.length ? `\n<div class="kh3-figures${figure.length > 1 ? ' several' : ''}">${figure.map((n) => photo(ctx, n, { cls: 'kh3-figure', sizes: IN_TEXT, note: figure.length > 1 ? undefined : note })).join('\n')}${figure.length > 1 && note ? `\n${blocks(ctx, [note])}` : ''}</div>` : '';
+  // What happens at the same time, and one sentence said large, take the whole width. What stands behind them stands below.
+  const at = rest.findIndex(isWide);
+  if (at < 0) return `<section class="kh3-section" id="${head.id}"><div class="in content">\n${h2}\n<div class="body">${blocks(ctx, rest)}</div>${pictures}\n</div></section>`;
+  const last = rest.findLastIndex(isWide);
+  const [before, wide, after] = [rest.slice(0, at), rest.slice(at, last + 1), rest.slice(last + 1)];
+  return `<section class="kh3-section kh3-section--wide" id="${head.id}"><div class="in content">
+${h2}${before.length ? `\n<div class="body">${blocks(ctx, before)}</div>` : ''}
+</div>
+${blocks(ctx, wide)}
+<div class="in content${figure.length ? ' has-photo' : ''}">
+<div class="body">${blocks(ctx, after)}</div>${pictures}
 </div></section>`;
 }
 
 // The picture beside the head: a photo that stands before the first section, with its remark. Until there is one, the light with the one
 // fact of the page set large in it (::: plate mint, rose or both).
-function plate(ctx, nodes, sizes = '(min-width:80em) 478px, (min-width:64em) 36vw, (min-width:48em) 480px, 100vw', first = true) {
+function plate(ctx, nodes, sizes = '(min-width:90em) 660px, (min-width:64em) 46vw, 100vw', first = true) {
   const img = nodes.find((n) => n.t === 'img');
   if (img) return photo(ctx, img, { cls: 'kh3-plate', sizes, first, note: nodes.find(isBox('photo-note')) });
   const field = nodes.find(isBox('plate'));
@@ -222,12 +237,9 @@ export function innerPage(ctx, nodes) {
   const { stand: since } = ctx;
   const stand = ctx.meta.show_date
     ? `<p class="kh3-stand">${ctx.words.stand.replace('{{seite.stand}}', `<time datetime="${since}">${inline(ctx, formatDate(since, ctx.lang))}</time>`)}</p>` : '';
-  return `<div class="kh3-head${beside ? ' kh3-head--plate' : ''}"><div class="words">
-${letterhead(ctx)}
-${title}
-${blocks(ctx, top)}
-</div>
-${beside}
+  const words = beside ? `<div class="title">\n${letterhead(ctx)}\n${title}\n</div>\n<div class="words">\n${blocks(ctx, top)}\n</div>\n${beside}`
+    : `<div class="words">\n${letterhead(ctx)}\n${title}\n${blocks(ctx, top)}\n</div>`;
+  return `<div class="kh3-head${beside ? ' kh3-head--plate' : ''}">${words}
 </div>
 ${ctx.now()}
 ${sections(ctx, rest, stand)}${ctx.invites ? `\n${invitation(ctx)}` : ''}`;
@@ -235,15 +247,23 @@ ${sections(ctx, rest, stand)}${ctx.invites ? `\n${invitation(ctx)}` : ''}`;
 
 /* ---- the start page: parts, and their order ------------------------------------ */
 
+const RAYS = '<span class="rays" aria-hidden="true"><i></i><i></i><i></i></span>';
+// The sign without its name, out of the church's own file: the name lies below the edge of this window.
+const sign = (ctx) => `<svg class="sign" viewBox="0 0 305.42 242" aria-hidden="true">${ctx.logo.path}</svg>`;
+
 const PARTS = {
+  // The sheet of light hangs above the ground line of the sign and is hinged at the corner where its three lines begin. Below that line
+  // the paper of the page starts, with the next service. js/scroll.js turns the sheet up while the page moves on underneath.
   opening(ctx, { h1, name }) {
     const [, upright, italic] = /^(.*?)\s*\*(.+)\*$/.exec(h1.text);
     const lines = [...upright.split(/(?<=\.) /), `<em>${italic}</em>`];
-    return `<section class="kh3-opening field">
-<svg viewBox="${ctx.logo.box}" role="img" aria-label="${attr(ctx.facts.gemeinde.name)}">${ctx.logo.path}</svg>
+    return `<section class="kh3-opening">
+<div class="sky"><div class="sheet">${RAYS}<div class="still">
 <h1>${lines.map((x) => `<span class="line"><span>${x}</span></span>`).join(' ')}</h1>
+${sign(ctx)}</div></div></div>
+<div class="ground"><svg class="logo-whole" viewBox="${ctx.logo.box}" role="img" aria-label="${attr(ctx.facts.gemeinde.name)}">${ctx.logo.path}</svg>
 ${coming(ctx)}
-<p class="name">${inline(ctx, name.text)}</p>
+<p class="name">${inline(ctx, name.text)}</p></div>
 </section>
 ${ctx.now()}`;
   },
@@ -253,10 +273,13 @@ ${ctx.now()}`;
     return `<div class="kh3-band kh3-band--${b.arg}"><p><span>${inline(ctx, b.body[0].parts[0])}</span></p></div>`;
   },
 
+  // The room behind the light: one large sentence, a photo if there is one, and who we are in one breath.
   welcome(ctx, { vision: [head, ...rest] }) {
-    return `<section class="kh3-welcome" id="${head.id}">
-<h2 class="rise">${inline(ctx, tie(head.text))}</h2>
-${blocks(ctx, rest)}
+    const img = rest.find((n) => n.t === 'img');
+    const beside = img && photo(ctx, img, { sizes: '(min-width:90rem) 660px, (min-width:64em) 46vw, (min-width:48em) 60vw, calc(100vw - 48px)', note: rest.find(isBox('photo-note')) });
+    return `<section class="kh3-welcome${img ? ' has-photo' : ''}" id="${head.id}">
+<h2>${inline(ctx, tie(head.text))}</h2>
+<div class="text">${blocks(ctx, rest.filter((n) => !besideWords(n)))}</div>${img ? `\n${beside}` : ''}
 </section>`;
   },
 
@@ -266,12 +289,15 @@ ${blocks(ctx, rest)}
     const frames = rest.filter(isFrame);
     const from = rest.indexOf(frames[0]);
     const to = rest.indexOf(frames.at(-1)) + 1;
+    // In the first field the light is still low, in the last it has gone up far.
+    const fields = frames.filter((n) => n.t !== 'img');
+    const step = (n) => (n === fields[0] ? ' class="low"' : n === fields.at(-1) ? ' class="high"' : '');
     const frame = (n) => (n.t === 'img'
-      ? `<li${ctx.photo(n.id)?.upright === false ? '' : ' class="upright"'}>${photo(ctx, n, { sizes: ctx.photo(n.id)?.upright === false ? '(min-width:48em) 440px, 300px' : '(min-width:48em) 352px, 240px' })}</li>`
-      : `<li><div class="pane field">${blocks(ctx, n.body)}</div></li>`);
+      ? `<li${ctx.photo(n.id)?.upright === false ? '' : ' class="upright"'}>${photo(ctx, n, { sizes: ctx.photo(n.id)?.upright === false ? '(min-width:48em) 540px, 82vw' : '(min-width:48em) 432px, 68vw' })}</li>`
+      : `<li${step(n)}><div class="pane field">${blocks(ctx, n.body)}</div></li>`);
     return `<section class="kh3-people" id="${head.id}">
-<h2 class="rise">${inline(ctx, head.text)}</h2>
-${from > 0 ? `<div class="above">${blocks(ctx, rest.slice(0, from))}</div>\n` : ''}<div class="strip" role="region" aria-label="${attr(ctx.words.bilderreihe)}" tabindex="0"><ul>
+<div class="title"><h2 class="rise"${pull(head.text, 'upright', broad([head.text]))}>${inline(ctx, head.text)}</h2>${from > 0 ? `\n${blocks(ctx, rest.slice(0, from))}` : ''}</div>
+<div class="strip" role="region" aria-label="${attr(ctx.words.bilderreihe)}" tabindex="0"><ul>
 ${frames.map(frame).join('\n')}
 </ul></div>
 <div class="below">${blocks(ctx, rest.slice(to))}</div>
@@ -286,11 +312,15 @@ ${blocks(ctx, rest)}
   },
 
   services(ctx, { gatherings: [head, ...rest] }) {
-    const beside = plate(ctx, rest, '(min-width:64em) 478px, (min-width:33em) 480px, calc(100vw - 48px)', false);
+    const beside = plate(ctx, rest, '(min-width:90em) 660px, (min-width:64em) 46vw, calc(100vw - 48px)', false);
+    const words = rest.filter((n) => !besideWords(n));
+    const at = words.findIndex(isBox('contact')); // when and where: below the words beside a photo, beside the words without one
     return `<section class="kh3-services" id="${head.id}"><div class="in">
-<div class="words"><h2 class="rise">${inline(ctx, head.text)}</h2>
-${verbatim(ctx, rest.filter((n) => !besideWords(n)))}</div>
-${beside}
+<h2 class="rise"${pull(head.text, 'upright', broad([head.text]))}>${inline(ctx, head.text)}</h2>
+<div class="words">
+${verbatim(ctx, at < 0 ? words : words.slice(0, at))}</div>${at < 0 ? '' : `
+<div class="where">
+${verbatim(ctx, words.slice(at))}</div>`}${beside ? `\n${beside}` : ''}
 </div></section>`;
   },
 
@@ -307,9 +337,8 @@ export function startPage(ctx, nodes) {
     if (isSection(n)) { list = [n]; s[n.id] = list; } else if (!bands.includes(n)) list.push(n);
   }
   return [
-    PARTS.opening(ctx, s),
+    `<div class="kh3-entrance">\n${PARTS.opening(ctx, s)}\n${PARTS.welcome(ctx, s)}\n</div>`,
     PARTS.band(ctx, s, 0),
-    PARTS.welcome(ctx, s),
     PARTS.row(ctx, s),
     PARTS.band(ctx, s, 1),
     PARTS.questions(ctx, s),

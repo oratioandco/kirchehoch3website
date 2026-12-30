@@ -5,7 +5,7 @@
 .kh3-bar{position:sticky;top:0;z-index:40;color:var(--ink);background:var(--paper);border-bottom:1px solid var(--hair)}
 /* On a very low screen every line counts: it scrolls away with the page. */
 @media(max-height:30em){.kh3-bar{position:relative}}
-.kh3-bar nav{position:relative;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge)}
+.kh3-bar nav{position:relative;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 var(--side)}
 .kh3-bar nav div{display:flex;gap:1.75rem}
 .kh3-bar nav a:not(.logo),.kh3-bar button,.kh3-sheet .top>a:not(.logo),.kh3-sheet .top button{font:400 var(--fact)/44px var(--sans);min-width:44px;text-decoration:none;white-space:nowrap}
 .kh3-bar nav a:not(.logo):hover,.kh3-bar button:hover,.kh3-sheet .top :is(a:not(.logo),button):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.4em}
@@ -27,26 +27,32 @@
 .start .kh3-bar.down .logo,.start .kh3-bar .logo:focus-visible{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:no-preference){.start .kh3-bar,.start .kh3-bar .logo{transition:background .3s ease,border-color .3s ease,opacity .3s ease,visibility .3s}}
 
-/* Block: menu (kh3-sheet), one full sheet of paper. It opens softly and closes at once. */
+/* Block: menu (kh3-sheet), one full sheet of paper. It opens like everything here: the light goes up from the lower left corner, and the
+   paper follows it. It closes at once. */
 .kh3-sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--paper);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
-.kh3-sheet[open]{display:flex;flex-direction:column;animation:kh3-sheet .3s ease}
-.kh3-sheet::backdrop{background:var(--paper)}
-@keyframes kh3-sheet{from{opacity:0}}
-.kh3-sheet .top{position:relative;flex:none;min-height:var(--bar);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 var(--edge)}
-.kh3-sheet nav,.kh3-sheet>.kh3-coming{width:100%;max-width:80rem;margin:0 auto;padding:0 var(--edge)}
+.kh3-sheet[open]{display:flex;flex-direction:column;animation:kh3-sheet .5s cubic-bezier(.5,0,.15,1) .06s backwards}
+.kh3-sheet::backdrop{background:conic-gradient(from 0deg at 0 100%,#9dc4c0 28.3deg,#f8efe1 29.2deg,#ebd5c2 41deg,#fcefe3 41.9deg,#ecc8b9 51.8deg,#fae3d8 52.7deg,#e4bbb0 90deg);animation:kh3-sheet .42s cubic-bezier(.35,0,.15,1) backwards}
+@keyframes kh3-sheet{from{clip-path:polygon(0 100%,300% 100%,300% 100%)}to{clip-path:polygon(0 100%,300% 100%,0 -200%)}}
+@media(prefers-reduced-motion:reduce){.kh3-sheet::backdrop{animation:none}}
+/* The pages without the light have none here either. */
+body:not(:has(.kh3-invite)) .kh3-sheet::backdrop{background:#f7f6f2}
+.kh3-sheet .top{position:relative;flex:none;min-height:var(--bar);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 var(--side)}
+.kh3-sheet nav,.kh3-sheet>.kh3-coming{width:100%;max-width:var(--page);margin:0 auto;padding:0 var(--edge)}
 .kh3-sheet li a{display:block;text-decoration:none}
 .kh3-sheet li a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
 .kh3-sheet .big{border-bottom:1px solid var(--hair)}
-.kh3-sheet .big a{border-top:1px solid var(--hair);padding:.4rem 0;min-height:44px;font:700 1.5rem/1.33 var(--serif)}
+.kh3-sheet .big a{border-top:1px solid var(--hair);padding:.4rem 0;min-height:44px;font:400 1.75rem/1.33 var(--serif)}
+.kh3-sheet .big a[aria-current]{font-style:italic}
+@media(hover:hover){.kh3-sheet .big a:hover{font-style:italic;text-decoration:none}}
 .kh3-sheet .small{display:flex;flex-wrap:wrap;gap:0 2rem;margin-top:.75rem}
 .kh3-sheet .small ul{max-width:100%}
 .kh3-sheet .small a{padding:.6rem 0;font-size:var(--fact);line-height:1.55}
 .kh3-sheet li a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
 .kh3-sheet>.kh3-coming{margin-top:auto;padding-block:1.5rem}
-@media(min-width:48em){.kh3-sheet .big a{padding:.8rem 0;font-size:1.75rem}}
+@media(min-width:48em){.kh3-sheet .big a{padding:.8rem 0;font-size:2.25rem}}
 @media(min-width:64em){
-.kh3-sheet nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6rem;padding-top:clamp(1rem,6vh,4rem)}
-.kh3-sheet .big a{font-size:clamp(1.75rem,5.2vh,3rem);line-height:1.2;padding:.6rem 0}
+.kh3-sheet nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;padding-top:clamp(1rem,6vh,4rem)}
+.kh3-sheet .big a{font-size:clamp(1.75rem,6.4vh,3.75rem);line-height:1.1;padding:.5rem 0 .6rem}
 .kh3-sheet .small{align-content:flex-start;gap:0 4rem;margin-top:0}
 .kh3-sheet>.kh3-coming{padding-block:2rem 3rem}
 }

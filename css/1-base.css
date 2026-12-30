@@ -27,8 +27,7 @@
   --sans:"KH3 Sans","Sans A","Sans B",sans-serif;
   /* Voices, from loud to quiet. Headlines are bound to the width of a phone: whoever sets larger type gets larger text, but no headline
      that breaks inside a word. */
-  --opening:min(21vw,16svh);          /* the three words, once on the whole website */
-  --invite:min(12.3vw,3rem);          /* the day in the closing invitation */
+  --opening:min((100vw - 2*var(--side))/4.02,13svh); /* the three words, once on the whole website: "Hoffnung." fills a phone */
   --title:min(12.3vw,3rem);           /* one per page */
   --h2:min(8vw,1.875rem);             /* a section */
   --name:min(6vw,1.375rem);           /* a question, an entry, a date in a list */
@@ -36,14 +35,15 @@
   --text:1.0625rem; --lead:1.55;
   --fact:1rem;                        /* header, times, addresses, captions, buttons */
   --label:.8125rem;                   /* small capitals: at most three words, never a fact */
-  --edge:1.5rem; --section:3rem; --bar:72px;
-  --axis:0px; /* where the words of a section begin, measured from its left edge */
+  --edge:1.5rem; --section:3rem; --bar:72px; --foot-top:2.5rem;
+  --page:90rem; --side:max(var(--edge),(100vw - var(--bars,0px) - var(--page))/2 + var(--edge)); /* the left axis of everything, the header included; --bars is a scroll bar */
+  --axis:0px; /* where words and pictures of the right half begin, measured from the left edge: on a wide screen the middle, on every page */
   --rise:cubic-bezier(.16,1,.3,1);
 }
 /* All widths are in em, so that whoever sets large type in the browser gets the layout that has room for it. */
 @media(max-width:19.99em){:root{--edge:1rem}}
-@media(min-width:48em){:root{--edge:3rem;--section:4.5rem;--bar:80px;--opening:min(17vw,14svh);--invite:6rem;--title:4.5rem;--h2:2.25rem;--name:1.5rem;--voice:1.875rem;--text:1.125rem;--lead:1.65}}
-@media(min-width:64em){:root{--opening:min(10.5vw,17svh);--invite:7.5rem;--axis:calc((100% - 6rem)/3 + 6rem)}}
+@media(min-width:48em){:root{--edge:3rem;--section:4.5rem;--bar:80px;--foot-top:3rem;--opening:min((100vw - 2*var(--side))/4.4,15svh);--title:4.5rem;--h2:2.5rem;--name:1.5rem;--voice:1.875rem;--text:1.125rem;--lead:1.65}}
+@media(min-width:64em){:root{--opening:min((100vw - 2*var(--side))/6.12,24.6svh);--axis:calc(50% + .75rem)}}
 
 *,::before,::after{margin:0;padding:0;box-sizing:border-box}
 html{font-synthesis:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 1rem);background:var(--paper)}
@@ -57,7 +57,9 @@ ul,ol{list-style:none}
 em{font-style:italic}
 strong{font-weight:500;color:var(--ink)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-h1,h2,h3{font-family:var(--serif);font-weight:700;text-wrap:balance}
+/* What is large is light, what is small is bold. */
+h1,h2,h3{font-family:var(--serif);font-weight:400;text-wrap:balance}
+h3{font-weight:700}
 :is(h1,h2,h3) em{font-weight:400}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;text-decoration-color:var(--ink-50);transition:text-decoration-color .3s ease}
 a:hover{text-decoration-color:currentColor}
@@ -86,7 +88,7 @@ a:hover{text-decoration-color:currentColor}
 .kh3-sign{position:absolute}
 
 /* The small voices: a label, a fact, a remark. */
-.kh3-label{font:500 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.kh3-label{font:400 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase}
 .kh3-fact{font-size:var(--fact);line-height:1.5}
 .kh3-small,.kh3-photo-note,.kh3-stand{font-size:var(--fact);line-height:1.5;color:var(--ink-65)}
 .kh3-photo-note{text-wrap:pretty}
@@ -95,18 +97,25 @@ a:hover{text-decoration-color:currentColor}
 @media(max-height:30em){html{scroll-padding-top:1rem}}
 @media(prefers-reduced-motion:reduce){html.glides{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}}
 
-/* The light (field): mint from the upper left, rosé from the lower right, warm light between them and no grey. It stands where one can come:
-   in the opening, beside a day or a place, in the closing invitation. Never where somebody looks for help, and never under a photo.
-   --p turns it, from 0, the morning in mint, to 1, rosé. Where nothing moves it stands at .5, and that is a finished picture.
-   Mint draws back into its corner instead of fading, or the middle would turn into a dull green. The fine grain keeps it from showing steps. */
-.field{--p:.5;position:relative;isolation:isolate;overflow:hidden;background:var(--licht);color:var(--ink)}
-.field::before,.field::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-.field::before{inset:0 auto auto 0;width:200%;height:200%;background:radial-gradient(ellipse 47.5% 57.5% at 3% 3%,var(--mint) 35%,rgba(157,196,192,0));transform:translate(calc(var(--p)*-17%),calc(var(--p)*-17%))}
-.field::after{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 .4 .4 0 0 -.34'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/400px 400px;background:var(--grain),radial-gradient(ellipse 80% 95% at 96% 96%,var(--rose) 8%,rgba(228,187,176,0));opacity:calc(.5 + .5*var(--p))}
-@media(max-width:47.99em){
-.field::before{background-image:radial-gradient(ellipse 75% 39% at 3% 2%,var(--mint) 35%,rgba(157,196,192,0))}
-.field::after{background:var(--grain),radial-gradient(ellipse 150% 70% at 96% 98%,var(--rose) 8%,rgba(228,187,176,0))}
-}
+/* The light. It comes from one point, the lower left corner of the church's sign, and opens three times, at the three angles in which the
+   lines of the sign rise: 61.7, 49 and 38.2 degrees. Above the first beam lies mint, between the beams warm light, below the third rosé, so
+   mint and rosé meet at an edge of light and never blend into grey. It is never a line, never crossed, never cut out of the middle.
+   It stands where one can come: in the opening, beside a day or a place, in the closing invitation. Never where somebody looks for help,
+   and never under a photo. A finer grain keeps it from showing steps. */
+:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 .3 .3 0 0 -.27'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/400px 400px}
+/* A field stands still. --a, --b and --c are its beams, counted from the upright, --far how far light reaches from its point. */
+.field{--a:28.3deg;--b:41deg;--c:51.8deg;position:relative;isolation:isolate;overflow:hidden;color:var(--ink);background:var(--licht);
+background:var(--grain),conic-gradient(from 0deg at 0 100%,var(--mint),#abcec9 var(--a),#f8efe1 calc(var(--a) + .9deg),#ebd5c2 var(--b),#fcefe3 calc(var(--b) + .9deg),#ecc8b9 var(--c),#fae3d8 calc(var(--c) + .9deg),var(--rose) 90deg)}
+/* Three moments of the same light: still low (mint), as in the sign (both), and gone up far (rose). */
+:is(.low,.kh3-plate--mint) .field{--a:58deg;--b:67deg;--c:74.5deg}
+:is(.high,.kh3-plate--rose) .field{--a:13deg;--b:22deg;--c:32deg}
+/* The same light where it moves: three half planes that turn about the point (left and bottom of .rays). Each is a small picture, enlarged,
+   so it costs a phone little. */
+.rays{--far:145vmax;position:absolute;width:0;height:0}
+.rays i{position:absolute;top:0;left:calc(var(--far)/-4);width:calc(var(--far)/2);height:calc(var(--far)/4);transform-origin:50% 0;transform:rotate(calc(-1*var(--turn))) scale(4)}
+.rays i:nth-child(1){--turn:61.7deg;background:conic-gradient(from 90deg at 50% 0,#f8efe100,#f8efe1 .9deg,#ebd5c2 12.7deg,#ebd5c2 180deg,#ebd5c200 180.1deg)}
+.rays i:nth-child(2){--turn:49deg;background:conic-gradient(from 90deg at 50% 0,#fcefe300,#fcefe3 .9deg,#ecc8b9 10.8deg,#ecc8b9 180deg,#ecc8b900 180.1deg)}
+.rays i:nth-child(3){--turn:38.2deg;background:conic-gradient(from 90deg at 50% 0,#fae3d800,#fae3d8 .9deg,var(--rose) 38.2deg,var(--rose) 180deg,#e4bbb000 180.1deg)}
 
 /* Block: buttons (kh3-cta). The first says what to do now, the second stands beside it. */
 .kh3-buttons{display:flex;flex-wrap:wrap;gap:.75rem}
@@ -114,9 +123,10 @@ a:hover{text-decoration-color:currentColor}
 .kh3-cta:not(.kh3-cta--second),.kh3-cta--second:hover{background:var(--ink);color:var(--paper)}
 .kh3-cta:not(.kh3-cta--second):hover{background:var(--paper);color:var(--ink)}
 
-/* Headlines rise out of their line, photos open from their lower edge, once. What one reads never moves. The script hides only what lies
-   below the first screen, so without it everything simply stands there. */
-.waits{clip-path:inset(-.3em -1em 100%);transform:translateY(100%)}
-.comes{clip-path:inset(-.3em -1em -.4em);transition:clip-path .7s var(--rise),transform .7s var(--rise)}
-.waits:is(figure,.pane,li){clip-path:inset(100% 0 0);transform:none}
-.comes:is(figure,.pane,li){clip-path:inset(0);transition-duration:.8s}
+/* Headlines rise out of their line. A photo waits under the light, and the light goes up about its lower left corner, as in the opening. Both
+   happen once, and what one reads never moves. The script hides only what lies below the first screen, so without it everything simply
+   stands there. */
+.waits:not(.pane){clip-path:inset(-.3em -1em 100%)}
+.comes:not(.pane){animation:kh3-line .7s var(--rise) backwards}
+.pane:is(.waits,.comes)::after{content:"";position:absolute;left:-200%;bottom:0;width:400%;height:400%;transform-origin:50% 100%;background:conic-gradient(from 0deg at 50% 100%,var(--mint) 28.3deg,#f8efe1 28.6deg,#ebd5c2 41deg,#fcefe3 41.3deg,#ecc8b9 51.8deg,#fae3d8 52.1deg,var(--rose) 90deg,var(--mint) 270deg)}
+.pane.comes::after{transform:rotate(-91deg);visibility:hidden;transition:transform .9s cubic-bezier(.5,0,.2,1),visibility 0s .9s}

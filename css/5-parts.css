@@ -27,8 +27,16 @@
 
 /* Block: a photo in the middle of a text (kh3-figure) */
 .kh3-figure{margin-top:2.5rem}
-.kh3-figure .pane{max-width:440px}
-.kh3-figure .pane.upright{max-width:352px}
+/* Several photos stand on one ground line, each in its own shape, side by side where there is room. */
+.kh3-figure+.kh3-figure{margin-top:2rem}
+.kh3-figures>.kh3-photo-note{margin-top:.75rem}
+@media(min-width:48em){.kh3-figures.several{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.5rem;margin-top:3.5rem}.several .kh3-figure{flex:5 1 0;margin:0}.several>.kh3-photo-note{flex:0 0 100%}.several .kh3-figure:has(.upright){flex-grow:3.2}}
+@media(min-width:64em){.kh3-section--wide .kh3-figure{margin-top:0}}
+/* Dates, or other short entries ("rows days"): the day on the left, the hour on the right, side by side where there is room. */
+@media(min-width:48em){.body .kh3-rows--days{border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem}}
+.body .kh3-rows--days>li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem;padding:.9rem 0 1.4rem}
+.kh3-rows--days h3{font-weight:400;font-size:min(8vw,2.25rem);line-height:1.1}
+.kh3-rows--days time{font-variant-numeric:lining-nums}
 
 /* Block: upright line (kh3-reach, kh3-next), always there, or the one next step */
 .kh3-reach,.kh3-next{border-inline-start:1px solid var(--stroke);padding:.35rem 0 .35rem 1.5rem}
@@ -108,16 +116,18 @@
 .kh3-verbatim .kh3-big{font:700 var(--name)/1.3 var(--serif);margin-top:2.5rem}
 .kh3-verbatim :is(.kh3-voice,.kh3-big){text-wrap:balance}
 
-/* Block: the closing invitation (kh3-invite), at the end of every page that invites: the next service, one line, the way there, the date
-   for the calendar. Its light turns while it comes into view. */
-.kh3-invite .in{max-width:80rem;min-height:360px;margin:0 auto;padding:4.5rem var(--edge);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.kh3-invite h2{font-size:var(--invite);line-height:1.05;text-wrap:balance;margin-inline-start:-.04em}
-/* A long day, or a word that is not "Sonntag", takes a line of its own. */
-.kh3-invite time{white-space:nowrap}
-.kh3-invite p{margin-top:1rem;max-width:38rem;text-wrap:pretty}
-.kh3-invite .kh3-buttons{margin-top:2rem;max-width:none}
-@media(min-width:48em){.kh3-invite .in{min-height:420px}.kh3-invite p{margin-top:1.25rem}}
-/* The day raised behind the word, as one says the 3 in "Kirche hoch drei": set "hoch" on the body, or on one invitation. */
-.hoch .kh3-invite h2,.kh3-invite.hoch h2{display:flex;flex-wrap:wrap-reverse;align-items:flex-end;column-gap:.12em}
-.hoch .kh3-invite .comma,.kh3-invite.hoch .comma{display:none}
-.hoch .kh3-invite time,.kh3-invite.hoch time{margin-inline-start:auto;font:italic 400 max(1.5rem,.52em)/1 var(--serif);color:var(--ink-80);margin-bottom:.96em}
+/* Block: the closing invitation (kh3-invite), at the end of every page that invites: the next service as large as the opening, the way
+   there, the date for the calendar. The light comes out of the sign in the foot below: there its three lines begin, and here they run on. */
+.kh3-invite{--foot-logo:7.5rem;background:var(--grain),var(--mint)}
+.kh3-invite::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--grain)}
+.kh3-invite .rays{z-index:-2;left:calc(var(--side) + var(--foot-logo)*.0142);bottom:calc(-1*(var(--foot-top) + var(--foot-logo)*.7855))}
+.kh3-invite .in{max-width:var(--page);margin:0 auto;padding:3.5rem var(--edge) 5rem;min-height:min(100svh - var(--bar),46rem);display:flex;flex-direction:column}
+.kh3-invite .date{display:block;font-size:min((100vw - 2*var(--side))/var(--em,4.2),13.75rem,24svh);line-height:1;letter-spacing:-.02em;margin-inline-start:-.04em}
+.kh3-invite time{display:block;font-style:italic;white-space:nowrap}
+.kh3-invite .way{margin-top:2rem}
+.kh3-invite p{max-width:34rem;text-wrap:balance}
+/* A line breaks between two sentences first. */
+.kh3-invite .way p>span{display:inline-block}
+.kh3-invite .kh3-buttons{margin-top:1.5rem;max-width:none}
+@media(min-width:48em){.kh3-invite{--foot-logo:10rem}.kh3-invite .in{padding-block:4.5rem 6rem}}
+@media(min-width:64em){.kh3-invite time{text-align:end;padding-inline-end:.045em}.kh3-invite .way{margin:auto 0 0 var(--axis);padding-top:3rem}}

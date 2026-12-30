@@ -2,16 +2,16 @@
 .kh3-foot{background:var(--ink);color:var(--paper);--line:rgba(247,246,242,.2);--pale:rgba(247,246,242,.7)}
 .kh3-foot ::selection{background:var(--paper);color:var(--ink)}
 .kh3-foot :focus-visible{outline-color:var(--paper)}
-.kh3-foot .in{max-width:80rem;margin:0 auto;padding:2.5rem var(--edge) .75rem}
+.kh3-foot .in{max-width:var(--page);margin:0 auto;padding:var(--foot-top) var(--edge) .75rem}
 .kh3-foot a{text-decoration-color:rgba(247,246,242,.5)}
 .kh3-foot a:hover{text-decoration-color:currentColor}
 .kh3-foot .ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 1rem;font-size:var(--fact);line-height:1.5}
 .kh3-foot .sign{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem 1.25rem}
-.kh3-foot .sign img{width:96px;height:auto}
+.kh3-foot .sign img{width:7.5rem;height:auto}
 .kh3-foot .who{flex:1 1 12rem;max-width:24rem;text-wrap:balance}
 /* Only in the draft: one line that says so. */
 .kh3-foot .draft{grid-column:1/-1;color:var(--pale);text-wrap:pretty}
-.kh3-foot h3{font:500 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--pale);margin-bottom:.35rem}
+.kh3-foot h3{font:400 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--pale);margin-bottom:.35rem}
 .kh3-foot .kh3-go{text-wrap:balance}
 .kh3-foot .kh3-go a{padding:.625rem 0}
 /* The three short links stand side by side on a phone. */
@@ -35,7 +35,8 @@
 .grown .kh3-foot .ways{grid-template-columns:minmax(0,1fr)}
 @media(max-width:47.99em){.grown .kh3-pages{columns:1}}
 @media(min-width:48em){
-.kh3-foot .in{padding-block:3rem 1rem}
+.kh3-foot .in{padding-block:var(--foot-top) 1rem}
+.kh3-foot .sign img{width:10rem}
 .kh3-foot .ways{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem 1.5rem}
 .kh3-foot .sign{grid-column:1/3}
 .kh3-foot .links{grid-column:auto}
@@ -58,6 +59,6 @@
 @media(min-width:64em) and (pointer:fine){.kh3-foot .kh3-go a,.kh3-foot .kh3-pages a{padding-block:.25rem}}
 /* The page list inside a page (404) stands on paper. */
 main .kh3-pages{margin:3.5rem 0 0;padding:0;border:0}
-main .kh3-pages h2{margin-bottom:.35rem;font:500 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-65)}
+main .kh3-pages h2{margin-bottom:.35rem;font:400 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-65)}
 
-@media print{.kh3-bar,.kh3-sheet,.kh3-band,.kh3-pages,.kh3-jump,.kh3-invite .kh3-buttons{display:none!important}.kh3-foot,.field{background:none;color:var(--ink)}.kh3-foot .sign img{filter:invert(1)}.field::before,.field::after{display:none}.waits{clip-path:none;transform:none}}
+@media print{.kh3-bar,.kh3-sheet,.kh3-band,.kh3-pages,.kh3-jump,.kh3-invite .kh3-buttons{display:none!important}.kh3-foot,.field{background:none;color:var(--ink)}.kh3-foot .sign img{filter:invert(1)}.rays,.kh3-invite::after{display:none}.waits{clip-path:none;transform:none}}

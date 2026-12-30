@@ -33,7 +33,7 @@ Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
 ## Wann ist Brunch? {#termine}
 
 ::: when brunch-kommt
-::: rows
+::: rows days
 ::: each brunch.termine
 ### {{eintrag}}
 `{{brunch.uhrzeit}}`
@@ -49,13 +49,27 @@ An jedem ersten Sonntag im Monat um {{brunch.uhrzeit}}.
 
 ## Was passiert da? {#was-passiert}
 
+::: at-once
+`{{brunch.uhrzeit}}`
+
+### Spielen.
 Auf den Tischen liegen Tausende LEGO® Steine, mit denen die Kinder spielen: große für kleine Hände und kleine für alle, die es genauer nehmen. Mitbauen dürfen auch Erwachsene. Und Geschichten aus der Bibel sind aus den Steinen nachgebaut.
 
+### Brunchen.
 Gleichzeitig brunchen wir. Es gibt, was alle mitgebracht haben.
 
+### Singen.
+`Gegen Ende`
 Gegen Ende loben wir eine kurze Zeit lang Gott mit Musik und hören eine kurze Predigt für Kinder.
+:::
 
-Noch wichtiger ist uns, was an den Tischen passiert: Leute lernen sich kennen und reden miteinander. Wir wünschen uns, dass alle etwas Ermutigendes aus der guten Nachricht von Jesus mit in die Woche nehmen. Denn auch hier, zwischen Tellern und Bausteinen, lässt sich Gott finden.
+::: large
+Noch wichtiger ist uns, was an den Tischen passiert: *Leute lernen sich kennen und reden miteinander.*
+:::
+
+Wir wünschen uns, dass alle etwas Ermutigendes aus der guten Nachricht von Jesus mit in die Woche nehmen. Denn auch hier, zwischen Tellern und Bausteinen, lässt sich Gott finden.
+
+> Hier dürfen eigene Fotos vom letzten Brunch stehen, eins oder mehrere: was alle mitgebracht haben, was gebaut wurde, der Tisch danach. Mehrere stehen von selbst nebeneinander.
 
 ## Essen, Anmeldung, Kosten {#frage}
 
@@ -71,18 +85,6 @@ Komm einfach, wie du bist. Ob du auch beim ersten Mal schon etwas zu essen mitbr
 ## Woher kommt die Idee? {#idee}
 
 Die Evangelische Kulturwerkstatt hat diese Form von Gottesdienst vor einigen Jahren entwickelt.
-
-::: when brunch-kommt
-::: next-step
-Trag dir den ersten Sonntag im Monat ein.
-[In den Kalender übernehmen (Datei)](/termine/brunch.ics)
-:::
-::: else
-::: next-step
-Komm am ersten Sonntag im Monat vorbei.
-[Route öffnen (Google Maps)]({{anfahrt.karte}})
-:::
-:::
 
 ::: also-asked
 - [Was machen meine Kinder?](/kinder/)
