@@ -20,7 +20,7 @@ END:DAYLIGHT
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:brunch-2027-02-07@kirchehoch3.berlin
-DTSTAMP:20261226T000000Z
+DTSTAMP:20261230T000000Z
 DTSTART;TZID=Europe/Berlin:20270207T110000
 SUMMARY:Brunch-Gottesdienst
 DESCRIPTION:Bausteine zum Spielen für die Kinder\, gleichzeitig ein Brunch

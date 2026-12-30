@@ -26,6 +26,11 @@ function entryOf(ctx, s) {
 }
 const say = (ctx, moment, words, s) => inline(flat(ctx, dayOf(moment), s ? { entry: entryOf(ctx, s) } : {}), words);
 
+// draw(service) for the next service of one of these kinds, null if none is known. It changes by itself, three hours after that service began.
+export const onNext = (ctx, kinds, draw) => through(ctx, (moment) => draw(ctx.services.find((s) => s.until > moment && kinds.includes(s.kind)) ?? null));
+
+const mapOf = (ctx, s) => (s?.entry?.ort ? ctx.facts.anfahrt.karte.replace(/query=.*/, `query=${encodeURIComponent(s.entry.ort)}`) : ctx.facts.anfahrt.karte);
+
 // make(moment) for every moment after which something reads differently. "delivered" is what stands there without a script.
 function through(ctx, make, delivered) {
   const now = make(ctx.day);
@@ -39,31 +44,37 @@ function through(ctx, make, delivered) {
 }
 
 // Lines break after a colon, before "am" or after the street, never inside a date or "Berlin-Pankow".
-const whole = (s) => s.split(/(?<=[:,]) (?=\D|\d{5})| (?=am )/).map((x) => `<span class="nw">${x}</span>`).join(' ');
+// The name of a special service may be long: then it breaks like any sentence.
+const whole = (s) => s.split(/(?<=[:,]) (?=\D|\d{5})| (?=am )/).map((x) => (x.replace(/<[^>]+>/g, '').length > 28 ? x : `<span class="nw">${x}</span>`)).join(' ');
 
 // secondLine(day): what the notice says below "kein Gottesdienst", and targetOff(day): where it leads.
 export function comingLine(ctx, secondLine, targetOff) {
   if (ctx.comingLine) return ctx.comingLine;
   const row = tableOf(ctx.frame.termin);
-  const [two, open] = [row.naechster.target, row['ohne-datum'].target.split(' / ')];
-  const draw = (href, first, lines, under = 0) => `<a class="when" href="${ctx.url(href)}">${[`<strong>${under ? first : `<span class="to">${first}</span>`}</strong>`,
-    ...lines.filter(Boolean).map((l, i) => `<span>${under === i + 1 ? `<span class="to">${whole(l)}</span>` : whole(l)}</span>`)].join('\n')}</a>`;
+  // The place is a link of its own: it opens the map, everything else leads to the page about that service.
+  const [two, place] = row.naechster.target.split(/,\s*(?=\{\{eintrag\.platz)/);
+  const open = row['ohne-datum'].target.split(' / ');
+  // also: a line about another day, below all of it.
+  const draw = (href, first, line, { under = false, where = '', map = ctx.facts.anfahrt.karte, also = [] } = {}) => {
+    const words = line && `\n<span>${under ? `<span class="to">${whole(line)}</span>` : whole(where ? `${line},` : line)}</span>`;
+    return `<div class="when${`${first}${line}`.replace(/<[^>]+>/g, '').length > 74 ? ' when--long' : ''}"><a href="${ctx.url(href)}"><strong>${under ? first : `<span class="to">${first}</span>`}</strong>${words}</a>${where && `\n<a class="place" href="${attr(map)}" rel="noopener"><span class="to">${whole(where)}</span></a>`}${also.filter(Boolean).map((l) => `\n<span class="also">${whole(l)}</span>`).join('')}</div>`;
+  };
   // Day and hour change every week, the words around them seldom: so they are a place of their own.
   const when = through(ctx, (t) => { const s = nextAt(ctx, t); return s ? say(ctx, t, row.naechster.words, s) : ''; });
   const standing = (day) => {
     const st = ctx.stateOf(day);
-    return draw(wayTo(ctx, 'usual'), say(ctx, day, row['ohne-datum'].words), [say(ctx, day, open[0]), st.off && say(ctx, day, open[1]), st.brunch && say(ctx, day, open[2])]);
+    return draw(wayTo(ctx, 'usual'), say(ctx, day, row['ohne-datum'].words), '', { where: say(ctx, day, open[0]), also: [st.off && say(ctx, day, open[1]), st.brunch && say(ctx, day, open[2])] });
   };
   const at = (t) => {
     const day = dayOf(t);
     const { offNear } = ctx.stateOf(day);
     const s = nextAt(ctx, t);
     // Underlined is the line that names where the link leads.
-    if (offNear && (!s || offNear < s.datum)) return draw(targetOff(day), say(ctx, t, row.ausfall.words), [secondLine(day)], 1);
+    if (offNear && (!s || offNear < s.datum)) return draw(targetOff(day), say(ctx, t, row.ausfall.words), secondLine(day), { under: true });
     if (!s) return standing(day);
     const more = ctx.services.find((x) => x.kind === 'special' && x.until > s.until && days(day, x.datum) <= 14);
     const also = more ? say(ctx, t, row.dazu.words, more) : offNear ? say(ctx, t, row.ausfall.words) : '';
-    return draw(wayTo(ctx, s.kind), when, [say(ctx, t, two, s), also]);
+    return draw(wayTo(ctx, s.kind), when, say(ctx, t, two, s), { where: say(ctx, t, place, s), map: mapOf(ctx, s), also: [also] });
   };
   // Without a script it says only what stays true for months.
   ctx.comingLine = through(ctx, at, standing(ctx.day));
@@ -76,13 +87,12 @@ export function invitation(ctx) {
   const t = tableOf(ctx.frame.einladung);
   const only = ctx.meta.path === '/brunch/' ? 'brunch' : undefined;
   const next = (moment) => nextAt(ctx, moment, only);
-  const map = ctx.facts.anfahrt.karte;
-  const route = (s) => `<a class="kh3-cta" href="${attr(s?.entry?.ort ? map.replace(/query=.*/, `query=${encodeURIComponent(s.entry.ort)}`) : map)}" rel="noopener">${t.route.words}<span class="vh"> (Google Maps)</span></a>`;
+  const route = (s) => `<a class="kh3-cta" href="${attr(mapOf(ctx, s))}" rel="noopener">${t.route.words}<span class="vh"> (Google Maps)</span></a>`;
   const day = through(ctx, (m) => {
     const s = next(m);
     if (!s) return '';
     const e = entryOf(ctx, s);
-    return `<span class="date" style="${broad([`${e.wochentag},`], [e.tag, 'italic'])}">${e.wochentag}, <time datetime="${s.datum}">${inline(flat(ctx, dayOf(m), { entry: e }), '{{eintrag.tag}}')}</time></span>`;
+    return `<span class="date" style="${broad([`${e.wochentag},`], [e.tag, 'italic'])}"><span class="weekday">${e.wochentag},</span> <time datetime="${s.datum}">${inline(flat(ctx, dayOf(m), { entry: e }), '{{eintrag.tag}}')}</time></span>`;
   });
   const calendar = through(ctx, (m) => { const s = next(m); return s ? `<a class="kh3-cta kh3-cta--second" href="${ctx.asset(`termine/${s.file}.ics`)}">${t.kalender.words}</a>` : ''; });
   const draw = (head, line, buttons) => `<h2>${head}</h2>\n<div class="way"><p>${line.split(/(?<=\.) /).map((x) => `<span>${x}</span>`).join(' ')}</p>\n<p class="kh3-buttons">${buttons}</p></div>`;

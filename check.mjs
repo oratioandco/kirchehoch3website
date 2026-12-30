@@ -674,6 +674,60 @@ machine('the build says when the last brunch dates are running out', () => {
   assert.match(warned('2027-04-05'), /kein Brunch-Termin/);
 });
 
+/* ---- the design ------------------------------------------------------------- */
+
+const START = read('content/start.md');
+const startWith = (change, more = {}) => { const text = change(START); assert.notEqual(text, START); return buildSite({ day: '2026-12-30', factsText: sample(), texts: { 'start.md': text }, ...more }).out['index.html']; };
+
+test('raised behind a word stands its When: the next real day, or the words of the file, and never too much of it', () => {
+  const day = (file, d) => /class="hoch hoch--title"[\s\S]*?<\/h1>\s*<p class="tag"><span><time datetime="([\d-]+)">/.exec(onDay(now.out[file], d))?.[1];
+  const next = facts.brunch.termine.find((d) => d >= DAY && !(facts.ausfaelle ?? []).some((a) => a.datum === d));
+  assert.equal(day('brunch/index.html', DAY), next);
+  assert.match(textOf(now.out['wer-wir-sind/index.html']), new RegExp(`Wer wir sind\\. seit ${facts.gemeinde.seit} `));
+  assert.throws(() => startWith((t) => t.replace('^ gleichzeitig', '^ zur gleichen Zeit wie das Bauen')), (e) => e instanceof BuildError && /start\.md: Hinter "Essen\." steht hochgestellt .* zu lang/.test(e.message));
+  assert.throws(() => startWith((t) => t.replace('Es gibt, was alle mitgebracht haben.', 'Es gibt, was alle mitgebracht haben.\n^ danach')), (e) => e instanceof BuildError && /start\.md, Zeile \d+: Eine Zeile mit \^ steht direkt unter einer Überschrift/.test(e.message));
+});
+
+machine('the start page shows the Sunday that comes next: a brunch before the first Sunday, any other one after it', () => {
+  const html = buildSite({ day: '2026-12-30', factsText: sample((f) => { f.brunch.termine = ['2027-01-03', '2027-02-07']; f.ausfaelle = []; }) }).out['index.html'];
+  const word = (d) => /class="kh3-sunday[\s\S]*?<h2[^>]*>([^<]+)<\/h2>[\s\S]*?datetime="([\d-]+)"/.exec(onDay(html, d))?.slice(1);
+  assert.deepEqual(word('2027-01-02'), ['Brunch.', '2027-01-03']);
+  assert.deepEqual(word('2027-01-04'), ['Sonntag.', '2027-01-10']);
+  assert.deepEqual(word('2027-02-01'), ['Brunch.', '2027-02-07']);
+});
+
+machine('the parts of the start page stand in the order of the file, and a new section needs no line of code', () => {
+  const ids = (html) => all(/<section class="[^"]*"[^>]*? id="([\w-]+)"/g, noScripts(html)).map((m) => m[1]);
+  assert.deepEqual(ids(startWith((t) => `${t}\n## Etwas Neues {#neu}\n\nEin Satz, den jemand dazugeschrieben hat.\n`)).slice(-2), ['gatherings', 'neu']);
+  const [a, b] = [START.indexOf('## Vielleicht fragst du dich'), START.indexOf('## *Mitten im')];
+  const moved = ids(startWith((t) => `${t.slice(0, a)}${t.slice(b)}\n${t.slice(a, b)}`));
+  assert.equal(moved.at(-1), 'fragen');
+});
+
+machine('a photo is never needed: without any the words stand alone, and the light takes the place of one that is missing', () => {
+  const drop = (t) => t.replace(/!\[[^\]]*\]\([^)]+\)\n(`[^`]*`\n)?/g, '').replace(/::: photo-note\n[\s\S]*?\n:::\n/g, '');
+  const none = noScripts(startWith(drop));
+  assert.doesNotMatch(none, /<picture|Unsplash/);
+  assert.match(none, /class="kh3-room bare"/);
+  assert.match(none, /kh3-steps--words/);
+  assert.match(noScripts(now.out['index.html']).match(/class="kh3-steps"[\s\S]*?<\/ol>/)?.[0] ?? 'class="figure light"', /class="figure light"/);
+});
+
+test('a word that stands very large has a limit, and the build says so in German', () => {
+  const no = (a, b, says) => assert.throws(() => startWith((t) => t.replace(a, b)), (e) => e instanceof BuildError && says.test(e.message), b);
+  no('### Bauen.', '### Miteinander spielen und bauen.', /start\.md: "Miteinander spielen und bauen\." ist zu lang/);
+  no('**Nein.**', '**Nein, das musst du ganz bestimmt nicht.**', /start\.md: Unter ".*Muss ich mitmachen\?.*" steht zuerst die Antwort in einem Wort/);
+});
+
+test('the light turns only where it can: the start page is whole without the script and for whoever wants no motion', () => {
+  const html = pages['index.html'];
+  assert.match(html, /<script>\(function\(r\)\{matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\|\|/);
+  assert.match(html, /js\/scroll\.js[^>]*onerror="document\.documentElement\.classList\.remove\('opens'\)"/);
+  each((file, h) => { if (file !== 'index.html') assert.doesNotMatch(h, /classList\.add\('opens'\)/, file); });
+  // What lies behind the light stands in the page as words, before anything turns.
+  assert.ok(textOf(html).indexOf('Ein Raum für Fragen.') > textOf(html).indexOf('Hoffnung.'));
+});
+
 test('every page is light: under 150 KB on the first visit, pictures not counted', () => {
   each((file, html) => {
     const fonts = readdirSync(join(ROOT, 'fonts')).filter((n) => n.endsWith('.woff2')).reduce((s, n) => s + statSync(join(ROOT, 'fonts', n)).size, 0);

@@ -5,6 +5,7 @@
 
 import { parse, contains, LINK_LINE } from './parse.mjs';
 import { coming } from './days.mjs';
+import { answers, readSteps, steps } from './steps.mjs';
 import { BuildError } from './error.mjs';
 
 const MONTHS = {
@@ -341,11 +342,11 @@ export function picture(ctx, id, alt, { sizes, first = false } = {}) {
   const { avif, jpg, width, height } = ctx.photo(id) ?? { avif: [], jpg: [1088], width: 1088, height: 1360 };
   const src = (w, type) => ctx.asset(`images/${id}-${w}.${type}`);
   const set = (type, widths) => `srcset="${widths.map((w) => `${src(w, type)} ${w}w`).join(', ')}" sizes="${sizes}"`;
-  const img = `<img${avif.length ? '' : ` ${set('jpg', jpg)}`} src="${src(jpg.at(-1), 'jpg')}" alt="${attr(alt)}" width="${width}" height="${height}"${first ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
+  const img = `<img${avif.length ? '' : ` ${set('jpg', jpg)}`} src="${src(jpg.at(-1), 'jpg')}" alt="${attr(alt)}" width="${width}" height="${height}"${first ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low" decoding="async"'}>`;
   return `<picture>${avif.length ? `<source type="image/avif" ${set('avif', avif)}>` : ''}${img}</picture>`;
 }
 // With what stands below it: its caption, what and when, and the remark that says an example is one.
-export function photo(ctx, node, { cls = '', note, ...more }) {
+export function photo(ctx, node, { cls = '', note, ...more } = {}) {
   const upright = ctx.photo(node.id)?.upright ?? true;
   const under = [node.caption && fact(ctx, { text: node.caption }, 'kh3-small'), note && blocks(ctx, [note])].filter(Boolean).join('\n');
   return `<figure${cls && ` class="${cls}"`}><div class="pane${upright ? ' upright' : ''}">${picture(ctx, node.id, node.alt, more)}</div>${under ? `\n<figcaption>${under}</figcaption>` : ''}</figure>`;
@@ -353,13 +354,15 @@ export function photo(ctx, node, { cls = '', note, ...more }) {
 
 // Rows between hairlines: each begins with ###, what follows belongs to it.
 export function rows(ctx, nodes, kind = '') {
+  // "rows days": the day as a large numeral, month and year raised behind it, as the day stands behind a word everywhere else.
+  const figures = (html) => (kind === 'days' ? html.replace(/(<time[^>]*>)(\d+\.?)([ \u00a0])([^<]+)/, (_, open0, day, gap, rest) => `${open0}<span class="day">${day}</span>${gap}<span class="tag">${rest.replace(/\u00a0/g, ' ')}</span>`) : html);
   const items = (c, list0) => {
     const out = [];
     let item = null;
     const close = () => {
       if (!item) return;
       const body = blocks(c, item.rest);
-      out.push(`<li><h3>${inline({ ...c, timeTags: true }, tie(item.head.text))}</h3>${body ? `<div class="text">${body}</div>` : ''}</li>`);
+      out.push(`<li><h3>${figures(inline({ ...c, timeTags: true }, tie(item.head.text)))}</h3>${body ? `<div class="text">${body}</div>` : ''}</li>`);
       item = null;
     };
     for (const n of list0) {
@@ -403,8 +406,9 @@ function box(ctx, n, opts) {
     case 'when': case 'each': case 'slot': return open(ctx, n, (c, list0) => blocks(c, list0, opts));
     case 'contact': return `<div class="kh3-reach${n.arg && ` kh3-reach--${n.arg}`}">${blocks(ctx, n.body)}</div>`;
     case 'rows': return rows(ctx, n.body, n.arg);
-    case 'at-once': return atOnce(ctx, n.body);
-    case 'large': return `<div class="kh3-large"><p>${n.body.map((p) => p.parts.map((x) => inline(ctx, x)).join(' ')).join(' ')}</p></div>`;
+    case 'steps': { const { before, items, after } = readSteps(ctx, n.body); return [blocks(ctx, before), steps(ctx, items, { large: true }), after.length && `<div class="kh3-steps-end">${blocks(ctx, after)}</div>`].filter(Boolean).join('\n'); }
+    case 'answers': return answers(ctx, n.body);
+    case 'large': return `<div class="kh3-large field kh3-light--rose"><p>${n.body.map((p) => p.parts.map((x) => inline(ctx, x)).join(' ')).join(' ')}</p></div>`;
     case 'jump': return `<nav class="kh3-jump" aria-label="${attr(ctx.words.sprungliste)}">${list(ctx, n.body[0])}</nav>`;
     case 'account': return account(ctx, n.arg);
     case 'button': { const [a, ...rest] = n.body[0].parts; return `<div class="kh3-button"><p>${inline(ctx, a)}</p><p class="kh3-small">${inline(ctx, rest.join(' '))}</p></div>`; }
@@ -415,17 +419,6 @@ function box(ctx, n, opts) {
     case 'lang': return `<div lang="${n.arg}">${blocks(ctx, n.body)}</div>`;
     default: throw new BuildError(`content/${ctx.file}: "::: ${n.name}" gibt es nicht. Alle Bausteine stehen in content/FORMAT.txt.`);
   }
-}
-
-// What happens at the same time: strips of light below each other that all begin at the left, at the hour named above them. An entry with
-// a line of facts begins later, and that line says when. js/scroll.js lets the light run along them like the time of that morning.
-function atOnce(ctx, nodes) {
-  const start = nodes.findIndex((n) => n.t === 'h');
-  const items = [];
-  for (const n of nodes.slice(start)) { if (n.t === 'h') items.push({ head: n, facts: [], rest: [] }); else items.at(-1)[n.t === 'fact' ? 'facts' : 'rest'].push(n); }
-  return `<div class="kh3-once">${start > 0 ? `<div class="from">${blocks(ctx, nodes.slice(0, start))}</div>` : ''}<ul>
-${items.map(({ head, facts, rest }) => `<li${facts.length ? ' class="later"' : ''}><i aria-hidden="true"></i><div class="name">${blocks(ctx, facts)}<h3>${inline(ctx, tie(head.text))}</h3></div><div class="text">${blocks(ctx, rest)}</div></li>`).join('\n')}
-</ul></div>`;
 }
 
 // One short sentence stands large, a longer one in the size of the text.

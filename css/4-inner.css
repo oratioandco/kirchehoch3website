@@ -20,7 +20,8 @@
 @media(max-width:19.99em){.kh3-letterhead .long{display:none}}
 /* On every phone the place takes its own line, whichever typeface is there first. */
 @media(max-width:29.99em){.kh3-letterhead p{max-width:21.5rem}}
-.kh3-head h1{font-size:var(--title);line-height:1.05;text-indent:var(--pull,0)}
+.kh3-head:not(.kh3-head--light) h1{font-size:var(--title);line-height:1.05}
+.kh3-head:not(.kh3-head--light)>.words>h1{text-indent:var(--pull,0)}
 .kh3-head h1 em{display:block;font-size:var(--voice);line-height:1.3;margin-top:.75rem;text-indent:var(--pull,0)}
 .kh3-head .words>h1+.kh3-fact{margin-top:.75rem}
 .kh3-head .words>:not(h1,.kh3-letterhead,.kh3-pages){max-width:38rem}
@@ -30,44 +31,49 @@
 .kh3-head .words>h1+:not(.kh3-fact),.kh3-head .words>h1+.kh3-fact+*,.kh3-head .words>.kh3-reach+p{margin-top:2rem}
 @media(min-width:48em){.kh3-head{padding:4.5rem var(--edge) 6rem}.kh3-head .words>.kh3-letterhead+h1{margin-top:3rem}.kh3-head h1 em{margin-top:1rem}}
 /* Name and question stand at the left edge, the answer where all words of the page stand. */
-@media(min-width:64em){.kh3-head:not(.kh3-head--plate) .words>:not(h1,.kh3-letterhead,h1+.kh3-fact,.kh3-pages){margin-inline-start:var(--axis)}}
+@media(min-width:64em){.kh3-head:not(.kh3-head--light) .words>:not(h1,.kh3-letterhead,h1+.kh3-fact,.kh3-pages){margin-inline-start:var(--axis)}}
 
-/* The one large word of a part, and of a page with a picture, fills its line. How broad it is, the build knows (--em, build/breite.mjs).
-   On its foot line at the right stand the few words that go with it. */
-.kh3-people h2,.kh3-services h2,.kh3-head--plate h1{font-size:min((100vw - 2*var(--side))/var(--em,6.3),13.75rem,26svh);line-height:1;letter-spacing:-.02em;text-indent:var(--pull,0);white-space:nowrap}
-.kh3-head--plate h1 em{letter-spacing:0;white-space:normal}
-.grown :is(.kh3-people h2,.kh3-services h2,.kh3-head--plate h1){white-space:normal}
-.title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem 3rem}
-.title>.kh3-fact{font:italic 400 var(--voice)/1.3 var(--serif)}
-
-/* Block: plate (kh3-plate), the picture beside the head of a page: a photo in its own shape, lying 5:4 or upright 4:5, or until there is
-   one the light with the one fact of the page. The word of the page stands above both, as large as its line. On a phone the picture runs
-   from edge to edge. */
-.kh3-head--plate{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;padding-top:1.75rem}
-.kh3-head--plate .kh3-letterhead{flex:0 0 100%;margin-bottom:1rem}
-.kh3-plate{margin:1rem calc(-1*var(--edge)) 0}
+/* Block: page head on the light (kh3-head--light): the word of the page across its line, its When raised behind it, and behind both the
+   light from the lower left corner. The photo of the page stands half on the light and half on the paper; without one the fact of the page
+   has the place alone. --over is how far the photo reaches up into the light. */
+.kh3-head--light{--over:min(40vw,15rem);max-width:none;padding:0 var(--side) 3.5rem;display:grid;grid-template-columns:minmax(0,1fr)}
+.kh3-head--light>.in{display:contents}
+.kh3-head--light>.field{grid-area:1/1/3/-1;margin-inline:calc(-1*var(--side))}
+.kh3-head--light>.in>*{position:relative;grid-column:1}
+.kh3-head--light .kh3-letterhead{grid-row:1;padding-top:1.5rem;color:inherit}
+.kh3-head--light .hoch{grid-row:1;margin-top:2.75rem}
+.kh3-head--light:has(.kh3-letterhead) .hoch{margin-top:7.5rem}
+.kh3-head--light .facts{grid-row:2;padding:1rem 0 calc(var(--over) + 2rem);display:grid;gap:1.5rem}
+.kh3-head--light:not(.has-photo) .facts{padding-bottom:4.5rem}
+.kh3-head--light .kh3-voice{font:italic 400 min(7.4vw,2.25rem)/1.2 var(--serif);text-wrap:balance}
+.kh3-head--light .kh3-voice+.kh3-fact{margin-top:.5rem}
+.kh3-head--light .fact .kh3-voice{font-size:var(--voice)}
+.has-photo .fact{display:none}
+.kh3-head--light .kh3-plate{grid-row:3;margin-top:calc(-1*var(--over))}
+.kh3-head--light .words{grid-row:4;padding-top:2rem;max-width:38rem}
+.kh3-head--light .words>*+*{margin-top:1.25rem}
+.kh3-head--light .kh3-jump{grid-row:5;margin-top:1.25rem}
+@media(min-width:44em){
+.kh3-head--light{padding-bottom:5rem;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto 1fr;column-gap:1.5rem}
+.kh3-head--light>.in>:is(.hoch,.kh3-letterhead){grid-column:1/-1}
+.kh3-head--light .hoch{margin-top:3.5rem}
+.kh3-head--light .facts{padding:1.25rem 0 3.5rem;min-height:15rem;align-content:start}
+.kh3-head--light:not(.has-photo)>.in>.facts{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;min-height:14rem}
+.kh3-head--light>.in>.kh3-plate{grid-column:2;grid-row:2/6;margin-top:2rem}
+.kh3-head--light .words{grid-row:3;padding-top:2.5rem;max-width:33rem}
+.kh3-head--light .kh3-jump{grid-row:4;align-self:start}
+.kh3-head--light:not(.has-photo)>.in>.words{grid-column:1/-1}
+}
+@media(min-width:64em){
+.kh3-head--light .kh3-plate .pane.upright{max-height:max(24rem,calc(100svh - 8rem))}
+.kh3-head--light:not(.has-photo)>.in>.words{grid-column:2}
+.kh3-head--light:not(.has-photo)>.in>.kh3-jump{grid-column:1;grid-row:3;margin-top:2.1rem}
+}
+.kh3-plate .pane{max-width:var(--photo)}
 .pane{position:relative;overflow:hidden;aspect-ratio:5/4}
 .pane.upright{aspect-ratio:4/5}
 .pane img{width:100%;height:100%;object-fit:cover;background:var(--wait)}
-/* The field grows with its words where somebody sets large type. Its lower left corner is where the light comes from, so the words stand
-   above. */
-.kh3-plate--field{container-type:inline-size}
-.kh3-plate--field .pane{aspect-ratio:auto;min-height:17rem;min-height:80cqi;padding:1.5rem min(1.5rem,8cqi)}
-.kh3-plate .kh3-voice{font:italic 400 1.875rem/1.12 var(--serif);font-size:clamp(1.875rem,9.4cqi,3.75rem);text-wrap:balance}
-.kh3-plate .kh3-voice+.kh3-fact{margin-top:.75rem}
-/* With very large type the small lines stop growing where the street would no longer fit on one. */
-.kh3-plate--field .kh3-fact{font-size:min(var(--fact),6.4cqi)}
 figcaption{margin-top:.5rem}
-.kh3-plate figcaption{padding-inline:var(--edge)}
-@media(min-width:48em){.kh3-head--plate{gap:2rem;padding-top:2.5rem}.kh3-plate{margin-inline:0}.kh3-plate figcaption{padding-inline:0}.kh3-plate--field .pane{padding:2rem}.kh3-plate .pane.upright{max-width:32rem}}
-@media(min-width:64em){
-.kh3-head--plate{grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem 1.5rem}
-.kh3-head--plate .title{grid-column:1/-1}
-.kh3-plate{margin-top:0}
-.kh3-plate .pane.upright{max-width:none;max-height:max(24rem,calc(100svh - 8rem));width:100%}
-.kh3-head--plate .words{max-width:34rem}
-}
-
 /* Block: section (kh3-section): heading left, words right */
 .kh3-section,.kh3-short{border-top:1px solid var(--hair)}
 .kh3-section .in,.kh3-short .in,.kh3-closing .in{max-width:var(--page);margin:0 auto;padding:var(--section) var(--edge)}
@@ -117,37 +123,35 @@ figcaption{margin-top:.5rem}
 .quiet .kh3-head .kh3-reach{margin-top:1.25rem}
 @media(min-width:48em){.quiet .kh3-head{padding-top:2rem;padding-bottom:6rem}.quiet .words>.kh3-letterhead+h1{margin-top:3rem}.quiet .kh3-head .words>h1+:not(.kh3-fact){margin-top:1.75rem}}
 
-/* Block: at the same time (kh3-once): strips of light that begin at the hour named above them. One that begins later stands further to the
-   right. The light runs along them while one scrolls (js/scroll.js), all at one pace, as that morning does. */
+/* Block: steps across a page: the first two side by side, because they happen at the same time, the last one below them further right. */
 .kh3-section--wide>.in:first-child{padding-bottom:0}
-.kh3-once{max-width:var(--page);margin:2.5rem auto 0}
-.kh3-once .from{padding:0 var(--edge) .75rem}
-.kh3-once .from>.kh3-fact,.kh3-once .name .kh3-fact{font:italic 400 var(--voice)/1.3 var(--serif)}
-.kh3-once li{position:relative;padding:1.25rem var(--edge) 1.5rem;isolation:isolate}
-.kh3-once li+li{margin-top:.5rem}
-.kh3-once i{position:absolute;inset:0;z-index:-1;transform-origin:0 0;background:linear-gradient(90deg,var(--mint) 60%,#b9d3cc)}
-.kh3-once li:nth-child(3n+2) i{background:linear-gradient(90deg,var(--licht) 60%,#f8efe1)}
-.kh3-once li:nth-child(3n) i{background:linear-gradient(90deg,var(--rose) 60%,#f3d6cb)}
-.kh3-once h3{font-weight:400;font-size:min(17vw,4.5rem);line-height:1;letter-spacing:-.02em;margin-inline-start:-.03em}
-.kh3-once .text{margin-top:.75rem;max-width:34rem}
-.kh3-once .text p{text-wrap:pretty}
-.kh3-once .later{margin-inline-start:22%}
-@media(min-width:64em){
-.kh3-once{margin-top:4rem}
-.kh3-once .from{padding-bottom:1rem}
-.kh3-once li{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;align-items:start;min-height:13.5rem;padding-block:1.75rem 2rem}
-.kh3-once h3{font-size:min(9vw,8.25rem)}
-.kh3-once .text{margin-top:.6rem}
-.kh3-once .later{display:block;margin-inline-start:0}
-.kh3-once .later>*{margin-inline-start:var(--axis)}
-.kh3-once .later i{margin:0;inset-inline-start:calc(50% - .75rem)}
-.kh3-once .later .text{margin-top:1.25rem}
+.kh3-steps--large{max-width:var(--page);margin:2.5rem auto 0;padding-inline:var(--edge);display:grid;gap:3rem 1.5rem}
+.kh3-steps--large .hoch{font-size:min(var(--big)/var(--both),8.5rem)}
+.kh3-steps-end{max-width:var(--page);margin:1.5rem auto 0;padding-inline:var(--edge)}
+/* A step without a photo is its word alone. */
+.kh3-steps--large .without .figure{display:none}
+.kh3-steps--large .without .words{border-top:1px solid var(--hair)}
+@media(min-width:44em){
+.kh3-steps--large{--w:calc((var(--big) - 1.5rem)/2);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;margin-top:3.5rem;row-gap:0}
+.kh3-steps--large li{display:grid;grid-row:span 2;grid-template-rows:subgrid;margin-bottom:4.5rem}
+.kh3-steps--large li>:first-child:not(.words){align-self:end}
+.kh3-steps--large li:is(.bare,.without:last-child){grid-row:auto;display:block}
+.kh3-steps--large li:last-child:nth-child(odd){grid-column:2;margin-bottom:0}
 }
-/* Block: one sentence said large (kh3-large). Below it a photo at the right and the rest of the words at the left, as in the room behind
-   the light on the start page. */
-.kh3-large{max-width:var(--page);margin:0 auto;padding:4.5rem var(--edge) 0}
-.kh3-large p{font:400 min(9vw,2.25rem)/1.12 var(--serif);letter-spacing:-.01em;text-wrap:balance;max-width:22em}
+@media(min-width:64em){.kh3-steps--large .hoch{font-size:min(var(--w)/var(--both),8.5rem)}.kh3-steps--large li:last-child:nth-child(odd):not(.bare,.without){margin-top:-14rem}}
+
+/* Block: one sentence said large (kh3-large), on the light that has gone up far. Below it a photo at the right and the rest of the words. */
+.kh3-large{position:relative;margin-top:4.5rem}
+.kh3-section--wide .kh3-large p{font:400 min(8.6vw,2.5rem)/1.14 var(--serif);letter-spacing:-.01em;text-wrap:balance;max-width:19em}
+.kh3-large.field{padding:4rem var(--side) 7rem}
 .kh3-section--wide>.in:last-child{padding-top:2rem}
 @media(max-width:63.99em){.kh3-section--wide>.has-photo{display:flex;flex-direction:column}.kh3-section--wide .has-photo>.kh3-figures{order:-1}.kh3-section--wide .has-photo .kh3-figure:first-child{margin-top:0}}
-@media(min-width:48em){.kh3-large{padding-top:8rem}.kh3-large p{font-size:min(5vw,4.5rem);line-height:1.08}.kh3-section--wide>.in:last-child{padding-top:3.5rem}}
-@media(min-width:64em){.kh3-section--wide>.in:last-child>.body{grid-column:2}.kh3-section--wide>.has-photo:last-child{align-items:end}.kh3-section--wide>.has-photo:last-child>.body{grid-column:1;max-width:30rem}.kh3-section--wide .has-photo>.kh3-figures:not(.several){grid-row:1}}
+@media(max-width:63.99em){.kh3-section--wide>.kh3-large+.has-photo>.kh3-figures{margin-top:-5.5rem;position:relative}}
+@media(min-width:44em){.kh3-large{margin-top:6rem}.kh3-large.field{padding:6rem var(--side) 9rem}.kh3-section--wide .kh3-large p{font-size:min(5vw,4.25rem);line-height:1.08}.kh3-section--wide>.in:last-child{padding-top:3.5rem}}
+@media(min-width:64em){.kh3-section--wide>.in:last-child>.body{grid-column:2}.kh3-section--wide>.has-photo:last-child{align-items:end}.kh3-section--wide>.has-photo:last-child>.body{grid-column:1;max-width:30rem}.kh3-section--wide .has-photo>.kh3-figures:not(.several){grid-row:1;margin-top:-9rem;position:relative}}
+.kh3-figure .pane{max-width:var(--photo)}
+/* Block: a question answered in one word (kh3-section--answer), on every page that has one. */
+.kh3-section--answer .in{padding-block:4rem}
+.start .kh3-section--answer{border:0}
+@media(min-width:64em){.kh3-section--answer .in{display:block;padding-block:6rem}}
+@media(min-width:64em){.kh3-section .kh3-verbatim>.kh3-voice:first-child{font-size:min(3.4vw,3rem);line-height:1.12;margin-bottom:3rem}}

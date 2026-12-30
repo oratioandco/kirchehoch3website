@@ -86,10 +86,10 @@ Der Rahmen richtet sich nach dem Foto. **Ein quer aufgenommenes Foto steht quer 
 
 Jedes Foto liegt im Ordner `images` in zwei Größen als AVIF und in der großen Größe auch als JPG. Die Zahl im Dateinamen ist die Breite in Pixeln, zum Beispiel `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`:
 
-- Fotoreihe auf der Startseite: 432 und 864 Pixel breit
-- Foto oben auf einer Seite und bei „Gottesdienste“ auf der Startseite: 544 und 1088 Pixel breit
+- Fotos unter „Bauen.“, „Essen.“ und den anderen Worten auf der Startseite: 432 und 864 Pixel breit
+- Foto oben auf einer Seite, auf der Seite Brunch und im Raum hinter dem Licht auf der Startseite: 544 und 1088 Pixel breit
 
-Eine AVIF-Datei soll nicht schwerer als 120 KB sein.
+Eine AVIF-Datei soll nicht schwerer als 90 KB sein.
 
 So geht es:
 
@@ -101,13 +101,22 @@ So geht es:
 
 ### Lichtfeld oder eigenes Foto oben auf einer Seite
 
-Auf Gottesdienst, Kinder, Kontakt, Wer wir sind, Taufe, Gruppen, Freizeit und English steht neben der Überschrift ein Feld aus Licht mit der wichtigsten Angabe der Seite, zum Beispiel „Sonntags, 11 Uhr“. Dasselbe steht auf der Startseite bei „Gottesdienste“. Das Feld hält den Platz für ein eigenes Foto frei. In der Datei der Seite steht es zwischen `::: plate` und `:::`, vor dem ersten Abschnitt mit `##`.
+Auf Brunch, Gottesdienst, Kinder, Kontakt, Wer wir sind, Taufe, Gruppen, Freizeit und English steht die Überschrift auf einem Feld aus Licht, darunter die wichtigste Angabe der Seite, zum Beispiel „Sonntags, 11 Uhr“. Ein eigenes Foto kommt an die Stelle dieser Angabe und steht dann halb auf dem Licht und halb auf dem Papier. In der Datei der Seite steht es zwischen `::: plate` und `:::`, vor dem ersten Abschnitt mit `##`.
 
 - **Foto statt Feld:** Schreib in der Datei der Seite über den ersten Abschnitt mit `##` eine Zeile wie `![Was auf dem Foto zu sehen ist](name-des-fotos)`. Die drei Dateien dazu heißen `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`.
 - **Andere Worte:** Die erste Zeile zwischen Sternchen steht groß, die Zeilen zwischen `` ` `` stehen klein darunter. Die Farben macht die Website selbst.
 - **Kein Feld:** alles von `::: plate` bis `:::` streichen.
 
 Reden, Paare und Kinder schützen haben mit Absicht nichts davon. Dort kommt die Hilfe zuerst.
+
+### Die Startseite
+
+Die Startseite steht in `content/start.md`, von oben nach unten in der Reihenfolge der Datei. Abschnitte lassen sich umstellen, streichen und dazuschreiben.
+
+- **Der Raum hinter dem Licht** ist der erste Abschnitt. Darin steht ein Satz und ein Foto, quer oder hoch. Ohne Foto wird der Satz größer.
+- **Der nächste Sonntag** steht zweimal in der Datei, einmal als Brunch (`::: sunday brunch`) und einmal als gewöhnlicher Sonntag (`::: sunday`). Zu sehen ist immer der, der als Nächstes kommt.
+- **Fotos unter „Bauen.“, „Essen.“ und den anderen Worten:** Die Zeile mit dem Foto kommt direkt unter die Zeile mit `###`. Nimm nur ein Foto, das genau dieses Wort zeigt. Fehlt eins, steht dort auf großen Bildschirmen das Licht, und auf dem Telefon rücken die Worte zusammen.
+- **Handyfotos sind richtig hier.** Kein Foto steht breiter als 520 Pixel, und keins muss eine Seite allein tragen.
 
 ### Die Einladung am Ende einer Seite
 
@@ -122,8 +131,9 @@ Wer einen Link per WhatsApp oder E-Mail weitergibt, sieht `images/vorschau.jpg`.
 
    ```js
    document.head.insertAdjacentHTML('beforeend', `<style>.kh3-bar, .kh3-opening .when { display: none !important }
-     :root { --bar: 2.25rem; --opening: 11.4rem } .kh3-entrance { --ground: 6.75rem; --logo: 17rem }
-     .kh3-opening .ground .name { grid-column: 2 / -1; justify-self: end; max-width: none; font-size: 1.5rem; white-space: nowrap; padding-top: .7rem }</style>`);
+     :root { --bar: 2rem } .kh3-entrance { --ground: 6.5rem !important; --logo: 17.5rem !important }
+     .kh3-opening .ground { grid-template-columns: 1fr !important }
+     .kh3-opening .name { grid-column: 1 !important; font-size: 1.5rem !important; white-space: nowrap }</style>`);
    ```
 3. Im Menü der Geräteansicht „Screenshot aufnehmen“ wählen, als JPG unter 100 KB speichern.
 4. Die Zeichenfolge aus der Meldung in `images/vorschau.json` eintragen.
@@ -261,15 +271,18 @@ Jeder Abschnitt hat einen Klassennamen und kann später ein WordPress-Block werd
 | `kh3-bar` | Kopfzeile |
 | `kh3-sheet` | Menü |
 | `kh3-entrance` | die Eröffnung und der Raum dahinter: Das Licht geht beim Scrollen auf wie eine Tür |
-| `kh3-opening` | Auftakt der Startseite mit nächstem Gottesdienst |
+| `kh3-opening` | die drei Worte auf dem Licht, das Zeichen und der nächste Gottesdienst |
+| `kh3-room` | der Raum hinter dem Licht: ein großer Satz und, wenn es eins gibt, ein Foto |
 | `kh3-coming` | der nächste Gottesdienst unten im Menü |
 | `kh3-band` | Band, das sich mit dem Scrollen bewegt |
-| `kh3-welcome` | wer wir sind, in einem Atemzug |
-| `kh3-people` | Reihe aus Fotos und Lichtfeldern |
+| `kh3-sunday` | der nächste Sonntag: „Brunch.“ oder „Sonntag.“, dahinter hochgestellt der Tag. Welcher es ist, weiß die Website von selbst |
+| `kh3-steps` | was der Reihe nach oder gleichzeitig passiert: ein Wort, sein Wann, ein Satz und, wenn es eins gibt, ein Foto genau davon |
+| `kh3-answer` | eine Frage, die mit einem Wort beantwortet ist: „Ja.“ |
+| `kh3-horizon` | ein Satz auf dem Licht, darunter das ganze Zeichen auf der Kante des Papiers und was es heißt |
+| `hoch` | ein Wort und hochgestellt dahinter sein Wann. In der Datei ist das eine Zeile mit `^` direkt unter der Überschrift |
 | `kh3-questions` | „Vielleicht fragst du dich“ |
-| `kh3-services` | Gottesdienste: links die Worte, rechts ein Foto oder, ohne Foto, wann und wo |
-| `kh3-once` | was gleichzeitig passiert: Streifen aus Licht untereinander, wer später beginnt, steht weiter rechts |
-| `kh3-large` | ein Satz, groß über die ganze Breite |
+| `kh3-services` | Gottesdienste: links die Worte und wer Fragen beantwortet, rechts wann und wo |
+| `kh3-large` | ein Satz, groß auf dem Licht |
 | `kh3-invite` | Einladung am Ende einer Seite. Ihr Licht kommt aus dem Zeichen in der Fußzeile darunter |
 | `kh3-notice` | Hinweis auf einen Ausfall, ganz oben |
 | `kh3-letterhead` | Zeile mit Name, Uhrzeit und Adresse |

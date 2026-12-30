@@ -3,7 +3,7 @@ path: /brunch/
 language: de
 title: "Brunch-Gottesdienst in Berlin-Pankow – Kirchehoch3"
 description: "Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in {{gemeinde.ort}}: Die Kinder spielen mit Bausteinen, alle bringen etwas zu essen mit."
-updated: 2026-12-26
+updated: 2026-12-30
 area: /brunch/
 letterhead: none
 notice: true
@@ -12,23 +12,55 @@ show_date: true
 ---
 
 # Brunch.
+^ brunch
 `Erster Sonntag im Monat, {{brunch.uhrzeit}}`
 
 Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder spielen mit Tausenden Bausteinen, und alle bringen etwas zu essen mit. Gegen Ende loben wir Gott mit Musik und hören eine kurze Predigt für Kinder.
 
 ::: jump
 - [Ablauf](#was-passiert)
+- [Termine](#termine)
 - [Essen und Kosten](#frage)
 - [Anfahrt](#anfahrt)
 :::
 
-> Hier passt ein eigenes Foto: Hände bauen an einem Tisch, daneben Teller und Tassen, kein Karton und kein Schriftzug der Marke. Beschreibung dann: Kinder und Erwachsene bauen an einem Tisch mit bunten Steinen.
+::: plate both
+*Komm, wie du bist.*
+`{{gemeinde.strasse}}`
+`{{gemeinde.plz}} {{gemeinde.ort}}`
+:::
+
+> Hier passt ein eigenes Foto: der volle Tisch oder die Bausteine, ohne Karton und ohne Schriftzug der Marke. Es steht halb auf dem Licht. Ohne Foto wird das Licht größer.
 
 ![Viele bunte Spielsteine zum Zusammenstecken liegen durcheinander auf einem Haufen.](1587654780291-39c9404d746b)
 
 ::: photo-note
 Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
 :::
+
+## Was passiert da? {#was-passiert}
+
+::: steps
+### Bauen.
+^ ab {{brunch.uhrzeit}}
+Auf den Tischen liegen Tausende LEGO® Steine, mit denen die Kinder spielen: große für kleine Hände und kleine für alle, die es genauer nehmen. Mitbauen dürfen auch Erwachsene. Und Geschichten aus der Bibel sind aus den Steinen nachgebaut.
+
+### Essen.
+^ gleichzeitig
+Wir brunchen. Es gibt, was alle mitgebracht haben.
+
+### *Singen.*
+^ gegen Ende
+Eine kurze Zeit lang loben wir Gott mit Musik und hören eine kurze Predigt für Kinder.
+:::
+
+::: large
+Noch wichtiger ist uns, was an den Tischen passiert: *Leute lernen sich kennen und reden miteinander.*
+:::
+
+Wir wünschen uns, dass alle etwas Ermutigendes aus der guten Nachricht von Jesus mit in die Woche nehmen. Denn auch hier, zwischen Tellern und Bausteinen, lässt sich Gott finden.
+
+> Unter jedes der drei Worte darf ein eigenes Foto, das genau dieses Wort zeigt. Hier unten darf eines von den Leuten am Tisch stehen.
 
 ## Wann ist Brunch? {#termine}
 
@@ -46,30 +78,6 @@ Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
 ::: else
 An jedem ersten Sonntag im Monat um {{brunch.uhrzeit}}.
 :::
-
-## Was passiert da? {#was-passiert}
-
-::: at-once
-`{{brunch.uhrzeit}}`
-
-### Spielen.
-Auf den Tischen liegen Tausende LEGO® Steine, mit denen die Kinder spielen: große für kleine Hände und kleine für alle, die es genauer nehmen. Mitbauen dürfen auch Erwachsene. Und Geschichten aus der Bibel sind aus den Steinen nachgebaut.
-
-### Brunchen.
-Gleichzeitig brunchen wir. Es gibt, was alle mitgebracht haben.
-
-### Singen.
-`Gegen Ende`
-Gegen Ende loben wir eine kurze Zeit lang Gott mit Musik und hören eine kurze Predigt für Kinder.
-:::
-
-::: large
-Noch wichtiger ist uns, was an den Tischen passiert: *Leute lernen sich kennen und reden miteinander.*
-:::
-
-Wir wünschen uns, dass alle etwas Ermutigendes aus der guten Nachricht von Jesus mit in die Woche nehmen. Denn auch hier, zwischen Tellern und Bausteinen, lässt sich Gott finden.
-
-> Hier dürfen eigene Fotos vom letzten Brunch stehen, eins oder mehrere: was alle mitgebracht haben, was gebaut wurde, der Tisch danach. Mehrere stehen von selbst nebeneinander.
 
 ## Essen, Anmeldung, Kosten {#frage}
 

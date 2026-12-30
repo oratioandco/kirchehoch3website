@@ -37,7 +37,8 @@ export function structuredData(ctx, base) {
     const name = `${g.name} – ${g.zusatz}`;
     graph = [
       { '@type': 'Organization', '@id': `${base}#gemeinde`, name, alternateName: [g.name, f.konten.gemeinde.inhaber], url: base, logo: `${base}images/logo.png`, email: f.kontakte.alles, telephone: phone(g), address: address(g), parentOrganization: { '@type': 'Organization', name: g.bund, url: f.links.feg }, sameAs: [f.links.instagram, f.links.facebook], location: { '@id': `${base}#ort` } },
-      { '@type': 'Church', '@id': `${base}#ort`, name: g.name, url: base, telephone: phone(g), address: address(g) },
+      // How long a service lasts is not known (facts.json, "offen"), so there are no opening hours here: the sentence says when it begins.
+      { '@type': 'Church', '@id': `${base}#ort`, name: g.name, description: inlineText(inline(ctx, meta.description)), url: base, image: `${base}images/vorschau.jpg`, telephone: phone(g), address: address(g), hasMap: f.anfahrt.karte },
       { '@type': 'WebSite', '@id': `${base}#website`, name: g.name, alternateName: name, url: base, inLanguage: 'de', publisher: { '@id': `${base}#gemeinde` } },
     ];
   }

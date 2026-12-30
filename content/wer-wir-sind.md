@@ -3,7 +3,7 @@ path: /wer-wir-sind/
 language: de
 title: "Wer wir sind: Freikirche in Berlin-Pankow seit {{gemeinde.seit}} – Kirchehoch3"
 description: "Kirchehoch3 ist die Freie evangelische Gemeinde (FeG) in Berlin-Pankow: eine Freikirche seit {{gemeinde.seit}}, unabhängig vom Staat und ohne Kirchensteuer."
-updated: 2026-12-29
+updated: 2026-12-30
 area: /wer-wir-sind/
 letterhead: full
 notice: false
@@ -12,6 +12,7 @@ show_date: true
 ---
 
 # Wer wir sind.
+^ seit {{gemeinde.seit}}
 *Wer steckt dahinter?*
 
 Kirchehoch3 ist die Freie evangelische Gemeinde (FeG) in Berlin-Pankow. Es gibt sie seit {{gemeinde.seit}}. Als Freikirche ist sie unabhängig vom Staat und verzichtet auf Kirchensteuer. Sie gehört zum Bund Freier evangelischer Gemeinden.
@@ -33,7 +34,9 @@ Fragen, auch aus der Nachbarschaft und von der Presse, beantworten wir unter {{g
 
 ## Warum Kirche hoch drei? {#name}
 
+::: sign both
 Wir heißen Kirchehoch3, weil Glaube, Liebe und Hoffnung für uns im Mittelpunkt stehen und uns zusammenhalten. Wir wollen Raum geben für jeden Menschen, für Begegnung miteinander und mit Gott. Und wir vertrauen auf den dreieinigen Gott, der in Jesus Christus Mensch geworden ist. Dreieinig heißt: Vater, Sohn und Heiliger Geist sind ein Gott.
+:::
 
 ## Was wir glauben {#glaube}
 
@@ -67,7 +70,7 @@ Wir sind Nachbarn in Pankow. Wir möchten, dass die Menschen hier von Jesus hör
 
 ## Unser Weg {#weg}
 
-::: rows
+::: rows large
 ### {{gemeinde.seit}}
 Seitdem gibt es die Freie evangelische Gemeinde in Pankow.
 

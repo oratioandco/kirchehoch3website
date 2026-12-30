@@ -145,7 +145,8 @@ export function pageFaults(source, old = source) {
     const text = p.text.trim();
     if (!text) { out.push([p.line, p.kind === 'ueberschrift' ? 'Diese Überschrift ist leer. Schreib etwas hinein.' : 'Diese Stelle ist leer. Schreib etwas hinein oder entfern sie.']); continue; }
     const seen = text.replace(/\{\{[^}]*\}\}/g, '').replace(/\]\([^)]*\)/g, ']');
-    if (seen.length > LONG[p.kind]) out.push([p.line, `Das ist zu lang: ${seen.length} Zeichen, Platz ist für ${LONG[p.kind]}. ${p.kind === 'absatz' ? 'Mach zwei Absätze daraus oder kürz den Text.' : 'Kürz es bitte.'}`]);
+    const [size, most] = [p.most ? seen.replace(/\*/g, '').length : seen.length, p.most ?? LONG[p.kind]];
+    if (size > most) out.push([p.line, `Das ist zu lang: ${size} Zeichen, Platz ist für ${most}. ${p.kind === 'absatz' ? 'Mach zwei Absätze daraus oder kürz den Text.' : 'Kürz es bitte.'}`]);
     if (/^Neuer Absatz\.$|^Neu$/.test(text)) out.push([p.line, 'Hier steht noch der Platzhalter. Schreib deinen Text hinein oder entfern die Stelle.']);
     if (mobiles(seen).length) out.push([p.line, 'Hier steht eine Handynummer. Auf die Website kommt nur die Nummer der Gemeinde.']);
     if (outOfDate(seen)) out.push([p.line, notAnyMore(seen)]);

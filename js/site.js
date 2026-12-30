@@ -18,8 +18,8 @@
   };
   // What is spoken large or in small capitals: words that belong together part when their line has no room for both. A word longer than
   // its line gets a hyphen, but the largest ones, and the words in a field of colour, keep whole and become a little smaller.
-  const heads = [...document.querySelectorAll('.inner main :is(h1, h2, h3):not(.kh3-invite h2), .kh3-voice, .kh3-big, .kh3-name, .kh3-fact, .kh3-label, .kh3-next p:first-child, .kh3-invite .date, .start section:not(.kh3-opening, .kh3-invite) :is(h2, h3)')];
-  const shrinks = 'h1, .start h2, .kh3-invite .date, .kh3-once h3, .kh3-plate .kh3-voice';
+  const heads = [...document.querySelectorAll('.inner main :is(h1, h2, h3):not(.kh3-invite h2), .kh3-voice, .kh3-big, .kh3-name, .kh3-fact, .kh3-label, .kh3-next p:first-child, .kh3-invite .date, .start section:not(.kh3-opening, .kh3-invite) :is(h2, h3), .kh3-answer .word')];
+  const shrinks = 'h1, .hoch *, .start h2, .kh3-invite .date, .kh3-answer .word';
   // How far the words reach from the left edge of their box, to the fraction of a pixel. The box itself only knows whole ones.
   const words = document.createRange();
   const reach = (h) => { words.selectNodeContents(h); return words.getBoundingClientRect().right - h.getBoundingClientRect().left; };
@@ -64,7 +64,7 @@
     root.classList.add('whole');
     const full = narrow.some((e) => e.scrollWidth > e.clientWidth + 1);
     root.classList.remove('whole');
-    if (full && !root.classList.contains('grown')) { root.classList.add('grown'); spaces(document.body); fit(); }
+    if (full && !root.classList.contains('grown')) { root.classList.add('grown'); root.classList.remove('opens'); spaces(document.body); fit(); }
   };
   new ResizeObserver(measure).observe(document.body);
   document.fonts?.addEventListener('loadingdone', () => { width = 0; measure(); });
@@ -107,7 +107,7 @@
 
   // On the start page the header takes its paper and the small sign when the large logo has gone up behind it.
   const bar = document.querySelector('.start .kh3-bar');
-  if (bar) new IntersectionObserver(([e]) => { if (!document.querySelector('.opens')) bar.classList.toggle('down', !e.isIntersecting); }, { rootMargin: `-${bar.offsetHeight}px 0px 0px` }).observe(document.querySelector('.kh3-opening .logo-whole'));
+  if (bar) new IntersectionObserver(([e]) => bar.classList.toggle('down', !e.isIntersecting), { rootMargin: `-${bar.offsetHeight}px 0px 0px` }).observe(document.querySelector('.kh3-opening .logo-whole'));
 
   // "Nummer kopieren"
   for (const box of document.querySelectorAll('.kh3-account')) {
@@ -129,8 +129,8 @@
   }
 
   // Headlines and photos below the first screen appear once when they come into view: a headline rises out of its line, a photo comes
-  // out from under the light. What one reads never moves, and what is on the first screen stays as it is. The room behind the opening
-  // (kh3-welcome) is there already: the opening itself uncovers it.
+  // out from under the light, and a When climbs up behind its word. What one reads never moves, and what is on the first screen stays as it
+  // is. The room behind the opening is there already: the opening itself uncovers it.
   if (calm.matches || document.body.classList.contains('quiet') || !('IntersectionObserver' in window)) return;
   const met = new WeakSet();
   const come = new IntersectionObserver((entries) => {
@@ -146,7 +146,7 @@
       come.unobserve(target);
     }
   }, { rootMargin: '100000px 0px -8% 0px' }); // the area reaches far up, so that nothing jumped over stays hidden
-  for (const el of document.querySelectorAll('.rise, .inner .kh3-section h2, .pane:not(.field, .kh3-welcome .pane)')) come.observe(el);
+  for (const el of document.querySelectorAll('.rise, .inner .kh3-section h2:not(.hoch *), .hoch:not(.hoch--title):has(.tag), .pane:not(.field, .kh3-room .pane)')) come.observe(el);
   // Whoever switches movement off, prints or tabs along sees everything at once.
   const all = () => document.querySelectorAll('.waits').forEach((el) => el.classList.remove('waits'));
   calm.addEventListener('change', all);

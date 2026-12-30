@@ -29,6 +29,9 @@ const AGEING = /\{\{(brunch|freizeit|gruppen|kurse|beratung|personen|predigten|k
 // Pages that end without the invitation: whoever looks for help, for an account number or for a legal text is not invited to something else.
 const QUIET = ['/kinder-schuetzen/', '/reden/', '/impressum/', '/datenschutz/', '/404.html'];
 const UNINVITING = [...QUIET, '/paare/', '/spenden/'];
+// Before the first paint: may the light of the opening turn like a door here? Then the room lies behind it (css, .opens). For somebody who
+// wants no movement or has enlarged the words, on a very low screen and without a script it stands below it instead.
+const DOOR = "(function(r){matchMedia('(prefers-reduced-motion:reduce)').matches||innerHeight<520||parseFloat(getComputedStyle(r).fontSize)>20||!CSS.supports('overflow','clip')||!CSS.supports('container-type','size')||r.classList.add('opens')})(document.documentElement)";
 const known = new Map();
 const read = (p) => known.get(p) ?? known.set(p, readFileSync(join(ROOT, p), 'utf8')).get(p);
 
@@ -124,7 +127,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
     const pair = !draft && (start || meta.path === '/english/')
       ? `\n<link rel="alternate" hreflang="de" href="${base}">\n<link rel="alternate" hreflang="en" href="${base}english/">\n<link rel="alternate" hreflang="x-default" href="${base}">` : '';
     const steps = ctx.later.length ? `<script>${today}(${JSON.stringify(ctx.later).replace(/</g, '\\u003c')})</script>\n` : '';
-    const fonts = start ? ['kh3-serif-400', 'kh3-serif-400-italic'] : ['kh3-serif-700', 'inter-400'];
+    const fonts = ['kh3-serif-400', ...(main.includes('kh3-head--light') || start ? ['kh3-serif-400-italic'] : []), ...(start ? [] : ['inter-400'])];
     const style = css.replace(/url\((["']?)\.\.\//g, `url($1${ctx.asset('')}`);
     const html = `<!doctype html>
 <!-- Diese Datei baut build.mjs. Ändere sie nicht hier, sondern im Ordner content, sonst ist die Änderung nach dem nächsten Bau weg. -->
@@ -151,7 +154,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
 <link rel="apple-touch-icon" href="${ctx.asset('images/icon-180.png')}">
 ${fonts.map((n) => `<link rel="preload" href="${ctx.asset(`fonts/${n}.woff2`)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <style>${style}</style>
-${steps}<script src="${ctx.asset('js/site.js')}?v=${version('js/site.js')}" defer></script>${start || ctx.invites ? `\n<script src="${ctx.asset('js/scroll.js')}?v=${version('js/scroll.js')}" defer data-gsap="${ctx.asset('js/gsap.min.js')} ${ctx.asset('js/ScrollTrigger.min.js')}"></script>` : ''}
+${start ? `<script>${DOOR}</script>\n` : ''}${steps}<script src="${ctx.asset('js/site.js')}?v=${version('js/site.js')}" defer></script>${start || ctx.invites ? `\n<script src="${ctx.asset('js/scroll.js')}?v=${version('js/scroll.js')}" defer${start ? ` onerror="document.documentElement.classList.remove('opens')"` : ''} data-gsap="${ctx.asset('js/gsap.min.js')} ${ctx.asset('js/ScrollTrigger.min.js')}"></script>` : ''}
 ${files.structuredData(ctx, base)}
 </head>
 <body class="${start ? 'start' : `inner${quiet ? ' quiet' : ''}`}">

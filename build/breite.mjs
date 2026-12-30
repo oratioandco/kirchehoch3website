@@ -14,3 +14,12 @@ const table = Object.fromEntries(Object.entries(LETTERS).map(([voice, s]) => [vo
 // Large words are set 2 hundredths closer than the typeface is drawn.
 export const em = (text, voice = 'upright') => [...text].reduce((sum, c) => sum + (table[voice][c] ?? 80) - 2, 2) / 100;
 export const broad = (...lines) => `--em:${Math.max(...lines.map(([text, voice]) => em(text, voice)), 2.4).toFixed(2)}`;
+
+// "Hoch": behind a word stands its When, raised, as one says the 3 in "Kirche hoch drei". It is UP times as large as the word and stands GAP
+// of the word's size behind it. --em is the word alone (on a phone the When stands above its end), --one is both on one line.
+export const UP = 0.46;
+const GAP = 0.09;
+export const raised = (word, up, voice = 'upright') => {
+  const alone = em(word, voice);
+  return `--em:${Math.max(alone, 2.4).toFixed(2)};--one:${Math.max(up ? alone + GAP + UP * em(up, 'italic') : alone, 2.4).toFixed(2)}`;
+};

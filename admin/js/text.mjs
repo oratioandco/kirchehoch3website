@@ -14,7 +14,7 @@ const CHIP = /\{\{[^}]*\}\}/g;
 const onlyChips = (s) => !/\p{L}{2}/u.test(s.replace(CHIP, ''));
 const LINE = [
   ['ueberschrift', /^(#{2,3} \[)(.*)(\]\([^)]*\)(?:\s*\{#[\w-]+\})?)$/], ['ueberschrift', /^(#{2,3} )(.*?)(\s*\{#[\w-]+\})?$/], ['punkt', /^(- \[)([^\]]*)(\]\([^)]*\))$/], ['punkt', /^(- |\d+\. )(.*)()$/],
-  ['klein', /^(`)([^`]*)(`)$/], ['gross', /^(\*)([^*]+)(\*)$/], ['link', /^(\[)([^\]]*)(\]\([^)]*\))$/],
+  ['klein', /^(`)([^`]*)(`)$/], ['klein', /^(\^ )(.*)()$/], ['gross', /^(\*\*)([^*]+)(\*\*)$/], ['gross', /^(\*)([^*]+)(\*)$/], ['link', /^(\[)([^\]]*)(\]\([^)]*\))$/],
 ];
 
 export function places(source) {
@@ -24,8 +24,9 @@ export function places(source) {
   let from = lines.indexOf('---', 1) + 1;
   let table = false;
   const inside = (name) => open.some((b) => b.name === name);
-  const when = () => open.filter((b) => (b.name === 'when' || b.name === 'slot')).map((b) => {
+  const when = () => open.filter((b) => ['when', 'slot', 'sunday'].includes(b.name)).map((b) => {
     const [cond] = b.arg.split(' ');
+    if (b.name === 'sunday') return cond ? 'der nächste Sonntag ein Brunch ist' : 'der nächste Sonntag kein Brunch ist';
     if (b.name === 'slot') return b.other ? 'die Angabe noch fehlt' : null;
     return b.other ? NOT[cond] : WHEN[cond];
   }).filter(Boolean).at(-1) ?? '';
@@ -51,12 +52,23 @@ export function places(source) {
     const photo = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
     if (photo) { out.push({ kind: 'foto', line: i, alt: photo[1], id: photo[2] }); continue; }
     if (/^# /.test(line)) { out.push({ kind: 'titel', line: i, text: line.slice(2) }); continue; }
-    if (out.length === 1 && out[0].kind === 'titel' && i === out[0].line + 1 && /^[*`]/.test(line)) { out[0].unter = line.slice(1, -1); continue; }
+    // What stands raised behind a headline is a day that comes by itself. Behind a word further down it is a word of its own.
+    if (out.at(-1)?.kind === 'titel' && line.startsWith('^ ')) { out.at(-1).up = 1; continue; }
+    if (out.length === 1 && out[0].kind === 'titel' && i === out[0].line + 1 + (out[0].up ?? 0) && /^[*`]/.test(line)) { out[0].unter = line.slice(1, -1); continue; }
     if (/^LEGO® /.test(line)) { fixed(i, 'Hier steht der Hinweis auf die Marke LEGO. Er muss so bleiben.', ''); continue; }
     const [kind, m] = LINE.map(([k, re]) => [k, re.exec(line)]).find(([, x]) => x) ?? ['absatz', ['', '', line, '']];
     if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2] }); continue; }
-    out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when() });
+    // Words that stand very large have less room.
+    const most = m[1] === '^ ' ? 18 : m[1] === '**' && ['###', '## '].some((h) => (lines.slice(0, i).filter((l) => l.trim()).at(-1) ?? '').startsWith(h)) ? 17 : kind === 'ueberschrift' && m[1] === '### ' && ['steps', 'sunday'].some(inside) ? 16 : undefined;
+    out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when(), ...(most && { most }) });
+    // Below every one of the large words, and in the room of the start page, there is room for a photo as long as none stands there.
+    if (kind === 'ueberschrift' && (line.includes('{#vision}') || (m[1] === '### ' && ['steps', 'sunday'].some(inside)))) {
+      const end = lines.findIndex((l, k) => k > i && /^(#{2,3} |:::)/.test(l));
+      if (!lines.slice(i, end).some((l) => l.startsWith('!['))) out.push({ kind: 'flaeche', line: lines[i + 1]?.startsWith('^ ') ? i + 2 : i + 1, below: m[2].replace(/\*/g, '') });
+    }
   }
+  // The room for a photo comes after the When that belongs to the word.
+  for (let i = 1; i < out.length; i += 1) if (out[i].pre === '^ ' && out[i - 1].below) [out[i - 1], out[i]] = [out[i], out[i - 1]];
   return out;
 }
 
@@ -85,7 +97,7 @@ const joinPieces = (list) => list.map((p) => {
 // Signs that mean something in the files. Typed by a person they are only signs.
 export const clean = (s) => s.replace(/\[/g, '(').replace(/\]/g, ')').replace(/[*`{}|]/g, '').replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ');
 // At the beginning of a line a sign would turn the sentence into something else, or hide it.
-const begin = (s) => s.replace(/^\s*(?:[>#]+\s*|:::\s*|!(?=\[))+/, '').replace(/^\s*[-–•]\s+/, '– ').replace(/^(\d+\.) /, '$1\u00a0');
+const begin = (s) => s.replace(/^\s*(?:[>#^]+\s*|:::\s*|!(?=\[))+/, '').replace(/^\s*[-–•]\s+/, '– ').replace(/^(\d+\.) /, '$1\u00a0');
 export const words = (list, kind = 'absatz') => { const s = joinPieces(list).trim(); return kind === 'absatz' ? begin(s) : s; };
 export const chipsOf = (s) => s.match(CHIP) ?? [];
 
@@ -102,12 +114,12 @@ export const stamp = (source, day = today()) => source.replace(/^updated: .*$/m,
 
 // ----- photos
 
-// Which cut a photo needs, by the place it stands in: tall beside a headline and at the services, a little taller in the row of the start page and in the middle of a text.
+// Which cut a photo needs, by the place it stands in: larger beside a headline and in the room of the start page, smaller below a word and in the middle of a text.
 export function shapeOf(source, line) {
   const lines = source.split('\n');
   const start = /^path: \/$/m.test(source);
   const section = lines.slice(0, line).filter((l) => l.startsWith('## ')).at(-1) ?? '';
-  const big = start ? section.includes('#gatherings') : !section;
+  const big = start ? section.includes('#vision') : !section;
   return big ? { widths: [544, 1088], ratio: [4, 5] } : { widths: [432, 864], ratio: [10, 13] };
 }
 export const setPhoto = (source, line, id, alt) => at(source, (l) => { l[line] = `![${clean(alt).trim()}](${id})`; });

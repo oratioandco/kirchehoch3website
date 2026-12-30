@@ -32,11 +32,22 @@
 .kh3-figures>.kh3-photo-note{margin-top:.75rem}
 @media(min-width:48em){.kh3-figures.several{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.5rem;margin-top:3.5rem}.several .kh3-figure{flex:5 1 0;margin:0}.several>.kh3-photo-note{flex:0 0 100%}.several .kh3-figure:has(.upright){flex-grow:3.2}}
 @media(min-width:64em){.kh3-section--wide .kh3-figure{margin-top:0}}
-/* Dates, or other short entries ("rows days"): the day on the left, the hour on the right, side by side where there is room. */
-@media(min-width:48em){.body .kh3-rows--days{border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem}}
-.body .kh3-rows--days>li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem;padding:.9rem 0 1.4rem}
-.kh3-rows--days h3{font-weight:400;font-size:min(8vw,2.25rem);line-height:1.1}
-.kh3-rows--days time{font-variant-numeric:lining-nums}
+/* Dates ("rows days"): the day as a large numeral, month and year raised behind it, the hour below. */
+.body>.kh3-rows--days{border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1rem}
+.body .kh3-rows--days>li{display:block;border:0;padding:0}
+.kh3-rows--days h3{font-weight:400;font-size:var(--name);line-height:1.1}
+.kh3-rows--days time{display:flex;align-items:flex-start;font-variant-numeric:lining-nums}
+.kh3-rows--days .day{font-size:min(17vw,5.5rem);line-height:.95;letter-spacing:-.02em}
+.kh3-rows--days .tag{font-style:italic;width:min-content;overflow-wrap:normal;margin-inline-start:.35em;line-height:1.15;padding-top:.1em}
+@media(min-width:44em){.body>.kh3-rows--days{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:1.5rem}}
+@media(min-width:64em){.kh3-section:has(>.in>.body>.kh3-rows--days) .in{display:block}.kh3-section .body:has(>.kh3-rows--days){margin-top:2.5rem}.kh3-rows--days .day{font-size:9rem}}
+/* "rows large": what comes one after the other, each with a large word or year. */
+.kh3-rows--large h3{font-weight:400;font-size:min(10.6vw,2.75rem);line-height:1.05;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+.kh3-rows--large li>div{margin-top:.6rem}
+.body>.kh3-rows--large>li{padding-block:1.5rem 1.75rem}
+@media(min-width:48em){.body>.kh3-rows--large>li{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}}
+@media(min-width:64em){.kh3-section:has(>.in>.body>.kh3-rows--large) .in{display:block}.kh3-section .body:has(>.kh3-rows--large){margin-top:2.5rem}
+.body>.kh3-rows--large>li{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:1.75rem 2rem}.kh3-rows--large h3{font-size:min(5.2vw,4.5rem);line-height:1}.kh3-rows--large h3+div{margin-top:.5rem}}
 
 /* Block: upright line (kh3-reach, kh3-next), always there, or the one next step */
 .kh3-reach,.kh3-next{border-inline-start:1px solid var(--stroke);padding:.35rem 0 .35rem 1.5rem}
@@ -58,8 +69,9 @@
 .kh3-next p:first-child:not(.kh3-go)+.kh3-name{margin-top:1.5rem}
 .kh3-next--long p:first-child:not(.kh3-go){font:400 var(--text)/var(--lead) var(--sans);max-width:36rem;text-wrap:pretty}
 /* Links that stand alone are high enough for a thumb: 44 px. */
-.kh3-go a{display:inline-block;max-width:100%;padding:.5rem 0}
-:is(.kh3-reach,.kh3-rows) h3 a{display:inline-block;padding:.4rem 0;margin:-.4rem 0}
+.kh3-go a{display:inline-block;max-width:100%;padding:.5625rem 0}
+:is(.kh3-reach,.kh3-rows,.kh3-answer) h3 a{display:inline-block;padding:.65rem 0;margin:-.65rem 0}
+.kh3-answer h3 a{padding-top:1.125rem;margin-top:-1.125rem}
 
 /* Block: jump links (kh3-jump) and neighbours (kh3-also). They run like words in a line, so if there are too many for one line,
    the browser shares them out evenly and none is left alone. */
@@ -121,13 +133,15 @@
 .kh3-invite{--foot-logo:7.5rem;background:var(--grain),var(--mint)}
 .kh3-invite::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--grain)}
 .kh3-invite .rays{z-index:-2;left:calc(var(--side) + var(--foot-logo)*.0142);bottom:calc(-1*(var(--foot-top) + var(--foot-logo)*.7855))}
-.kh3-invite .in{max-width:var(--page);margin:0 auto;padding:3.5rem var(--edge) 5rem;min-height:min(100svh - var(--bar),46rem);display:flex;flex-direction:column}
-.kh3-invite .date{display:block;font-size:min((100vw - 2*var(--side))/var(--em,4.2),13.75rem,24svh);line-height:1;letter-spacing:-.02em;margin-inline-start:-.04em}
-.kh3-invite time{display:block;font-style:italic;white-space:nowrap}
-.kh3-invite .way{margin-top:2rem}
+.kh3-invite .in{max-width:var(--page);margin:0 auto;padding:3rem var(--edge) 3.5rem;min-height:min(60svh,27rem);display:flex;flex-direction:column}
+.kh3-invite .date{display:block;font-size:min(var(--big)/var(--em,4.2),11rem,20svh);line-height:1;letter-spacing:-.02em;margin-inline-start:-.035em}
+/* The slanted numeral begins further right than the letter above it. */
+.kh3-invite time{display:block;font-style:italic;white-space:nowrap;margin-inline-start:-.02em}
+.kh3-invite .way{margin-top:1.75rem}
 .kh3-invite p{max-width:34rem;text-wrap:balance}
 /* A line breaks between two sentences first. */
 .kh3-invite .way p>span{display:inline-block}
 .kh3-invite .kh3-buttons{margin-top:1.5rem;max-width:none}
-@media(min-width:48em){.kh3-invite{--foot-logo:10rem}.kh3-invite .in{padding-block:4.5rem 6rem}}
-@media(min-width:64em){.kh3-invite time{text-align:end;padding-inline-end:.045em}.kh3-invite .way{margin:auto 0 0 var(--axis);padding-top:3rem}}
+@media(min-width:44em){.kh3-invite{--foot-logo:8.5rem}.kh3-invite .in{padding-block:3.5rem 3.5rem;min-height:0}}
+/* Wide: the day stands at the right edge, and the way there beside it, below its weekday. */
+@media(min-width:64em){.kh3-invite .in{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:3rem;align-items:end;padding-block:3.5rem 4rem}.kh3-invite h2{display:contents}.kh3-invite .date{font-size:min(.58*var(--big)/var(--em,4.2),11rem,20svh)}.kh3-invite .date{grid-area:1/1/2/-1}.kh3-invite .date:has(time){display:contents}.kh3-invite .weekday{grid-area:1/1/2/-1;margin-inline-start:-.035em}.kh3-invite time{grid-area:2/2;padding-inline-end:.045em}.kh3-invite .way{grid-area:2/1;margin:0 0 .75rem}.kh3-invite .date:not(:has(time))+*{margin-top:1rem}}

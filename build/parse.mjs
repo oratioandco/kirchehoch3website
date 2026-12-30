@@ -64,6 +64,11 @@ export function parse(text, name = '', above = 0) {
       const one = /^`([^`]+)`$/.exec(line);
       const img = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
       const include = /^\{\{block\.([\w-]+)\}\}$/.exec(line);
+      // Right below a headline: what stands raised behind its word, always a When ("^ brunch", "^ seit {{gemeinde.seit}}").
+      if (line.startsWith('^ ')) {
+        if (nodes.at(-1)?.t !== 'h' || lines[i - 1].trim().startsWith('^ ')) throw new BuildError(`${at}: Eine Zeile mit ^ steht direkt unter einer Überschrift. Was in ihr steht, erscheint hochgestellt hinter dem Wort.`);
+        nodes.at(-1).up = line.slice(2).trim(); i += 1; continue;
+      }
       if (h) { end(); nodes.push({ t: 'h', level: h[1].length, text: h[2], id: h[3] ?? '' }); i += 1; continue; }
       // In the line right below a photo it is the caption of the photo.
       if (one && nodes.at(-1)?.t === 'img' && lines[i - 1].trim().startsWith('![')) { nodes.at(-1).caption = one[1]; i += 1; continue; }

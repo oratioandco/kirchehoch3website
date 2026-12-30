@@ -3,7 +3,7 @@ path: /gottesdienst/
 language: de
 title: "Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in Berlin-Pankow – Kirchehoch3"
 description: "Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. So läuft ein Sonntag ab, und so kommst du hin."
-updated: 2026-12-26
+updated: 2026-12-30
 area: /gottesdienst/
 letterhead: none
 notice: true
@@ -12,6 +12,7 @@ show_date: true
 ---
 
 # Gottesdienst.
+^ gottesdienst
 *Kann ich einfach kommen?*
 
 Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal eine Kirche besuchst.
@@ -58,7 +59,7 @@ Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst
 
 > Der nächste Ausfall steht im Band ganz oben. Hier stehen nur die, die noch weiter weg sind.
 
-::: rows
+::: rows large
 ### Lieder
 `Im Gottesdienst`
 Wir machen Musik und singen Lieder, die Gott loben.
@@ -87,7 +88,8 @@ Wir trinken ihn im Stehen. Du kannst das Gehörte in Ruhe verdauen oder jemanden
 
 ## Muss ich mitmachen? {#mitmachen}
 
-Nein. Es geht entspannt und ungezwungen zu, und du kannst einfach dabeisitzen und zuhören. Auch Abendmahl und Gebet sind Angebote. Zum Abendmahl sind alle eingeladen, die verbindlich mit Jesus Christus leben möchten. Wenn das für dich nicht passt oder du dir nicht sicher bist, musst du nichts nehmen. Du bist genauso willkommen.
+**Nein.**
+Es geht entspannt und ungezwungen zu, und du kannst einfach dabeisitzen und zuhören. Auch Abendmahl und Gebet sind Angebote. Zum Abendmahl sind alle eingeladen, die verbindlich mit Jesus Christus leben möchten. Wenn das für dich nicht passt oder du dir nicht sicher bist, musst du nichts nehmen. Du bist genauso willkommen.
 
 Der Gottesdienst ist offen für alle, die neu sind, zweifeln oder Gott suchen. Komm allein, zu zweit oder mit deinen Kindern.
 

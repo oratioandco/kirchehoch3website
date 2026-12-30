@@ -66,17 +66,24 @@ Worked out from the lists, never typed (build, then again by the script in the b
 TEXT
 #  headline. The line directly below it is the second line:
    *in asterisks* = the italic voice,  `in backticks` = a fact
+^ word            directly below a headline: its When, set raised behind it, as one says the 3 in "Kirche hoch drei". Always a When,
+                  never anything else, at most 18 letters. "^ brunch", "^ sonntag" and "^ gottesdienst" below a # or ## are the next
+                  real day of that kind, and they change by themselves. Everything else stands as written: "^ gegen Ende",
+                  "^ seit {{gemeinde.seit}}". The build works out how large both may stand.
+**Ja.**           alone, directly below a question (## or ###): the answer in one word, set very large. At most 17 letters with the full
+                  stop. The words behind it say more. One or two on a page.
 `in backticks`    a fact: a time, a place, a name of something, in ordinary letters (write normally, the style sheet does the rest)
 ## Heading {#id}  section with its address
 > at the start of a line   a note for the builder, not text of the page
 [words](/path/)   inside links start at the root of the site; the build makes them relative
 ![words](id)      picture; the id is the number of the photo at images.unsplash.com, saved in the own site.
-                  In the head of a page it becomes the plate beside the headline.
+                  In the head of a page it stands below the headline, half on the light and half on the paper.
                   Its frame follows the photo: 5:4 if it is wider than high, 4:5 otherwise. Nothing is marked here.
                   A line `in backticks` directly below it is its caption. It says what the photo shows, in a few words.
                   In a section it stands beside or below the text; several photos of a section stand side by side on one line,
-                  whatever their shapes. On the start page one photo may stand in "Ein Raum für Fragen".
-Large words       "Brunch.", "Sonntags." and the date of the closing invitation fill their line on every screen. The build
+                  whatever their shapes. Below a word in "steps" or "sunday" it belongs to this word and shows exactly this.
+                  No photo stands broader than 520 px on any screen: they come from phones.
+Large words       "Brunch.", "Gottesdienst." and the date of the closing invitation fill their line on every screen. The build
                   works out how broad a word is (build/breite.mjs), nothing is marked here. A long word is set smaller.
 Short sections    Neighbouring sections of at most 300 characters each, without a box, share one block: rows between
                   hairlines instead of a stage for every line. The build counts, nothing is marked here.
@@ -85,18 +92,33 @@ Small words       "Fragen zum Glauben": the build keeps small words of a headlin
                   room for both. A short end of a sentence behind a comma stays whole too ("ob es schlimm genug ist?"), up to 24
                   letters, and so do the brackets behind a name.
 
+THE START PAGE
+Its parts stand in the order of the file. What a section holds says how it is drawn, so a section can be moved, added or taken out:
+the first section  the room behind the light: its headline as one large sentence, one photo (lying or upright) with a caption, or none.
+                  Without a photo the sentence is larger and the light stands behind it.
+::: sunday        the next Sunday, see below. Two of them stand behind each other, and one is shown.
+::: answers       a section with it: questions, answered in one word
+::: sign          a section with it: one sentence on the light, with the whole sign below
+::: contact       a section with it: when and where
+Every other section looks like a section on any other page.
+
 PARTS, from "::: name" to ":::" (they can stand inside each other)
 band              a running band of the start page (schlicht = paper, warm = warm ground)
-frame warm        a field of light in the row of pictures, with one short sentence in it. In the first of a row the light is still
-                  low, in the last it has gone up far. The build does this.
+sunday brunch     on the start page: the next Sunday, when it is a brunch. "sunday" alone is every other Sunday. Which one is shown
+                  changes by itself, three hours after a service began. Begins with ## and one word, the day is raised behind it by
+                  itself. Then `time and place`, then two to four words with ###, as in "steps".
+steps             the same words with ### on an inner page, larger. Each has at most 16 letters, may have a When (^), a photo that shows
+                  exactly this word, and at most 260 letters of text. Without a photo next to others the light stands there on a wide
+                  screen, and only the word on a phone. Without any photo the words stand alone.
+answers           questions with ###, each answered by a line like **Ja.** and a sentence or two
+sign COLOUR       inside a section: its headline stands on the light, the church's whole sign on the edge of the paper, and the text
+                  beside it. mint, both or rose as in "plate". Once on a page.
 contact           upright line: name, mailbox, phone. "contact big" sets them large (Kontakt)
 rows              rows between hairlines; each begins with ###, then `facts` and text.
                   "rows stacked" = the text below its heading, for long texts; "rows whole" = the whole row is the link;
-                  "rows days" = dates or other short entries, set large and side by side
-at-once           what happens at the same time: strips of light below each other that begin at the left. `Facts` before the first ###
-                  say when that is. Each entry begins with ### and one or two words. An entry with a line of `facts` right below ###
-                  begins later, further to the right, and that line says when. Two to four entries.
-large             one sentence, set large over the whole width of the page. *In asterisks* = the italic voice. At most one on a page.
+                  "rows days" = dates or other short entries, set large and side by side; "rows large" = a few short names, set large;
+                  "rows three" = three short entries side by side
+large             one sentence, set large on the light over the whole width of the page. *In asterisks* = the italic voice. At most one on a page.
 each LIST         one row for every entry of the list that is not over; {{eintrag}} is the entry,
                   "each LIST spaeter" leaves out those the notice at the top already names;
                   {{eintrag.name}} a field of it. A line whose field is empty is left out.
@@ -108,12 +130,11 @@ photo-note        one small grey line directly under a photo or a row of photos,
                   row are examples, the words come from "Kleine Worte" in _rahmen.de.md.
 bildnachweis      shown while an example picture stands anywhere; {Bildnachweis} in it names the pages (Impressum)
 jump              jump links. If they need more than one line, they share the lines out evenly.
-plate COLOUR      the field of light beside the headline, with the one fact of the page in it. The word says how far the light
-                  has gone up: mint = still low, both = as in the sign of the church, rose = far. It is one light on the whole website.
-                  Stands before the first section: *the fact* large, below it lines `in backticks`. On the start page it stands
-                  the same way in "Gottesdienste".
-                  A picture in the same place takes its place, with the photo-note below it as its line.
-                  A page without the box has none (pages for a hard moment, legal pages).
+plate COLOUR      the light behind the headline, and the one fact of the page. The word says how far the light has gone up:
+                  mint = still low, both = as in the sign of the church, rose = far. It is one light on the whole website.
+                  Stands before the first section: *the fact* large, below it lines `in backticks`.
+                  A picture before the first section takes the place of the fact, with the photo-note below it as its line.
+                  The light stays. A page without the box has no light (pages for a hard moment, legal pages).
 account NAME      account number with the copy button
 button            the one framed link, with the sentence that says where it leads
 next-step         the one next step, set apart by the upright line
