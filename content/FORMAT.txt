@@ -72,7 +72,8 @@ TEXT
    *in asterisks* = the italic voice,  `in backticks` = a fact
 ^ word            directly below a headline: its When, set raised behind it, as one says the 3 in "Kirche hoch drei". Always a When,
                   never anything else, at most 18 letters. "^ brunch", "^ sonntag" and "^ gottesdienst" below a # or ## are the next
-                  real day of that kind, and they change by themselves. Everything else stands as written: "^ gegen Ende",
+                  real day of that kind, and they change by themselves. "^ sonntag" is a Sunday at the usual hour in the church's own street.
+                  Everything else stands as written: "^ gegen Ende",
                   "^ seit {{gemeinde.seit}}". The build works out how large both may stand. In a section with text beside it
                   every raised When has the same small size: "Heiliger Geist ^ 2025" on the page of the sermons.
 **Ja.**           alone, directly below a question (## or ###): the answer in one word or a few, set very large. At most 24 letters with
