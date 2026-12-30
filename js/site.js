@@ -58,6 +58,7 @@
     }
   };
   let width = 0;
+  let own = false; // only with the own typefaces does a word that is too wide mean that the letters were enlarged
   const measure = () => {
     root.style.setProperty('--bars', `${innerWidth - root.clientWidth}px`); // a scroll bar that takes room is not part of the page
     if (width !== root.clientWidth) {
@@ -72,10 +73,12 @@
     root.classList.add('whole');
     const full = narrow.some((e) => e.scrollWidth > e.clientWidth + 1);
     root.classList.remove('whole');
-    if (full && !root.classList.contains('grown')) { root.classList.add('grown'); root.classList.remove('opens'); spaces(document.body); fit(heads, spaces); }
+    if (full && own && !root.classList.contains('grown')) { root.classList.add('grown'); root.classList.remove('opens'); spaces(document.body); fit(heads, spaces); }
   };
   new ResizeObserver(measure).observe(document.body);
   document.fonts?.addEventListener('loadingdone', () => { width = 0; measure(); });
+  const settled = () => { own = true; width = 0; measure(); };
+  if (document.fonts) document.fonts.ready.then(settled); else settled();
 
   // "Deutsch" leads to the German page that belongs to the part being read, best to the one the reader came from.
   const german = document.querySelectorAll('[data-pairs]');

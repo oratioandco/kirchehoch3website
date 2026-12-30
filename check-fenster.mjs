@@ -691,3 +691,24 @@ test('on paper the sign never runs into the words, and a question stays with its
   if (apart < -8) say(`the sign reaches ${-apart} px into the words`);
   if (split) say(`${split} questions or days can lose what belongs to them at the end of a sheet`);
 }));
+
+// Seen in the engine of Safari: the letters that stand in until the own ones arrive were wider, the page took them for enlarged ones, and
+// the light of the opening stood still for the whole visit. Here the stand-ins are made wide on purpose, because every machine has others.
+test('on a slow line, with wide letters standing in for the own ones, the light of the opening still turns', { skip }, async () => {
+  const browser = await chromium.launch();
+  const { out } = buildSite({ day: DAY });
+  const site = await serve({ ...out, 'index.html': String(out['index.html']).replace(/size-adjust:[\d.]+%/g, 'size-adjust:150%') });
+  try {
+    for (const late of [true, false]) {
+      const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+      await page.route(/\.woff2/, async (route) => { if (late) await new Promise((ok) => { setTimeout(ok, 1500); }); await route.continue(); });
+      await page.goto(site.url, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(400);
+      if (late) assert.ok(await page.evaluate(() => !document.fonts.check('40px "KH3 Serif"')), 'the own letters are still on their way');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(400);
+      assert.deepEqual(await page.evaluate(() => ['opens', 'grown'].map((c) => document.documentElement.classList.contains(c))), [true, false], late ? 'the letters came late' : 'the letters came at once');
+      await page.context().close();
+    }
+  } finally { await browser.close(); site.close(); }
+});
