@@ -6,8 +6,11 @@ import { BRUNCH, GUEST, SERVICES } from './felder.mjs';
 import { today } from './text.mjs';
 
 const plain = (v) => v && typeof v === 'object' && !Array.isArray(v);
+// A row of a list only takes over the order of its fields. What it leaves empty is empty: the row that stood in its place before may be gone, and its
+// address or its answer must not come back in another service.
+const inRow = (old, now) => (plain(now) && plain(old) ? Object.fromEntries([...Object.keys(old).filter((k) => k in now), ...Object.keys(now).filter((k) => !(k in old))].map((k) => [k, inOldOrder(old[k], now[k])])) : now);
 export function inOldOrder(old, now) {
-  if (Array.isArray(now)) return now.map((v, i) => inOldOrder(old?.[i], v));
+  if (Array.isArray(now)) return now.map((v, i) => inRow(old?.[i], v));
   if (!plain(now) || !plain(old)) return now;
   const keys = [...Object.keys(old), ...Object.keys(now).filter((k) => !(k in old))];
   return Object.fromEntries(keys.map((k) => [k, k in now ? inOldOrder(old[k], now[k]) : old[k]]));

@@ -14,7 +14,9 @@ const WHEN = {
 };
 const NOT = { 'brunch-kommt': 'kein Brunch-Termin eingetragen ist', fruehpreis: 'der Frühbucherpreis vorbei ist', 'freizeit-vorbei': 'die Freizeit noch kommt', 'alpha-termin': 'kein Beginn des Alpha-Kurses eingetragen ist', 'ehekurs-termin': 'kein Beginn des Ehekurses eingetragen ist' };
 const LISTS = { 'brunch.termine': 'Hier stehen die Brunch-Termine:', ausfaelle: 'Hier stehen die Sonntage ohne Gottesdienst:', besondere_gottesdienste: 'Hier stehen die besonderen Gottesdienste:' };
-const SILENT = new Set(['jump', 'also-asked', 'band', 'account']);
+// What stands on the page but not in the form for changing: it is named, so that nobody looks for it in vain, and its words can be read.
+const FIRM = { band: 'Hier läuft ein Band mit diesen Worten über die ganze Seite.', jump: 'Hier stehen die Links zu den Teilen dieser Seite.', 'also-asked': 'Hier stehen Links zu Seiten, die dazu passen.' };
+const SILENT = new Set([...Object.keys(FIRM), 'account']);
 const CHIP = /\{\{[^}]*\}\}/g;
 // Behind a photo may stand which part of it matters, {Mitte 50 80, näher 1.3}. A photo from the form is cut already and needs none.
 const PHOTO = /^!\[([^\]]*)\]\(([^)]+)\)(?:\{[^}]*\})?$/;
@@ -31,6 +33,7 @@ function roomFor(lines, i, kind, pre, word) {
   if (pre === '^ ') return { most: 18 };
   if (pre === '**' && /^###? /.test(above)) return { most: 24, answer: true };
   if (pre === '### ' && word) return { most: 16 };
+  if (pre === '## ' && /\{#(sonntag|menschen|gatherings)\}$/.test(lines[i])) return { most: 22 };
   const next = lines.findIndex((l, k) => k > i && /^(## |### |:::$)/.test(l));
   if (pre === '## ' && lines.slice(i + 1, next < 0 ? lines.length : next).some((l) => l.startsWith('::: sign'))) return { most: 140 };
   const head = lines.findLastIndex((l, k) => k < i && /^(## |### |::: )/.test(l));
@@ -84,13 +87,15 @@ export function places(source) {
       open.push({ name: box[1], arg: box[2], line: i });
       if (box[1] === 'each') { const [list] = box[2].split(' '); fixed(i, LISTS[list] ?? 'Diese Liste entsteht von selbst.', '', list in LISTS ? list : undefined); }
       if (box[1] === 'account') fixed(i, 'Hier steht die Kontonummer.', 'konto');
+      if (box[1] in FIRM) { const end = lines.indexOf(':::', i); out.push({ kind: 'fest', line: i, what: `${FIRM[box[1]]} ${care()}`, form: '', text: lines.slice(i + 1, end).map((l) => l.replace(/^- /, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')).join('\n') }); }
       if (box[1] === 'plate') out.push({ kind: 'flaeche', line: i, ziel: 'kopf' });
       if (box[1] === 'verbatim') { const end = lines.indexOf(':::', i); out.push({ kind: 'fest', line: i, what: 'Das ist euer gemeinsam beschlossener Wortlaut. Er lässt sich hier nicht ändern.', form: '', text: lines.slice(i + 1, end).join('\n') }); }
       continue;
     }
-    if (inside('verbatim') || inside('each') || inside('photo-note') || inside('plate') || [...SILENT].some(inside)) continue;
+    if (inside('verbatim') || inside('each') || inside('photo-note') || [...SILENT].some(inside)) continue;
     if (line.startsWith('|')) { if (!table) fixed(i, 'Hier steht eine Tabelle.', /freizeit/.test(lines[i + 2] ?? '') ? 'freizeit' : ''); table = true; continue; }
     if (/^\{\{block\./.test(line)) { fixed(i, line.includes('anfahrt') ? 'Hier stehen Adresse und Anfahrt.' : 'Hier steht der nächste Termin. Er kommt von selbst.', line.includes('anfahrt') ? 'zeiten' : 'termine'); continue; }
+    if (inside('plate') && line.includes('{{eintrag.')) { fixed(i, 'Ist der nächste Gottesdienst ein Brunch oder ein besonderer, steht das von selbst hier.', '', 'besondere_gottesdienste'); continue; }
     const photo = PHOTO.exec(line);
     if (photo) { out.push({ kind: 'foto', line: i, alt: photo[1], id: photo[2] }); continue; }
     if (/^# /.test(line)) { out.push({ kind: 'titel', line: i, text: line.slice(2) }); continue; }
@@ -100,8 +105,10 @@ export function places(source) {
     if (/^LEGO® /.test(line)) { fixed(i, 'Hier steht der Hinweis auf die Marke LEGO. Er muss so bleiben.', ''); continue; }
     const [kind, m] = LINE.map(([k, re]) => [k, re.exec(line)]).find(([, x]) => x) ?? ['absatz', ['', '', line, '']];
     const word = ['steps', 'sunday'].some(inside);
-    if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2], ...roomFor(lines, i, kind, m[1], word) }); continue; }
-    out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when(), ...roomFor(lines, i, kind, m[1], word) });
+    // The one fact in the light beside the headline: a line in the voice that says, and a small one below it.
+    const room = inside('plate') ? { most: m[1] === '*' ? 32 : 44 } : roomFor(lines, i, kind, m[1], word);
+    if (kind !== 'punkt' && onlyChips(m[2])) { out.push({ kind: 'wert', line: i, text: m[2], ...room }); continue; }
+    out.push({ kind, line: i, pre: m[1], text: m[2], post: m[3] ?? '', when: when(), ...room });
     // Below every one of the large words, in the room of the start page and beside "Gottesdienste." there is room for a photo as long as none stands there.
     if (kind === 'ueberschrift' && (/\{#(vision|gatherings)\}/.test(line) || (m[1] === '### ' && word))) {
       const end = lines.findIndex((l, k) => k > i && /^(#{2,3} |:::)/.test(l));
@@ -152,6 +159,8 @@ export const remove = (source, place) => at(source, (l) => {
   // Two empty lines in a row are one too many.
   if (!(l[place.line - 1] ?? '').trim() && !(l[place.line] ?? '').trim()) l.splice(place.line, 1);
 });
+// A photo goes with the line below it that says what it shows. What is said about an example photo goes by itself (build/fotos.mjs).
+export const removePhoto = (source, place) => { const next = source.split('\n')[place.line + 1]?.trim() ?? ''; return remove(/^`[^`]*`$/.test(next) ? at(source, (l) => l.splice(place.line + 1, 1)) : source, place); };
 export const today = (now = new Date()) => now.toLocaleDateString('sv', { timeZone: 'Europe/Berlin' });
 export const stamp = (source, day = today()) => source.replace(/^updated: .*$/m, `updated: ${day}`);
 

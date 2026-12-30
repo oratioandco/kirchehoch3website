@@ -1,7 +1,9 @@
 // Checks for the form under /admin/. check.mjs runs them together with those for the pages.
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { putBack, setPlace } from './admin/js/ablage.mjs';
@@ -13,10 +15,10 @@ import { unsigned } from './admin/js/absender.mjs';
 import { complete, inOrder, typed, write } from './admin/js/fakten.mjs';
 import { GUEST, LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, otherSundays, pageFaults } from './admin/js/pruefen.mjs';
-import { photoId } from './admin/js/seite.mjs';
+import { photoId, roomWords } from './admin/js/seite.mjs';
 import { mayAdd } from './admin/js/bereiche.mjs';
 import { builtAnew, fixedFacts, onlyOffered } from './admin/js/fest.mjs';
-import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, shapeOf, words } from './admin/js/text.mjs';
+import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, removePhoto, setPhoto, shapeOf, words } from './admin/js/text.mjs';
 import { takeBack } from './admin/js/zurueck.mjs';
 import { question } from './admin/js/letzte.mjs';
 import { changesIn, nameOf, spot } from './admin/js/unterschied.mjs';
@@ -26,6 +28,7 @@ import { buildSite } from './build.mjs';
 import { readFacts } from './build/facts.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { readPage } from './build/parse.mjs';
+import { HEAD } from './build/page.mjs';
 
 const ROOT = import.meta.dirname;
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -257,6 +260,11 @@ test('Formular: liegt ein besonderer Gottesdienst auf einem Sonntag, sagt man da
   const faults = (more) => { const now = structuredClone(facts); now.besondere_gottesdienste = [{ name: 'Gottesdienst', datum: '2027-03-14', uhrzeit: '10:30', ...more }]; return factFaults(complete(facts, now), facts, '2027-01-04'); };
   assert.match(faults({})['besondere_gottesdienste.0.sonntag'], /Sonntag, 14\. März 2027 ist um 11:00 Uhr/);
   for (const more of [{ sonntag: 'entfaellt' }, { sonntag: 'bleibt' }, { datum: '2027-03-26' }, { uhrzeit: facts.gottesdienst.uhrzeit }]) assert.deepEqual(faults(more), {});
+  // The first of two is taken out. The second one moves up, and what the editor leaves out because it is empty stays empty.
+  const two = structuredClone(facts);
+  const second = { name: 'Gottesdienst im Freien', datum: '2027-05-16', uhrzeit: '11:00' };
+  two.besondere_gottesdienste = [{ name: 'Andacht', name_en: 'Short service', datum: '2027-05-09', uhrzeit: '10:30', ort: 'Beispielkirche, 10115 Berlin', text: 'Draußen.', sonntag: 'entfaellt' }, { ...second, name_en: 'Open-air service', ort: '', text: '', sonntag: '' }];
+  assert.deepEqual(complete(two, { ...structuredClone(two), besondere_gottesdienste: [second] }).besondere_gottesdienste, [{ ...second, name_en: 'Open-air service', ort: '', text: '', sonntag: '' }]);
   const f = JSON.parse(source);
   f.besondere_gottesdienste = [{ name: 'Gottesdienst', datum: '2027-03-07', uhrzeit: '10:30', sonntag: 'entfaellt' }];
   const read1 = readFacts(JSON.stringify(f)).facts;
@@ -488,7 +496,8 @@ test('Formular: wer etwas verwirft, wird gefragt, und der große Knopf wirft nic
 test('Formular: jede Angabe, die man ändern kann, hat einen Weg dorthin, und jede leere Liste einen Knopf', () => {
   for (const [name, text] of pages) for (const p of places(text)) if (p.list) assert.ok(homeOf(p.list), `${name}: ${p.list}`);
   assert.deepEqual(['ausfall.datum', 'brunch.kommend', 'brunch.regel', 'gast.text', 'gottesdienst.uhrzeit'].map(partOf), ['ausfaelle', 'brunch', 'brunch', 'gast.text', 'gottesdienst.uhrzeit']);
-  setFacts({ ...facts, ausfaelle: [] });
+  // A special service on a Sunday can cancel the ordinary one too.
+  setFacts({ ...facts, ausfaelle: [], besondere_gottesdienste: [] });
   assert.match(valueOf('{{ausfall.datum}}'), /^\d+\. \p{L}+ \d{4}$/u);
   assert.equal(listOf('ausfaelle'), 'Gerade ist keiner eingetragen.');
   setFacts(facts);
@@ -558,4 +567,66 @@ test('Formular: wie viel Platz ein großes Wort hat, wissen das Formular und der
   // The stars around a slanted word are no letters.
   const word = places(read('content/start.md')).find((p) => p.text === '*Singen.*');
   assert.deepEqual(pageFaults(change(read('content/start.md'), word, '*Zusammen essen.*'), read('content/start.md')), []);
+});
+
+// Three checks once looked for "Bauen.", "gleichzeitig" and "Muss ich mitmachen?" on the pages. Whoever changed one of these words in the form, as
+// they may, was refused when it was to be published, without a word about why. So every open place of every page gets other words here, every photo
+// goes, and what the form accepts has to pass the build and the very checks the server runs.
+test('Formular: was es annimmt, geht auch online: jeder offene Text einmal anders, jedes Foto einmal weg', () => {
+  setFacts(facts);
+  // Every word becomes another one of the same length: the vowels change places. LEGO® stays, the form asks for it, and so do the names of websites and programs.
+  const next = { a: 'e', e: 'i', i: 'o', o: 'u', u: 'a', A: 'E', E: 'I', I: 'O', O: 'U', U: 'A' };
+  const other = (list) => list.map((p) => (p.t === 'text' ? { ...p, text: p.text.replace(/LEGO® \S+|\S+/g, (w) => (/^LEGO|@|\p{L}\.\p{L}|\p{Ll}\p{Lu}/u.test(w) ? w : w.replace(/[aeiouAEIOU]/g, (c) => next[c]))) } : p.in ? { ...p, in: other(p.in) } : p));
+  const dir = mkdtempSync(join(tmpdir(), 'zu-offen-'));
+  try {
+    cpSync(ROOT, dir, { recursive: true, filter: (p) => !/\/(\.git|node_modules)$/.test(p) });
+    let [changed, photos] = [0, 0];
+    for (const [name, text] of pages) {
+      let now = text;
+      for (const p of places(text)) if (p.pre !== undefined && p.text) { now = change(now, p, words(other(pieces(p.text)), p.kind)); changed += 1; }
+      for (let p = places(now).find((x) => x.kind === 'foto'); p; p = places(now).find((x) => x.kind === 'foto')) { now = removePhoto(now, p); photos += 1; }
+      assert.deepEqual(pageFaults(now, text), [], name);
+      assert.equal(builtAnew(text, now), false, name);
+      writeFileSync(join(dir, `content/${name}.md`), now);
+    }
+    assert.ok(changed > 150 && photos > 1, `${changed} texts, ${photos} photos`);
+    const env = { PATH: process.env.PATH, TZ: 'Europe/Berlin', NUR_SEITEN: '1' };
+    const run = (...args) => spawnSync(process.execPath, args, { cwd: dir, env, encoding: 'utf8' });
+    const built = run('build.mjs');
+    assert.equal(built.status, 0, built.stderr);
+    const { status, stdout } = run('--test', '--test-reporter=tap', 'check.mjs');
+    assert.equal(status, 0, stdout.split('\n').filter((l) => /^not ok|^\s+error:/.test(l)).join('\n'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Formular: wie viel Platz ist, steht da, bevor jemand zu viel geschrieben hat', () => {
+  const of = (name, re) => roomWords(places(read(`content/${name}.md`)).find((p) => re.test(`${p.pre ?? ''}${p.text}`)));
+  assert.match(of('start', /^### Bauen|^### \p{L}+\.$/u), /Ein Wort mit einem Punkt dahinter, höchstens 16 Zeichen/);
+  assert.match(of('start', /^\^ /), /Ein kurzes Wann, höchstens 18 Zeichen/);
+  assert.match(of('gottesdienst', /^\*\*[^*]+[.!]$/), /kurze Antwort, sehr groß: höchstens 24 Zeichen, mit einem Punkt/);
+  const heads = places(read('content/start.md')).filter((p) => /\{#(sonntag|menschen|gatherings)\}/.test(p.post ?? ''));
+  assert.deepEqual(heads.map(roomWords), heads.map(() => 'Platz ist für 22 Zeichen.'));
+  assert.equal(heads.length, 4);
+  // The number of the form is the number of the build.
+  assert.equal(heads[0].most, HEAD);
+});
+
+test('Formular: was auf der Seite steht und hier fest ist, wird beim Namen genannt', () => {
+  const what = (name) => places(read(`content/${name}.md`)).filter((p) => p.kind === 'fest').map((p) => p.what).join('\n');
+  assert.match(what('start'), /Band mit diesen Worten/);
+  for (const name of ['gottesdienst', 'brunch']) assert.match(what(name), /Links zu den Teilen dieser Seite[^]*Links zu Seiten, die dazu passen/, name);
+  // The line in the light beside the headline is open, with a limit of its own.
+  const line = places(read('content/taufe.md')).filter((p) => p.pre !== undefined).slice(0, 12).find((p) => p.pre === '*' && p.most === 32);
+  assert.ok(line, 'taufe.md: the line beside the headline');
+  assert.match(pageFaults(change(read('content/taufe.md'), line, 'Am See oder im Gemeinderaum, wie es euch gefällt'), read('content/taufe.md')).join(), /zu lang/);
+});
+
+test('Formular: ein Foto lässt sich weglassen, und die Zeile darunter geht mit', () => {
+  const text = read('content/brunch.md');
+  const p = places(text).find((x) => x.kind === 'foto');
+  assert.ok(!removePhoto(text, p).includes(p.id));
+  const lines = text.split('\n');
+  lines.splice(p.line + 1, 0, '`Brunch im Januar`');
+  assert.equal(removePhoto(lines.join('\n'), p), removePhoto(text, p));
+  assert.equal(builtAnew(lines.join('\n'), removePhoto(text, p)), false);
 });

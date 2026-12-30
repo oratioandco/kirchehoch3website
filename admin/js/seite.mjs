@@ -2,7 +2,7 @@
 
 import { mayAdd } from './bereiche.mjs';
 import { care, named, onlyBy } from './betreuung.mjs';
-import { addAfter, addPhoto, anyOpen, change, places, remove, setPhoto, shapeOf } from './text.mjs';
+import { addAfter, addPhoto, anyOpen, change, places, remove, removePhoto, setPhoto, shapeOf } from './text.mjs';
 import { lost, pageFaults, stays } from './pruefen.mjs';
 import { askPhoto } from './foto.mjs';
 import { chip, el, hintFor, wordBox } from './satz.mjs';
@@ -10,10 +10,19 @@ import { listOf } from './angaben.mjs';
 import { pieces } from './text.mjs';
 import { wayTo } from './wege.mjs';
 import { photo as stored } from './ablage.mjs';
+import { LONG } from './worte.mjs';
 
 export const photoId = (name) => `foto-${name}-${[...crypto.getRandomValues(new Uint8Array(8))].map((n) => String.fromCharCode(97 + (n % 26))).join('')}`;
 const CLASS = { link: 'link', bold: 'fett', slant: 'schraeg' };
 const draw1 = (list, lang) => list.map((p) => (p.t === 'text' ? p.text : p.t === 'fact' ? chip(p.raw, lang) : el('span', { class: CLASS[p.t] }, ...draw1(p.in, lang))));
+// How much room a place has, said before somebody has written too much, and not only afterwards.
+export function roomWords(p) {
+  const room = p.most ?? LONG[p.kind];
+  if (p.pre === '^ ') return `Ein kurzes Wann, höchstens ${room} Zeichen.`;
+  if (p.answer) return `Hier steht die kurze Antwort, sehr groß: höchstens ${room} Zeichen, mit einem Punkt oder Ausrufezeichen am Ende.`;
+  if (p.pre === '### ' && p.most) return `Ein Wort mit einem Punkt dahinter, höchstens ${room} Zeichen.`;
+  return `Platz ist für ${room} Zeichen.`;
+}
 const show = (text, lang) => draw1(pieces(text), lang);
 
 export function pageField(root, { value, onChange, addFile, name, path, reason: given }) {
@@ -70,10 +79,15 @@ export function pageField(root, { value, onChange, addFile, name, path, reason: 
     if (p.kind === 'flaeche') return still || places(text).some((x) => x.kind === 'foto' && !text.split('\n').slice(Math.min(x.line, p.line), Math.max(x.line, p.line)).some((l) => l.startsWith('## '))) ? null
       : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
     if (p.kind === 'foto') {
-      return el('figure', { class: 'foto' }, picture(p, shapeOf(text, p.line).widths), el('figcaption', {}, p.alt, still ? null : button('Anderes Foto nehmen', () => photo(p, false))));
+      return el('figure', { class: 'foto' }, picture(p, shapeOf(text, p.line).widths), el('figcaption', {}, p.alt, ...(still ? [] : [button('Anderes Foto nehmen', () => photo(p, false)), button('Foto weglassen', () => {
+        if (!window.confirm('Dieses Foto von der Seite nehmen?')) return;
+        text = removePhoto(text, p);
+        emit(p.line);
+      })])));
     }
     const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked: still, onHint: tell,
       onChange: (s) => { text = change(text, p, s); tell(); emit(); mark(); } });
+    if (!still) box.addEventListener('focusin', () => { if (!hint.textContent) tell(roomWords(p)); });
     const more = still || !['absatz', 'punkt'].includes(p.kind) ? null : el('div', { class: 'mehr' }, mayAdd(first, text, p) ? button('Absatz dazu', () => { text = addAfter(text, p); emit(p.line + (p.kind === 'punkt' ? 1 : 2)); }) : null, button('Entfernen', () => {
       if (lost(remove(text, p), text).length) { tell(stays); return; }
       if (!window.confirm('Diesen Text von der Seite nehmen?')) return;

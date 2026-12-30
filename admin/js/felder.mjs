@@ -36,6 +36,7 @@ export const SERVICES = {
   'Andacht im Advent': 'Short service in Advent', 'Gottesdienst an Heiligabend': 'Christmas Eve service', 'Gottesdienst an Weihnachten': 'Christmas service', 'Gottesdienst an Silvester': 'New Year’s Eve service', 'Gottesdienst an Neujahr': 'New Year’s Day service',
   'Gottesdienst an Gründonnerstag': 'Maundy Thursday service', 'Gottesdienst an Karfreitag': 'Good Friday service', 'Andacht zur Osternacht': 'Easter Vigil', 'Gottesdienst an Ostern': 'Easter service', 'Gottesdienst an Himmelfahrt': 'Ascension Day service', 'Gottesdienst an Pfingsten': 'Pentecost service',
   'Gottesdienst an Erntedank': 'Harvest Thanksgiving service', 'Gottesdienst am Reformationstag': 'Reformation Day service', 'Gottesdienst am Buß- und Bettag': 'Service on the Day of Repentance and Prayer', 'Gottesdienst am Ewigkeitssonntag': 'Remembrance Sunday service',
+  'Gottesdienst zur Allianz-Gebetswoche': 'Prayer week service', 'Gottesdienst für verfolgte Christen': 'Service for persecuted Christians',
 };
 // When a group meets. A choice, so that nothing but a day can stand there.
 const WEEKDAYS = ['montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags', 'sonntags'];
