@@ -18,7 +18,7 @@ Aus der Ablage kommen nur Texte, Angaben und Fotos. Das Programm nimmt der Serve
 
 ## Einrichten
 
-1. Server mit Node 22, Git, Gitea, Caddy und fail2ban. Die Vorlagen liegen in `umzug/server/`, jede sagt oben, wohin sie gehört. Überall `beispiel.de` ersetzen.
+1. Server mit Node 22, Git, Gitea, Caddy, fail2ban und `avifenc` (bei Debian und Ubuntu im Paket `libavif-bin`). Die Vorlagen liegen in `umzug/server/`, jede sagt oben, wohin sie gehört. Überall `beispiel.de` ersetzen.
 2. Diese Website mit allen früheren Fassungen nach `/srv/website/programm` holen. `umzug/server/gitea/templates` in den Ordner `custom` von Gitea kopieren (meist `/var/lib/gitea/custom`). Gitea, Caddy und fail2ban starten.
 3. Das Handout zum Kinderschutz von der alten Website holen und unter seinem alten Pfad ablegen: `/srv/website/dateien/wp-content/uploads/2026/04/…`. Fehlt es, steht das im Protokoll von `website.service`.
 4. Als Benutzer von Gitea, vor jedem Aufruf von `einrichten.sh`:
@@ -83,6 +83,7 @@ Die Website besteht aus gewöhnlichen Dateien. Auf dem Server holt `git clone ht
 - **Programm erneuern:** wenn im Formular „Alles ist online“ steht. `website.service` anhalten, Dateien in `/srv/website/programm` ersetzen, `sh umzug/server/einrichten.sh abgleich` ausführen, `website.service` starten. Die Website bleibt so lange online.
 - **Gitea erneuern:** Klemmt danach die erste Anmeldung, lösch `grant.tmpl` aus `custom`. Sie gehört zu Gitea 1.27.3. Zeigt der Browser (F12, Netzwerk) eine Antwort 404 unter `/git/`, fehlt im `Caddyfile` eine Zeile. Bei 403 mit „Nicht angenommen“ nennt die Tür den Grund. Probier danach mit deinem eigenen Konto einmal beides: eine gewöhnliche Änderung geht online, und in „Letzte Änderungen“ steht dein Name dabei. Die Tür prüft Namen und Zeit nur, wenn Gitea ihr sagt, welches Konto speichert (`GITEA_PUSHER_ID`).
 - **Editor erneuern:** Fassung und Prüfsumme in `umzug/editor/holen.mjs` ändern und die Datei ausführen.
+- **Fotos für die Besucher:** Aus dem Formular kommen JPG-Dateien. Der Server macht aus jeder ein AVIF, das meist weniger als halb so viel wiegt, und die Seite zeigt es von selbst. Er macht das für jedes Foto nur einmal (`/srv/website/stand/avif`). Fehlt `avifenc`, oder kommt es mit einem Foto nicht zurecht, geht das JPG online, und im Protokoll von `website.service` steht, warum.
 - **Ein Foto muss ganz weg:** Getauschte Fotos gehen offline, bleiben aber in den früheren Fassungen und Sicherungen. Dort musst du sie selbst löschen.
 - **„Auf dem Server klemmt gerade etwas“:** Der Text ist in Ordnung, der Server nicht, zum Beispiel ist die Festplatte voll. Er versucht es von selbst wieder. Den Grund nennt das Protokoll von `website.service`.
 

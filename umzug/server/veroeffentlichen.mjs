@@ -16,6 +16,7 @@ import { tooMuch } from '../../admin/js/mass.mjs';
 import { labelOf, valueFaults } from '../../admin/js/werte.mjs';
 import { wordFaults } from '../../admin/js/worte.mjs';
 import { takeBack } from '../../admin/js/zurueck.mjs';
+import { addAvif, canAvif, forgetAvif } from './avif.mjs';
 import { plainPhoto } from './foto.mjs';
 import { clean, reasonsOf } from './gruende.mjs';
 import { textOf } from './lesen.mjs';
@@ -91,6 +92,8 @@ const stored = (path, v) => { try { return textOf(bytesOf(v)).text; } catch { th
 const filesAt = (sha, ...paths) => new Map(git('ls-tree', '-r', '-z', '--full-tree', sha, ...paths).toString().split('\0').filter(Boolean).map((l) => /^(\d+) \w+ (\w+)\t(.*)$/s.exec(l).slice(1)).filter(([mode]) => /^100(644|755)$/.test(mode)).map(([, blob, path]) => [path, blob]));
 // A page nobody can take away in the form. Is it gone all the same, it stays online as it was last.
 const lastOf = (sha, path) => { for (const c of git('log', '--format=%H', sha, '--', path).toString().split('\n').filter(Boolean)) { const blob = filesAt(c, path).get(path); if (blob) return blob; } throw new Error(`${path} war nie in der Ablage.`); };
+const avifs = join(stateDir, 'avif');
+const formPhotos = () => readdirSync(join(work, 'images')).filter((n) => PHOTO.test(`images/${n}`));
 // files: path → a blob of the store, or the bytes themselves where a change was put on top of a version (onTop).
 const bytesOf = (v) => (Buffer.isBuffer(v) ? v : git('cat-file', 'blob', v));
 const filesOf = (sha) => filesAt(sha, 'content', 'images');
@@ -110,6 +113,8 @@ function collect(sha, files) {
     if (!photo) throw new Refused(['Eines der neuen Fotos lässt sich nicht zeigen: Die Datei ist kein Foto oder viel zu groß. Öffne die Seite, tipp unter dem Foto auf „Anderes Foto nehmen“ und wähl es noch einmal aus.']);
     writeFileSync(join(work, path), photo);
   }
+  const left = canAvif() ? addAvif(join(work, 'images'), formPhotos(), avifs) : [];
+  if (left.length) console.log(`Diese Fotos gehen als JPG online, avifenc kommt mit ihnen nicht zurecht: ${left.join(', ')}`);
 }
 
 // The build and the checks end with an error in two cases: something in the texts is wrong, or something on this server.
@@ -134,6 +139,7 @@ async function put(sha, files, day) {
   renameSync(`${live}.neu`, live);
   for (const old of readdirSync(releases).sort().slice(0, -behalten)) rmSync(join(releases, old), { recursive: true });
   state.gebaut = day;
+  forgetAvif(join(work, 'images'), formPhotos(), avifs);
   console.log(`Online: ${name}`);
 }
 // A whole version of the store: the last good one from now on.
@@ -240,6 +246,7 @@ async function publish(sha, day) {
 }
 
 if (set.zugang && !existsSync(join(ablage, 'hooks/pre-receive.d/formular'))) console.log('Achtung, vor der Ablage fehlt die Tür. Ruf auf: sh umzug/server/einrichten.sh tuer');
+if (!canAvif()) console.log('Das Programm avifenc fehlt. Fotos aus dem Formular gehen als JPG online und laden langsamer. Es steckt im Paket libavif-bin.');
 // Files that lie on the server only (umzug/BEARBEITEN.md). A page links to them, and nothing else would notice that one is missing.
 const own = JSON.parse(readFileSync(join(programm, 'site.json'), 'utf8')).adresse;
 for (const u of Object.values(JSON.parse(readFileSync(join(programm, 'content/facts.json'), 'utf8')).links)) if (u.startsWith(own) && !existsSync(join(ordner, 'dateien', decodeURIComponent(u.slice(own.length))))) console.log(`Achtung, diese Datei fehlt: ${join(ordner, 'dateien', decodeURIComponent(u.slice(own.length)))}`);
