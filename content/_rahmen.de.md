@@ -203,7 +203,7 @@ Am {{anders.datum}} feiern wir um {{anders.uhrzeit}} {{anders.woanders}}.
 
 ## Vorschaubild {#vorschau}
 
-Bild beim Weiterleiten eines Links, Beschreibung: Das Logo von Kirchehoch3, darunter die Worte „Glaube. Liebe. Hoffnung.“
+Bild beim Weiterleiten eines Links, Beschreibung: Die Worte „{Worte}“, darunter das Logo von Kirchehoch3 und „{Angabe}“.
 
 ## Kalender und Termindaten {#kalender}
 

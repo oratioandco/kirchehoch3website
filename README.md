@@ -138,20 +138,16 @@ Fast jede Seite endet mit dem Tag des nächsten Gottesdienstes, „Route“ und 
 
 ### Das Bild, das beim Weiterleiten erscheint
 
-Wer einen Link per WhatsApp oder E-Mail weitergibt, sieht `images/vorschau.jpg`. Es zeigt die Eröffnung der Startseite ohne Datum, denn ein Datum würde darin veralten. Ändern sich Farben, Zeichen oder die drei Worte, meldet die Prüfung, dass das Bild nicht mehr passt. Dann in Chrome:
+Wer einen Link per WhatsApp oder E-Mail weitergibt, sieht ein Bild. Startseite, Gottesdienst, Brunch, Kinder, Reden und English haben je ein eigenes, alle anderen Seiten zeigen das der Startseite. Auf dem Bild stehen die Worte der Seite selbst: ihre große Überschrift, die Zeile darunter, Uhrzeit und Ort. Ein Tag steht nie darauf, denn das Bild liegt noch wochenlang in einem Chat. Auch kein Foto, solange es keins von euch ist.
 
-1. Startseite öffnen, Entwicklerwerkzeuge öffnen (F12), Geräteansicht einschalten und 1200 x 630 eingeben, Pixelverhältnis 1.
-2. In der Konsole ausführen:
+Ändern sich diese Worte, die Farben oder die Schrift, passt das Bild nicht mehr. Die Website merkt das von selbst und zeigt bis dahin das Bild der Startseite, auf dem nichts veralten kann. Neue Bilder macht ein Befehl auf einem Rechner mit Playwright:
 
-   ```js
-   document.head.insertAdjacentHTML('beforeend', `<style>.kh3-bar, .kh3-opening .when { display: none !important }
-     :root { --bar: 2rem } .kh3-entrance { --paper-least: 6.5rem !important; --ground: 6.5rem !important; --logo: 17.5rem !important }
-     .kh3-opening { --size: calc(var(--big) / var(--wide)) !important }
-     .kh3-opening .ground { grid-template-columns: 1fr !important }
-     .kh3-opening .name { grid-column: 1 !important; padding-top: .95rem !important; font-size: 1.5rem !important; white-space: nowrap }</style>`);
-   ```
-3. Im Menü der Geräteansicht „Screenshot aufnehmen“ wählen, als JPG unter 100 KB speichern.
-4. Die Zeichenfolge aus der Meldung in `images/vorschau.json` eintragen.
+```
+node vorschau.mjs
+node build.mjs
+```
+
+Was auf den Bildern steht, legt `build/teilen.mjs` fest, die Beschreibung für Menschen, die das Bild nicht sehen, steht in `content/_rahmen.de.md` bei „Vorschaubild“.
 
 ### Regeln für Texte
 
@@ -268,10 +264,11 @@ Diese ziehen um:
 | `site.json` | Schalter Entwurf oder echt, Adressen |
 | `content/` | Texte und Angaben. `FORMAT.txt` erklärt die Schreibweise |
 | `build.mjs`, `build/` | baut die Seiten, ohne fremde Pakete. `build/page.mjs` setzt sie zusammen, die Reihenfolge der Startseite steht dort in einer Liste. `build/naechster.mjs` nennt den nächsten Gottesdienst, `build/bilder.mjs` misst die Fotos, `build/breite.mjs` weiß, wie breit ein großes Wort wird |
-| `check.mjs`, `check-angaben.mjs`, `check-formular.mjs`, `check-foto.mjs`, `check-geschlossen.mjs`, `check-notiz.mjs`, `check-server.mjs`, `check-fenster.mjs`, `check-foto-fenster.mjs` | die Prüfungen für die Seiten, für Werte und Sätze, für das Formular, für Licht und Ausschnitt der Fotos, für die festen Stellen, für die tägliche Notiz, für das Programm, das veröffentlicht, für das erste Bild in vielen Fenstern und für das Fotofenster im Browser. Jede läuft auch allein, zum Beispiel `node --test check-notiz.mjs` |
+| `vorschau.mjs` | macht die Bilder, die beim Weiterleiten eines Links erscheinen (Teil 1) |
+| `check.mjs`, `check-angaben.mjs`, `check-formular.mjs`, `check-foto.mjs`, `check-geschlossen.mjs`, `check-notiz.mjs`, `check-server.mjs`, `check-tage.mjs`, `check-fenster.mjs`, `check-foto-fenster.mjs` | die Prüfungen für die Seiten, für Werte und Sätze, für das Formular, für Licht und Ausschnitt der Fotos, für die festen Stellen, für die tägliche Notiz, für das Programm, das veröffentlicht, für jeden Tag vom 30. Dezember bis 25. Januar und für andere Kalender, für das erste Bild in vielen Fenstern und für das Fotofenster im Browser. Jede läuft auch allein, zum Beispiel `node --test check-notiz.mjs`. `check-lesen.mjs` ist keine Prüfung, sondern hilft zweien davon, eine Seite zu lesen |
 | `admin/` | das Formular. `editor/` ist Sveltia CMS mit seinen Lizenzen, etwa 4 MB. Keine öffentliche Seite lädt etwas daraus |
 | `css/` | Gestaltung, ein Abschnitt je Block. Steht nach dem Bau in jeder Seite |
-| `images/` | Fotos, Zeichen, Vorschaubild. `vorschau.json` merkt sich, welche Eröffnung das Vorschaubild zeigt, `beispielbilder.json`, welche Fotos nur Beispiele sind |
+| `images/` | Fotos, Zeichen, Vorschaubilder. `vorschau.json` merkt sich, welche Worte und welches Licht jedes Vorschaubild zeigt, `beispielbilder.json`, welche Fotos nur Beispiele sind |
 | `js/today.js` | wählt den Text, der zum heutigen Datum passt |
 | `js/site.js` | Menü, Nummer kopieren, sanftes Erscheinen, Rückweg von English zur passenden deutschen Seite, Hilfe bei sehr großer Schrift. Passt ein langes Wort in einer großen Überschrift nicht auf den Bildschirm, wird sie kleiner |
 | `js/scroll.js` | alles, was sich mit dem Scrollen bewegt: das Licht, die Bänder, die Fotoreihe auf breiten Bildschirmen. Lädt GSAP erst, wenn es gebraucht wird |

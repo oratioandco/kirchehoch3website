@@ -9,7 +9,8 @@ import { gzipSync } from 'node:zlib';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSite, openingMark } from './build.mjs';
+import { buildSite } from './build.mjs';
+import { pictureOf } from './build/teilen.mjs';
 import { BuildError } from './build/error.mjs';
 import { FactsError, readFacts } from './build/facts.mjs';
 import { addDays, changeDays } from './build/days.mjs';
@@ -307,9 +308,38 @@ test('the words of the church itself stay as they are', () => {
   for (const n of readdirSync(join(ROOT, 'content')).filter((x) => x.endsWith('.md'))) assert.equal(/^::: verbatim$/m.test(read(`content/${n}`)), n in agreed, n);
 });
 
-test('the picture shown with a forwarded link is a picture of the opening as it is', () => {
-  const now0 = openingMark(read);
-  assert.equal(JSON.parse(read('images/vorschau.json')).auftakt, now0, `Farben, Worte oder Zeichen der Eröffnung haben sich geändert, images/vorschau.jpg zeigt noch die alten. Mach ein neues Bild (README, Teil 1) und trag in images/vorschau.json ein: ${now0}`);
+// Each page people send each other has its own picture, made of its own words (build/teilen.mjs, vorschau.mjs).
+const pictureIn = (html) => { const [, path] = /<meta property="og:image" content="https?:\/\/[^"]*?\/(images\/[^"]+)">/.exec(html) ?? []; return { path, about: decode(/<meta property="og:image:alt" content="([^"]*)">/.exec(html)?.[1] ?? '') }; };
+test('every page is forwarded with a picture that is there, small enough and described as it is', () => {
+  const words = Object.fromEntries(now.shares.map((s) => [pictureOf(s.name), s]));
+  each((file, html) => {
+    const { path, about } = pictureIn(html);
+    assert.ok(words[path] && existsSync(join(ROOT, path)), `${file}: ${path}`);
+    const jpg = readFileSync(join(ROOT, path));
+    assert.ok(jpg.length < 100000, `${path}: ${jpg.length} Bytes, WhatsApp lässt so schwere Bilder weg`);
+    let at = 2;
+    while (jpg[at + 1] < 0xc0 || jpg[at + 1] > 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
+    assert.deepEqual([jpg.readUInt16BE(at + 7), jpg.readUInt16BE(at + 5)], [1200, 630], path);
+    // What is said about it are the words on it, in the order in which they stand there.
+    const { words: said, facts: under } = words[path];
+    assert.ok(about.includes(said) && about.indexOf(said) < about.indexOf('Kirchehoch3') && about.indexOf('Kirchehoch3') < about.indexOf(under.join(', ')) && !/[{}*]/.test(about), `${file}: ${about}`);
+    assert.ok(!/20\d\d|\d\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)/.test(about), `${file}: ein Datum auf dem Bild wird alt: ${about}`);
+  });
+});
+machine('each of the six main pages has a picture of its own that shows what the page says', () => {
+  assert.deepEqual(now.shares.map((s) => s.name).sort(), ['brunch', 'english', 'gottesdienst', 'kinder', 'reden', 'start']);
+  const old = now.shares.filter((s) => !s.fits).map((s) => s.name);
+  assert.deepEqual(old, [], `Worte, Licht oder Schrift haben sich geändert, und diese Vorschaubilder zeigen noch die alten: ${old.join(', ')}. Mach neue: node vorschau.mjs`);
+  for (const s of now.shares) assert.equal(pictureIn(pages[s.name === 'start' ? 'index.html' : `${s.name}/index.html`]).path, pictureOf(s.name));
+  // The light belongs to an invitation. A page for a hard moment has none, and so has its picture.
+  assert.deepEqual(now.shares.filter((s) => !s.light).map((s) => s.name), ['reden']);
+  // No photo, and nothing on it that a stranger could take for one of the church.
+  for (const s of now.shares) assert.ok(!/<img|<picture|url\([^)]*\.(jpg|avif|png)/.test(s.html), s.name);
+  // When a fact on it changes, the old picture is no longer shown: the page goes with the one of the start page, which holds no fact.
+  const later = JSON.parse(FACTS); later.gottesdienst.uhrzeit = '10:00';
+  const { out } = buildSite({ day: DAY, factsText: JSON.stringify(later) });
+  assert.deepEqual(['index.html', 'gottesdienst/index.html', 'kinder/index.html', 'english/index.html', 'reden/index.html', 'brunch/index.html'].map((p) => pictureIn(out[p]).path), ['images/vorschau.jpg', 'images/vorschau.jpg', 'images/vorschau.jpg', 'images/vorschau.jpg', 'images/vorschau-reden.jpg', 'images/vorschau-brunch.jpg']);
+  assert.ok(pictureIn(out['gottesdienst/index.html']).about.includes('Glaube. Liebe. Hoffnung.'));
 });
 
 test('the structured data is valid and says what facts.json says', () => {
@@ -497,14 +527,18 @@ test('LEGO is named once per page at most, as a thing, with the line about the b
 
 test('the calendar files can be read and hold the dates of facts.json', () => {
   const calendars = (out) => Object.entries(out).filter(([p]) => p.endsWith('.ics'));
-  const example = process.env.NUR_SEITEN ? {} : buildSite({ day: SAMPLE_DAY, factsText: sample((f) => { f.besondere_gottesdienste = [{ name: 'Gottesdienst an Karfreitag', datum: '2027-03-26', uhrzeit: '15:00', ort: '', text: 'Mit Abendmahl, Stille; und Musik.' }]; }) }).out;
+  const example = process.env.NUR_SEITEN ? {} : buildSite({ day: SAMPLE_DAY, factsText: sample((f) => { f.besondere_gottesdienste = [{ name: 'Gottesdienst an Karfreitag', datum: '2027-03-26', uhrzeit: '15:00', ort: '', text: 'Mit Abendmahl, Stille; und Musik.' }, { name: 'Andacht', datum: '2027-03-26', uhrzeit: '18:00', ort: 'Beispielkirche, Am Beispielplatz 1, 10115 Berlin', text: '' }]; }) }).out;
   // Three with all dates of their kind, and one for each service the pages may name as the next one.
   const single = /^termine\/(\d{4}-\d\d-\d\d)(-\d{4})?\.ics$/;
   if (!process.env.NUR_SEITEN) {
     const names = calendars(example).map(([p]) => p).sort();
     assert.deepEqual(names.filter((p) => !single.test(p)), ['termine/besondere.ics', 'termine/brunch.ics', 'termine/freizeit.ics']);
     assert.deepEqual(names.slice(0, 2), ['termine/2027-01-03.ics', 'termine/2027-01-10.ics'], 'no file for a Sunday without a service');
-    assert.ok(names.includes('termine/2027-03-26-1500.ics'));
+    // Two on one day are two entries, in the calendar and for a search engine: whoever saves the second does not lose the first.
+    for (const p of ['termine/2027-03-26-1500.ics', 'termine/2027-03-26-1800.ics']) assert.ok(names.includes(p), p);
+    const ids = all(/"@id":"([^"]*\/gottesdienst\/#[^"]*)"/g, example['gottesdienst/index.html']).map((m) => m[1]);
+    assert.ok(ids.length > 2 && new Set(ids).size === ids.length, ids.join(' '));
+    assert.equal(ids.filter((x) => x.includes('#2027-03-26')).length, 2);
   }
   const ics = [...calendars(now.out), ...calendars(example)];
   for (const [p, s] of ics) {
@@ -640,6 +674,11 @@ test('a page that invites ends with the next service, a page for a hard moment o
   const { out } = buildSite({ day: SAMPLE_DAY, factsText: sample() });
   assert.deepEqual(['2026-12-31', '2027-01-03', '2027-01-03 13:59', '2027-01-03 14:00', '2027-01-11'].map((d) => next(out['index.html'], d)), ['2027-01-03', '2027-01-03', '2027-01-03', '2027-01-10', '2027-01-17']);
   assert.equal(next(out['brunch/index.html'], '2027-01-11'), '2027-02-07', 'the page about the brunch invites to the next brunch');
+});
+
+// "Komm, wie / du bist." The one invitation of the first paragraph once broke in its middle.
+test('the short invitation at the end of the first paragraph stays in one piece', () => {
+  assert.match(pages['index.html'], /<span class="nw">Komm, wie du bist\.<\/span><\/p>/);
 });
 
 test('a photo decides its frame: lying or standing', () => {

@@ -142,4 +142,4 @@ On {{anders.datum}} we have a service at {{anders.uhrzeit}} {{anders.woanders}}.
 
 ## Preview picture {#vorschau}
 
-Description of the picture that appears when a link is forwarded: The logo of Kirchehoch3 with the words “Glaube. Liebe. Hoffnung.” (faith, love, hope) below it.
+Description of the picture that appears when a link is forwarded: The words “{Worte}”, below them the logo of Kirchehoch3 and “{Angabe}”.

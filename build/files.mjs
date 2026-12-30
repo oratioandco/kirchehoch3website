@@ -16,7 +16,8 @@ export function berlinTime(date, time) {
   return `${date}T${time}:00${part.find((p) => p.type === 'timeZoneName').value.replace('GMT', '')}`;
 }
 
-export function structuredData(ctx, base) {
+// picture(path): the address of the picture a page is forwarded with (teilen.mjs). A date in the calendar of a search engine shows the same one.
+export function structuredData(ctx, base, picture) {
   const { facts: f, meta } = ctx;
   const g = f.gemeinde;
   const cal = Object.fromEntries(Object.entries(tableOf(ctx.frame.kalender ?? [{ t: 'table', rows: [] }])).map(([k, v]) => [k, v.words]));
@@ -30,7 +31,7 @@ export function structuredData(ctx, base) {
     startDate: time ? berlinTime(date, time) : date,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    image: `${base}images/vorschau.jpg`,
+    image: picture(meta.path),
     location: here,
     organizer,
     ...more,
@@ -41,7 +42,7 @@ export function structuredData(ctx, base) {
     graph = [
       { '@type': 'Organization', '@id': `${base}#gemeinde`, name, alternateName: [g.name, f.konten.gemeinde.inhaber], url: base, logo: `${base}images/logo.png`, email: f.kontakte.alles, telephone: phone(g), address: address(g), parentOrganization: { '@type': 'Organization', name: g.bund, url: f.links.feg }, sameAs: [f.links.instagram, f.links.facebook], location: { '@id': `${base}#ort` } },
       // How long a service lasts is not known (facts.json, "offen"), so there are no opening hours here: the sentence says when it begins.
-      { '@type': 'Church', '@id': `${base}#ort`, name: g.name, description: inlineText(inline(ctx, meta.description)), url: base, image: `${base}images/vorschau.jpg`, telephone: phone(g), address: address(g), hasMap: f.anfahrt.karte },
+      { '@type': 'Church', '@id': `${base}#ort`, name: g.name, description: inlineText(inline(ctx, meta.description)), url: base, image: picture('/'), telephone: phone(g), address: address(g), hasMap: f.anfahrt.karte },
       { '@type': 'WebSite', '@id': `${base}#website`, name: g.name, alternateName: name, url: base, inLanguage: 'de', publisher: { '@id': `${base}#gemeinde` } },
     ];
   }

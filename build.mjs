@@ -20,6 +20,7 @@ import * as files from './build/files.mjs';
 import { withPhotoNotes } from './build/fotos.mjs';
 import { photosIn } from './build/bilder.mjs';
 import { places, strayLink } from './build/wohin.mjs';
+import { FONTS, SHARED, aboutOf, markOf, pictureHtml, pictureOf, shareOf, sumOf } from './build/teilen.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const ASSETS = ['fonts', 'images', 'js', 'admin', 'build'];
@@ -37,6 +38,8 @@ const DOOR = "(window.kh3Door=function(r){var s=parseFloat(getComputedStyle(r).f
 // What js/scroll.js needs. On the start page both are fetched early, behind everything one sees, so the light can turn with the first scroll.
 const GSAP = ['js/gsap.min.js', 'js/ScrollTrigger.min.js'];
 const known = new Map();
+let sums;
+const typeSums = () => (sums ??= FONTS.map((p) => sumOf(readFileSync(join(ROOT, p)))));
 const read = (p) => known.get(p) ?? known.set(p, readFileSync(join(ROOT, p), 'utf8')).get(p);
 
 const squeezeCss = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/ ?([{};,>]) ?/g, '$1').replace(/: /g, ':').replace(/;}/g, '}').trim();
@@ -111,6 +114,16 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
     };
   }
 
+  // The pictures for forwarded links: the page's own as long as it shows what the page says, otherwise that of the start page.
+  const marks = JSON.parse(read('images/vorschau.json'));
+  const shares = Object.fromEntries(pages.filter((p) => p.meta.path in SHARED).map((p) => {
+    const ctx = context(p);
+    const share = shareOf(ctx, p.nodes);
+    const mark = markOf(ctx, share, read('css/1-base.css'), typeSums());
+    return [p.meta.path, { ...share, mark, fits: marks[share.name] === mark && existsSync(join(ROOT, pictureOf(share.name))), get html() { return pictureHtml(ctx, share, css); } }];
+  }));
+  const shared = (path) => (shares[path]?.fits ? shares[path] : shares['/']);
+
   const out = {};
   const listed = [];
   for (const source of pages) {
@@ -125,8 +138,8 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
     const end = page.foot(ctx) + page.sheet(ctx);
     const title = plain(ctx, meta.title);
     const description = plain(ctx, meta.description);
-    const image = `${base}images/vorschau.jpg`;
-    const about = Object.values(frames[ctx.lang].vorschau).map((n) => n.parts?.[0] ?? '').join(' ').replace(/^.*?: /, '');
+    const image = `${base}${pictureOf(shared(meta.path).name)}`;
+    const about = aboutOf(Object.values(frames[ctx.lang].vorschau).map((n) => n.parts?.[0] ?? '').join(' ').replace(/^.*?: /, ''), shared(meta.path));
     const canonical = !draft && !lost ? `\n<link rel="canonical" href="${base}${meta.path.slice(1)}">` : '';
     const pair = !draft && (start || meta.path === '/english/')
       ? `\n<link rel="alternate" hreflang="de" href="${base}">\n<link rel="alternate" hreflang="en" href="${base}english/">\n<link rel="alternate" hreflang="x-default" href="${base}">` : '';
@@ -162,7 +175,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
 ${fonts.map((n) => `<link rel="preload" href="${ctx.asset(`fonts/${n}.woff2`)}" as="font" type="font/woff2" crossorigin>`).join('\n')}${start ? GSAP.map((n) => `\n<link rel="preload" href="${ctx.asset(n)}" as="script" fetchpriority="low" media="(prefers-reduced-motion:no-preference)">`).join('') : ''}
 <style>${style}</style>
 ${start ? `<script>${DOOR}</script>\n` : ''}${steps}<script src="${ctx.asset('js/site.js')}?v=${version('js/site.js')}" defer></script>${start || ctx.invites ? `\n<script src="${ctx.asset('js/scroll.js')}?v=${version('js/scroll.js')}" defer${start ? ` onerror="document.documentElement.classList.remove('opens')"` : ''} data-gsap="${GSAP.map(ctx.asset).join(' ')}"></script>` : ''}
-${files.structuredData(ctx, base)}
+${files.structuredData(ctx, base, (path) => `${base}${pictureOf(shared(path).name)}`)}
 </head>
 <body class="${start ? 'start' : `inner${quiet ? ' quiet' : ''}`}">
 <svg width="0" height="0" class="kh3-sign" aria-hidden="true"><symbol id="kh3-zeichen" viewBox="0 0 305 243">${read('images/icon.svg').match(/<path[^>]*>/)[0].replace(/fill="[^"]*"/, 'fill="currentColor"')}</symbol></svg>
@@ -205,7 +218,7 @@ ${end}
     const stray = file.endsWith('.html') && strayLink(html, known);
     if (stray) throw new BuildError(`${file}: Der Link „${stray}“ führt an eine fremde Adresse. Nach draußen führt nur, was bei links, predigten, kontakte und notruf in facts.json steht.`);
   }
-  return { out, warnings, draft, day, base, pages: listed, later };
+  return { out, warnings, draft, day, base, pages: listed, later, shares: Object.values(shares) };
 }
 // The list of what waits, in two halves: the places that stand in this part of the page, with those inside them, and all others.
 function parted(later, html) {
@@ -230,13 +243,6 @@ function attempt(source, make) {
   }
 }
 const plainWords = (frame) => Object.fromEntries(Object.entries(tableOf(frame.worte)).map(([k, v]) => [k, v.words]));
-
-// What images/vorschau.jpg shows: the light, the logo and the words of the opening. If one of them changes, the picture is out of date.
-export function openingMark(from = read) {
-  const css = `${from('css/1-base.css')}\n${from('css/3-start.css')}`.split('\n').filter((l) => /^( *--paper:|\.rays |\.kh3-opening (h1|h1 \.line|\.sheet|\.sign|\.name)\{)/.test(l));
-  const words = /^# (.*)\n`(.*)`$/m.exec(from('content/start.md')).slice(1);
-  return createHash('sha256').update([...css, ...words, from('images/logo.svg')].join('\n')).digest('hex').slice(0, 12);
-}
 
 // Files of an earlier build that this one no longer makes.
 function stale(out) {

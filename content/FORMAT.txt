@@ -59,6 +59,8 @@ Worked out from the lists, never typed (build, then again by the script in the b
                       of its own: then it says "an einem anderen Ort", never the place itself. A line that holds only
                       an empty placeholder is left out. {{eintrag.woanders}} is the same for an entry of the list.
                       A later one is not named here: ordinary Sundays lie between.
+{{anders.datum}} {{anders.uhrzeit}} {{anders.name}} {{anders.woanders}}   a special service on a Sunday at another hour or
+                      place, while nobody has said yet what is with the usual one ("sonntag": "offen"), at most 8 days away
 {{brunch.kommend}}    first brunch date that is not over
 {{brunch.regel}}      the same, but the first one that is the first Sunday of its month
 {{eintrag.sonst}}     for an entry of brunch.termine: says so when it is not the first Sunday of the month, otherwise empty
@@ -142,7 +144,8 @@ rows              rows between hairlines; each begins with ###, then `facts` and
                   "rows days" = dates or other short entries, set large and side by side; "rows large" = a few short names, set large,
                   and a line of its own in *…* below the name is its When, in italics;
                   "rows three" = three short entries side by side
-large             one sentence, set large on the light over the whole width of the page. *In asterisks* = the italic voice. At most one on a page.
+large             one sentence, set large on the light over the whole width of the page. *In asterisks* = the italic voice. At most one on a page,
+                  and at most 140 letters.
                   If it stands directly below a heading, the heading goes up onto the light with it, small above the sentence.
 each LIST         one row for every entry of the list that is not over; {{eintrag}} is the entry,
                   "each LIST spaeter" leaves out those the notice at the top already names;
@@ -202,6 +205,9 @@ A brunch whose date also stands in "ausfaelle" is cancelled: it is not named any
 CONDITIONS
 ausfall           a date in "ausfaelle" is not over and at most 8 days away
 danach            a brunch lies at most 7 days after that date, or a special service on that day or at most 7 days after it
+anders            a special service lies on a Sunday, at another hour or place than usual, and "sonntag" says "offen" or nothing. While
+                  this holds the pages name no service at the usual hour on that day and say whom to ask
+eintrag-offen     inside "each besondere_gottesdienste": the same for this one entry
 ausfall-weiter    the next date in "ausfaelle" lies at most 7 days after that date
 brunch-kommt      a date in "brunch.termine" is not over
 fruehpreis        until and including freizeit.fruehpreis_bis
@@ -210,7 +216,8 @@ besondere-kommt   a date in "besondere_gottesdienste" is not over
 termine NAME      a date in NAME.termine is not over
 ehekurs-termin    kurse.ehekurs.beginn is filled in and not over
 alpha-termin      kurse.alpha.beginn, uhrzeit and ort are all filled in, and beginn is not over
-naechster KIND    the next service is one of this KIND: brunch, special or usual. Inside it {{eintrag.tag}}, {{eintrag.zeit}} and
+naechster KIND    the next service is one of this KIND: brunch, special, usual, or anders (a special one at another hour or place, so
+                  not a Sunday as on every other one). Inside it {{eintrag.tag}}, {{eintrag.zeit}} and
                   {{eintrag.name}} name it. It changes three hours after a service began, like everything about the next service.
 alpha-wann        kurse.alpha.beginn is empty, and until and including kurse.alpha.wann_gilt_bis
 gast              gast.text is filled in and gast.bis is not over. The text is one of the list GUEST in admin/js/felder.mjs;
@@ -242,4 +249,4 @@ It does not stop, but says so in German,
   which is still true,
   if only one of "thema" and "ganzes_jahr" is filled in for a year of sermons. The year is not shown until both are,
   if a special service lies on a Sunday that is not in "ausfaelle", at another hour or another place than usual:
-  "Findet der Gottesdienst um 11 Uhr trotzdem statt?"
+  "Findet der Gottesdienst um 11 Uhr trotzdem statt?" Until "sonntag" says entfaellt or bleibt, the pages do not claim either.
