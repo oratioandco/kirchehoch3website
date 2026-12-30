@@ -522,7 +522,7 @@ test('Formular: ein Foto wird so zugeschnitten und so groß gespeichert, wie sei
   // Everywhere else the frame follows the photo, and half a page of a sharp screen needs more than 864 pixels.
   assert.deepEqual(at('start', '### Bauen.'), { widths: [432, 864, 1088], ratio: [4, 5] });
   assert.equal(at('start', '## Ein Raum').widths.at(-1), 1440);
-  assert.match(read('admin/js/foto.mjs'), /img\.width > img\.height && !shape\.fixed \? \[5, 4\] : shape\.ratio/);
+  // How the window cuts a photo to that: check-foto.mjs.
 });
 
 // Where a word stands very large, or a sentence belongs to one, the page has little room. Too long, the build refuses the page. The form knows the
