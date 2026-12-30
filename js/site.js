@@ -8,12 +8,11 @@
   addEventListener('load', () => setTimeout(() => root.classList.add('glides'), 300));
 
   // Some browsers enlarge the words alone, without the page knowing. If they no longer fit, everything may break, first of all between
-  // its words, and where a word of the header touches the sign in the middle, the header keeps to three links.
+  // its words, and where a word of the header touches the sign in the middle, the header keeps to three links, and if that is not enough, to its two words.
   const nav = document.querySelector('.kh3-bar nav');
   const narrow = [root, nav, ...document.querySelectorAll('.kh3-notice, .body:has(> table), .kh3-foot .ways > *, .kh3-pages ul')];
-  const [left, sign, right] = nav.children;
-  const touches = () => {
-    const [a, b, c] = [left, sign, right].map((e) => e.getBoundingClientRect());
+  const touches = (row) => {
+    const [a, b, c] = [...row.children].map((e) => e.getBoundingClientRect());
     return b.width && (a.right > b.left || c.left < b.right);
   };
   // What is spoken large or in small capitals: words that belong together part when their line has no room for both. A word longer than
@@ -64,10 +63,12 @@
     if (width !== root.clientWidth) {
       width = root.clientWidth;
       root.classList.remove('grown', 'short');
+      nav.classList.remove('tight');
       for (const [n, held, now] of parted.splice(0).reverse()) if (n.data === now) n.data = held;
     }
     fit(heads, spaces);
-    if (touches()) root.classList.add('short');
+    if (touches(nav)) root.classList.add('short');
+    if (touches(nav)) nav.classList.add('tight');
     root.classList.add('whole');
     const full = narrow.some((e) => e.scrollWidth > e.clientWidth + 1);
     root.classList.remove('whole');
@@ -104,6 +105,9 @@
       root.style.scrollbarGutter = innerWidth > root.clientWidth ? 'stable' : '';
       root.style.overflow = 'hidden';
       sheet.showModal();
+      const top = sheet.querySelector('.top');
+      top.classList.remove('tight');
+      if (touches(top)) top.classList.add('tight');
       sheet.scrollTop = 0;
     });
     sheet.addEventListener('close', () => { root.style.overflow = ''; root.style.scrollbarGutter = ''; });

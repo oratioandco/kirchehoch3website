@@ -22,7 +22,7 @@
 @media(max-width:29.99em){.kh3-letterhead p{max-width:21.5rem}}
 .kh3-head:not(.kh3-head--light) h1{font-size:var(--title);line-height:1.05;text-indent:var(--pull,0)}
 .kh3-head h1 em{display:block;font-size:var(--voice);line-height:1.3;margin-top:.75rem;text-indent:var(--pull,0)}
-.kh3-head .title>.kh3-voice{font:italic 400 min(7.4vw,2.25rem)/1.2 var(--serif);text-wrap:balance;margin-top:.6rem}
+.kh3-head .title>.kh3-voice{font:italic 400 max(min(7.4vw,2.25rem),1.2rem)/1.2 var(--serif);text-wrap:balance;margin-top:.6rem}
 .kh3-head .title>.kh3-fact{margin-top:.75rem}
 .kh3-head .words>*{max-width:38rem}
 .kh3-head .words>*+*{margin-top:1.25rem}
@@ -46,8 +46,10 @@
 .kh3-head--light:has(.kh3-letterhead) .hoch{margin-top:7.5rem}
 .kh3-head--light .facts{grid-row:2;padding:1rem 0 2.5rem;display:grid;gap:1.5rem}
 .kh3-head--light:not(.has-photo) .facts{padding-bottom:4.5rem}
-.kh3-head--light .kh3-voice{font:italic 400 min(7.4vw,2.25rem)/1.2 var(--serif);text-wrap:balance}
+.kh3-head--light .kh3-voice{font:italic 400 max(min(7.4vw,2.25rem),1.2rem)/1.2 var(--serif);text-wrap:balance}
 .kh3-head--light .kh3-voice+.kh3-fact{margin-top:.5rem}
+/* Without a photo the fact stands below the name, and the question (.asks) right above its answer: on a wide window both at the right, else at the left. */
+@media(min-width:44em) and (max-width:63.99em){.kh3-head--light>.in>.facts.asks{grid-template-columns:minmax(0,1fr)}}
 .has-photo .fact .kh3-voice{font-size:var(--voice)}
 .kh3-head--light .fact .kh3-go a{padding:.5625rem 0;margin:-.2625rem 0}
 /* On a phone the photo comes first: of the fact only the line about the next service stands above it. */
@@ -104,6 +106,7 @@ figcaption{margin-top:.5rem}
 .kh3-short .body>*+*{margin-top:.5rem}
 .kh3-short .body>:is(p:not([class])+p:not([class]),p+ul,ul+p){margin-top:1rem}
 .kh3-short .body>.kh3-account{margin-top:.75rem}
+.kh3-short .in>.kh3-stand{margin-top:2rem}
 .kh3-closing{border-top:1px solid var(--hair)}
 .kh3-closing .in>*+*{margin-top:3rem}
 .kh3-closing+.kh3-closing{border-top:0}
@@ -154,7 +157,9 @@ figcaption{margin-top:.5rem}
 .quiet .kh3-head .kh3-reach{margin-top:1.25rem}
 /* On a very low phone the number for an emergency is still whole in the first window. The sheet of the church gives way to it. */
 @media(max-width:47.99em) and (max-height:37.49em){.quiet .kh3-letterhead{display:none}.quiet .kh3-head .kh3-letterhead+.title{margin-top:0}.quiet .kh3-head .title+.words{margin-top:.6rem}}
-@media(min-width:48em){.quiet .kh3-head{padding-bottom:6rem}.quiet .kh3-head .kh3-letterhead+.title{margin-top:3rem}.quiet .kh3-head .title>.kh3-voice{font-size:min(7.4vw,2.25rem);line-height:1.2;margin-top:.6rem}.quiet .kh3-head .title+.words{margin-top:1.75rem}}
+/* On a phone with letters half as large again or more, the number comes right after the first sentences, still in the first window. */
+@media(max-width:17.9em){.quiet .kh3-head .words:has(>.kh3-go a[href^="tel:"]){display:flex;flex-direction:column}.quiet .kh3-head .words>.kh3-go:has(a[href^="tel:"]){order:-1}.quiet .kh3-head .words>p:first-child{order:-2}}
+@media(min-width:48em){.quiet .kh3-head{padding-bottom:6rem}.quiet .kh3-head .kh3-letterhead+.title{margin-top:3rem}.quiet .kh3-head .title>.kh3-voice{font-size:max(min(7.4vw,2.25rem),1.2rem);line-height:1.2;margin-top:.6rem}.quiet .kh3-head .title+.words{margin-top:1.75rem}}
 @media(min-width:64em){.quiet .kh3-head .title+.words{margin-top:3rem}}
 
 /* Block: steps across a page: the first two side by side, because they happen at the same time, the last one below them. */
@@ -233,5 +238,5 @@ figcaption{margin-top:.5rem}
 @media(min-width:44em){.lit{grid-template-rows:auto auto}.lit>.field{grid-area:1/1/2/-1}.lit .word{grid-area:1/2;padding-top:5rem}.lit .asks{padding-bottom:2.5rem}.lit .text{grid-area:2/2;margin-top:4rem}}
 /* What the church calls its motto is said as large as any sentence said large. Each part stands on a line of its own. */
 .kh3-verbatim .part{display:block}
-.kh3-section .kh3-verbatim>.kh3-voice:first-child{font-size:min(8.1vw,2.5rem);line-height:1.14;margin-bottom:2rem}
+.kh3-section .kh3-verbatim>.kh3-voice:first-child{font-size:max(min(8.1vw,2.5rem),1.2rem);line-height:1.14;margin-bottom:2rem}
 @media(min-width:64em){.kh3-section .kh3-verbatim>.kh3-voice:first-child{font-size:min(3.4vw,3rem);line-height:1.12;margin-bottom:3rem}}

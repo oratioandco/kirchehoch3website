@@ -507,6 +507,125 @@ test('with letters twice as large a mail address never breaks inside a word, and
   if (close.length) say(`too close below the word: ${close}`);
 }));
 
+// With large letters the sign, which is the way to the start page, was gone in every window up to a tablet, also where it had room.
+test('with large letters the sign stays in the header and in the menu wherever it has room, and touches no word', { skip }, async () => {
+  const browser = await chromium.launch();
+  const site = await serve(buildSite({ day: DAY }).out);
+  const faults = [];
+  try {
+    for (const how of ['by the browser', 'the words alone']) for (const [w, size, bar, sheet] of [[320, 16, 1, 1], [390, 24, 1, null], [320, 32, 0, 0], [360, 32, 0, 0], [768, 32, 1, 1], [1100, 24, 1, 1]]) {
+      const context = await browser.newContext({ viewport: { width: w, height: 700 }, reducedMotion: 'reduce', locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+      const page = await context.newPage();
+      if (how === 'by the browser') { const cdp = await context.newCDPSession(page); await cdp.send('Page.enable'); await cdp.send('Page.setFontSizes', { fontSizes: { standard: size, fixed: size } }); }
+      await page.goto(`${site.url}gottesdienst/`, { waitUntil: 'load' });
+      if (how !== 'by the browser') { await page.addStyleTag({ content: `html{font-size:${size * 6.25}%!important}` }); await page.setViewportSize({ width: w - 1, height: 700 }); }
+      await page.waitForTimeout(400);
+      const row = (q) => page.evaluate((s) => {
+        const boxes = [...document.querySelector(s).children].flatMap((e) => (e.matches('div') ? [...e.children] : [e])).filter((e) => e.offsetWidth).map((e) => { const r = e.getBoundingClientRect(); return { sign: e.matches('.logo'), left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
+        const touch = boxes.some((a, i) => boxes.slice(i + 1).some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1));
+        return { sign: Number(boxes.some((b) => b.sign)), touch };
+      }, q);
+      const found = [await row('.kh3-bar nav')];
+      await page.click('.kh3-bar .menu');
+      await page.waitForTimeout(600);
+      found.push(await row('.kh3-sheet .top'));
+      for (const [i, [where, wanted]] of [['header', bar], ['menu', sheet]].entries()) {
+        if (found[i].touch) faults.push(`${w} px, letters of ${size}, ${how}: two things touch in the ${where}`);
+        if (wanted !== null && found[i].sign !== wanted) faults.push(`${w} px, letters of ${size}, ${how}: the sign in the ${where} is ${found[i].sign ? 'there' : 'gone'}`);
+      }
+      await context.close();
+    }
+  } finally { await browser.close(); site.close(); }
+  assert.deepEqual(faults, []);
+});
+
+// The month of a date stood 12 px outside, a question 9 px, and mail addresses broke in the middle of "berlin".
+test('on the narrowest phone with letters twice as large nothing sticks out, and the emergency number stays in the first window', { skip }, async () => {
+  const browser = await chromium.launch();
+  const site = await serve(buildSite({ day: DAY }).out);
+  const faults = [];
+  try {
+    for (const [w, h, size, paths] of [[320, 640, 32, ['brunch/', 'gruppen/', 'gottesdienst/', 'english/', 'alphakurs/', 'freizeit/']], [390, 664, 24, ['reden/', 'kinder-schuetzen/']]]) for (const path of paths) {
+      const context = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+      const page = await context.newPage();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Page.enable');
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: size, fixed: size } });
+      await page.goto(site.url + path, { waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      const { wide, broken, call } = await page.evaluate(() => {
+        const broken = [];
+        for (const a of document.querySelectorAll('a[href^="mailto:"]')) for (const n of a.childNodes) if (n.nodeType === 3 && /berlin$/.test(n.data)) { const r = document.createRange(); r.selectNodeContents(n); if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) broken.push(a.textContent); }
+        return { wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, broken, call: document.querySelector('main a[href^="tel:11"]')?.getBoundingClientRect().bottom };
+      });
+      if (wide > 0) faults.push(`${path}: the page can be pushed sideways by ${wide}`);
+      if (broken.length) faults.push(`${path}: broken inside the ending: ${broken}`);
+      if (h === 664 && !(call <= h)) faults.push(`${path}: the emergency number ends at ${Math.round(call)} of ${h}`);
+      await context.close();
+    }
+  } finally { await browser.close(); site.close(); }
+  assert.deepEqual(faults, []);
+});
+
+// With letters twice as large the invitation is higher than the window is, and the turned light ended in a hard corner inside it.
+// The script that turns the light only arrives when a light comes near. Whoever jumps there sees the light before the script is there.
+test('whoever jumps to the end of a page on a slow line sees the light stand, and it never snaps back', { skip }, async () => {
+  const browser = await chromium.launch();
+  const site = await serve(buildSite({ day: DAY }).out);
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+    await page.route(/gsap|ScrollTrigger/, async (route) => { await new Promise((ok) => { setTimeout(ok, 600); }); await route.continue(); });
+    await page.goto(`${site.url}brunch/`, { waitUntil: 'load' });
+    await page.keyboard.press('End');
+    const { step, came } = await page.evaluate(async () => {
+      const beams = [...document.querySelectorAll('.kh3-invite .rays i')];
+      const turns = () => beams.map((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.atan2(m.b, m.a) * 180 / Math.PI; });
+      let [before, step] = [turns(), 0];
+      for (const end = performance.now() + 4000; performance.now() < end;) {
+        await new Promise((ok) => { requestAnimationFrame(ok); });
+        const now = turns();
+        step = Math.max(step, ...now.map((t, i) => Math.abs(t - before[i])));
+        before = now;
+      }
+      return { step, came: Boolean(window.ScrollTrigger) };
+    });
+    assert.ok(came, 'the script has arrived');
+    assert.ok(step < 5, `the light jumps by ${Math.round(step)} degrees`);
+  } finally { await browser.close(); site.close(); }
+});
+
+test('the light of the invitation reaches over its whole field, also with letters twice as large in a low window', { skip }, async () => {
+  const browser = await chromium.launch();
+  const site = await serve(buildSite({ day: DAY }).out);
+  const faults = [];
+  try {
+    for (const [w, h] of [[667, 375], [740, 360], [844, 390], [1000, 1000], [1024, 768], [390, 844], [1440, 900]]) for (const size of [16, 24, 32]) {
+      const context = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Page.enable');
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard: size, fixed: size } });
+      await page.goto(`${site.url}kontakt/`, { waitUntil: 'load' });
+      await page.waitForTimeout(300);
+      // From the corner the light comes from to the farthest corner of the field, against the length of the light.
+      const { far, need } = await page.evaluate(() => {
+        const field = document.querySelector('.kh3-invite');
+        const rays = field.querySelector('.rays');
+        const [f, r] = [field, rays].map((e) => e.getBoundingClientRect());
+        const probe = document.createElement('i');
+        probe.style.cssText = 'position:absolute;width:var(--far)';
+        rays.append(probe);
+        const far = probe.offsetWidth;
+        probe.remove();
+        return { far, need: Math.max(...[f.left, f.right].flatMap((x) => [f.top, f.bottom].map((y) => Math.hypot(x - r.left, y - r.bottom)))) };
+      });
+      if (far < need) faults.push(`${w}x${h}, letters of ${size}: ${Math.round(far)} of ${Math.round(need)} px`);
+      await context.close();
+    }
+  } finally { await browser.close(); site.close(); }
+  assert.deepEqual(faults, []);
+});
+
 // WCAG 2.5.8 asks for 24 px. A link inside a sentence was as low as its letters.
 test('every link in a sentence is high enough for a finger', { skip }, () => inWindows({}, ['', 'gottesdienst/', 'kinder/', 'reden/', 'alphakurs/', 'english/'].map((p) => [390, 844, p]), async ({ page, say }) => {
   const low = await page.evaluate(() => [...document.querySelectorAll('main :is(p,li) a')].filter((a) => [...a.getClientRects()].some((r) => r.width > 1 && r.height < 24)).map((a) => a.textContent.trim().slice(0, 30)));

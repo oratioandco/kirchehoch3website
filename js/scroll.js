@@ -98,6 +98,8 @@
   // lines of the sign on the edge below.
   const rise = (gsap) => {
     for (const sky of horizons) {
+      // Whoever jumped to the end of a page has the light in sight already: it stands as it is, and nothing begins again before their eyes.
+      if (!entrance && sky.getBoundingClientRect().top < innerHeight * 0.92) continue;
       sky.querySelectorAll('.rays i').forEach((beam, i) => {
         const turn = parseFloat(getComputedStyle(beam).getPropertyValue('--turn')) || FROM[i];
         gsap.fromTo(beam, { rotation: -turn * 0.55, scale: 4 }, { rotation: -turn, scale: 4, ease: 'none', scrollTrigger: { trigger: sky, start: 'top 92%', end: () => `+=${Math.min(innerHeight * 0.62, sky.offsetHeight)}`, scrub: 0.35, invalidateOnRefresh: true } });
@@ -122,7 +124,9 @@
         // What a mouse or the arrow keys have moved is there already: the row never runs on until nothing of it is left in the window.
         go(Math.max(far + list.parentElement.scrollLeft, progress < whole ? innerWidth * 0.08 * (1 - progress / whole) : far * Math.min(1, (progress - whole) / (1 - whole) / 0.85)));
       };
-      ScrollTrigger.create({ trigger: list, start: 'top bottom', end: () => `top ${header}px`, onUpdate: move, onRefresh: move, invalidateOnRefresh: true });
+      const way = ScrollTrigger.create({ trigger: list, start: 'top bottom', end: () => `top ${header}px`, onUpdate: move, onRefresh: move, invalidateOnRefresh: true });
+      // Pushed by hand it has another end at once, not only when the page moves again.
+      list.parentElement.addEventListener('scroll', () => { if (!calm.matches) move(way); }, { passive: true });
     }
   };
   const load = (src) => new Promise((ok, no) => {
@@ -198,7 +202,7 @@
   };
   // On paper nothing opens and nothing is hidden behind anything.
   addEventListener('beforeprint', () => root.classList.remove('opens'));
-  addEventListener('afterprint', () => { if (!root.classList.contains('grown')) kh3Door(root); });
+  addEventListener('afterprint', () => { if (!root.classList.contains('grown')) window.kh3Door?.(root); });
   // On the start page the light turns with the first pixel: ready once the page stands. Elsewhere only when a light comes near.
   if (entrance) {
     if (document.readyState === 'complete') begin(); else addEventListener('load', begin, { once: true });

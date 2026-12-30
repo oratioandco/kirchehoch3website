@@ -81,6 +81,7 @@ a:hover{text-decoration-color:currentColor}
 .mail{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 /* With letters twice as large an address may also break before its ending, and so never inside a word. */
 .e{display:none}.grown .e{display:inline}
+@media(max-width:16.5em){.e{display:inline}}
 @media(max-width:22.4em){.kh3-go a,li .nw{white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:19.99em){.nw:not(.when *),.tie{white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:16.5em){.nw,.tel{white-space:normal;overflow-wrap:anywhere}}
@@ -104,7 +105,7 @@ a:hover{text-decoration-color:currentColor}
 .kh3-photo-note{text-wrap:pretty}
 /* Read aloud, not shown. */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-height:30em){html{scroll-padding-top:1rem}}
+@media(max-height:480px){html{scroll-padding-top:1rem}}
 @media(prefers-reduced-motion:reduce){html.glides{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}}
 
 /* The light. It comes from one point, the lower left corner of the church's sign, and opens three times, at the three angles in which the
@@ -139,8 +140,8 @@ background:var(--grain),var(--light)}
 :is(.kh3-light--rose .field,.kh3-light--rose.field){--a:12deg;--b:22deg;--c:32deg}
 @media(min-width:44em){.field{--at:-9rem calc(100% + 7rem);--a:45deg;--b:54deg;--c:59deg}.kh3-light--mint .field{--a:53deg;--b:62deg;--c:69deg}:is(.kh3-light--rose .field,.kh3-light--rose.field){--a:36deg;--b:46deg;--c:54deg}}
 /* The same light where it moves: three half planes that turn about the point (left and bottom of .rays). Each is a small picture, enlarged,
-   so it costs a phone little. */
-.rays{--far:145vmax;position:absolute;width:0;height:0}
+   so it costs a phone little. In a low window with letters twice as large the section is higher than the window is: --far reaches over that too. */
+.rays{--far:max(145vmax,60rem);position:absolute;width:0;height:0}
 .rays i{position:absolute;top:0;left:calc(var(--far)/-4);width:calc(var(--far)/2);height:calc(var(--far)/4);transform-origin:50% 0;transform:rotate(calc(-1*var(--turn))) scale(4)}
 .rays i:nth-child(1){--turn:68deg;background:conic-gradient(from 90deg at 50% 0,var(--ray1),transparent 180deg)}
 .rays i:nth-child(2){--turn:54deg;background:conic-gradient(from 90deg at 50% 0,var(--ray2),transparent 180deg)}

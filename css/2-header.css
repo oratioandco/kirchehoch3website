@@ -3,8 +3,8 @@
 .kh3-skip:not(:focus){transform:translateY(-100%)}
 .kh3-skip:focus{top:.75rem}
 .kh3-bar{position:sticky;top:0;z-index:40;color:var(--ink);background:var(--paper);border-bottom:1px solid var(--hair)}
-/* On a very low screen every line counts: it scrolls away with the page. */
-@media(max-height:30em){.kh3-bar{position:relative}}
+/* On a very low screen every line counts: it scrolls away with the page. In pixels: somebody with larger letters keeps it in every other window. */
+@media(max-height:480px){.kh3-bar{position:relative}}
 /* Its two upper pixels let the finger through to the page. When a phone is turned, the browser holds on to what lies in the middle of the upper edge: if that
    is a header that stands still, it loses the place where somebody reads and goes to the top of the page. */
 .kh3-bar{pointer-events:none}
@@ -20,14 +20,17 @@
 .logo{position:absolute;inset-inline-start:50%;margin-inline-start:-34px;width:68px;padding:6px 4px;color:var(--ink)}
 .logo svg{width:60px;height:48px}
 @media(min-width:64em){.kh3-bar .wide{display:block}:is(.grown,.short) .kh3-bar .wide{display:none}}
-@media(max-width:63.99em){.grown .kh3-bar .logo{display:none}}
-@media(max-width:19.99em){.kh3-bar .logo,.kh3-sheet .logo{display:none}}
+/* The sign is the way to the start page. It goes only where the two words beside it need its place, in the menu a little earlier, for "schließen"
+   is longer than "Menü". Where the words alone are enlarged js/site.js finds out (.tight). */
+@media(max-width:14.5em){.kh3-bar .logo{display:none}}
+@media(max-width:16.5em){.kh3-sheet .logo{display:none}}
+.tight>.logo{display:none}
 
 /* On the start page it lies clear on the light as long as the large sign stands there. It takes its paper when the light has turned up
    (.solid, js/scroll.js), and the small sign when the large one has gone up out of sight (.down): one sign at a time. */
 .start .kh3-bar{position:absolute;inset-inline:0;background:none;border-color:transparent}
 .start .kh3-bar .logo{opacity:0;visibility:hidden}
-@media(min-height:30.01em){.js .start .kh3-bar{position:fixed}
+@media(min-height:480.1px){.js .start .kh3-bar{position:fixed}
 /* Where nothing opens (no movement wanted, a low window, large type) the words of the opening scroll. There the clear header goes up with them,
    and comes back on paper when they have gone: words never run through it. */
 .js:not(.opens) .start .kh3-bar:not(.down){position:absolute}}
@@ -82,6 +85,7 @@ body:not(:has(.kh3-invite)) .kh3-sheet::backdrop{background:#f7f6f2}
 .when .place{position:relative;padding:.3rem 0 .95rem;margin:-.3rem 0 -.95rem;z-index:1}
 /* Another service, or a Sunday without one, stands a little apart: it has its own place, and that is not the one above it. */
 .when .also{display:block;margin-top:.5rem}
+.when a.also>*{display:inline}.when a.also{padding-bottom:.75rem;margin-bottom:-.75rem}
 /* The line that names where the link leads to is the one underlined. */
 .to{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:var(--stroke)}
 a:hover>.to,a:hover>*>.to{text-decoration-color:var(--ink)}

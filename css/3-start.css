@@ -7,7 +7,7 @@
    What the opening holds shares the height that is there (--free): first the paper, then the sign, and the words are as large as the rest
    allows. So nothing ever touches, in no window and with no long name of a special service. In a very low window the words keep a size
    that can be read, and the opening is higher than the window. */
-.kh3-entrance{--far:145vmax;--logo:clamp(6.5rem,36vw,17svh);--paper-least:12.5rem;--ground:var(--paper-least);--hold:115svh;--ox:calc(var(--side) + var(--logo)*.0142);--free:calc(100svh - var(--bar) - var(--ground));position:relative}
+.kh3-entrance{--far:max(145vmax,60rem);--logo:clamp(6.5rem,36vw,17svh);--paper-least:12.5rem;--ground:var(--paper-least);--hold:115svh;--ox:calc(var(--side) + var(--logo)*.0142);--free:calc(100svh - var(--bar) - var(--ground));position:relative}
 /* A second service named below the first (.also) needs more paper. That stands here for every window, as measured with today's words, so that the
    edge of the light does not jump when js/site.js measures it again. */
 @media(max-width:25.99em){.kh3-entrance{--paper-least:13.25rem}}
@@ -119,6 +119,8 @@ html:not(.js) .kh3-entrance:has(.also+.also){--paper-least:20.25rem}
 .opens .kh3-room h2{padding-top:.25rem}
 .opens .kh3-room figure{container-type:size;display:flex;flex-direction:column;justify-content:flex-end;--under:2.25rem}
 .opens .kh3-room figure:has(.kh3-photo-note){--under:6.75rem}
+/* Nothing stands below it: then a phone shows it down to the paper. */
+@media(max-width:43.99em){.opens .kh3-room figure:not(:has(figcaption,.kh3-photo-note)){--under:0rem}}
 .opens .kh3-room .pane{--shape:1.25;aspect-ratio:auto;width:min(100cqw,var(--photo),(100cqh - var(--under))*var(--shape));height:calc(min(100cqw,var(--photo),(100cqh - var(--under))*var(--shape))/var(--shape))}
 .opens .kh3-room .pane.upright{--shape:.8}
 .opens .kh3-room .text{align-self:end}
@@ -260,12 +262,14 @@ html:not(.js) .kh3-entrance:has(.also+.also){--paper-least:20.25rem}
    two lines. On a phone a photo of the answer stands below it, on a wide screen below the question. */
 .kh3-questions{max-width:var(--page);margin-inline:auto;padding:1rem var(--edge) 4.5rem}
 .kh3-questions>h2{font:400 var(--fact)/1.5 var(--sans)}
-.kh3-answer{display:grid;gap:.5rem}
+.kh3-answer{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
 .kh3-answer+.kh3-answer{margin-top:3.5rem}
 .kh3-answers{margin-top:1.5rem}
 .kh3-answer :is(h2,h3){font:italic 400 min(7.9vw,2.25rem)/1.2 var(--serif)}
-.kh3-answer .word{--sink:-.1em;font:400 min(var(--big)/var(--em),5.375rem)/1 var(--serif);letter-spacing:-.02em;margin-inline-start:-.03em;width:fit-content}
+.kh3-answer .word{--sink:-.1em;font:400 min(var(--big)/var(--em),5.375rem)/1 var(--serif);letter-spacing:-.02em;margin-inline-start:-.03em;width:fit-content;max-width:100%}
 .kh3-answer .word .line{display:block}
+/* Enlarged letters may break anywhere, and Safari rounds: the full stop of a word that fills its line exactly fell onto a line of its own. */
+@media(max-width:43.99em){.grown .kh3-answer .word{overflow-wrap:break-word;font-size:min(.96*var(--big)/var(--em),5.375rem)}}
 .kh3-answer .kh3-plate{margin-top:1.5rem}
 .kh3-answer .text{margin-top:1.375rem;max-width:34rem;text-wrap:pretty}
 .kh3-answer .text>*+*{margin-top:.75rem}
@@ -312,6 +316,8 @@ html:not(.js) .kh3-entrance:has(.also+.also){--paper-least:20.25rem}
 .kh3-services .in{max-width:var(--page);margin:0 auto;padding:4.5rem var(--edge) 5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
 .kh3-services :is(.words,.where)>*+*{margin-top:1.25rem}
 .kh3-services .words>.kh3-go+.kh3-go{margin-top:0}
+/* Day and hour, then the place. What follows below them is another service each. */
+.kh3-services .where .kh3-fact:nth-of-type(n+3){margin-top:.75rem}
 .kh3-services .words p{max-width:34rem;text-wrap:pretty}
 .kh3-services:not(.has-photo) .hoch{--most-size:9rem}
 .kh3-services .kh3-plate{margin:0}
