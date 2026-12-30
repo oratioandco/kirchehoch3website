@@ -44,7 +44,7 @@ Hard spaces       are set by the build, not in these files: between a number and
                   A value with commas works too: "107, 124, 155" becomes 107, 124 und 155
 {{x|wochentag}}   the day of the week of a date: Donnerstag / Thursday
 {{block.anfahrt}} the shared block of that name from _rahmen (also block.termin, block.seiten = the page list of the foot)
-                  Inside a table the bar of a filter is written \|
+                  Inside a table the bar of a filter may stand as it is, or as \|. Half a placeholder stops the build.
 Worked out from the lists, never typed (build, then again by the script in the browser, Berlin time):
 {{ausfall.datum}}     first date in "ausfaelle" that is not over
 {{ausfall.um}}        empty. Only if a special service stands on the same date: "um 11 Uhr " (blank behind it),
@@ -70,7 +70,8 @@ TEXT
 ^ word            directly below a headline: its When, set raised behind it, as one says the 3 in "Kirche hoch drei". Always a When,
                   never anything else, at most 18 letters. "^ brunch", "^ sonntag" and "^ gottesdienst" below a # or ## are the next
                   real day of that kind, and they change by themselves. Everything else stands as written: "^ gegen Ende",
-                  "^ seit {{gemeinde.seit}}". The build works out how large both may stand.
+                  "^ seit {{gemeinde.seit}}". The build works out how large both may stand. In a section with text beside it
+                  every raised When has the same small size: "Heiliger Geist ^ 2025" on the page of the sermons.
 **Ja.**           alone, directly below a question (## or ###): the answer in one word or a few, set very large. At most 24 letters with
                   the full stop; from 14 letters on it stands on two lines. The words behind it say more. One or two on a page.
                   Under a question of "answers" a photo may follow (![words](id)): it stands below the question.
@@ -135,7 +136,8 @@ sign COLOUR       inside a section: its headline stands on the light, the church
 contact           upright line: name, mailbox, phone. "contact big" sets them large (Kontakt)
 rows              rows between hairlines; each begins with ###, then `facts` and text.
                   "rows stacked" = the text below its heading, for long texts; "rows whole" = the whole row is the link;
-                  "rows days" = dates or other short entries, set large and side by side; "rows large" = a few short names, set large;
+                  "rows days" = dates or other short entries, set large and side by side; "rows large" = a few short names, set large,
+                  and a line of its own in *…* below the name is its When, in italics;
                   "rows three" = three short entries side by side
 large             one sentence, set large on the light over the whole width of the page. *In asterisks* = the italic voice. At most one on a page.
                   If it stands directly below a heading, the heading goes up onto the light with it, small above the sentence.

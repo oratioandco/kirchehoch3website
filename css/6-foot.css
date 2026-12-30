@@ -25,6 +25,7 @@
 .kh3-pages .nw{white-space:normal}
 .kh3-pages a:hover,.kh3-pages a[aria-current]{text-decoration:underline;text-decoration-thickness:1px}
 .kh3-foot .copyright{border-top:1px solid var(--line);padding-top:.5rem;font-size:var(--fact);line-height:1.5;color:var(--pale)}
+.kh3-foot .ways+.copyright{margin-top:1.25rem}
 .kh3-foot .copyright span{display:inline-block;margin-inline-end:.75rem}
 .kh3-foot .copyright a{display:inline-block;padding:.625rem 0}
 /* Large type on a phone: one list below the other. */
