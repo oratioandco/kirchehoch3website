@@ -70,19 +70,26 @@ export function comingLine(ctx, secondLine, targetOff) {
   // the map: it stands in the same line, and that page says where it is.
   const [two, place] = row.naechster.target.split(/,\s*(?=\{\{eintrag\.platz)/);
   const open = row['ohne-datum'].target.split(' / ');
-  // also: a line about another day, below all of it. said: the words of the first line on the day it speaks of. They decide how large it stands:
+  // also: lines about another day, below all of it, each { words, to }: a special service leads to the place that says where it is. Its day is
+  // underlined, like the one above. said: the words of the first line on the day it speaks of. They decide how large it stands:
   // what is written in the file are those of the day it was built.
+  const another = ({ words, to }) => {
+    if (!to) return `\n<span class="also">${whole(words)}</span>`;
+    const [, day, rest] = /^(.*?)(: .*)$/.exec(words) ?? ['', words, ''];
+    return `\n<a class="also" href="${ctx.url(to)}"><span class="to">${whole(day)}</span>${rest && `: ${whole(rest.slice(2))}`}</a>`;
+  };
   const draw = (href, first, line, { said = first, under = false, where = '', also = [] } = {}) => {
     const words = line && `\n<span>${under ? `<span class="to">${whole(line)}</span>` : whole(where ? `${line},` : line)}</span>`;
-    return `<div class="when${`${said}${line}`.replace(/<[^>]+>/g, '').length > 74 ? ' when--long' : ''}"><a href="${ctx.url(href)}"><strong>${under ? first : `<span class="to">${first}</span>`}</strong>${words}</a>${where && `\n<a class="place" href="${attr(ctx.facts.anfahrt.karte)}" rel="noopener"><span class="to">${whole(where)}</span></a>`}${also.filter(Boolean).map((l) => `\n<span class="also">${whole(l)}</span>`).join('')}</div>`;
+    return `<div class="when${`${said}${line}`.replace(/<[^>]+>/g, '').length > 74 ? ' when--long' : ''}"><a href="${ctx.url(href)}"><strong>${under ? first : `<span class="to">${first}</span>`}</strong>${words}</a>${where && `\n<a class="place" href="${attr(ctx.facts.anfahrt.karte)}" rel="noopener"><span class="to">${whole(where)}</span></a>`}${also.filter(Boolean).map(another).join('')}</div>`;
   };
   // Day and hour change every week, the words around them seldom: so they are a place of their own.
   const when = through(ctx, (t) => { const s = nextAt(ctx, t); return s ? say(ctx, t, row.naechster.words, s) : ''; });
+  const other = (moment, s) => ({ words: say(ctx, moment, row.dazu.words, s), to: wayTo(ctx, 'special') });
   const standing = (day) => {
     const st = ctx.stateOf(day);
     const special = ctx.services.find((s) => s.kind === 'special' && days(day, s.datum) <= NEAR);
     const also = [[st.off, open[1]], [special?.datum, row.dazu.words, special], [st.brunch, open[2]]].filter(([d]) => d).sort(([a], [b]) => a.localeCompare(b));
-    return draw(wayTo(ctx, 'usual'), say(ctx, day, row['ohne-datum'].words), '', { where: say(ctx, day, open[0]), also: also.map(([, words, s]) => say(ctx, day, words, s)) });
+    return draw(wayTo(ctx, 'usual'), say(ctx, day, row['ohne-datum'].words), '', { where: say(ctx, day, open[0]), also: also.map(([, words, s]) => (s ? other(day, s) : { words: say(ctx, day, words) })) });
   };
   const at = (t) => {
     const day = dayOf(t);
@@ -94,7 +101,7 @@ export function comingLine(ctx, secondLine, targetOff) {
     if (off && (!s || off < s.datum)) return draw(targetOff(day), say(ctx, t, row.ausfall.words), secondLine(day), { under: true });
     if (!s) return standing(day);
     const more = ctx.services.find((x) => x.kind === 'special' && x.until > s.until && days(day, x.datum) <= NEAR);
-    const rest = { said: say(ctx, t, row.naechster.words, s), also: [more ? say(ctx, t, row.dazu.words, more) : off ? say(ctx, t, row.ausfall.words) : ''] };
+    const rest = { said: say(ctx, t, row.naechster.words, s), also: [more ? other(t, more) : off && { words: say(ctx, t, row.ausfall.words) }] };
     return elsewhere(s) ? draw(wayTo(ctx, s.kind), when, say(ctx, t, `${two}, ${place}`, s), rest) : draw(wayTo(ctx, s.kind), when, say(ctx, t, two, s), { ...rest, where: say(ctx, t, place, s) });
   };
   // Without a script it says only what stays true for months.
@@ -109,7 +116,7 @@ export function invitation(ctx) {
   const only = ctx.meta.path === '/brunch/' ? 'brunch' : undefined;
   const next = (moment) => nextAt(ctx, moment, only);
   const route = (s) => (elsewhere(s) ? `<a class="kh3-cta" href="${ctx.url(wayTo(ctx, s.kind))}">${t.woanders.words}</a>`
-    : `<a class="kh3-cta" href="${attr(ctx.facts.anfahrt.karte)}" rel="noopener">${t.route.words}<span class="vh"> (Google Maps)</span></a>`);
+    : `<a class="kh3-cta" href="${attr(ctx.facts.anfahrt.route)}" rel="noopener">${t.route.words}<span class="vh"> (Google Maps)</span></a>`);
   const day = through(ctx, (m) => {
     const s = next(m);
     if (!s) return '';

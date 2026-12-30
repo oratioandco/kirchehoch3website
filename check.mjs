@@ -234,6 +234,35 @@ test('every page has a title and a description of its own, in a length that is s
   });
 });
 
+// In a chat the title of the draft looked like that of the real website, and nobody opens a page to find out.
+machine('the title in a forwarded link says that this is a draft, as long as it is one', () => {
+  for (const live of [false, true]) {
+    const { out, draft } = buildSite({ day: DAY, live, ahead: false });
+    assert.equal(draft, !live);
+    for (const [p, html] of Object.entries(out)) if (p.endsWith('.html') && html.includes('og:title')) assert.equal(/property="og:title" content="Entwurf: /.test(html), draft, p);
+  }
+});
+
+test('the menu leads to the Impressum, and the way to the church starts wherever somebody is', () => {
+  each((file, html) => {
+    const sheet = /<dialog[\s\S]*?<\/dialog>/.exec(html)[0];
+    if (file !== '404.html') assert.match(sheet, /href="[^"]*impressum\/"/, file);
+    for (const [, href] of all(/href="(https:\/\/www\.google\.com\/maps\/[^"]*)"[^>]*>(?=Route|Directions|Open route)/g, noScripts(html))) assert.match(href, /\/maps\/dir\/\?api=1&amp;destination=[^&]+&amp;travelmode=transit$/, file);
+  });
+});
+
+test('without a photo the question of a page stands directly above its answer, after the hour and the place', () => {
+  let seen = 0;
+  each((file, html) => {
+    const facts = /<div class="facts asks">([\s\S]*?)<\/div>\n?<div class="words">/.exec(noScripts(html))?.[1];
+    if (!facts) return;
+    seen += 1;
+    const parts = facts.split(/<div class="fact">/)[1].split(/<\/div>/);
+    assert.ok(!textOf(parts[0]).includes('?') && textOf(parts.slice(1).join('')).trim().endsWith('?'), `${file}: ${textOf(facts)}`);
+  });
+  assert.ok(seen > 3 || process.env.NUR_SEITEN, `nur ${seen} Seiten`);
+});
+
 test('the skeleton of every page is right: language, one h1, no skipped heading, ids once, no leftovers', () => {
   each((file, html) => {
     const body = noScripts(html);
@@ -616,7 +645,7 @@ machine('that also holds with a special service, two cancelled Sundays, an Alpha
   assert.match(says('index.html', '2027-03-22'), /Freitag, 26\. März, 15 Uhr Gottesdienst an Karfreitag, /);
   assert.match(says('index.html', '2027-03-27'), /Sonntag, 28\. März, 10 Uhr Gottesdienst an Ostern, an einem anderen Ort/);
   assert.match(says('gottesdienst/index.html', '2027-03-27'), /Am 28\. März 2027 ist um 11 Uhr kein Gottesdienst\. 28\. März 2027, 10 Uhr: Gottesdienst an Ostern an einem anderen Ort/);
-  assert.match(says('gottesdienst/index.html', '2027-03-27'), /Gottesdienst an Ostern 28\. März 2027, 10 Uhr Am Beispielplatz 1, 10115 Berlin Draußen\./);
+  assert.match(says('gottesdienst/index.html', '2027-03-27'), /28\. März 2027 Gottesdienst an Ostern 10 Uhr Am Beispielplatz 1, 10115 Berlin Draußen\./);
   assert.match(says('english/index.html', '2027-03-27'), /28 March 2027, 10 am: Easter service at another location/);
   assert.match(says('alphakurs/index.html', '2027-04-13'), /13\. April 2027/);
   assert.doesNotMatch(says('alphakurs/index.html', '2027-04-14'), /13\. April 2027/);

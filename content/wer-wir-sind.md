@@ -19,6 +19,10 @@ Kirchehoch3 ist die Freie evangelische Gemeinde (FeG) in Berlin-Pankow. Es gibt 
 
 Fragen, auch aus der Nachbarschaft und von der Presse, beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 
+::: when gast /wer-wir-sind/
+**{{gast.text}}.**
+:::
+
 ::: jump
 - [Der Name](#name)
 - [Was wir glauben](#glaube)

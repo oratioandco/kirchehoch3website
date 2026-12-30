@@ -32,6 +32,10 @@ Kirchehoch3 in Berlin-Pankow trifft sich auch unter der Woche in kleinen Gruppen
 
 ## Wer trifft sich wann? {#termine}
 
+::: when gast /gruppen/
+**{{gast.text}}.**
+:::
+
 Diese Angaben sind vom {{gruppen.angaben_vom}}. Frag bitte nach, bevor du kommst.
 
 ::: rows large
@@ -68,7 +72,8 @@ Wir beten gemeinsam Psalmen. Das sind Lieder und Gebete aus der Bibel.
 ::: fest kinderschutz
 ## Teenagerkreis {#teenagerkreis}
 
-`{{gruppen.teenagerkreis.tag|gross}}, {{gruppen.teenagerkreis.von|zahl}} bis {{gruppen.teenagerkreis.bis}}`
+*{{gruppen.teenagerkreis.tag|gross}}, {{gruppen.teenagerkreis.von|zahl}} bis {{gruppen.teenagerkreis.bis}}*
+
 `{{gruppen.teenagerkreis.ort}}`
 
 ::: when termine gruppen.teenagerkreis

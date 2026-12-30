@@ -15,7 +15,7 @@ show_date: true
 ^ brunch
 `Erster Sonntag im Monat`
 
-Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder spielen mit Tausenden Bausteinen, und alle bringen etwas zu essen mit. Gegen Ende singen wir Lieder, die Gott loben, und es gibt eine kurze Predigt für Kinder.
+Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder spielen mit Tausenden LEGO® Steinen, und alle bringen etwas zu essen mit. Gegen Ende singen wir Lieder, die Gott loben, und es gibt eine kurze Predigt für Kinder.
 
 ::: jump
 - [Ablauf](#was-passiert)
@@ -42,7 +42,7 @@ Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
 ::: steps
 ### Bauen.
 ^ ab {{brunch.uhrzeit}}
-Auf den Tischen liegen Tausende LEGO® Steine, mit denen die Kinder spielen: große für kleine Hände und kleine für alle, die es genauer nehmen. Mitbauen dürfen auch Erwachsene. Und Geschichten aus der Bibel sind aus den Steinen nachgebaut.
+Tausende Bausteine liegen für die Kinder bereit: große für kleine Hände und kleine für alle, die es genauer nehmen. Mitbauen dürfen auch Erwachsene. Und Geschichten aus der Bibel sind aus den Steinen nachgebaut.
 
 ### Essen.
 ^ gleichzeitig

@@ -59,7 +59,7 @@ Glaube • Liebe • Hoffnung • Kirchehoch3 •
 
 ### Bauen.
 ![Viele bunte Spielsteine zum Zusammenstecken liegen durcheinander auf einem Haufen.](1587654780291-39c9404d746b-quer){Mitte 55 35, näher 1.1}
-Auf den Tischen liegen Tausende Bausteine, mit denen die Kinder spielen. Mitbauen dürfen auch Erwachsene.
+Tausende Bausteine liegen bereit, und die Kinder spielen damit. Mitbauen dürfen auch Erwachsene.
 
 ### Essen.
 ^ gleichzeitig
@@ -154,8 +154,7 @@ Fragen beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
 
 ::: when besondere-kommt
 ::: each besondere_gottesdienste
-`{{eintrag.datum}}, {{eintrag.uhrzeit}}: {{eintrag.name}}`
-`{{eintrag.woanders}}`
+`{{eintrag.datum}}, {{eintrag.uhrzeit}}: {{eintrag.name}} {{eintrag.woanders}}`
 :::
 :::
 :::

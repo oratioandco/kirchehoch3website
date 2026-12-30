@@ -149,6 +149,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
     const steps = ctx.later.length ? `<script>${today}(${soon})</script>\n` : '';
     const fonts = ['kh3-serif-400', ...(main.includes('kh3-head--light') || start ? ['kh3-serif-400-italic'] : []), ...(start ? [] : ['inter-400'])];
     const style = css.replace(/url\((["']?)\.\.\//g, `url($1${ctx.asset('')}`);
+    // The structured data comes last: only machines read it, and they read to the end. The first words of the page come earlier without it.
     const html = `<!doctype html>
 <!-- Diese Datei baut build.mjs. Ändere sie nicht hier, sondern im Ordner content, sonst ist die Änderung nach dem nächsten Bau weg. -->
 <html lang="${ctx.lang}" data-day="${day}">
@@ -160,7 +161,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${attr(facts.gemeinde.name)}">
 <meta property="og:locale" content="${ctx.lang === 'en' ? 'en_US' : 'de_DE'}">
-<meta property="og:title" content="${attr(title)}">
+<meta property="og:title" content="${attr(`${draft ? 'Entwurf: ' : ''}${title}`)}">
 <meta property="og:description" content="${attr(description)}">
 <meta property="og:url" content="${base}${lost ? '' : meta.path.slice(1)}">
 <meta property="og:image" content="${image}">
@@ -175,7 +176,6 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
 ${fonts.map((n) => `<link rel="preload" href="${ctx.asset(`fonts/${n}.woff2`)}" as="font" type="font/woff2" crossorigin>`).join('\n')}${start ? GSAP.map((n) => `\n<link rel="preload" href="${ctx.asset(n)}" as="script" fetchpriority="low" media="(prefers-reduced-motion:no-preference)">`).join('') : ''}
 <style>${style}</style>
 ${start ? `<script>${DOOR}</script>\n` : ''}${steps}<script src="${ctx.asset('js/site.js')}?v=${version('js/site.js')}" defer></script>${start || ctx.invites ? `\n<script src="${ctx.asset('js/scroll.js')}?v=${version('js/scroll.js')}" defer${start ? ` onerror="document.documentElement.classList.remove('opens')"` : ''} data-gsap="${GSAP.map(ctx.asset).join(' ')}"></script>` : ''}
-${files.structuredData(ctx, base, (path) => `${base}${pictureOf(shared(path).name)}`)}
 </head>
 <body class="${start ? 'start' : `inner${quiet ? ' quiet' : ''}`}">
 <svg width="0" height="0" class="kh3-sign" aria-hidden="true"><symbol id="kh3-zeichen" viewBox="0 0 305 243">${read('images/icon.svg').match(/<path[^>]*>/)[0].replace(/fill="[^"]*"/, 'fill="currentColor"')}</symbol></svg>
@@ -186,6 +186,7 @@ ${main}
 </article>
 </main>
 ${end}
+${files.structuredData(ctx, base, (path) => `${base}${pictureOf(shared(path).name)}`)}
 <!--today-->
 </body>
 </html>

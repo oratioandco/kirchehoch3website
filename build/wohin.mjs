@@ -13,7 +13,7 @@ export function places(facts, site) {
   const lines = text(HELPLINES.map((k) => facts.offen[k])).map(digits).join(' ');
   const numbers = new Set([...text(facts.notruf), facts.gemeinde.telefon_link].map(digits));
   return {
-    web: new Set([...text(facts.links), ...text(facts.predigten), facts.anfahrt.bvg, facts.anfahrt.karte].filter((s) => s.startsWith('https://')).map((s) => full(s)?.href)),
+    web: new Set([...text(facts.links), ...text(facts.predigten), facts.anfahrt.bvg, facts.anfahrt.karte, facts.anfahrt.route].filter((s) => s.startsWith('https://')).map((s) => full(s)?.href)),
     own: [site.adresse, site.adresse_entwurf], mail: new Set(text(facts.kontakte)), number: (n) => numbers.has(n) || (n.length > 4 && lines.includes(n)),
   };
 }

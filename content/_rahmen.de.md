@@ -47,6 +47,7 @@ Klein, rechts:
 - [Freizeit](/freizeit/)
 - [Predigten](/predigtarchiv/)
 - [Spenden](/spenden/)
+- [Impressum](/impressum/)
 
 > Am Fuß des Menüs steht der nächste Gottesdienst, derselbe wie in der Eröffnung.
 
@@ -141,7 +142,7 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 :::
 
 ::: when anders
-Am {{anders.datum}} feiern wir um {{anders.uhrzeit}} {{anders.woanders}}.
+Am {{anders.datum}} feiern wir um {{anders.uhrzeit}} Gottesdienst {{anders.woanders}}.
 `{{anders.name}}`
 :::
 
@@ -171,7 +172,7 @@ Am {{anders.datum}} feiern wir um {{anders.uhrzeit}} {{anders.woanders}}.
 | tag | Sonntag |
 | gottesdienst | {{eintrag.zeit}}, {{eintrag.platz}}. Du kannst einfach kommen. |
 | brunch | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. Komm, wie du bist. |
-| besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. |
+| besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. Du kannst einfach kommen. |
 | ohne-datum | {{gottesdienst.tag\|gross}} um {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. Du kannst einfach kommen. |
 | route | Route |
 | woanders | Wo das ist |
@@ -226,7 +227,7 @@ Zu uns fahren die Trams {{anfahrt.tram|und}} sowie die Busse {{anfahrt.bus|und}}
 Du kommst mit Rollstuhl, Rollator oder Kinderwagen? Frag uns, ob der Weg ohne Stufen geht: {{gemeinde.telefon}} oder {{kontakte.alles}}.
 :::
 
-[Route öffnen (Google Maps)]({{anfahrt.karte}})
+[Route mit Bus und Tram (Google Maps)]({{anfahrt.route}})
 [Verbindung suchen (bvg.de)]({{anfahrt.bvg}})
 
 > Linien und Eingang stehen mit Absicht in einem Absatz. Programme, die nur die Sätze einer Seite lesen, lassen einzelne Zeilen mit Linien weg.

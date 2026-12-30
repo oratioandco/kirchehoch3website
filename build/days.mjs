@@ -93,7 +93,7 @@ export function dayState(facts, day, draft = false) {
     'ehekurs-termin': () => Boolean(f.kurse.ehekurs.beginn) && day <= f.kurse.ehekurs.beginn,
     'alpha-termin': () => Boolean(al.beginn && al.uhrzeit && al.ort) && day <= al.beginn,
     'alpha-wann': () => !al.beginn && Boolean(al.wann) && day <= al.wann_gilt_bis,
-    'gast': () => Boolean(f.gast.text) && day <= f.gast.bis,
+    'gast': (page) => Boolean(f.gast.text) && (!page || f.gast.seite === page) && day <= f.gast.bis,
     'predigtjahr': (year) => Boolean(f.predigten[year]?.thema && f.predigten[year]?.ganzes_jahr),
     'vertrauen-telefon-fehlt': () => !f.offen.vertrauen_telefon.text,
     'entwurf': () => draft,

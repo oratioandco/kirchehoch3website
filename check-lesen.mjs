@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 export const all = (re, s) => [...s.matchAll(re)];
 export const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 export const noScripts = (html) => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
-export const textOf = (html) => decode(noScripts(html).replace(/<!--[\s\S]*?-->/g, '').replace(/<wbr[^>]*>/g, '').replace(/<[^>]+>/g, ' ')).replace(/[\s\u00a0]+/g, ' ');
+// The sign that ends a word stands at the word, also when the word is marked and the sign is not.
+export const textOf = (html) => decode(noScripts(html).replace(/<!--[\s\S]*?-->/g, '').replace(/(?:<\/(?:span|a|em|strong|time)>)+(?=[.,:;!?])/g, '').replace(/<wbr[^>]*>/g, '').replace(/<[^>]+>/g, ' ')).replace(/[\s\u00a0]+/g, ' ');
 // The sentences that wait for a later day: those of the first window in the head, all others at the end of the page. A number means the words
 // of that step again.
 export const laterOf = (html) => {

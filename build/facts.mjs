@@ -227,7 +227,9 @@ export function readFacts(raw) {
   // What follows from street, town and phone number is worked out, so nobody can forget it.
   const abroad = g.telefon.replace(/^0/, '+49 ').replace(' / ', ' ');
   Object.assign(g, { telefon_en: abroad, telefon_link: abroad.replace(/ /g, '') });
-  f.anfahrt.karte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${g.strasse}, ${g.plz} ${g.stadt}`)}`;
+  const home = `${g.strasse}, ${g.plz} ${g.stadt}`;
+  // karte shows the place, route the way there from wherever somebody is, by bus and tram.
+  Object.assign(f.anfahrt, { karte: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(home)}`, route: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(home)}&travelmode=transit` });
 
   // A special service in place of the usual one on a Sunday: the usual one is cancelled, with everything that follows from it.
   for (const s of f.besondere_gottesdienste) if (s.sonntag === 'entfaellt' && instead(s) && !cancelled.has(s.datum)) { cancelled.add(s.datum); f.ausfaelle.push({ datum: s.datum }); }

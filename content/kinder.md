@@ -40,7 +40,7 @@ Ihr könnt einfach kommen. Wenn du vorher wissen möchtest, für welches Alter d
 
 ## Und beim Brunch? {#brunch}
 
-Beim Brunch liegen Tausende Bausteine auf den Tischen, auch große, die kleine Hände gut greifen können. Gegen Ende gibt es eine kurze Predigt für Kinder. [Termine und Ort](/brunch/)
+Beim Brunch liegen Tausende Bausteine bereit, auch große, die kleine Hände gut greifen können. Gegen Ende gibt es eine kurze Predigt für Kinder. [Termine und Ort](/brunch/)
 
 ::: slot kinder_brunch
 ::: else

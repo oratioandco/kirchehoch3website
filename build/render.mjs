@@ -470,7 +470,11 @@ const isRowLevel = (ctx, n) => n.t === 'box' && (n.name === 'each'
 export function blocks(ctx, nodes, opts = {}) {
   return nodes.map((n) => {
     switch (n.t) {
-      case 'p': return paragraph(ctx, n, opts);
+      case 'p': {
+        // A line of its own in *…* is spoken: the When of a group.
+        const voice = n.parts.length === 1 && typeof n.parts[0] === 'string' && /^\*([^*]+)\*$/.exec(n.parts[0]);
+        return voice ? `<p class="kh3-voice">${inline(ctx, voice[1])}</p>` : paragraph(ctx, n, opts);
+      }
       case 'fact': return fact(ctx, n);
       case 'list': return list(ctx, n);
       case 'table': return table(ctx, n);

@@ -41,6 +41,7 @@ Small:
 - [Getting here](#getting-here)
 - [Has someone harmed you?](#worried)
 - [All pages in German](/)
+- [Impressum (in German)](/impressum/)
 
 > At the foot of the menu stands the next service.
 
@@ -124,7 +125,7 @@ On {{anders.datum}} we have a service at {{anders.uhrzeit}} {{anders.woanders}}.
 | tag | Sunday |
 | gottesdienst | {{eintrag.zeit}}, {{eintrag.platz}}. You can just come as you are. |
 | brunch | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. Come as you are. |
-| besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. |
+| besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. You can just come as you are. |
 | ohne-datum | {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. You can just come as you are. |
 | route | Directions |
 | woanders | Where it is |

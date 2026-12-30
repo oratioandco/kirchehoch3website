@@ -25,6 +25,10 @@ Der nächste Kurs ist {{kurse.alpha.wann}}.
 
 Wir meinen: Jeder Mensch sollte selbst entscheiden, woran er oder sie glaubt.
 
+::: when gast /alphakurs/
+**{{gast.text}}.**
+:::
+
 ::: plate mint
 *Zu zweit oder mit anderen*
 `Gespräch und Alpha-Kurs`
@@ -37,7 +41,7 @@ Wir meinen: Jeder Mensch sollte selbst entscheiden, woran er oder sie glaubt.
 Deine Frage *muss nicht fertig sein.*
 :::
 
-Schreib sie so, wie sie dir im Kopf herumgeht, an {{kontakte.alles}}. Wir verabreden ein Gespräch. Auf den Kurs musst du dafür nicht warten.
+Schreib sie so, wie sie dir im Kopf herumgeht, an {{kontakte.alles}}. Deine E-Mail kommt in unserem allgemeinen Postfach an. Ist deine Frage sehr persönlich, dann reicht: „Ich möchte mit jemandem reden.“ Wir verabreden ein Gespräch. Auf den Kurs musst du dafür nicht warten.
 [Wer mit dir redet](/reden/)
 :::
 

@@ -18,7 +18,7 @@ letterhead        full = name, time and address, with the line about a day witho
                   none = no letterhead, the notice and the first paragraph say it all
 notice            true = the black line above the header while an exception applies
 switch            where "English" (or "Deutsch") leads
-show_date         true = "Stand: ..." from "updated" at the end of the page
+show_date         true = "Stand: ..." from "updated" at the end of the page, as the last line of what stands there anyway
 
 PLACEHOLDERS
 {{a.b.c}}         the value from facts.json. On an English page a_en is taken if it exists.
@@ -31,7 +31,8 @@ PLACEHOLDERS
                   A line that is only a link, an address or a number stands alone and is large enough for a thumb.
                   A line in **bold** without a full stop is a name above such lines.
                   In the texts of "offen" a phone number that is typed out becomes a link as well.
-                  Worked out by the build, not in the file: gemeinde.telefon_en (+49 ...), gemeinde.telefon_link, anfahrt.karte.
+                  Worked out by the build, not in the file: gemeinde.telefon_en (+49 ...), gemeinde.telefon_link, anfahrt.karte,
+                  anfahrt.route (the way there by bus and tram, in Google Maps).
 {{x|tag}}         only the day: "6." / "6"
 {{x|ohne_jahr}}   3. Januar / 3 January
 {{x|zahl}}        a time without its word: "18"
@@ -142,8 +143,9 @@ sign COLOUR       inside a section: its headline stands on the light, the church
 contact           upright line: name, mailbox, phone. "contact big" sets them large (Kontakt)
 rows              rows between hairlines; each begins with ###, then `facts` and text.
                   "rows stacked" = the text below its heading, for long texts; "rows whole" = the whole row is the link;
-                  "rows days" = dates or other short entries, set large and side by side; "rows large" = a few short names, set large,
-                  and a line of its own in *…* below the name is its When, in italics;
+                  "rows days" = dates or other short entries, set large and side by side. With a **name** below the date they have
+                  more room: one below the other on a phone, two side by side on a wide window; "rows large" = a few short names, set large,
+                  and a line of its own in *…* below the name is its When, in italics. So is such a line in any other section;
                   "rows three" = three short entries side by side
 large             one sentence, set large on the light over the whole width of the page. *In asterisks* = the italic voice. At most one on a page,
                   and at most 140 letters.
@@ -153,7 +155,7 @@ each LIST         one row for every entry of the list that is not over; {{eintra
                   {{eintrag.name}} a field of it. A line whose field is empty is left out.
                   "ort" of a special service is filled only if it is held somewhere else, and then
                   the address of the church is not shown with it. The place and the sentence about such a service stand on the page
-                  Gottesdienst only; everywhere else it is "an einem anderen Ort". The structured data of such a service
+                  Gottesdienst only, and no map link is made of them; everywhere else it is "an einem anderen Ort", with a link there. The structured data of such a service
                   and its calendar file take this place too.
 photo-note        one small grey line directly under a photo or a row of photos, in normal letters.
                   If "steps" or "sunday" has one photo only, it stands right below this photo, wherever the box stands.
@@ -223,6 +225,8 @@ naechster KIND    the next service is one of this KIND: brunch, special, usual, 
 alpha-wann        kurse.alpha.beginn is empty, and until and including kurse.alpha.wann_gilt_bis
 gast              gast.text is filled in and gast.bis is not over. The text is one of the list GUEST in admin/js/felder.mjs;
                   if it names {{gast.tag}} or {{gast.uhrzeit}}, these are filled in too
+gast /PAGE/       the same, and the announcement leads to this page. Every page an announcement can lead to says it itself, first of all.
+                  Only the Freizeit does not: there the whole page is about it
 predigtjahr 2027  predigten.2027.thema and predigten.2027.ganzes_jahr are both filled in
 vertrauen-telefon-fehlt   offen.vertrauen_telefon.text is still empty
 entwurf           site.json says "entwurf": true

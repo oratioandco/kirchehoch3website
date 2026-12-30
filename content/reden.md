@@ -32,7 +32,7 @@ Es kann dauern, bis du eine Antwort bekommst, besonders in der Nacht. **Hältst 
 
 ## Ein Satz genügt {#ein-satz}
 
-Vielleicht trauerst du, auch um ein Kind. Vielleicht bist du krank, oder dein Kind ist es. Vielleicht bist du viel allein oder weißt selbst nicht genau, was los ist. „Ich möchte mit jemandem reden“ reicht. Worum es geht, erzählst du im Gespräch. In der Kirche heißt so ein Gespräch Seelsorge.
+Vielleicht trauerst du, auch um ein Kind. Vielleicht bist du krank, oder dein Kind ist es. Vielleicht bist du viel allein oder weißt selbst nicht genau, was los ist. „Ich möchte mit jemandem reden“ reicht, egal, ob du Christ bist oder nicht. Worum es geht, erzählst du im Gespräch. In der Kirche heißt so ein Gespräch Seelsorge.
 
 ::: slot reden_vertraulich
 ::: else

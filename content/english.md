@@ -76,11 +76,13 @@ We drink it standing up. Take your time.
 ::: when besondere-kommt
 ## Special services {#special}
 
-::: rows
+::: rows days
 ::: each besondere_gottesdienste
-### {{eintrag.name}}
-`{{eintrag.datum}}, {{eintrag.uhrzeit}}`
+### {{eintrag.datum}}
+**{{eintrag.name}}**
+`{{eintrag.uhrzeit}}`
 `{{eintrag.woanders}}`
+
 ::: when eintrag-offen
 [Ask us](#contact) whether there is also a service at {{gottesdienst.uhrzeit}} at {{gemeinde.strasse}} on that day.
 :::
@@ -144,7 +146,7 @@ Trams {{anfahrt.tram|und}} and buses {{anfahrt.bus|und}} bring you here.
 Are you coming with a wheelchair, a walker or a stroller? Ask us whether there is a way in without steps: {{gemeinde.telefon}} or {{kontakte.alles}}.
 :::
 
-[Open route (Google Maps)]({{anfahrt.karte}})
+[Directions by bus and tram (Google Maps)]({{anfahrt.route}})
 [Find a connection (bvg.de)]({{anfahrt.bvg}})
 :::
 

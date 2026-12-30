@@ -99,6 +99,41 @@ test('without a script the first window names the service somewhere else with it
   assert.match(plain, /Gottesdienst sonntags um 11 Uhr .* Brunch-Gottesdienst am 3\. Januar 2027 Am 10\. Januar 2027 um 11 Uhr kein Gottesdienst Sonntag, 10\. Januar, 10:30 Uhr: Gottesdienst zur Allianz-Gebetswoche, an einem anderen Ort/);
 });
 
+// It was a line one could not touch, and the way to the address was hard to find.
+test('a special service named in the first window and in the menu leads to the place that says more', () => {
+  const { out } = buildSite({ day: '2026-12-30', factsText: january('entfaellt') });
+  const lines = (html) => [...html.matchAll(/<a class="also" href="([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => [m[1], textOf(m[2]).trim()]);
+  const said = [`Sonntag, 10. Januar, 10:30 Uhr: ${ELSEWHERE.name}, an einem anderen Ort`, `Sunday, 10 January, 10:30 am: ${ELSEWHERE.name_en}, at another location`];
+  for (const [p, html] of Object.entries(out)) {
+    if (!p.endsWith('.html') || !html.includes('kh3-coming')) continue;
+    const en = p.startsWith('english');
+    const to = { 'index.html': 'gottesdienst/#besondere', '404.html': '/kirchehoch3website/gottesdienst/#besondere', 'gottesdienst/index.html': '#besondere' }[p] ?? (en ? '#special' : '../gottesdienst/#besondere');
+    // As it is delivered, without a script, and on the day itself.
+    for (const now of [html.replace(/<script[\s\S]*?<\/script>/g, ''), onDay(html, '2026-12-31')]) {
+      const found = lines(now);
+      assert.ok(found.length && found.every(([href, words]) => href === to && words === said[Number(en)]), `${p}: ${JSON.stringify(found)}`);
+    }
+  }
+  // Where it leads the address stands, on the English page the link to it.
+  const block = (p, id) => part(onDay(out[p], '2027-01-05'), new RegExp(`id="${id}"([\\s\\S]*?)</section>`));
+  assert.ok(textOf(block('gottesdienst/index.html', 'besondere')).includes('Am Beispielplatz 1, 10115 Berlin'));
+  assert.ok(block('english/index.html', 'special').includes('href="../gottesdienst/#besondere"'));
+});
+
+test('the notice above every page is one whole sentence, whatever is entered', () => {
+  const notice = (html, d) => textOf(part(onDay(html, d), /<aside class="kh3-notice">([\s\S]*?)<\/aside>/) ?? '').replace(/\s+/g, ' ').trim();
+  const month = (change) => facts((f) => { f.gottesdienst.uhrzeit = f.brunch.uhrzeit = '11:00'; Object.assign(f, { ausfaelle: [], besondere_gottesdienste: [] }); f.brunch.termine = ['2027-02-07']; change(f); });
+  const pages = (change) => { const { out } = buildSite({ day: '2026-12-30', factsText: month(change) }); return ['gottesdienst/index.html', 'english/index.html', 'kinder/index.html'].map((p) => notice(out[p], '2027-01-09')); };
+  const at = (ort) => pages((f) => { f.besondere_gottesdienste = [{ ...ELSEWHERE, ort, sonntag: 'entfaellt' }]; });
+  for (const said of [...at(ELSEWHERE.ort), ...at(''), ...pages((f) => { f.ausfaelle = [{ datum: '2027-01-10' }]; })]) {
+    assert.match(said, /10\. Januar|10 January/);
+    assert.doesNotMatch(said, / [.,:]|\.\.|,,|undefined|\{\{/, said);
+  }
+  // At the usual place nothing is said about a place.
+  for (const said of at('')) assert.doesNotMatch(said, /anderen Ort|another location/, said);
+  for (const said of at(ELSEWHERE.ort)) assert.match(said, /anderen Ort|another location/, said);
+});
+
 /* ---- calendars that are right --------------------------------------------------- */
 
 // The program that publishes runs check.mjs with NUR_SEITEN=1 on whatever the church has entered. What it refuses here a volunteer could not

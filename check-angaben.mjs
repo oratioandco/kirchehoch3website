@@ -278,6 +278,10 @@ test('Formular: Ankündigung und besonderer Gottesdienst sind eine Auswahl, der 
     assert.ok(said.includes(words.split(/: |\{\{/)[0]), words);
     assert.doesNotMatch(said, /\{\{|undefined/);
     if (/gast\.uhrzeit/.test(words)) assert.match(said, /15 Uhr/);
+    // Whoever follows it finds it again: the page it leads to says the same, before its first section. The Freizeit is a page of its own.
+    const start = words.split(/: |\{\{/)[0];
+    const top = (html) => html.replace(/\u00a0/g, ' ').replace(/<script[\s\S]*?<\/script>/g, '').split('<main')[1].split(to === '/gruppen/' ? 'id="teenagerkreis"' : 'class="kh3-section"')[0];
+    for (const [p, html] of Object.entries(out)) if (p.endsWith('/index.html') && p.split('/').length === 2) assert.equal(top(html).includes(start), `/${p.replace('index.html', '')}` === to && to !== '/freizeit/', `${words}: ${p}`);
   }
   // A day or a time that belongs to the sentence is asked for, in words.
   const FEAST = Object.keys(GUEST).find((x) => /ein Fest/.test(x));
@@ -317,7 +321,7 @@ test('Bau: eine fertige Seite führt nur dorthin, wohin facts.json sie führt', 
   const waits = (html) => `<script>kh3Today(${JSON.stringify([['2027-02-01', html]]).replace(/</g, '\\u003c')})</script>`;
   for (const bad of ['https://example.org/x', 'mailto:x@example.org', 'tel:0900123456']) for (const html of [`<a class="kh3-cta" href="${bad}">Neu</a>`, `<p><a href="${bad}">Neu</a></p>`]) for (const now of [html, waits(html)]) assert.equal(strayLink(now, known), bad, now);
   for (const html of ['<a href="../kontakt/">Kontakt</a>', `<a href="${all.anfahrt.karte.replace(/&/g, '&amp;')}">Route</a>`]) assert.equal(strayLink(waits(html), known), null, html);
-  const waiting = places(page('start')).filter((p) => p.kind === 'absatz').find((p) => p.text.startsWith('Auf den Tischen')).text;
+  const waiting = places(page('start')).filter((p) => p.kind === 'absatz').find((p) => p.text.startsWith('Tausende Bausteine')).text;
   assert.throws(() => buildSite({ day: '2027-01-04', texts: { 'start.md': page('start').replace(waiting, () => `${waiting} [Neu](///example.org/x)`) } }), /fremde/);
   // The helplines the church has released can be called.
   build((f) => { for (const n of ['nachts', 'gewalt', 'hilfetelefon']) Object.assign(f.offen[n], { text: f.offen[n]._vorschlag, text_en: f.offen[n]._vorschlag_en }); });

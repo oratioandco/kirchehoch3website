@@ -16,6 +16,10 @@ show_date: true
 
 Kirchehoch3 in Berlin-Pankow tauft Menschen, die selbst an Jesus glauben und das vor anderen bekennen. Wir feiern Taufe mindestens einmal im Jahr, am See oder drinnen. Säuglinge taufen wir nicht, aber wir segnen sie und ihre Eltern gern.
 
+::: when gast /taufe/
+**{{gast.text}}.**
+:::
+
 ::: jump
 - [So feiern wir](#feier)
 - [Was die Taufe bedeutet](#bedeutung)

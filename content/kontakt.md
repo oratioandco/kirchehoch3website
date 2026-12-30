@@ -37,15 +37,16 @@ Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst
 
 ## Wo finde ich euch? {#anfahrt}
 
-**{{gemeinde.strasse}}.**
+**In Pankow.**
 
 {{block.anfahrt}}
 
 ## Wem du schreibst {#wer-antwortet}
 
 ::: rows
-### Allgemein
-Fragen aller Art, auch aus der Nachbarschaft und von der Presse.
+### Allgemein und Nachbarschaft
+Fragen aller Art, auch von der Presse.
+{{gemeinde.telefon}}
 {{kontakte.alles}}
 
 ### Jemand zum Reden

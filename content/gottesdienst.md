@@ -17,6 +17,10 @@ show_date: true
 
 Ja, du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal eine Kirche besuchst. Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}.
 
+::: when gast /gottesdienst/
+**{{gast.text}}.**
+:::
+
 ::: jump
 - [So läuft ein Sonntag ab](#ablauf)
 - [So kommst du hin](#anfahrt)
@@ -40,12 +44,15 @@ Ja, du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal 
 ::: when besondere-kommt
 ## Besondere Gottesdienste {#besondere}
 
-::: rows
+::: rows days
 ::: each besondere_gottesdienste
-### {{eintrag.name}}
-`{{eintrag.datum}}, {{eintrag.uhrzeit}}`
+### {{eintrag.datum}}
+**{{eintrag.name}}**
+`{{eintrag.uhrzeit}}`
 `{{eintrag.ort}}`
+
 {{eintrag.text}}
+
 ::: when eintrag-offen
 Ob an diesem Tag auch um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}} Gottesdienst ist, sagen wir dir gern: {{gemeinde.telefon}} oder {{kontakte.alles}}.
 :::

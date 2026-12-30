@@ -45,7 +45,7 @@ ${['wort-1', 'wort-2', 'wort-3'].map((x) => item(x, 'wide')).join('\n')}</div>
 }
 
 // The next service, in the opening and at the foot of the menu.
-const coming = (ctx) => comingLine(ctx, (day) => /<p[^>]*>(.*?)<\/p>/.exec(noticeLines(ctx, day).second)[1], (day) => targetOf(ctx, day));
+const coming = (ctx) => comingLine(ctx, (day) => [...noticeLines(ctx, day).second.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map((m) => m[1]).join(', '), (day) => targetOf(ctx, day));
 
 export function sheet(ctx) {
   const k = tableOf(ctx.frame.kopf);
@@ -156,16 +156,16 @@ function sections(ctx, nodes, closing) {
   let last = [];
   let short = [];
   const row = (s) => `<section id="${s.head.id}">\n<h2>${inline(ctx, tie(s.head.text))}</h2>\n<div class="body">${blocks(ctx, s.body)}</div>\n</section>`;
-  const endShort = () => {
+  const endShort = (below = '') => {
     if (short.length === 1) out.push(section(ctx, short[0]));
-    if (short.length > 1) out.push(`<div class="kh3-short"><div class="in">${short.map(row).join('\n')}</div></div>`);
+    if (short.length > 1) out.push(`<div class="kh3-short"><div class="in">${short.map(row).join('\n')}${below && `\n${below}`}</div></div>`);
     short = [];
   };
-  const end = (next) => {
+  const end = (next, below) => {
     if (current && isRow(current)) short.push(current);
     else if (current) { endShort(); out.push(section(ctx, current)); }
     current = null;
-    if (!next || last.length) endShort();
+    if (!next || last.length) endShort(below);
     if (last.length) out.push(`<div class="kh3-closing"><div class="in">${last.join('\n')}</div></div>`);
     last = [];
   };
@@ -178,8 +178,10 @@ function sections(ctx, nodes, closing) {
       last.push(blocks(ctx, [n]));
     } else current.body.push(n);
   }
-  if (closing) last.push(closing);
-  end();
+  // The date alone needs no part of its own below a list of short sections: it is the last line there.
+  const below = closing && !last.length && current && isRow(current) && short.length ? closing : '';
+  if (closing && !below) last.push(closing);
+  end(false, below);
   return out.filter(Boolean).join('\n');
 }
 
@@ -273,10 +275,14 @@ export function innerPage(ctx, nodes) {
   if (asked >= 0 && !bodyOf(asked).some((n) => n.t === 'img')) ctx.lit = rest[asked];
   const stand = ctx.meta.show_date
     ? `<p class="kh3-stand">${ctx.words.stand.replace('{{seite.stand}}', `<time datetime="${since}">${inline(ctx, formatDate(since, ctx.lang))}</time>`)}</p>` : '';
-  const jump = top.find(isBox('jump'));
+  const jump = top.find((n) => isBox('jump')(n) || (isLogic(n) && contains([n], isBox('jump'))));
+  // Beside a photo the question comes first. Without one the fact stands below the name, and the question right above its answer.
+  const facts = [`<div>${under}</div>`, box && `<div class="fact">${plate(ctx, box.body)}</div>`].filter(Boolean);
+  const asks = !img && facts.length > 1 && under.startsWith('<p class="kh3-voice"');
+  if (asks) facts.reverse();
   const head = onLight ? `<div class="kh3-head kh3-head--light kh3-light--${box ? lightOf(ctx, box, 'plate') : 'both'}${img ? ' has-photo' : ''}"><div class="field" aria-hidden="true"></div>
 <div class="in">
-${[letterhead(ctx), title, `<div class="facts"><div>${under}</div>${box ? `\n<div class="fact">${plate(ctx, box.body)}</div>` : ''}</div>`,
+${[letterhead(ctx), title, `<div class="facts${asks ? ' asks' : ''}">${facts.join('\n')}</div>`,
     img && photo(ctx, img, { cls: 'kh3-plate', sizes: SIZES.head, first: true, note: all.find(isBox('photo-note')) }),
     `<div class="words">\n${blocks(ctx, top.filter((n) => n !== jump))}\n</div>`, jump && blocks(ctx, [jump])].filter(Boolean).join('\n')}
 </div></div>`
