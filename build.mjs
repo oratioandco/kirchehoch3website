@@ -177,6 +177,8 @@ ${end}
 </body>
 </html>
 `;
+    const half = /\{\{[\w.|]*/.exec(html);
+    if (half) throw new BuildError(`content/${source.name}: Hier stünde "${half[0]}" auf der Seite. Vor und nach jedem Platzhalter stehen zwei geschweifte Klammern, zum Beispiel {{gemeinde.telefon}}.`);
     const file = lost ? '404.html' : `${meta.path.slice(1)}index.html`;
     const calls = ['kh3Today()', `kh3Today(${rest})`];
     out[file] = spaced(html.replace(/<!--today-->/g, () => { const call = calls.shift(); return steps ? `<script>${call}</script>` : ''; })).replace(/\n{2,}/g, '\n');

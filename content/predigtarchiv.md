@@ -3,25 +3,28 @@ path: /predigtarchiv/
 language: de
 title: "Predigten zum Nachhören – Kirchehoch3 Berlin-Pankow"
 description: "Die meisten Predigten von Kirchehoch3 in Berlin-Pankow werden aufgenommen. Hier findest du die letzten drei und alle Reihen seit 2024."
-updated: 2026-12-26
+updated: 2026-12-30
 area: /gottesdienst/
-letterhead: full
+letterhead: none
 notice: false
 switch: /english/#sunday
 show_date: true
 ---
 
 # Predigten.
-`Zum Nachhören`
+*Kann ich mal reinhören?*
 
-Die meisten Predigten von Kirchehoch3 in Berlin-Pankow werden aufgenommen. Wenn du nur kurz reinhören willst, fang mit den letzten drei an.
+Ja. Die meisten Predigten von Kirchehoch3 in Berlin-Pankow werden aufgenommen. Wenn du nur kurz reinhören willst, fang mit den letzten drei an. Alle Aufnahmen liegen in Ordnern bei Microsoft (SharePoint).
 
-[Die letzten drei Predigten anhören]({{predigten.letzte_drei}})
+::: plate both
+*Zum Nachhören*
 
-Alle Aufnahmen liegen in Ordnern bei Microsoft (SharePoint).
+[Die letzten drei Predigten]({{predigten.letzte_drei}})
+:::
 
 ::: when predigtjahr 2027
-## 2027: {{predigten.2027.thema}} {#2027}
+## {{predigten.2027.thema}} {#2027}
+^ 2027
 
 {{predigten.2027.satz}}
 
@@ -30,7 +33,8 @@ Alle Aufnahmen liegen in Ordnern bei Microsoft (SharePoint).
 :::
 :::
 
-## 2026: {{predigten.2026.thema}} {#2026}
+## {{predigten.2026.thema}} {#2026}
+^ 2026
 
 2026 ging es um die Frage, was es heißt, Jesus nachzufolgen, allein und als Gemeinde. Dazu kam ein Prozess, der „Church Vitality“ heißt. Darin fragen wir, wie unser Glaube wächst und wofür wir als Gemeinde da sind.
 
@@ -44,7 +48,8 @@ Predigten, die zu keiner Reihe gehören.
 ### [Das ganze Jahr 2026]({{predigten.2026.ganzes_jahr}})
 :::
 
-## 2025: {{predigten.2025.thema}} {#2025}
+## {{predigten.2025.thema}} {#2025}
+^ 2025
 
 Der Heilige Geist ist Gott, genau wie der Vater und der Sohn. 2025 ging es darum, wer er ist und was er tut: Er tröstet, er lehrt, und er gibt uns, was wir für Gottes Auftrag in dieser Welt brauchen.
 
@@ -55,7 +60,8 @@ Die Reihe vom Jahresanfang.
 ### [Das ganze Jahr 2025]({{predigten.2025.ganzes_jahr}})
 :::
 
-## 2024: {{predigten.2024.thema}} {#2024}
+## {{predigten.2024.thema}} {#2024}
+^ 2024
 
 „Auf Sendung“ heißt: Gott schickt uns zu anderen Menschen. Zugleich bleiben wir auf Empfang und richten unsere Antennen auf Jesus. Darum ging es 2024 immer wieder.
 

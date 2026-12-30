@@ -20,18 +20,20 @@
 @media(max-width:19.99em){.kh3-letterhead .long{display:none}}
 /* On every phone the place takes its own line, whichever typeface is there first. */
 @media(max-width:29.99em){.kh3-letterhead p{max-width:21.5rem}}
-.kh3-head:not(.kh3-head--light) h1{font-size:var(--title);line-height:1.05}
-.kh3-head:not(.kh3-head--light)>.words>h1{text-indent:var(--pull,0)}
+.kh3-head:not(.kh3-head--light) h1{font-size:var(--title);line-height:1.05;text-indent:var(--pull,0)}
 .kh3-head h1 em{display:block;font-size:var(--voice);line-height:1.3;margin-top:.75rem;text-indent:var(--pull,0)}
-.kh3-head .words>h1+.kh3-fact{margin-top:.75rem}
-.kh3-head .words>:not(h1,.kh3-letterhead,.kh3-pages){max-width:38rem}
+.kh3-head .title>.kh3-voice{font:italic 400 min(7.4vw,2.25rem)/1.2 var(--serif);text-wrap:balance;margin-top:.6rem}
+.kh3-head .title>.kh3-fact{margin-top:.75rem}
+.kh3-head .words>*{max-width:38rem}
 .kh3-head .words>*+*{margin-top:1.25rem}
-.kh3-head .words>.kh3-letterhead+h1{margin-top:2rem}
-.kh3-head .words>.kh3-pages{margin-top:3.5rem}
-.kh3-head .words>h1+:not(.kh3-fact),.kh3-head .words>h1+.kh3-fact+*,.kh3-head .words>.kh3-reach+p{margin-top:2rem}
-@media(min-width:48em){.kh3-head{padding:4.5rem var(--edge) 6rem}.kh3-head .words>.kh3-letterhead+h1{margin-top:3rem}.kh3-head h1 em{margin-top:1rem}}
-/* Name and question stand at the left edge, the answer where all words of the page stand. */
-@media(min-width:64em){.kh3-head:not(.kh3-head--light) .words>:not(h1,.kh3-letterhead,h1+.kh3-fact,.kh3-pages){margin-inline-start:var(--axis)}}
+.kh3-head .words>.kh3-reach+p,.kh3-head .title+.words{margin-top:2rem}
+.kh3-head .kh3-letterhead+.title{margin-top:2rem}
+.kh3-head .in>.kh3-pages{margin-top:3.5rem}
+@media(min-width:48em){.kh3-head{padding:4.5rem var(--edge) 6rem}.kh3-head .kh3-letterhead+.title{margin-top:3rem}.kh3-head h1 em{margin-top:1rem}}
+/* Name and question stand at the left edge, and the answer beside them, where all words of the page stand: it is in sight at once. */
+@media(min-width:64em){.kh3-head:not(.kh3-head--light)>.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
+.kh3-head:not(.kh3-head--light)>.in>:is(.kh3-letterhead,.kh3-pages){grid-column:1/-1}
+.kh3-head:not(.kh3-head--light)>.in>.words{grid-column:2;margin-top:0;padding-top:1.05rem}.kh3-head:not(.kh3-head--light)>.in>.kh3-letterhead~.words{margin-top:3rem}}
 
 /* Block: page head on the light (kh3-head--light): the word of the page across its line, its When raised behind it, and behind both the
    light from the lower left corner. Where the photo of the page begins, the light ends: no photo ever lies on it. */
@@ -46,7 +48,7 @@
 .kh3-head--light:not(.has-photo) .facts{padding-bottom:4.5rem}
 .kh3-head--light .kh3-voice{font:italic 400 min(7.4vw,2.25rem)/1.2 var(--serif);text-wrap:balance}
 .kh3-head--light .kh3-voice+.kh3-fact{margin-top:.5rem}
-.kh3-head--light .fact .kh3-voice{font-size:var(--voice)}
+.has-photo .fact .kh3-voice{font-size:var(--voice)}
 .kh3-head--light .fact .kh3-go a{padding:.5625rem 0;margin:-.2625rem 0}
 /* On a phone the photo comes first: of the fact only the line about the next service stands above it. */
 @media(max-width:43.99em){.has-photo .fact>:not(.kh3-go,.stays){display:none}.has-photo .facts:not(:has(.kh3-go,.stays)){gap:0}
@@ -82,10 +84,13 @@ figcaption{margin-top:.5rem}
 .kh3-section,.kh3-short{border-top:1px solid var(--hair)}
 .kh3-section .in,.kh3-short .in,.kh3-closing .in{max-width:var(--page);margin:0 auto;padding:var(--section) var(--edge)}
 .kh3-section h2{font-size:var(--h2);line-height:1.2}
+/* A When behind the heading of a section: every one has the size of the others, however long its heading is. */
+.kh3-section>.in>.hoch{font-size:min(.95*var(--room)/var(--one),var(--h2))}.kh3-section>.in>.hoch h2{font-size:1em}.kh3-section>.in>.hoch .tag{font-size:.55em}
 .kh3-section .body{margin-top:1.5rem}
 .body>*{max-width:38rem}
 .kh3-head p,.body p,.body li{text-wrap:pretty}
 .body>*+*{margin-top:1.25em}
+.body>.kh3-fact+.kh3-fact{margin-top:.15rem}
 .body>.kh3-go,.kh3-head .words>.kh3-go{margin-top:.75rem}
 .body>.kh3-go+.kh3-go,.kh3-head .words>.kh3-go+.kh3-go{margin-top:0}
 .body>.kh3-go+:not(.kh3-go){margin-top:.75rem}
@@ -125,11 +130,13 @@ figcaption{margin-top:.5rem}
 
 /* When something bad has happened, the way to help comes before everything else. */
 .quiet .kh3-head{padding-top:1rem;padding-bottom:3rem}
-.quiet .words>.kh3-letterhead+h1{margin-top:1.25rem}
+.quiet .kh3-head .kh3-letterhead+.title{margin-top:1.25rem}
 .quiet .kh3-head h1{font-size:min(10.6vw,var(--title))}
-.quiet .kh3-head .words>h1+:not(.kh3-fact){margin-top:1rem}
+.quiet .kh3-head .title>.kh3-voice{font-size:var(--voice);line-height:1.3;margin-top:.35rem}
+.quiet .kh3-head .title+.words{margin-top:1rem}
 .quiet .kh3-head .kh3-reach{margin-top:1.25rem}
-@media(min-width:48em){.quiet .kh3-head{padding-top:2rem;padding-bottom:6rem}.quiet .words>.kh3-letterhead+h1{margin-top:3rem}.quiet .kh3-head .words>h1+:not(.kh3-fact){margin-top:1.75rem}}
+@media(min-width:48em){.quiet .kh3-head{padding-top:2rem;padding-bottom:6rem}.quiet .kh3-head .kh3-letterhead+.title{margin-top:3rem}.quiet .kh3-head .title>.kh3-voice{font-size:min(7.4vw,2.25rem);line-height:1.2;margin-top:.6rem}.quiet .kh3-head .title+.words{margin-top:1.75rem}}
+@media(min-width:64em){.quiet .kh3-head .title+.words{margin-top:3rem}}
 
 /* Block: steps across a page: the first two side by side, because they happen at the same time, the last one below them. */
 .kh3-section--wide>.in:first-child{padding-bottom:0}
@@ -175,6 +182,8 @@ figcaption{margin-top:.5rem}
 .kh3-section--wide .kh3-large h2{font:400 var(--text)/1.5 var(--sans);margin-bottom:.75rem}
 .kh3-section--wide>.kh3-large:first-child{margin-top:0}
 .kh3-section--wide>.in:last-child{padding-top:2rem}
+/* If nothing follows the sentence, its light ends the section: no line below it. */
+.kh3-section--wide:has(>.kh3-large:last-child)+*{border-top:0}
 @media(max-width:63.99em){.kh3-section--wide>.has-photo{display:flex;flex-direction:column}.kh3-section--wide .has-photo>.kh3-figures{order:-1}.kh3-section--wide .has-photo .kh3-figure:first-child{margin-top:0}}
 @media(min-width:44em){.kh3-large{margin-top:6rem}.kh3-large.field{padding:6rem var(--side)}.kh3-section--wide .kh3-large p{font-size:min(5vw,4.25rem);line-height:1.08}.kh3-section--wide>.in:last-child{padding-top:3.5rem}}
 .kh3-section--wide>.kh3-large+.has-photo:last-child{padding-top:0}

@@ -431,7 +431,7 @@ export function rows(ctx, nodes, kind = '') {
     let item = null;
     const close = () => {
       if (!item) return;
-      const body = blocks(c, item.rest);
+      const body = (kind === 'large' ? verbatim : blocks)(c, item.rest);
       out.push(`<li><h3>${figures(inline({ ...c, timeTags: true }, tie(item.head.text)))}</h3>${body ? `<div class="text">${body}</div>` : ''}</li>`);
       item = null;
     };

@@ -3,7 +3,7 @@ path: /english/
 language: en
 title: "Church in Berlin-Pankow, {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}} – Kirchehoch3"
 description: "Kirchehoch3 is a Free Evangelical Church in Berlin-Pankow. Our service is on {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}} at {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}."
-updated: 2026-12-29
+updated: 2026-12-30
 area: ""
 letterhead: none
 notice: true
@@ -46,7 +46,7 @@ This page is in English. The rest of our website is in German.
 
 On the first Sunday of the month we have our [brunch service](#brunch), at {{brunch.uhrzeit}} in the same place. The other Sundays are relaxed and informal. This is what happens:
 
-::: rows
+::: rows large
 ### Songs
 `During the service`
 We make music and sing songs that praise God.
@@ -65,7 +65,7 @@ You say what is on your mind. Someone prays with you.
 
 ### Coffee
 `Afterwards`
-We drink it standing up. Take your time, or get to know someone.
+We drink it standing up. Take your time.
 :::
 
 ::: each ausfaelle spaeter
@@ -147,6 +147,32 @@ Do you need step-free access, or are you coming with a stroller? Ask us what the
 [Find a connection (bvg.de)]({{anfahrt.bvg}})
 :::
 
+## Who we are {#about}
+
+::: large
+Kirchehoch3 is German for *“church to the third power”.*
+:::
+
+Faith, love and hope are at our center and hold us together. We want to make room for every person, to meet one another and God. And we trust in the triune God, who became man in Jesus Christ. Triune means: Father, Son and Holy Spirit are one God.
+
+We have been a church in Pankow since {{gemeinde.seit}}. We belong to the federation of Free Evangelical Churches in Germany (Bund FeG), are independent of the state and do not collect church tax. We work together with Christians from other churches, for example in the [Ökumenischer Rat Berlin-Brandenburg (oerbb.de)]({{links.oekumenischer_rat}}) and with [Gemeinsam für Berlin (gfberlin.de)]({{links.gemeinsam_fuer_berlin}}). We chose the name Kirchehoch3 in 2018, and we have met at {{gemeinde.strasse}} since {{gemeinde.dort_seit}}.
+
+We baptize people who believe in Jesus themselves. We do not baptize infants, but we gladly bless them and their parents. Every person should decide for themselves what they believe in.
+
+::: verbatim
+*Discover faith, follow Jesus, spread hope.*
+
+**A hope-giving church for Pankow, Berlin, and the world.**
+
+We’re a colorful and diverse church where the Good News of Jesus Christ lies at the center point. Jesus is the one who renews and shapes our lives. We welcome people from all backgrounds. We create space to encounter one another and God.
+
+We live out a church culture that’s one of healing. We experience God’s power in everyday situations and share our faith with others. We do our best to practice Jesus’ culture of love and grace in all areas of life and are on God’s mission in the world.
+
+As we’re moved by him, we serve those around us, seek the best for our neighborhood and city of Berlin, and plant new churches of hope.
+
+We believe that Jesus Christ came to this world to make it possible for every individual to get to know him and have a relationship with him. He wants to give new life! God’s love is for every person, his power can be experienced by all, and his peace (“Shalom”) changes the world. This liberating message of the Bible makes life worth living and brings wholeness and excitement to our journey. Through inspirational church services, in-person small groups and mutual support, we desire to share what it is that inspires us.
+:::
+
 ::: fest hilfe
 ## Is there someone I can talk to? {#talk}
 
@@ -224,28 +250,6 @@ Write to our contact people for child protection, {{personen.vertrauen}}: {{kont
 ::: when vertrauen-telefon-fehlt
 Phone numbers will follow here. Until then, you will find both on the first page of our [handout (PDF in German)]({{links.handout_kinderschutz}}).
 :::
-:::
-
-## Who we are {#about}
-
-Kirchehoch3 is German for “church to the third power”. Faith, love and hope are at our center and hold us together. We want to make room for every person, to meet one another and God. And we trust in the triune God, who became man in Jesus Christ. Triune means: Father, Son and Holy Spirit are one God.
-
-We have been a church in Pankow since {{gemeinde.seit}}. We belong to the federation of Free Evangelical Churches in Germany (Bund FeG), are independent of the state and do not collect church tax. We work together with Christians from other churches, for example in the [Ökumenischer Rat Berlin-Brandenburg (oerbb.de)]({{links.oekumenischer_rat}}) and with [Gemeinsam für Berlin (gfberlin.de)]({{links.gemeinsam_fuer_berlin}}). We chose the name Kirchehoch3 in 2018, and we have met at {{gemeinde.strasse}} since {{gemeinde.dort_seit}}.
-
-We baptize people who believe in Jesus themselves. We do not baptize infants, but we gladly bless them and their parents. Every person should decide for themselves what they believe in.
-
-::: verbatim
-*Discover faith, follow Jesus, spread hope.*
-
-**A hope-giving church for Pankow, Berlin, and the world.**
-
-We’re a colorful and diverse church where the Good News of Jesus Christ lies at the center point. Jesus is the one who renews and shapes our lives. We welcome people from all backgrounds. We create space to encounter one another and God.
-
-We live out a church culture that’s one of healing. We experience God’s power in everyday situations and share our faith with others. We do our best to practice Jesus’ culture of love and grace in all areas of life and are on God’s mission in the world.
-
-As we’re moved by him, we serve those around us, seek the best for our neighborhood and city of Berlin, and plant new churches of hope.
-
-We believe that Jesus Christ came to this world to make it possible for every individual to get to know him and have a relationship with him. He wants to give new life! God’s love is for every person, his power can be experienced by all, and his peace (“Shalom”) changes the world. This liberating message of the Bible makes life worth living and brings wholeness and excitement to our journey. Through inspirational church services, in-person small groups and mutual support, we desire to share what it is that inspires us.
 :::
 
 ::: fest kontakt

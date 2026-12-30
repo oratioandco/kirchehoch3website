@@ -687,6 +687,14 @@ machine('a slip in a text stops the build too, in German, with the file', () => 
   }
 });
 
+machine('no placeholder ever stands on a page: not in a table, and half of one stops the build', () => {
+  const { out } = buildSite({ day: DAY });
+  for (const [file, html] of Object.entries(out)) assert.doesNotMatch(String(html), /\{\{\w/, file);
+  assert.match(textOf(out['freizeit/index.html']), /Frühbucher, bis 31\.\s*März\s+ab 1\.\s*April/);
+  const text = read('content/taufe.md').replace('{{links.taufformular}}) kannst', '{{links.taufformular}) kannst');
+  assert.throws(() => buildSite({ day: DAY, texts: { 'taufe.md': text } }), (e) => e instanceof BuildError && /taufe\.md: .*\{\{links\.taufformular/.test(e.message));
+});
+
 machine('the build says when the last brunch dates are running out', () => {
   const warned = (day) => buildSite({ day, factsText: sample(), ahead: false }).warnings.join();
   assert.doesNotMatch(warned('2027-03-07'), /Brunch/);

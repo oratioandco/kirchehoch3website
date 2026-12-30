@@ -3,7 +3,7 @@ path: /kontakt/
 language: de
 title: "Kontakt und Anfahrt: {{gemeinde.strasse}}, Berlin-Pankow – Kirchehoch3"
 description: "Du erreichst Kirchehoch3 unter {{gemeinde.telefon}} und {{kontakte.alles}}. Gottesdienst ist {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.ort}}."
-updated: 2026-12-29
+updated: 2026-12-30
 area: /kontakt/
 letterhead: none
 notice: true
@@ -12,7 +12,7 @@ show_date: true
 ---
 
 # Kontakt.
-`Telefon, E-Mail, Anfahrt`
+*Wie erreiche ich euch?*
 
 ::: fest kontakt
 ::: contact big

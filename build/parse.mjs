@@ -101,7 +101,7 @@ export function parse(text, name = '', above = 0) {
         end();
         const rows = [];
         while (i < lines.length && lines[i].trim().startsWith('|')) {
-          rows.push(lines[i].trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|')));
+          rows.push(lines[i].trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|(?![^{}]*\}\})/).map((c) => c.trim().replace(/\\\|/g, '|')));
           i += 1;
         }
         nodes.push({ t: 'table', head: rows[0], rows: rows.slice(2) });

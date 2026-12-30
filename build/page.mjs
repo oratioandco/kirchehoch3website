@@ -205,10 +205,10 @@ function section(ctx, { head, body }) {
   return `<section class="kh3-section kh3-section--wide" id="${head.id}">${joined ? '' : `<div class="in content">
 ${h2}${before.length ? `\n<div class="body">${blocks(ctx, before)}</div>` : ''}
 </div>`}
-${joined ? [blocks(ctx, wide.slice(0, 1), { head: h2 }), blocks(ctx, wide.slice(1))].filter(Boolean).join('\n') : blocks(ctx, wide)}
+${joined ? [blocks(ctx, wide.slice(0, 1), { head: h2 }), blocks(ctx, wide.slice(1))].filter(Boolean).join('\n') : blocks(ctx, wide)}${after.length || figure.length || !isBox('large')(rest[last]) ? `
 <div class="in content${figure.length ? ' has-photo' : ''}">
 <div class="body">${blocks(ctx, after)}</div>${pictures}
-</div></section>`;
+</div>` : ''}</section>`;
 }
 
 // Block: row (kh3-row), "::: row": three to six photos of people in frames of one shape, over the whole window and cut at both edges. js/scroll.js
@@ -242,6 +242,8 @@ const besideWords = (n) => n.t === 'img' || isBox('photo-note')(n) || isBox('pla
 const isFact = (n) => n.t === 'p' && n.parts.length === 1 && /^\*[^*]*\{\{[^*]*\*$/.test(n.parts[0]);
 const plate = (ctx, nodes) => nodes.map((n) => { const html = verbatim(ctx, [n]); return isFact(n) ? html.replace('class="kh3-voice"', 'class="kh3-voice stays"') : html; }).join('\n');
 
+const isPages = (n) => n.t === 'include' && n.name === 'seiten';
+
 export function innerPage(ctx, nodes) {
   const [h1, ...after] = nodes;
   const cut = after.findIndex((n) => isSection(n) || isClosing(n) || (isLogic(n) && contains([n], (x) => isSection(x) || isClosing(x))));
@@ -266,7 +268,9 @@ ${[letterhead(ctx), title, `<div class="facts"><div>${under}</div>${box ? `\n<di
     img && photo(ctx, img, { cls: 'kh3-plate', sizes: SIZES.head, first: true, note: all.find(isBox('photo-note')) }),
     `<div class="words">\n${blocks(ctx, top.filter((n) => n !== jump))}\n</div>`, jump && blocks(ctx, [jump])].filter(Boolean).join('\n')}
 </div></div>`
-    : `<div class="kh3-head"><div class="words">\n${[letterhead(ctx), title, under, blocks(ctx, top)].filter(Boolean).join('\n')}\n</div></div>`;
+    : `<div class="kh3-head"><div class="in">
+${[letterhead(ctx), `<div class="title">${title}${under ? `\n${under}` : ''}</div>`, `<div class="words">\n${blocks(ctx, top.filter((n) => !isPages(n)))}\n</div>`, blocks(ctx, top.filter(isPages))].filter(Boolean).join('\n')}
+</div></div>`;
   return `${head}
 ${ctx.now()}
 ${sections(ctx, rest, stand)}${ctx.invites ? `\n${invitation(ctx)}` : ''}`;

@@ -5,7 +5,7 @@ title: "Himmelfahrt-Freizeit vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} �
 description: "Himmelfahrt-Freizeit von Kirchehoch3 aus Berlin-Pankow: {{freizeit.beginn|tag}} bis {{freizeit.ende}} im {{freizeit.haus}} in Wünsdorf, mit Bibel, Workshops und freien Nachmittagen."
 updated: 2026-12-30
 area: ""
-letterhead: full
+letterhead: none
 notice: false
 switch: /english/
 show_date: true
@@ -27,9 +27,9 @@ Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himme
 ::: when freizeit-vorbei
 ::: else
 ::: jump
+- [Was wir vorhaben](#programm)
 - [Preise](#preise)
 - [Anmelden und bezahlen](#anmelden)
-- [Was wir vorhaben](#programm)
 - [Hinkommen](#anreise)
 :::
 :::
@@ -43,12 +43,20 @@ Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himme
 
 ::: when freizeit-vorbei
 ::: else
+## Was habt ihr vor? {#programm}
+
+Wir reden über Texte aus der Bibel, beten, singen und feiern Gottesdienst. Dazu gibt es Workshops. Mindestens die Nachmittage sind frei.
+
+::: large
+Zeit zum Kennenlernen, für Ausflüge *oder für den See in der Nähe.*
+:::
+
 ::: fest geld
 ## Was kostet das? {#preise}
 
 Im Preis enthalten sind drei Nächte und das Essen: Abendessen am {{freizeit.beginn|wochentag}}, alle Mahlzeiten am Freitag und Samstag, Frühstück am {{freizeit.ende|wochentag}}.
 
-| Pro Person | Frühbucher, bis {{freizeit.fruehpreis_bis}} | ab {{freizeit.spaeter_ab}} |
+| Pro Person | Frühbucher, bis {{freizeit.fruehpreis_bis|ohne_jahr}} | ab {{freizeit.spaeter_ab|ohne_jahr}} |
 |---|---|---|
 | Einzelzimmer mit Bad | {{freizeit.preise.einzelzimmer.frueh}} Euro | {{freizeit.preise.einzelzimmer.spaeter}} Euro |
 | Mehrbettzimmer mit Bad | {{freizeit.preise.mehrbett_eigenes_bad.frueh}} Euro | {{freizeit.preise.mehrbett_eigenes_bad.spaeter}} Euro |
@@ -81,10 +89,6 @@ Anmeldung ab {{freizeit.anmeldung_ab}}. Öffnet ein Formular bei Microsoft Forms
 
 Wenn du dich wieder abmeldest, können Stornogebühren anfallen. Wir empfehlen dir dringend eine Reiserücktrittsversicherung.
 :::
-
-## Was habt ihr vor? {#programm}
-
-Wir reden über Texte aus der Bibel, beten, singen und feiern Gottesdienst. Dazu gibt es Workshops. Mindestens die Nachmittage sind frei: zum Kennenlernen, für Ausflüge oder für den See in der Nähe.
 
 ## Wie kommen wir hin? {#anreise}
 

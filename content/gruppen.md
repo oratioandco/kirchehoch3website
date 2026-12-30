@@ -3,9 +3,9 @@ path: /gruppen/
 language: de
 title: "Hauskreis und Gruppen in Berlin-Pankow – Kirchehoch3"
 description: "Kirchehoch3 trifft sich auch unter der Woche: Hauskreis und Musikteam in Pankow, Teenagerkreis in {{gruppen.teenagerkreis.ort}}, Psalmengebet {{gruppen.psalmengebet.ort}}. Mit Tag und Uhrzeit."
-updated: 2026-12-29
+updated: 2026-12-30
 area: ""
-letterhead: full
+letterhead: none
 notice: false
 switch: /english/#week
 show_date: true
@@ -14,7 +14,7 @@ show_date: true
 # Gruppen.
 ^ unter der Woche
 
-Kirchehoch3 in Berlin-Pankow trifft sich auch unter der Woche in kleinen Gruppen: Hauskreis, Psalmengebet, Musikteam und Teenagerkreis. Schreib vorher an {{kontakte.gruppen}}, dann erfährst du den nächsten Termin. Im Gemeinderat sind die Leute, die bei uns Verantwortung tragen.
+Kirchehoch3 in Berlin-Pankow trifft sich auch unter der Woche in kleinen Gruppen: Hauskreis, Psalmengebet, Musikteam und Teenagerkreis. Schreib vorher kurz, dann erfährst du den nächsten Termin. Die Adresse ist die vom Gemeinderat. Dort sind die Leute, die bei uns Verantwortung tragen.
 
 ::: jump
 - [Termine](#termine)
@@ -25,17 +25,19 @@ Kirchehoch3 in Berlin-Pankow trifft sich auch unter der Woche in kleinen Gruppen
 :::
 
 ::: plate mint
-*In kleinen Gruppen*
-`Hauskreis, Psalmengebet, Musikteam, Teenagerkreis`
+*Schreib uns vorher*
+
+{{kontakte.gruppen}}
 :::
 
 ## Wer trifft sich wann? {#termine}
 
 Diese Angaben sind vom {{gruppen.angaben_vom}}. Frag bitte nach, bevor du kommst.
 
-::: rows
+::: rows large
 ### Musikteam
-`{{gruppen.musikteam.tag|gross}}, {{gruppen.musikteam.von}}`
+*{{gruppen.musikteam.tag|gross}}, {{gruppen.musikteam.von}}*
+
 `{{gruppen.musikteam.ort}}`
 
 ::: when termine gruppen.musikteam
@@ -43,7 +45,8 @@ Diese Angaben sind vom {{gruppen.angaben_vom}}. Frag bitte nach, bevor du kommst
 :::
 
 ### Hauskreis
-`{{gruppen.hauskreis.tag|gross}}, {{gruppen.hauskreis.von}}`
+*{{gruppen.hauskreis.tag|gross}}, {{gruppen.hauskreis.von}}*
+
 `{{gruppen.hauskreis.ort}}`
 Ein Hauskreis ist eine kleine Gruppe, die sich bei jemandem zu Hause trifft und über Glauben und Alltag redet. In diesem geht es vor allem um christliche Spiritualität.
 
@@ -52,8 +55,9 @@ Ein Hauskreis ist eine kleine Gruppe, die sich bei jemandem zu Hause trifft und 
 :::
 
 ### Psalmengebet
-`{{gruppen.psalmengebet.tag|gross}}, {{gruppen.psalmengebet.von}}, alle zwei Wochen`
-`{{gruppen.psalmengebet.ort}}`
+*{{gruppen.psalmengebet.tag|gross}}, {{gruppen.psalmengebet.von}}*
+
+`Alle zwei Wochen, {{gruppen.psalmengebet.ort}}`
 Wir beten gemeinsam Psalmen. Das sind Lieder und Gebete aus der Bibel.
 
 ::: when termine gruppen.psalmengebet
@@ -75,6 +79,8 @@ Der Kreis trifft sich nicht jede Woche. Diese Angaben sind vom {{gruppen.angaben
 :::
 
 ## Kann ich dazukommen? {#dazukommen}
+
+**Meistens ja.**
 
 In der Regel ist das leicht, und du kannst auch später die Gruppe wechseln. Manche Gruppen kennen sich schon lange, andere sind recht neu.
 

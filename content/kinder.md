@@ -3,7 +3,7 @@ path: /kinder/
 language: de
 title: "Gottesdienst mit Kindern in Berlin-Pankow – Kirchehoch3"
 description: "Während des Gottesdienstes von Kirchehoch3 in Berlin-Pankow haben die Kinder ihr eigenes Programm mit qualifizierter Betreuung. So sorgen wir für ihren Schutz."
-updated: 2026-12-26
+updated: 2026-12-30
 area: /kinder/
 letterhead: none
 notice: true
@@ -15,7 +15,9 @@ show_date: true
 *Was machen meine Kinder?*
 
 ::: fest kinderschutz
-Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder haben in dieser Zeit ihr eigenes Programm, mit qualifizierter Betreuung. Am ersten Sonntag im Monat ist Brunch, mit Bausteinen zum Spielen. Wir nehmen kleine Leute genauso ernst wie große.
+Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder haben in dieser Zeit ihr eigenes Programm, mit qualifizierter Betreuung. Am ersten Sonntag im Monat ist Brunch, mit Bausteinen zum Spielen.
+
+[So schützen wir die Kinder](#wer-passt-auf)
 
 ::: plate rose
 *{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
@@ -24,6 +26,10 @@ Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst
 :::
 
 ## Vor dem ersten Mal {#sonntag}
+
+::: large
+Wir nehmen kleine Leute *genauso ernst wie große.*
+:::
 
 ::: slot kinder_alter
 ::: else

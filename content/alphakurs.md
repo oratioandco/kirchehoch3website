@@ -3,18 +3,18 @@ path: /alphakurs/
 language: de
 title: "Glaubenskurs Alpha und Gespräche in Berlin-Pankow – Kirchehoch3"
 description: "Bei Kirchehoch3 in Berlin-Pankow kannst du über Glauben reden, auch wenn du selbst nicht glaubst: zu zweit im Gespräch oder mit anderen im Alpha-Kurs."
-updated: 2026-12-26
+updated: 2026-12-30
 area: ""
-letterhead: full
+letterhead: none
 notice: false
 switch: /english/#talk
 show_date: true
 ---
 
 # Fragen zum Glauben.
-`Gespräch und Alpha-Kurs`
+*Muss ich dafür schon glauben?*
 
-Bei Kirchehoch3 in Berlin-Pankow kannst du über Glauben reden, auch wenn du selbst nicht glaubst: zu zweit im Gespräch oder mit anderen im Alpha-Kurs.
+Nein. Bei Kirchehoch3 in Berlin-Pankow kannst du über Glauben reden, auch wenn du selbst nicht glaubst: zu zweit im Gespräch oder mit anderen im Alpha-Kurs.
 ::: when alpha-termin
 Der nächste Kurs beginnt am {{kurse.alpha.beginn}}.
 ::: else
@@ -25,10 +25,19 @@ Der nächste Kurs ist {{kurse.alpha.wann}}.
 
 Wir meinen: Jeder Mensch sollte selbst entscheiden, woran er oder sie glaubt.
 
+::: plate mint
+*Zu zweit oder mit anderen*
+`Gespräch und Alpha-Kurs`
+:::
+
 ::: fest hilfe
 ## Zu zweit {#gespraech}
 
-Für ein Gespräch zu zweit musst du nicht auf den Kurs warten. Schreib deine Frage an {{kontakte.alles}}, und wir verabreden ein Gespräch.
+::: large
+Deine Frage *muss nicht fertig sein.*
+:::
+
+Schreib sie so, wie sie dir im Kopf herumgeht, an {{kontakte.alles}}. Wir verabreden ein Gespräch. Auf den Kurs musst du dafür nicht warten.
 [Wer mit dir redet](/reden/)
 :::
 
@@ -51,7 +60,7 @@ Der Termin für den nächsten Alpha-Kurs steht noch nicht fest. Schreib an {{kon
 [Was wir glauben](/wer-wir-sind/#glaube), steht in wenigen Sätzen auf der Seite „Wer wir sind“. Wie wir davon erzählen, hörst du in unseren [Predigten](/predigtarchiv/).
 
 ::: next-step
-Deine Frage muss nicht fertig sein. Schreib sie so, wie sie dir im Kopf herumgeht.
+Schreib uns deine Frage.
 {{kontakte.alles}}
 :::
 

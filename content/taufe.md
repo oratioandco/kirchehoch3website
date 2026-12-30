@@ -3,9 +3,9 @@ path: /taufe/
 language: de
 title: "Taufe in Berlin-Pankow: am See oder drinnen – Kirchehoch3"
 description: "Taufe am See oder drinnen: Kirchehoch3 in Berlin-Pankow tauft Menschen, die selbst an Jesus glauben. Säuglinge taufen wir nicht, aber wir segnen sie gern."
-updated: 2026-12-29
+updated: 2026-12-30
 area: ""
-letterhead: full
+letterhead: none
 notice: false
 switch: /english/#about
 show_date: true
@@ -30,11 +30,24 @@ Kirchehoch3 in Berlin-Pankow tauft Menschen, die selbst an Jesus glauben und das
 
 ## So feiern wir Taufe {#feier}
 
-Du erzählst, wie dein Weg mit Jesus angefangen hat. Vor der Gemeinde und den Gästen bekennst du dich zu ihm als deinem Retter und Herrn. Dann taufen wir dich auf den Namen des Vaters, des Sohnes und des Heiligen Geistes: Du tauchst im Wasser unter und wieder auf.
+::: rows large
+### Erzählen.
+Du erzählst, wie dein Weg mit Jesus angefangen hat. Vor der Gemeinde und den Gästen bekennst du dich zu ihm als deinem Retter und Herrn.
+
+### Untertauchen.
+Dann taufen wir dich auf den Namen des Vaters, des Sohnes und des Heiligen Geistes. Du tauchst im Wasser unter, wie jemand, der stirbt und ins Grab gelegt wird.
+
+### *Auftauchen.*
+Du tauchst wieder auf, wie jemand, der zu neuem Leben aufersteht.
+:::
 
 ## Was bedeutet die Taufe? {#bedeutung}
 
-Die Taufe ist ein Zeichen. Sie steht für das Ende eines Lebens in eigener Regie und für den Anfang eines Lebens unter der guten Herrschaft von Jesus. So beschreibt es der Römerbrief in Kapitel 6. Im Wasser kann man das sehen: Du tauchst unter wie jemand, der stirbt und ins Grab gelegt wird. Du tauchst auf wie jemand, der zu neuem Leben aufersteht. Die Worte, mit denen wir taufen, stehen im Matthäusevangelium, Kapitel 28, Vers 19.
+::: large
+Die Taufe ist ein Zeichen *für ein Ende und einen Anfang.*
+:::
+
+Sie steht für das Ende eines Lebens in eigener Regie und für den Anfang eines Lebens unter der guten Herrschaft von Jesus. So beschreibt es der Römerbrief in Kapitel 6, und im Wasser kann man es sehen. Die Worte, mit denen wir taufen, stehen im Matthäusevangelium, Kapitel 28, Vers 19.
 
 ## Tauft ihr Babys? {#baby}
 
