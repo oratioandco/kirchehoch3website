@@ -83,9 +83,9 @@ export function answers(ctx, nodes) {
 }
 const ANSWER = /^\*\*([^*]{2,23}[.!])\*\*$/;
 const LINE = 13; // letters of an answer that still stand on one line
-// "Ihr eigenes Programm." breaks where both lines are about as long.
+// "Ihr eigenes Programm." breaks where both lines are about as long. A number stays with the word before it: "Eichenstraße 61."
 const linesOf = (word) => {
-  const words = word.split(' ');
+  const words = word.split(/ (?!\d)/);
   if (word.length <= LINE || words.length < 2) return [word];
   const broad = (c) => Math.max(...c.map((x) => em(x)));
   return words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]).sort((a, b) => broad(a) - broad(b))[0];

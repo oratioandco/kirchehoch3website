@@ -43,6 +43,7 @@ Hard spaces       are set by the build, not in these files: between a number and
 {{x|und}}         the same dates in a sentence: 3. Januar, 7. Februar, 7. März und 4. April 2027.
                   A value with commas works too: "107, 124, 155" becomes 107, 124 und 155
 {{x|wochentag}}   the day of the week of a date: Donnerstag / Thursday
+{{x|ort}}         the place people know, from an address line: "12345 Stadt, Ortsteil Dorf" becomes Dorf
 {{block.anfahrt}} the shared block of that name from _rahmen (also block.termin, block.seiten = the page list of the foot)
                   Inside a table the bar of a filter may stand as it is, or as \|. Half a placeholder stops the build.
 Worked out from the lists, never typed (build, then again by the script in the browser, Berlin time):
@@ -73,7 +74,8 @@ TEXT
                   "^ seit {{gemeinde.seit}}". The build works out how large both may stand. In a section with text beside it
                   every raised When has the same small size: "Heiliger Geist ^ 2025" on the page of the sermons.
 **Ja.**           alone, directly below a question (## or ###): the answer in one word or a few, set very large. At most 24 letters with
-                  the full stop; from 14 letters on it stands on two lines. The words behind it say more. One or two on a page.
+                  the full stop; from 14 letters on it stands on two lines, a number on the line of its word ("Eichenstraße 61.").
+                  It may be a value of facts.json. The words behind it say more. One or two on a page.
                   Under a question of "answers" a photo may follow (![words](id)): it stands below the question.
 `in backticks`    a fact: a time, a place, a name of something, in ordinary letters (write normally, the style sheet does the rest)
 ## Heading {#id}  section with its address
@@ -96,7 +98,8 @@ TEXT
                   page (the right half of the window). The room takes only a photo of the church's own, never an example.
                   Files: <id>-<width>.avif in several widths and the largest as .jpg too (README, "Ein Foto austauschen").
 Large words       "Brunch.", "Gottesdienst." and the date of the closing invitation fill their line on every screen. The build
-                  works out how broad a word is (build/breite.mjs), nothing is marked here. A long word is set smaller.
+                  works out how broad a word is (build/breite.mjs), nothing is marked here. A long word is set smaller. The three
+                  headlines of the start page that fill a line ("sunday", "row" and "Gottesdienste.") take at most 22 letters.
 Short sections    Neighbouring sections of at most 300 characters each, without a box, share one block: rows between
                   hairlines instead of a stage for every line. The build counts, nothing is marked here.
                   On a legal page (letterhead: legal) every section is such a row: a short text there is not less important.
@@ -149,18 +152,21 @@ each LIST         one row for every entry of the list that is not over; {{eintra
                   Gottesdienst only; everywhere else it is "an einem anderen Ort". The structured data of such a service
                   and its calendar file take this place too.
 photo-note        one small grey line directly under a photo or a row of photos, in normal letters.
+                  If "steps" or "sunday" has one photo only, it stands right below this photo, wherever the box stands.
                   It goes when the church's own photo arrives, by itself: the build knows the example pictures. If only some of a
                   row are examples, the words come from "Kleine Worte" in _rahmen.de.md.
 bildnachweis      shown while an example picture stands anywhere; {Bildnachweis} in it names the pages (Impressum)
 jump              jump links. If they need more than one line, they share the lines out evenly.
 plate COLOUR      the light behind the headline, and the one fact of the page. The word says how far the light has gone up:
                   mint = still low, both = as in the sign of the church, rose = far. It is one light on the whole website.
-                  Stands before the first section: *the fact* large, below it lines `in backticks`.
+                  Stands before the first section: *the fact* large, at most 32 letters, below it lines `in backticks`, each at most 44.
+                  The letters count as they are shown, a placeholder with its value.
                   A picture before the first section stands below the light, with the photo-note as its line. On a wide window the
                   fact stays on the light above it. A page without the box has no light (pages for a hard moment, legal pages).
 account NAME      account number with the copy button
 button            the one framed link, with the sentence that says where it leads
-next-step         the one next step, set apart by the upright line
+next-step         the one next step, at the end of the page. Its first line says or asks what it is for, below it stands the way to go.
+                  A wide window sets both beside each other, as every section
 also-asked        at most two links to neighbours
 verbatim          the church's own words. Do not edit.
 fest KIND         a closed place: hilfe (help for people in need), kinderschutz (protection of children), geld (money and accounts),

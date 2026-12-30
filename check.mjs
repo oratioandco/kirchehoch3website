@@ -868,6 +868,10 @@ test('every page is light: under 150 KB on the first visit, pictures not counted
   });
 });
 
+test('a number in an answer said large stands on the line of its word', () => {
+  for (const [file, html] of Object.entries(pages)) for (const [, line] of all(/<span class="line">([^<]*)<\/span>/g, html)) assert.doesNotMatch(line.trim(), /^\d+\D?$/, file);
+});
+
 machine('a photo at a question stands before or behind the answer in the file: the page shows the question, its answer, then the photo', () => {
   const photo = '![Viele bunte Spielsteine.](1587654780291-39c9404d746b-quer)';
   const order = (html, head) => {
