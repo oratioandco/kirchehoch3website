@@ -83,7 +83,7 @@ An jedem ersten Sonntag im Monat um {{brunch.uhrzeit}}.
 
 ::: slot brunch_praktisch
 ::: else
-Komm einfach, wie du bist. Was du beim ersten Mal mitbringst, ob der Brunch etwas kostet und wie lange er dauert, sagen wir dir gern: {{gemeinde.telefon}} oder {{kontakte.alles}}.
+Ob du beim ersten Mal schon etwas zu essen mitbringen sollst, ob du dich anmelden musst, was der Brunch kostet und wie lange er dauert: Frag uns einfach unter {{gemeinde.telefon}} oder {{kontakte.alles}}.
 :::
 
 ## So kommst du hin {#anfahrt}

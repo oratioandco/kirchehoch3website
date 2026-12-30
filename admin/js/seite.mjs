@@ -23,10 +23,16 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
   const emit = (again) => { onChange({ text, neu }); if (again) draw(again); };
   const src = (id, w) => neu[id]?.[w] ?? `../images/${id}-${w}.jpg`;
 
-  // A photo that is saved but not online yet comes from where it was saved.
-  function picture(p, w) {
-    const img = el('img', { src: src(p.id, w), alt: p.alt, loading: 'lazy' });
-    img.addEventListener('error', async () => { const b = await stored(`${p.id}-${w}.jpg`).catch(() => null); if (b) img.src = URL.createObjectURL(b); }, { once: true });
+  // Its place does not say which sizes a photo has: an earlier one may have others. So one after the other is tried, the largest first. A photo that is
+  // saved but not online yet comes from where it was saved.
+  function picture(p, sizes) {
+    const own = Object.keys(neu[p.id] ?? {}).map(Number);
+    const widths = [...new Set(own.length ? own : [...sizes, 1088, 930, 864])].sort((a, b) => b - a);
+    const img = el('img', { alt: p.alt, loading: 'lazy' });
+    const ways = [...widths.map((w) => () => src(p.id, w)), ...widths.map((w) => async () => { const b = await stored(`${p.id}-${w}.jpg`).catch(() => null); return b && URL.createObjectURL(b); })];
+    const next = async () => { while (ways.length) { const from = await ways.shift()(); if (from) { img.src = from; return; } } };
+    img.addEventListener('error', next);
+    next();
     return img;
   }
   async function photo(place, isNew) {
@@ -58,8 +64,7 @@ export function pageField(root, { value, onChange, addFile, name, path, reason }
     if (p.kind === 'flaeche') return locked || places(text).some((x) => x.kind === 'foto' && !text.split('\n').slice(Math.min(x.line, p.line), Math.max(x.line, p.line)).some((l) => l.startsWith('## '))) ? null
       : el('div', { class: 'fest' }, 'Hier steht eine farbige Fläche. Schöner ist ein eigenes Foto. ', button('Eigenes Foto zeigen', () => photo(p, true)));
     if (p.kind === 'foto') {
-      const w = shapeOf(text, p.line).widths;
-      return el('figure', { class: 'foto' }, picture(p, w.at(-1)), el('figcaption', {}, p.alt, locked ? null : button('Anderes Foto nehmen', () => photo(p, false))));
+      return el('figure', { class: 'foto' }, picture(p, shapeOf(text, p.line).widths), el('figcaption', {}, p.alt, locked ? null : button('Anderes Foto nehmen', () => photo(p, false))));
     }
     const box = wordBox({ text: p.text, kind: p.kind, lang, label: p.kind === 'ueberschrift' ? 'Überschrift' : 'Text', locked, onHint: tell,
       onChange: (s) => { text = change(text, p, s); tell(); emit(); mark(); } });

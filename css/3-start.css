@@ -7,7 +7,7 @@
    What the opening holds shares the height that is there (--free): first the paper, then the sign, and the words are as large as the rest
    allows. So nothing ever touches, in no window and with no long name of a special service. In a very low window the words keep a size
    that can be read, and the opening is higher than the window. */
-.kh3-entrance{--far:145vmax;--logo:clamp(6.5rem,36vw,17svh);--paper-least:12.5rem;--ground:var(--paper-least);--hold:70svh;--ox:calc(var(--side) + var(--logo)*.0142);--free:calc(100svh - var(--bar) - var(--ground));position:relative}
+.kh3-entrance{--far:145vmax;--logo:clamp(6.5rem,36vw,17svh);--paper-least:12.5rem;--ground:var(--paper-least);--hold:84svh;--ox:calc(var(--side) + var(--logo)*.0142);--free:calc(100svh - var(--bar) - var(--ground));position:relative}
 .kh3-entrance:has(.when--long){--paper-least:15.5rem}
 @media(max-width:43.99em){.kh3-opening:has(.when--long) .name{display:none}}
 .door{position:relative}
@@ -18,6 +18,8 @@
 /* While the sheet turns, its lower edge is no edge: a seam of rosé light runs along it, half on the sheet and half below it. The three words
    go into it as into mist. At rest it is not there. */
 .kh3-opening .trail{position:absolute;left:var(--ox);top:calc(100% - var(--far)/8);width:calc(var(--far)/4);height:calc(var(--far)/4);transform-origin:0 50%;opacity:0;background:conic-gradient(from 0deg at 0 50%,#e6c0b500 70deg,#e6c0b518 76deg,#e6c0b55c 82deg,#e6c0b5b8 86.5deg,#e6c0b5f5 89deg,#e6c0b5 89.7deg,#e6c0b5 90.2deg,#e6c0b5c0 91.2deg,#e6c0b566 93.6deg,#e6c0b522 97deg,#e6c0b500 101deg)}
+/* Without a photo the light goes on behind it: there the seam runs out into warm light, as rosé over mint would be grey. */
+.kh3-entrance:has(.kh3-room.bare) .trail{background:conic-gradient(from 0deg at 0 50%,#e6c0b500 70deg,#e6c0b518 76deg,#e6c0b55c 82deg,#e6c0b5b8 86.5deg,#e6c0b5f5 89deg,#e8c6bb 90deg,#eed5c8 92deg,#f3e4d8e0 95deg,#f3e4d8a0 99deg,#f3e4d850 104deg,#f3e4d800 110deg)}
 .kh3-opening .still{position:absolute;bottom:0;left:calc(var(--far) - var(--ox));width:calc(100vw - var(--bars,0px));height:calc(100svh - var(--ground));min-height:var(--least);transform-origin:var(--ox) 100%}
 .kh3-opening .still::before{content:"";position:absolute;inset:0;background:var(--grain),var(--glow)}
 .kh3-opening h1{position:absolute;top:calc(var(--bar) - .5rem);inset-inline:var(--side);font-weight:400;font-size:var(--size);line-height:.98;letter-spacing:-.02em;text-wrap:initial;margin-inline-start:-.035em;white-space:nowrap}
@@ -72,6 +74,8 @@
 .grown .kh3-room h2{white-space:normal}
 .kh3-room :is(.line,.half){display:block}
 .kh3-room em .half{margin-inline-start:.06em}
+/* Beside a photo the second voice steps back a little, as in the first draft of this look. */
+.kh3-room:not(.bare) h2 em{color:#6f6f6c}
 .kh3-room figure{min-width:0}
 .kh3-room .pane{max-width:var(--photo)}
 .kh3-room .text>*+*{margin-top:.75rem}
@@ -160,7 +164,8 @@
 @media(min-width:48em){.kh3-band{font-size:1.625rem}}
 
 /* Block: row (kh3-row): photos of people in frames of one shape, over the whole window and cut at both edges. js/scroll.js lets them pass
-   while the section does, and a thumb, a mouse or the arrow keys can move them as well. */
+   while they stand whole in the window, and a thumb, a mouse or the arrow keys can move them as well. So a frame is never higher than about
+   half the window, and five or six photos stand smaller: otherwise they would have to hurry. */
 .kh3-row{padding-block:4.5rem;overflow:hidden}
 .kh3-row>.in{padding-inline:var(--side)}
 .kh3-row .hoch--big{--most-size:9rem}
@@ -171,7 +176,7 @@
 .kh3-row li{flex:none;width:var(--frame);scroll-snap-align:start}
 .kh3-row li:last-child{scroll-snap-align:end}
 .kh3-row>.in+.scroller+.in{margin-top:1rem}
-@media(min-width:44em){.kh3-row{padding-block:6rem}.kh3-row .scroller{margin-top:3rem;scroll-snap-type:none}.kh3-row ul{--frame:clamp(16rem,30vw,32.5rem);gap:min(3.33vw,3rem)}}
+@media(min-width:44em){.kh3-row{padding-block:6rem}.kh3-row .scroller{margin-top:3rem;scroll-snap-type:none}.kh3-row ul{--frame:clamp(14rem,min(30vw,48svh),32.5rem);gap:min(3.33vw,3rem)}.kh3-row ul:has(li:nth-child(5)){--frame:clamp(13rem,min(22vw,40svh),26rem)}}
 @media(min-width:64em){.kh3-row{padding-block:7rem 8rem}}
 
 /* Block: the next Sunday (kh3-sunday). Its word stands on the light, as large as its line, the real day raised behind it. The light ends
@@ -217,11 +222,11 @@
 .kh3-steps .text{margin-top:.6rem;max-width:32rem;text-wrap:pretty}
 .kh3-steps .text>*+*{margin-top:.5rem}
 .kh3-steps .bare .words{border-top:1px solid var(--hair)}
-.kh3-steps figure{margin:0;max-width:var(--photo)}
+.kh3-steps figure{margin:0}
 @media(max-width:43.99em){.kh3-steps .without .words{border-top:1px solid var(--hair)}.kh3-sunday li:first-child.without{margin-top:0}.kh3-sunday li:first-child.without .words{border-top:0}}
 
 /* Block: answers (kh3-answers): somebody asks in the voice that asks, the church answers in one word, as large as it is short, or in a few on
-   two lines. A photo may stand below the question. */
+   two lines. On a phone a photo of the answer stands below it, on a wide screen below the question. */
 .kh3-questions{max-width:var(--page);margin-inline:auto;padding:1rem var(--edge) 4.5rem}
 .kh3-questions>h2{font:400 var(--fact)/1.5 var(--sans)}
 .kh3-answer{display:grid;gap:.5rem}
@@ -230,7 +235,7 @@
 .kh3-answer :is(h2,h3){font:italic 400 min(7.9vw,2.25rem)/1.2 var(--serif)}
 .kh3-answer .word{--sink:-.1em;font:400 min(var(--big)/var(--em),5.375rem)/1 var(--serif);letter-spacing:-.02em;margin-inline-start:-.03em;width:fit-content}
 .kh3-answer .word .line{display:block}
-.kh3-answer .kh3-plate{margin-top:.75rem}
+.kh3-answer .kh3-plate{margin-top:1.5rem}
 .kh3-answer .text{margin-top:1.375rem;max-width:34rem;text-wrap:pretty}
 .kh3-answer .text>*+*{margin-top:.75rem}
 .kh3-answer .text>.kh3-voice{font:italic 400 var(--voice)/1.3 var(--serif)}

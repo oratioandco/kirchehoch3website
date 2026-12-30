@@ -70,15 +70,34 @@ function tieWords(s) {
   // The brackets of a link stay outside.
   return groups.map((g) => (g.length < 2 ? g[0] : g.join(' ').replace(/^(\[?)(.*?)(\]\(.*)?$/, `$1${TIE}$2${END}$3`))).join(' ');
 }
-// A long sentence said large: "Jesus Christus" stays one name, and the last words of each voice stay together, up to 21 letters, so no line
+// A sentence said large breaks where one takes a breath: behind a comma or a colon, where the voice changes, and before "und", if what stands
+// before and behind is long enough for a line of its own. Each part is a span (.part) that begins a line of its own and only breaks where it is longer than one.
+const breaths = (s) => {
+  const out = [''];
+  for (const w of s.split(/(?<=[,:]) | (?=(?:und|and) )/)) {
+    const [before, least] = [out.at(-1), /^(und|and) /.test(w) ? 18 : 12];
+    if (!before) out[out.length - 1] = w;
+    else if (before.length >= least && w.length >= 12) out.push(w);
+    else out[out.length - 1] = `${before} ${w}`;
+  }
+  return out;
+};
+export function inParts(s) {
+  if (s.includes('{{')) return s;
+  const parts = s.split(/(?<=[^*]) (?=\*)|(?<=\*) (?=[^*])/).flatMap((run) => { const voice = /^\*.*\*$/.test(run) ? '*' : ''; return breaths(run.replace(/^\*|\*$/g, '')).map((p) => [voice, p]); });
+  if (parts.length < 2) return s;
+  // "kennen" is not to stand without its "sich".
+  return parts.map(([voice, p]) => `\uE006${voice}${tie(p).replace(/(?<!\uE002[^\uE003]*)\bsich \p{L}+/u, `${TIE}$&${END}`)}${voice}\uE007`).join(' ');
+}
+// A long sentence said large: "der in Jesus Christus" stays whole, and the last words of each voice stay together, up to 21 letters, so no line
 // ends the sentence with a single word.
-export const tieLong = (s) => s.replace(/Jesus Christus/g, `${TIE}$&${END}`).split(/(?<=\*) /).map((part) => {
+export const tieLong = (s) => s.replace(/(?:der in )?Jesus Christus/g, `${TIE}$&${END}`).split(/(?<=\*) /).map((part) => {
   const words = part.replace(/\*$/, '').split(' ');
   let n = 1;
   while (n < words.length - 1 && words.slice(-n - 1).join(' ').length <= 21 && !words.at(-n - 1).includes(END)) n += 1;
   return `${words.slice(0, -n).join(' ')} ${TIE}${words.slice(-n).join(' ')}${END}${/\*$/.test(part) ? '*' : ''}`;
 }).join(' ');
-const bare = (s) => s.replace(/[\uE002\uE003]/g, '');
+const bare = (s) => s.replace(/[\uE002\uE003\uE006\uE007]/g, '');
 // A name with a remark in brackets behind it: the brackets stay whole.
 const tieName = (s) => { const [, name, remark] = /^(.*?)(?: (\([^()]+\)))?$/.exec(s); return tie(name) + (remark ? ` ${TIE}${remark}${END}` : ''); };
 
@@ -192,7 +211,7 @@ export function inline(ctx, text) {
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/\d{5} Berlin(-Pankow)?|Berlin-Pankow|App-Store|E-Mail(?!-)|Himmelfahrt-Freizeit/g, '<span class="nw">$&</span>')
-    .replaceAll(TIE, '<span class="tie">').replaceAll(END, '</span>');
+    .replaceAll(TIE, '<span class="tie">').replaceAll('\uE006', '<span class="part">').replace(/[\uE003\uE007]/g, '</span>');
   const back = (s) => s.replace(/\uE000(\d+)\uE001/g, (_, n) => back(kept[n]));
   return withMarks(back(html));
 }
@@ -347,13 +366,46 @@ export function account(ctx, name) {
 </div>`;
 }
 
+// How broad a photo is shown, for the browser that chooses a file: [window, width, frame], the frame as width by height. Without a frame it is
+// the photo's own, 5:4 or 4:5. What the frame cuts off is loaded too: a photo of 4:3 that lies in an upright frame is shown 1.67 times as broad as the
+// frame, and one that comes closer ({näher 1.3}) as much broader. So the browser is told the width of the whole photo, not of its frame.
+const HALF = [['(min-width:90em)', '660px'], ['(min-width:44em)', '46vw']];
+const PHONE = 'calc(100vw - 48px)';
+const own = (ratio) => (ratio > 1 ? 1.25 : 0.8);
+const square = (ratio) => Math.max(1, own(ratio));
+const WIDE = [[...HALF[0], 1.5], ['(min-width:64em)', '46vw', 1.5], [...HALF[1], 1.25]];
+export const SIZES = {
+  figure: [[...HALF[0], square], ['(min-width:64em)', '46vw', square], ['(min-width:44em)', 'calc(100vw - 96px)', (ratio) => (ratio > 1 ? 1.5 : 1.25)], ['', PHONE]], // in a text
+  head: [...WIDE, ['', PHONE, 1.25]], // of a page, and below a question
+  step: [[...HALF[0], square], ['(min-width:64em)', '46vw', square], HALF[1], ['', PHONE]],
+  one: [[...HALF[0], 1.25], [...HALF[1], 1.25], ['', PHONE]], // the only photo of a Sunday
+  three: [['(min-width:90em)', '432px'], ['(min-width:44em)', '31vw'], ['', PHONE]],
+  row: [['(min-width:44em)', '30vw', 0.8], ['', '288px', 0.8]],
+  services: [['(min-width:64em)', '528px', 0.8], ['(min-width:44em)', '46vw', 0.8], ['', PHONE, 0.8]],
+  // It fills the right half of the window from the header to its caption: at a common window it is a little broader than high.
+  room: [['(min-width:44em) and (min-aspect-ratio:1/1)', (ratio) => `max(50vw,${Math.round(100 * ratio)}vh - ${Math.round(260 * ratio)}px)`], ['(min-width:44em)', '60vw'], ['', PHONE]],
+};
+// A phone with three pixels a point takes a smaller file than it could show: 2.2 pixels a point, more nobody sees there on a phone photo.
+const SHARP = 2.2 / 3; // a photo of 4:3 as a phone takes it, 342 px broad in its frame of 5:4, is served by the file with 816 pixels
+function sizesOf(sizes, ratio, near = 1) {
+  const times = (width, k) => (k === 1 ? width : width.replace(/[\d.]+(?=vw|px|rem)/g, (n) => String(Math.round(n * k * 10) / 10)));
+  return sizes.map(([media, width, frame = own]) => {
+    const f = typeof frame === 'function' ? frame(ratio) : frame;
+    const cut = Math.max(1, ratio / f) * near;
+    const k = cut < 1.02 ? 1 : cut;
+    const show = typeof width === 'function' ? width(ratio) : times(width, k);
+    if (media) return `${media} ${show}`;
+    const broad = width === PHONE ? 342 : parseFloat(width);
+    return `(max-width:30em) and (min-resolution:2.5dppx) ${Math.round(broad * k * SHARP)}px, ${show}`;
+  }).join(', ');
+}
+
 // The photo decides its frame: lying 5:4 or standing 4:5 (bilder.mjs). A photo from the form in admin/ comes as JPG only: no browser can
 // write AVIF.
-export function picture(ctx, id, alt, { sizes, first = false, cut } = {}) {
+export function picture(ctx, id, alt, { sizes = SIZES.figure, first = false, cut } = {}) {
   const { avif, jpg, width, height } = ctx.photo(id) ?? { avif: [], jpg: [1088], width: 1088, height: 1360 };
   const src = (w, type) => ctx.asset(`images/${id}-${w}.${type}`);
-  // A phone with three pixels a point takes the file of 816 (3 x 272) or 864: more nobody sees on a phone photo, and 1088 weighs twice as much.
-  const wide = sizes?.replace(/calc\(100vw - 48px\)$/, '(max-width:30em) and (min-resolution:2.5dppx) 272px, $&');
+  const wide = sizesOf(sizes, width / height, cut?.scale);
   const set = (type, widths) => `srcset="${widths.map((w) => `${src(w, type)} ${w}w`).join(', ')}" sizes="${wide}"`;
   const img = `<img${avif.length ? '' : ` ${set('jpg', jpg)}`} src="${src(jpg.at(-1), 'jpg')}" alt="${attr(alt)}" width="${width}" height="${height}"${cut ? ` style="--x:${cut.x}%;--y:${cut.y}%;--near:${cut.scale}"` : ''}${first ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low" decoding="async"'}>`;
   return `<picture>${avif.length ? `<source type="image/avif" ${set('avif', avif)}>` : ''}${img}</picture>`;
@@ -407,7 +459,7 @@ export function blocks(ctx, nodes, opts = {}) {
       case 'table': return table(ctx, n);
       case 'h': return `<h${n.level}${n.id ? ` id="${n.id}"` : ''}>${inline(ctx, tie(n.text))}</h${n.level}>`;
       case 'include': return ctx.include(ctx, n.name);
-      case 'img': return photo(ctx, n, { cls: 'kh3-figure', sizes: '(min-width:90em) 660px, (min-width:64em) 46vw, calc(100vw - 48px)' });
+      case 'img': return photo(ctx, n, { cls: 'kh3-figure', sizes: SIZES.figure });
       case 'box': return box(ctx, n, opts);
       default: throw new BuildError(`content/${ctx.file}: Mit einem Teil dieser Datei ist nichts anzufangen (${n.t}).`);
     }
@@ -421,7 +473,7 @@ function box(ctx, n, opts) {
     case 'rows': return rows(ctx, n.body, n.arg);
     case 'steps': { const { before, items, after } = readSteps(ctx, n.body); return [blocks(ctx, before), steps(ctx, items, { large: true }), after.length && `<div class="kh3-steps-end">${blocks(ctx, after)}</div>`].filter(Boolean).join('\n'); }
     case 'answers': return answers(ctx, n.body);
-    case 'large': return `<div class="kh3-large field kh3-light--rose"><p>${n.body.map((p) => p.parts.map((x) => inline(ctx, x)).join(' ')).join(' ')}</p></div>`;
+    case 'large': return `<div class="kh3-large field kh3-light--rose"><p>${inline(ctx, inParts(n.body.flatMap((p) => p.parts).join(' ')))}</p></div>`;
     case 'jump': return `<nav class="kh3-jump" aria-label="${attr(ctx.words.sprungliste)}">${list(ctx, n.body[0])}</nav>`;
     case 'account': return account(ctx, n.arg);
     case 'button': { const [a, ...rest] = n.body[0].parts; return `<div class="kh3-button"><p>${inline(ctx, a)}</p><p class="kh3-small">${inline(ctx, rest.join(' '))}</p></div>`; }
@@ -449,7 +501,7 @@ export function verbatim(ctx, nodes) {
     const only = n.t === 'p' && n.parts.length === 1 ? n.parts[0] : '';
     const voice = /^\*([^*].*[^*])\*$/.exec(only);
     const big = /^\*\*([^*]+)\*\*$/.exec(only);
-    if (voice) return `<p class="kh3-voice">${inline(ctx, voice[1])}</p>`;
+    if (voice) return `<p class="kh3-voice">${inline(ctx, inParts(voice[1]))}</p>`;
     if (big) return `<p class="kh3-big">${inline(ctx, big[1])}</p>`;
     return blocks(ctx, [n]);
   }).join('\n');

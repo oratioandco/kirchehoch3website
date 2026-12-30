@@ -14,7 +14,7 @@ import { LOCKED, PAGES, TABS, homeOf } from './admin/js/felder.mjs';
 import { factFaults, otherSundays, pageFaults } from './admin/js/pruefen.mjs';
 import { photoId } from './admin/js/seite.mjs';
 import { builtAnew, fixedFacts, onlyOffered } from './admin/js/fest.mjs';
-import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, words } from './admin/js/text.mjs';
+import { addAfter, addPhoto, change, chipsOf, pieces, places, remove, setPhoto, shapeOf, words } from './admin/js/text.mjs';
 import { phone, service } from './admin/js/richten.mjs';
 import { takeBack } from './admin/js/zurueck.mjs';
 import { question } from './admin/js/letzte.mjs';
@@ -468,4 +468,18 @@ test('Formular: keine Fachwörter', () => {
     assert.doesNotMatch(text.replace(/\{\$\w+\}/g, ''), FOREIGN, key);
     assert.doesNotMatch(text, /\b(Ihnen|Ihre?[nmrs]?)\b|\b(Sie sind|haben Sie|en Sie)\b/, key);
   }
+});
+
+test('Formular: ein Foto wird so zugeschnitten und so groß gespeichert, wie seine Stelle es zeigt', () => {
+  const at = (name, find) => { const text = read(`content/${name}.md`); const line = text.split('\n').findIndex((l) => l.startsWith(find)); assert.ok(line > 0, `${name}: ${find}`); return shapeOf(text, line + 1); };
+  // The row and "Gottesdienste." show every photo upright, the head of a page and a question every photo lying.
+  assert.deepEqual(at('start', '::: row'), { widths: [432, 640, 864], ratio: [4, 5], fixed: true });
+  assert.deepEqual([at('start', '## Gottesdienste.').ratio, at('start', '## Gottesdienste.').fixed], [[4, 5], true]);
+  assert.deepEqual([at('gottesdienst', '::: plate').ratio, at('gottesdienst', '::: plate').fixed], [[5, 4], true]);
+  assert.deepEqual([at('start', '### [Was machen meine').ratio, at('start', '### [Was machen meine').fixed], [[5, 4], true]);
+  assert.equal(at('gottesdienst', '## Muss ich mitmachen?').fixed, true);
+  // Everywhere else the frame follows the photo, and half a page of a sharp screen needs more than 864 pixels.
+  assert.deepEqual(at('start', '### Bauen.'), { widths: [432, 864, 1088], ratio: [4, 5] });
+  assert.equal(at('start', '## Ein Raum').widths.at(-1), 1440);
+  assert.match(read('admin/js/foto.mjs'), /img\.width > img\.height && !shape\.fixed \? \[5, 4\] : shape\.ratio/);
 });

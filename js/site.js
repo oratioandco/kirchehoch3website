@@ -105,16 +105,17 @@
     sheet.addEventListener('click', (e) => { if (e.target.closest('a')) sheet.close(); });
   }
 
-  // On the start page the header takes its paper when the large logo has gone up behind it, and the small sign as long as no large one is in
-  // sight: one sign at a time.
-  const bar = document.querySelector('.start .kh3-bar');
-  if (bar) {
-    const large = [document.querySelector('.kh3-opening .logo-whole'), ...document.querySelectorAll('.kh3-horizon .kh3-logo')];
+  // One sign at a time: while the whole one of a section stands in sight, the small one in the header steps back (.beside). On the start page
+  // the header takes its paper, and the small sign, when the large one of the opening has gone up behind it (.down).
+  const bar = document.querySelector('.kh3-bar');
+  const whole = document.querySelector('.kh3-opening .logo-whole');
+  const large = [whole, ...document.querySelectorAll('.kh3-horizon .kh3-logo')].filter(Boolean);
+  if (large.length) {
     const seen = new Set();
     const see = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) seen[isIntersecting ? 'add' : 'delete'](target);
-      bar.classList.toggle('down', !seen.has(large[0]));
-      bar.classList.toggle('beside', seen.size > 0 && !seen.has(large[0]));
+      bar.classList.toggle('down', !seen.has(whole));
+      bar.classList.toggle('beside', seen.size > 0 && !seen.has(whole));
     }, { rootMargin: `-${bar.offsetHeight}px 0px 0px` });
     for (const e of large) see.observe(e);
   }
@@ -150,7 +151,8 @@
 
   // Headlines and photos below the first screen appear once when they come into view: a headline rises out of its line, a photo comes
   // out from under the light, and a When climbs up behind its word. What one reads never moves, and what is on the first screen stays as it
-  // is. The room behind the opening is there already: the opening itself uncovers it.
+  // is. The room behind the opening is there already: the opening itself uncovers it. The row of people comes in from the side, and that is
+  // enough (js/scroll.js).
   if (calm.matches || document.body.classList.contains('quiet') || !('IntersectionObserver' in window)) return;
   const met = new WeakSet();
   const come = new IntersectionObserver((entries) => {
@@ -166,7 +168,7 @@
       come.unobserve(target);
     }
   }, { rootMargin: '100000px 0px -8% 0px' }); // the area reaches far up, so that nothing jumped over stays hidden
-  for (const el of document.querySelectorAll('.rise, .inner .kh3-section h2:not(.hoch *), .hoch:not(.hoch--title):has(.tag), .pane:not(.field, .kh3-room .pane)')) come.observe(el);
+  for (const el of document.querySelectorAll('.rise, .inner .kh3-section h2:not(.hoch *), .hoch:not(.hoch--title):has(.tag), .pane:not(.field, .kh3-room .pane, .kh3-row .pane)')) come.observe(el);
   // Whoever switches movement off, prints or tabs along sees everything at once.
   const all = () => document.querySelectorAll('.waits').forEach((el) => el.classList.remove('waits'));
   calm.addEventListener('change', all);

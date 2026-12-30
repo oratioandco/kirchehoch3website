@@ -26,11 +26,13 @@
   const BEAMS = [61.7, 49, 38.2];
   const FROM = [68, 54, 43]; // where each of them begins to come up (css, .rays)
   const mix = (a, b, t) => a + (b - a) * t;
+  const WORDS = [50, 66]; // the degrees between which the three words of the opening fade
 
   // The opening. The sheet of light turns up about the corner of the sign, as a door turns about its hinge, and behind it lies the room. The
   // beams run ahead of its edge, so what goes up last is rosé, and the edge itself is a seam of light (.trail). The three words lie on the sheet,
   // turned back by the same angle, so they stand still until the edge has passed them. The sign, the day and the place do not move at all, and
-  // the sentence of the room rises out of its lines when the light has gone past it (.passed). Only transforms change.
+  // the sentence of the room rises out of its lines when the light has gone past it (.passed). Two headlines are never to be read at once: the
+  // three words fade while the edge goes over them, and are gone before the sentence comes. Only transforms and opacity change.
   //
   // The thumb leads the sheet, but it never stays half open: when the scrolling ends, it goes on by itself in the direction it was going,
   // in little more than half a second. That moves the light, never the page. From there the next scroll leads it on.
@@ -38,6 +40,7 @@
     const [sheet, still, trail, whole, bar] = ['.sheet', '.still', '.trail', '.logo-whole'].map((q) => entrance.querySelector(q)).concat(document.querySelector('.kh3-bar'));
     const beams = entrance.querySelectorAll('.rays i');
     const photo = entrance.querySelector('.kh3-room figure');
+    const words = entrance.querySelector('.still h1');
     const clamp = gsap.utils.clamp(0, 1);
     let [ox, last] = [0, 0];
     const draw = (p) => {
@@ -49,18 +52,19 @@
       trail.style.transform = p ? `translateX(${-aside}px) rotate(${-line}deg) scale(4)` : '';
       trail.style.opacity = p ? Math.min(1, p * 60) : '';
       beams.forEach((beam, i) => { beam.style.transform = p ? `rotate(${line - mix(FROM[i], 124 - i * 9, p)}deg) scale(4)` : ''; });
-      // The sentence comes when the edge has gone past it, and is gone before the edge comes back to it.
-      if (line !== last) entrance.classList.toggle('passed', line > (line > last ? 64 : 87));
+      words.style.opacity = p ? clamp((WORDS[1] - line) / (WORDS[1] - WORDS[0])) : '';
+      // The sentence comes when the words have gone, and is gone before they come back.
+      if (line !== last) entrance.classList.toggle('passed', line > (line > last ? 68 : 72));
       last = line;
       for (const e of [sheet, trail]) e.classList.toggle('gone', p > 0.999);
       entrance.classList.toggle('ajar', p > 0); // only now can the photo behind be seen
       // On a phone the photo needs the place where the sign stands. The sign goes with the light, and the small one in the header takes over.
       whole.style.opacity = p && phone.matches && photo ? Math.max(0, 1 - p * 6) : '';
-      bar.classList.toggle('solid', p > 0.94 && (photo || gone));
+      bar.classList.toggle('solid', p > 0.94 && Boolean(photo || gone));
     };
-    let gone = false; // the window with the opening and the room has begun to go up
+    let gone = false; // the window with the opening and the room has begun to go up. Asked every time: a page may be opened far below it
     const now = { shown: 0 };
-    const REACH = 0.85; // the rest of the way, a tenth of the window, belongs to the open room
+    const REACH = 0.71; // the rest of the way, a quarter of the window, belongs to the open room
     let [led, was, down] = [0, 0, true];
     const go = (to, duration, ease) => gsap.to(now, { shown: to, duration, ease, overwrite: true, onUpdate: () => draw(now.shown) });
     const follow = ({ progress }) => {
@@ -78,13 +82,14 @@
       led = down ? Number(Math.max(led, was) > 0.12) : Number(Math.min(led, was) >= 0.88);
       if (now.shown !== led) go(led, 0.6, 'power2.inOut');
     };
+    const see = (t) => { gone = t.progress === 1; follow(t); draw(now.shown); };
     root.classList.add('turns');
-    const turn = ScrollTrigger.create({ trigger: entrance, start: 'top top', end: () => `+=${entrance.offsetHeight - innerHeight}`, onUpdate: follow, onToggle: (t) => { gone = t.progress === 1; draw(now.shown); }, invalidateOnRefresh: true, onRefresh: (t) => { ox = parseFloat(getComputedStyle(still).transformOrigin); follow(t); draw(now.shown); } });
+    const turn = ScrollTrigger.create({ trigger: entrance, start: 'top top', end: () => `+=${entrance.offsetHeight - innerHeight}`, onUpdate: see, onRefresh: (t) => { ox = parseFloat(getComputedStyle(still).transformOrigin); see(t); }, invalidateOnRefresh: true });
     ScrollTrigger.addEventListener('scrollEnd', settle);
     // While one looks into the room and goes on, the photo comes to rest, or without one the light in the room goes on rising. So nothing on
     // the way stands dead.
     const img = photo?.querySelector('img') ?? entrance.querySelector('.kh3-room.bare');
-    const rest = img && gsap.fromTo(img, { '--settle': photo ? 1.09 : 24 }, { '--settle': photo ? 1 : 0, ease: 'none', scrollTrigger: { trigger: entrance, start: 'top top', end: 'bottom 40%', scrub: true, invalidateOnRefresh: true } });
+    const rest = img && gsap.fromTo(img, { '--settle': photo ? 1.12 : 24 }, { '--settle': photo ? 1 : 0, ease: 'none', scrollTrigger: { trigger: entrance, start: 'top top', end: 'bottom 40%', scrub: true, invalidateOnRefresh: true } });
     return () => { gsap.killTweensOf(now); rest?.scrollTrigger.kill(); rest?.kill(); img?.style.removeProperty('--settle'); ScrollTrigger.removeEventListener('scrollEnd', settle); turn.kill(); root.classList.remove('turns', 'opens'); bar.classList.remove('solid'); draw(0); entrance.classList.remove('passed'); };
   };
   // Behind the sign and in the closing invitation the light goes up while it comes into view, and its three beams stand at last in the three
@@ -100,13 +105,21 @@
   const slide = (gsap) => {
     for (const p of bands) gsap.to(p, { x: () => innerWidth * -0.3, ease: 'none', scrollTrigger: { trigger: p.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.5, invalidateOnRefresh: true } });
   };
-  // The row of people passes while its section does, from a little right of the edge to its last photo. On a phone the thumb moves it.
-  const pass = (gsap) => {
+  // The row of people. While the section comes up it draws in from the right. It passes while its photos stand whole in the window, from the
+  // first to the last, so every one of them is seen, however wide the window is and however many there are. On a phone the thumb moves it.
+  const pass = (gsap, ScrollTrigger) => {
     if (phone.matches) return;
     for (const list of rows) {
-      const room = () => innerWidth - list.offsetWidth; // how far it reaches over the window, below zero if it does
-      const to = () => Math.max(room(), innerWidth * -0.45);
-      gsap.fromTo(list, { x: () => Math.max(innerWidth * 0.08, to() + innerWidth * 0.3) }, { x: to, ease: 'none', scrollTrigger: { trigger: list.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.5, invalidateOnRefresh: true } });
+      const header = document.querySelector('.kh3-bar').offsetHeight;
+      const go = gsap.quickTo(list, 'x', { duration: 0.35, ease: 'power2.out' });
+      const move = ({ progress, start, end }) => {
+        const whole = (list.offsetHeight * 0.9) / (end - start); // from here on the photos stand in the window, all but a tenth
+        const side = parseFloat(getComputedStyle(list).paddingInlineEnd);
+        const far = Math.min(0, innerWidth - list.offsetWidth + Math.max(0, side - 48)); // the last photo stands 48 px from the edge
+        // It is through a little before the photos leave the window, so the last one is seen too, also by somebody who scrolls fast.
+        go(progress < whole ? innerWidth * 0.08 * (1 - progress / whole) : far * Math.min(1, (progress - whole) / (1 - whole) / 0.85));
+      };
+      ScrollTrigger.create({ trigger: list, start: 'top bottom', end: () => `top ${header}px`, onUpdate: move, onRefresh: move, invalidateOnRefresh: true });
     }
   };
   const load = (src) => new Promise((ok, no) => {
@@ -125,7 +138,7 @@
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true }); // the address bar of a phone comes and goes: nothing may jump
     let close;
-    const all = gsap.context(() => { slide(gsap); rise(gsap); pass(gsap); });
+    const all = gsap.context(() => { slide(gsap); rise(gsap); pass(gsap, ScrollTrigger); });
     // Whether the light may turn like a door is asked before the first paint (build.mjs, DOOR), and again when a phone is turned or a window
     // changes its size. Somebody enlarges the words so far that they need the height (js/site.js): then the room stands below the opening.
     const door = () => {

@@ -6,7 +6,7 @@
 //   ::: steps               on an inner page: the first two stand side by side, the last one below them across the page
 //   ::: sunday brunch       on the start page (page.mjs): the next Sunday. "::: sunday" is every other one
 
-import { blocks, fact, inline, inlineText, photo } from './render.mjs';
+import { SIZES, blocks, fact, inline, inlineText, photo } from './render.mjs';
 import { em, raised } from './breite.mjs';
 import { hoch, noLonger } from './hoch.mjs';
 import { BuildError } from './error.mjs';
@@ -49,7 +49,7 @@ export function steps(ctx, items, { large = false } = {}) {
   const words = items.map((i) => ({ word: i.word.replace(/\*/g, ''), voice: voiceOf(i.word), up: upOf(ctx, i)?.text }));
   const most = (f) => Math.max(...words.map(f), 2.4).toFixed(2);
   const one = (w) => Number(/--one:([\d.]+)/.exec(raised(w.word, w.up, w.voice))[1]);
-  const sizes = large ? '(min-width:64em) 520px, (min-width:44em) 44vw, calc(100vw - 48px)' : count === 1 ? '(min-width:90em) 660px, (min-width:44em) 46vw, calc(100vw - 48px)' : '(min-width:90em) 432px, (min-width:44em) 31vw, calc(100vw - 48px)';
+  const sizes = SIZES[count === 1 ? 'one' : large ? 'step' : 'three'];
   const li = (item, i) => {
     const up = upOf(ctx, item);
     const lying = item.photo && ctx.photo(item.photo.id)?.upright === false;
@@ -66,7 +66,8 @@ ${items.map(li).join('\n')}
 }
 
 // Block: answers (kh3-answers): somebody asks, in the voice that asks, and the church answers in one word, as large as it is short, or in
-// up to three words on two lines. A photo among the words of the answer stands below the question.
+// up to three words on two lines. A photo stands behind the words, before or behind the answer in the file: on a phone one reads the question and
+// its answer first, on a wide screen the photo fills the place below the question.
 export function answers(ctx, nodes) {
   const items = [];
   for (const n of nodes) {
@@ -85,16 +86,20 @@ const linesOf = (word) => {
   const broad = (c) => Math.max(...c.map((x) => em(x)));
   return words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]).sort((a, b) => broad(a) - broad(b))[0];
 };
-export const isAnswered = (rest) => rest[0]?.t === 'p' && ANSWER.test(rest[0].parts[0] ?? '');
-export function answer(ctx, question, [first, ...rest]) {
+const isNote = (n) => n.t === 'box' && n.name === 'photo-note';
+const says = (nodes) => nodes.find((n) => n.t !== 'img' && !isNote(n));
+export const isAnswered = (nodes) => { const first = says(nodes); return first?.t === 'p' && ANSWER.test(first.parts[0] ?? ''); };
+export function answer(ctx, question, nodes) {
+  const first = says(nodes);
+  const rest = nodes.filter((n) => n !== first);
   const [, word] = ANSWER.exec(first?.parts?.[0] ?? '') ?? [];
   if (!word) throw new BuildError(`content/${ctx.file}: Unter "${inlineText(question)}" steht zuerst die Antwort in einem Wort oder in wenigen, fett und mit Punkt: **Ja.** Sie hat höchstens 24 Zeichen.`);
   const img = rest.find((n) => n.t === 'img');
-  const note = img && rest.find((n) => n.t === 'box' && n.name === 'photo-note');
+  const note = img && rest.find(isNote);
   const more = [...(first.parts.length > 1 ? [{ ...first, parts: first.parts.slice(1) }] : []), ...rest.filter((n) => n !== img && n !== note)];
   const lines = linesOf(word);
-  const picture = img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: '(min-width:64em) 520px, (min-width:44em) 44vw, calc(100vw - 48px)', note })}` : '';
-  return `<div class="kh3-answer${img ? ' has-photo' : ''}"><div class="asks">${question}</div>${picture}
+  const picture = img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: SIZES.head, note })}` : '';
+  return `<div class="kh3-answer${img ? ' has-photo' : ''}"><div class="asks">${question}</div>
 <div class="says"><p class="word rise${lines.length > 1 ? ' two' : ''}" style="--em:${Math.max(...lines.map((l) => em(l)), 1.6).toFixed(2)}">${lines.length > 1 ? lines.map((l) => `<span class="line">${inline(ctx, l)}</span>`).join(' ') : inline(ctx, word)}</p>
-<div class="text">${more.map((n) => { const v = n.t === 'p' && n.parts.length === 1 && /^\*([^*]+)\*$/.exec(n.parts[0]); return v ? `<p class="kh3-voice">${inline(ctx, v[1])}</p>` : blocks(ctx, [n]); }).join('\n')}</div></div></div>`;
+<div class="text">${more.map((n) => { const v = n.t === 'p' && n.parts.length === 1 && /^\*([^*]+)\*$/.exec(n.parts[0]); return v ? `<p class="kh3-voice">${inline(ctx, v[1])}</p>` : blocks(ctx, [n]); }).join('\n')}</div></div>${picture}</div>`;
 }

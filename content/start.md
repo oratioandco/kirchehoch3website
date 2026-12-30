@@ -18,7 +18,7 @@ show_date: false
 
 ## Ein Raum für Fragen. *Ein Ort fürs Leben.* {#vision}
 
-> Das ist der Raum hinter dem Licht. Hier darf ein eigenes Foto stehen, quer oder hoch: euer Raum, ein Tisch, an dem ihr zusammen sitzt. Darunter eine Zeile in `Akzenten`, was darauf ist. An diese Stelle kommt nur ein eigenes Foto, nie ein Beispielbild. Ohne Foto wird der Satz größer, und nichts fehlt.
+> Das ist der Raum hinter dem Licht. Hier darf ein eigenes Foto stehen, quer oder hoch: euer Raum, ein Tisch, an dem ihr zusammen sitzt. Darunter eine Zeile in `Akzenten`: bei welchem Anlass und wann, zum Beispiel `Brunch im Januar`. Was man sieht, muss nicht dastehen. An diese Stelle kommt nur ein eigenes Foto, nie ein Beispielbild. Ohne Foto wird der Satz größer, und nichts fehlt.
 
 ::: band schlicht
 Glaube • Liebe • Hoffnung • Kirchehoch3 •
@@ -30,7 +30,7 @@ Glaube • Liebe • Hoffnung • Kirchehoch3 •
 
 *Du bist willkommen.*
 
-Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow und feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Wir sind eine bunte Mischung von Menschen. Egal, wo du herkommst, egal, ob du Christ bist oder nicht: Komm, wie du bist.
+{{gottesdienst.tag|gross}} um {{gottesdienst.uhrzeit}}, auch wenn du noch nie in einer Kirche warst. Kirchehoch3 ist die Freie evangelische Gemeinde in Berlin-Pankow, eine bunte Mischung von Menschen. Egal, wo du herkommst, egal, ob du Christ bist oder nicht: Komm, wie du bist.
 
 [So läuft ein Sonntag ab](/gottesdienst/#ablauf)
 [Mehr über uns](/wer-wir-sind/)
@@ -88,7 +88,7 @@ Wir trinken ihn im Stehen. Du kannst das Gehörte in Ruhe verdauen oder jemanden
 
 ## Vielleicht fragst du dich {#fragen}
 
-> Oben fragt ein Gast, unten antwortet die Gemeinde. Die fette Zeile ist die Antwort in einem oder drei Worten und steht sehr groß. Zwei solche Fragen sind genug, die anderen stehen klein darunter.
+> Oben fragt ein Gast, unten antwortet die Gemeinde. Die fette Zeile ist die Antwort in einem oder drei Worten und steht sehr groß. Zwei solche Fragen sind genug, die anderen stehen klein darunter. Unter der Frage nach den Kindern darf ein eigenes Foto stehen: was sie während des Gottesdienstes tun, basteln oder spielen, am besten nur ihre Hände. Kein Kind soll zu erkennen sein, und es ist nicht das Foto, das schon unter „Bauen.“ steht.
 
 ::: answers
 ### [Was machen meine Kinder?](/kinder/)

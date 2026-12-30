@@ -33,6 +33,8 @@ const UNINVITING = [...QUIET, '/paare/', '/spenden/'];
 // wants no movement or has enlarged the words, in a low window (34 lines of 16 px, as in css/3-start.css) and without a script it stands below
 // it instead. js/scroll.js asks again when the window changes.
 const DOOR = "(window.kh3Door=function(r){var s=parseFloat(getComputedStyle(r).fontSize);r.classList.toggle('opens',!(matchMedia('(prefers-reduced-motion:reduce)').matches||innerHeight<544||s>20||!CSS.supports('overflow','clip')||!CSS.supports('container-type','size')))})(document.documentElement)";
+// What js/scroll.js needs. On the start page both are fetched early, behind everything one sees, so the light can turn with the first scroll.
+const GSAP = ['js/gsap.min.js', 'js/ScrollTrigger.min.js'];
 const known = new Map();
 const read = (p) => known.get(p) ?? known.set(p, readFileSync(join(ROOT, p), 'utf8')).get(p);
 
@@ -156,9 +158,9 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
 <link rel="icon" href="${ctx.asset('images/icon.svg')}" type="image/svg+xml">
 <link rel="icon" href="${ctx.asset('images/icon-32.png')}" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${ctx.asset('images/icon-180.png')}">
-${fonts.map((n) => `<link rel="preload" href="${ctx.asset(`fonts/${n}.woff2`)}" as="font" type="font/woff2" crossorigin>`).join('\n')}
+${fonts.map((n) => `<link rel="preload" href="${ctx.asset(`fonts/${n}.woff2`)}" as="font" type="font/woff2" crossorigin>`).join('\n')}${start ? GSAP.map((n) => `\n<link rel="preload" href="${ctx.asset(n)}" as="script" fetchpriority="low" media="(prefers-reduced-motion:no-preference)">`).join('') : ''}
 <style>${style}</style>
-${start ? `<script>${DOOR}</script>\n` : ''}${steps}<script src="${ctx.asset('js/site.js')}?v=${version('js/site.js')}" defer></script>${start || ctx.invites ? `\n<script src="${ctx.asset('js/scroll.js')}?v=${version('js/scroll.js')}" defer${start ? ` onerror="document.documentElement.classList.remove('opens')"` : ''} data-gsap="${ctx.asset('js/gsap.min.js')} ${ctx.asset('js/ScrollTrigger.min.js')}"></script>` : ''}
+${start ? `<script>${DOOR}</script>\n` : ''}${steps}<script src="${ctx.asset('js/site.js')}?v=${version('js/site.js')}" defer></script>${start || ctx.invites ? `\n<script src="${ctx.asset('js/scroll.js')}?v=${version('js/scroll.js')}" defer${start ? ` onerror="document.documentElement.classList.remove('opens')"` : ''} data-gsap="${GSAP.map(ctx.asset).join(' ')}"></script>` : ''}
 ${files.structuredData(ctx, base)}
 </head>
 <body class="${start ? 'start' : `inner${quiet ? ' quiet' : ''}`}">

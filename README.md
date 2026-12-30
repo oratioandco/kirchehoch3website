@@ -82,20 +82,26 @@ Zwei Dinge gehören dazu:
 
 Die Fotos sind Beispielbilder und zeigen nicht die Gemeinde. Eigene Fotos sind besser. Wer darauf zu erkennen ist, muss vorher zustimmen, bei Kindern die Eltern.
 
-Der Rahmen richtet sich nach dem Foto. **Ein quer aufgenommenes Foto steht quer (5:4), ein hochkant aufgenommenes hochkant (4:5).** Einstellen muss man dafür nichts. Was am Rand über dieses Verhältnis hinausgeht, schneidet die Seite ab. Drei Stellen haben ihren festen Rahmen: Oben auf einer Seite steht jedes Foto quer, neben „Gottesdienste.“ und in der Reihe „Menschen.“ steht jedes hochkant.
+Der Rahmen richtet sich nach dem Foto. **Ein quer aufgenommenes Foto steht quer (5:4), ein hochkant aufgenommenes hochkant (4:5).** Einstellen muss man dafür nichts. Was am Rand über dieses Verhältnis hinausgeht, schneidet die Seite ab. Vier Stellen haben ihren festen Rahmen: Oben auf einer Seite und unter einer Frage steht jedes Foto quer, neben „Gottesdienste.“ und in der Reihe „Menschen.“ steht jedes hochkant. Auf einem großen Bildschirm sind manche Rahmen etwas flacher, damit das Foto seine Spalte füllt. Lass deshalb rings um das Wichtige etwas Luft.
 
 Ist das Wichtige am Rand, sag der Seite, worauf es ankommt: `![Was zu sehen ist](name-des-fotos){Mitte 50 80, näher 1.3}`. Die erste Zahl zählt in Prozent von links, die zweite von oben. „näher“ geht von 1 bis 1.6 und darf fehlen. Ein Foto aus dem Formular ist schon zugeschnitten und braucht das nicht.
 
-Jedes Foto liegt im Ordner `images` in zwei Größen als AVIF und in der großen Größe auch als JPG. Die Zahl im Dateinamen ist die Breite in Pixeln, zum Beispiel `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`:
+Jedes Foto liegt im Ordner `images` in mehreren Größen als AVIF und in der größten auch als JPG. Die Zahl im Dateinamen ist die Breite in Pixeln, zum Beispiel `name-des-fotos-544.avif`, `name-des-fotos-816.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`:
 
-- Fotos unter „Bauen.“, „Essen.“ und den anderen Worten auf der Startseite und in der Reihe „Menschen.“: 432 und 864 Pixel breit
-- alle anderen: 544 und 1088 Pixel breit. Dazwischen darf eine dritte AVIF-Datei mit 816 Pixeln liegen, dann lädt ein Telefon weniger. Das Formular im Browser legt diese Größe von selbst an.
+| Stelle | Breiten |
+|---|---|
+| in der Reihe „Menschen.“ | 432, 640 und 864 |
+| unter „Bauen.“, „Essen.“ und den anderen Worten, und mitten im Text | 432, 864 und 1088 |
+| oben auf einer Seite, unter einer Frage, neben „Gottesdienste.“ | 544, 816 und 1088 |
+| im Raum hinter dem Licht | 544, 816, 1088 und 1440 |
 
-Eine AVIF-Datei soll nicht schwerer als 90 KB sein.
+Die Website sucht sich für jedes Gerät die passende heraus. Fehlt eine Zwischengröße, geht nichts kaputt, ein Telefon lädt dann nur mehr. Für die Reihe und für „Gottesdienste.“ schneid das Foto vorher hochkant zu (4:5). Von einem Querformat zeigt die Website dort nur die Mitte, und die wird unscharf. Das Formular im Browser schneidet zu und legt die Größen von selbst an.
+
+Eine AVIF-Datei soll nicht schwerer als 90 KB sein, die mit 1440 Pixeln nicht schwerer als 160 KB.
 
 So geht es:
 
-1. Speichere das neue Foto unter den alten Dateinamen. **Tausch immer alle drei Dateien aus.** Fast alle Browser zeigen eine der beiden AVIF-Dateien. Ist nur das JPG neu, sehen die Besucher weiter das alte Bild.
+1. Speichere das neue Foto unter den alten Dateinamen. **Tausch immer alle Dateien dieses Fotos aus.** Fast alle Browser zeigen eine der AVIF-Dateien. Ist nur das JPG neu, sehen die Besucher weiter das alte Bild.
 2. Pass die Bildbeschreibung im Text an. Das ist der Satz in eckigen Klammern hinter dem Ausrufezeichen.
 3. Unter einem Foto kann eine kurze Zeile stehen, die sagt, was es zeigt. Sie steht im Text direkt unter dem Foto zwischen `` ` ``. Nennt sie etwas von euch, zum Beispiel „Kaffee nach dem Gottesdienst“, muss es auch euer Foto sein. Unter einem Beispielbild lässt die Prüfung das nicht zu.
 4. Der Satz „Dieses Foto ist von Unsplash“ unter den Fotos verschwindet von selbst, sobald dort keine Beispielbilder mehr stehen. Der Bildnachweis im Impressum ändert sich mit.
@@ -105,7 +111,7 @@ So geht es:
 
 Auf Brunch, Gottesdienst, Kinder, Kontakt, Wer wir sind, Taufe, Gruppen, Freizeit und English steht die Überschrift auf einem Feld aus Licht, darunter die wichtigste Angabe der Seite, zum Beispiel „Sonntags, 11 Uhr“. Mit einem eigenen Foto endet das Licht dort, wo das Foto beginnt, und nichts liegt auf dem Foto. In der Datei der Seite steht die Angabe zwischen `::: plate` und `:::`, vor dem ersten Abschnitt mit `##`.
 
-- **Foto statt Feld:** Schreib in der Datei der Seite über den ersten Abschnitt mit `##` eine Zeile wie `![Was auf dem Foto zu sehen ist](name-des-fotos)`. Die drei Dateien dazu heißen `name-des-fotos-544.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`.
+- **Foto statt Feld:** Schreib in der Datei der Seite über den ersten Abschnitt mit `##` eine Zeile wie `![Was auf dem Foto zu sehen ist](name-des-fotos)`. Die Dateien dazu heißen `name-des-fotos-544.avif`, `name-des-fotos-816.avif`, `name-des-fotos-1088.avif` und `name-des-fotos-1088.jpg`.
 - **Andere Worte:** Die erste Zeile zwischen Sternchen steht groß, die Zeilen zwischen `` ` `` stehen klein darunter. Die Farben macht die Website selbst.
 - **Kein Feld:** alles von `::: plate` bis `:::` streichen.
 
@@ -119,7 +125,7 @@ Die Startseite steht in `content/start.md`, von oben nach unten in der Reihenfol
 - **Menschen** ist eine Reihe mit drei bis sechs eigenen Fotos. Sie stehen zwischen `::: row` und `:::`, jedes in einer eigenen Zeile. Mit weniger als drei zeigt die Website diesen Teil nicht.
 - **Der nächste Sonntag** steht zweimal in der Datei, einmal als Brunch (`::: sunday brunch`) und einmal als gewöhnlicher Sonntag (`::: sunday`). Zu sehen ist immer der, der als Nächstes kommt.
 - **Fotos unter „Bauen.“, „Essen.“ und den anderen Worten:** Die Zeile mit dem Foto kommt direkt unter die Zeile mit `###`. Nimm nur ein Foto, das genau dieses Wort zeigt. Fehlt eins, steht das Wort selbst an seiner Stelle, so groß wie seine Spalte. Gibt es nur eins, steht es groß links, und alle drei Worte stehen daneben.
-- **Handyfotos sind richtig hier.** Nur das Foto im Raum hinter dem Licht steht groß, das einzelne Foto beim Sonntag 660 Pixel breit. Alle anderen sind höchstens 520 bis 530 Pixel breit, und keins muss eine Seite allein tragen.
+- **Handyfotos sind richtig hier.** Nur das Foto im Raum hinter dem Licht steht groß. Alle anderen füllen höchstens ihre Hälfte der Seite, 660 Pixel, und keins muss eine Seite allein tragen. Dafür reicht ein Foto direkt aus dem Handy. Eines aus einem Chat ist zu klein.
 
 ### Die Einladung am Ende einer Seite
 
@@ -163,7 +169,7 @@ node --test check.mjs     prüft alles, dauert etwa zwei Minuten
 
 Hat `facts.json` oder ein Text einen Fehler, baut das Programm nichts. Es sagt auf Deutsch, in welcher Datei und meist auch in welcher Zeile der Fehler steckt. Beginnt eine Meldung mit „Hinweis“, wird gebaut, aber jemand sollte etwas nachtragen, zum Beispiel neue Brunch-Termine.
 
-Wer an `css/` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Startseite in 16 Fenstergrößen, auch in kleinen und gedrehten, und meldet, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa fünf Minuten.
+Wer an `css/`, an `js/scroll.js` oder am Anfang der Startseite etwas ändert, startet dazu `node --test check-fenster.mjs`. Das öffnet die Website in einem echten Browser. In 16 Fenstergrößen, auch in kleinen und gedrehten, meldet es, wenn sich im ersten Bild Logo, Worte, Datum oder Foto berühren. Dann scrollt es und prüft, was sich bewegt: das Licht über den Fotos, den Wechsel der beiden großen Sätze, die Reihe der Fotos, den Kopf nach dem Neuladen und das Telefon, das jemand dreht. Dafür muss Playwright mit Chromium installiert sein. Fehlt es, wird die Prüfung übersprungen. Sie dauert etwa sechs Minuten.
 
 Die Prüfung findet unter anderem: tote Links, von Hand getippte Angaben, alte Adressen, fehlende Bildbeschreibungen, Verbindungen zu fremden Servern, zu schwere Seiten und Seiten, die nicht zum letzten Bau passen.
 

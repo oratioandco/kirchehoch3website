@@ -1,7 +1,7 @@
-// Looks at the opening of the start page in real windows: node --test check-fenster.mjs
+// Looks at the website in real windows, first at the opening of the start page: node --test check-fenster.mjs
 // The logo, the three words, the day, the place, the sentence of the room and its photo never touch, in no window, with no long name of a
-// special service, and after a phone was turned or a window was enlarged. check.mjs needs nothing to install and so cannot see this. This file
-// needs Playwright with Chromium; where there is none it says so and is skipped.
+// special service, and after a phone was turned or a window was enlarged. Further down: what moves while one scrolls. check.mjs needs nothing
+// to install and so cannot see this. This file needs Playwright with Chromium; where there is none it says so and is skipped.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -70,9 +70,9 @@ const look = () => {
   return { opens, open, bad: [...new Set(bad)] };
 };
 
-const visit = async (browser, url, w, h) => {
+const visit = async (browser, url, w, h, day = DAY) => {
   const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 1000, hasTouch: w < 1000, locale: 'de-DE', timezoneId: 'Europe/Berlin' });
-  await context.clock.install({ time: new Date(`${DAY}T10:00:00+01:00`) });
+  await context.clock.install({ time: new Date(`${day}T10:00:00+01:00`) });
   const page = await context.newPage();
   await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
@@ -145,4 +145,157 @@ test('a photo of the services stands beside the words, and right below the word 
     }
   } finally { await browser.close(); site.close(); }
   assert.deepEqual(faults, []);
+});
+
+// Opens a page of a built website in one window after the other. Every visit gets [page, context, w, h]; what it finds goes into the list.
+const inWindows = async (how, sizes, look) => {
+  const browser = await chromium.launch();
+  const site = await serve(buildSite({ day: DAY, ...how }).out);
+  const faults = [];
+  try {
+    for (const [w, h, path = ''] of sizes) {
+      const { page, context } = await visit(browser, site.url + path, w, h, how.day);
+      await look({ page, context, w, h, say: (s) => faults.push(`${w}x${h}: ${s}`) });
+      await context.close();
+    }
+  } finally { await browser.close(); site.close(); }
+  assert.deepEqual(faults, []);
+};
+const skip = !chromium && 'Playwright is not installed here';
+const walk = (page, to, steps = 12) => page.evaluate(async ([y, n]) => {
+  document.documentElement.classList.remove('glides');
+  const from = scrollY;
+  for (let i = 1; i <= n; i += 1) { scrollTo(0, Math.round(from + ((y - from) * i) / n)); await new Promise((ok) => { setTimeout(ok, 40); }); }
+}, [to, steps]);
+// The share of the points at which two pictures of the same place clearly differ, 0 to 1.
+const differ = (page, a, b) => page.evaluate(async (list) => {
+  const [x, y] = await Promise.all(list.map(async (src) => {
+    const img = new Image(); img.src = `data:image/png;base64,${src}`; await img.decode();
+    const c = document.createElement('canvas'); [c.width, c.height] = [img.width, img.height];
+    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+    return ctx.getImageData(0, 0, c.width, c.height).data;
+  }));
+  let other = 0;
+  for (let i = 0; i < x.length; i += 4) if (Math.max(...[0, 1, 2].map((k) => Math.abs(x[i + k] - y[i + k]))) > 6) other += 1;
+  return other / (x.length / 4);
+}, [a, b].map((p) => p.toString('base64')));
+
+// The light once turned about the middle of the lower edge: at the end of its time a wedge of rosé still lay on the photo and went out at once.
+test('a photo comes out from under the light whole: shortly before the end nothing of the light is left on it', { skip }, () => inWindows({}, [[390, 844], [1440, 900]], async ({ page, say }) => {
+  const pane = page.locator('.kh3-sunday .pane').first();
+  const at = await pane.evaluate((e) => { const img = e.querySelector('img'); img.loading = 'eager'; return e.getBoundingClientRect().top + scrollY; });
+  await page.evaluate(() => { document.documentElement.classList.remove('glides'); });
+  if (!await pane.evaluate((e) => e.classList.contains('waits'))) say('the photo does not wait under the light');
+  await page.evaluate((y) => scrollTo(0, y - 120), at);
+  await page.waitForFunction((e) => e.classList.contains('comes'), await pane.elementHandle());
+  const held = (share) => pane.evaluate((e, s) => { for (const a of e.getAnimations({ subtree: true })) if (a.effect.pseudoElement === '::after') { a.pause(); const { delay, duration } = a.effect.getComputedTiming(); a.currentTime = (delay + duration) * s; } }, share);
+  const shot = async () => { await page.waitForTimeout(120); return pane.screenshot(); };
+  await held(0.95);
+  const nearly = await shot();
+  await held(0.4);
+  const half = await shot();
+  await pane.evaluate((e) => { for (const a of e.getAnimations({ subtree: true })) a.finish(); });
+  const done = await shot();
+  if (await differ(page, half, done) < 0.2) say('no light lies on the photo while it comes');
+  const rest = await differ(page, nearly, done);
+  if (rest > 0.002) say(`at 95 % of its time the light still lies on ${(rest * 100).toFixed(1)} % of the photo`);
+}));
+
+test('two headlines are never read at once: the words of the opening are gone before the sentence of the room comes', { skip }, () => inWindows({ texts: { 'start.md': withPhoto } }, [[390, 844], [1440, 900]], async ({ page, say }) => {
+  const end = await page.evaluate(() => {
+    window.both = [];
+    const [entrance, words] = ['.kh3-entrance', '.still h1'].map((q) => document.querySelector(q));
+    const see = () => { const o = Number(words.style.opacity || 1); if (entrance.classList.contains('passed') && o > 0.02) window.both.push(o.toFixed(2)); requestAnimationFrame(see); };
+    see();
+    return entrance.offsetHeight - innerHeight;
+  });
+  for (const to of [end, end * 0.4, end, 0]) { await walk(page, to); await page.waitForTimeout(300); }
+  await page.waitForTimeout(900);
+  const both = await page.evaluate(() => window.both);
+  if (both.length) say(`the words were still there, at ${both.slice(0, 3)}, when the sentence had come`);
+  if (await page.evaluate(() => document.querySelector('.still h1').style.opacity) !== '') say('back at the top the words are not whole');
+}));
+
+test('a page opened again further down has the paper of its header', { skip }, () => inWindows({}, [[390, 844], [1440, 900]], async ({ page, say }) => {
+  await page.evaluate(() => { document.documentElement.classList.remove('glides'); scrollTo(0, document.querySelector('.kh3-entrance').offsetHeight - innerHeight + 130); });
+  await page.waitForTimeout(900);
+  const paper = () => page.evaluate(() => getComputedStyle(document.querySelector('.kh3-bar')).backgroundColor);
+  const first = await paper();
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(1400);
+  if (await page.evaluate(() => scrollY) < 200) say('the browser did not come back to the place');
+  if (first !== 'rgb(247, 246, 242)' || await paper() !== first) say(`the header is ${await paper()}`);
+}));
+
+// The browser holds on to what lies at the middle of the upper edge. That was the header, which stands still, and so it went to the top.
+test('a phone that is turned stays at the place where somebody reads', { skip }, () => inWindows({}, [[390, 844], [390, 844, 'wer-wir-sind/']], async ({ page, say }) => {
+  await walk(page, 2600);
+  await page.waitForTimeout(500);
+  const place = () => page.evaluate(() => scrollY / document.documentElement.scrollHeight);
+  const before = await place();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(900);
+  const after = await place();
+  if (Math.abs(after - before) > 0.12) say(`turned, it went from ${Math.round(before * 100)} % to ${Math.round(after * 100)} % of the page`);
+}));
+
+// The row follows the scrolling a third of a second behind. How busy the machine is must not decide here, so this follows at once.
+test('the row of people shows every photo whole while it passes, with three, four or six', { skip }, async () => {
+  for (const n of [3, 4, 6]) {
+    const row = read('content/start.md').replace(/^::: row\n[\s\S]*?^:::$/m, `::: row\n${Array(n).fill(PHOTO.split('\n')[0]).join('\n\n')}\n:::`);
+    await inWindows({ texts: { 'start.md': row } }, [[1024, 768], [1440, 900], [1920, 960]], async ({ page, say }) => {
+      const { top, high } = await page.evaluate(() => {
+        const list = document.querySelector('.kh3-row ul');
+        window.shown = [...list.children].map(() => 0);
+        const header = document.querySelector('.kh3-bar').offsetHeight;
+        const see = () => {
+          [...list.children].forEach((li, i) => { const r = li.getBoundingClientRect(); const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0); const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, header); window.shown[i] = Math.max(window.shown[i], (Math.max(0, w) * Math.max(0, h)) / (r.width * r.height)); });
+          requestAnimationFrame(see);
+        };
+        see();
+        return { top: list.getBoundingClientRect().top + scrollY, high: innerHeight };
+      });
+      await walk(page, top - high * 1.1, 6);
+      await page.waitForFunction(() => window.gsap);
+      await page.evaluate(() => { window.gsap.globalTimeline.timeScale(30); });
+      await walk(page, top, 50);
+      await page.waitForTimeout(700);
+      const shown = await page.evaluate(() => window.shown);
+      shown.forEach((s, i) => { if (s < 0.9) say(`${n} photos: of number ${i + 1} no more than ${Math.round(s * 100)} % is ever seen`); });
+    });
+  }
+});
+
+test('the weekday of the closing invitation never stands in the line below it', { skip }, async () => {
+  for (const day of ['2027-09-04', '2027-11-06', '2027-12-04']) {
+    await inWindows({ day, factsText: JSON.stringify({ ...facts, brunch: { ...facts.brunch, termine: [day.replace(/\d\d$/, (d) => String(Number(d) + 1).padStart(2, '0'))] } }) }, [[1024, 768], [1200, 800], [1440, 900]], async ({ page, say }) => {
+      const gap = await page.evaluate(() => {
+        const [word, way] = ['.kh3-invite .weekday', '.kh3-invite .way'].map((q) => document.querySelector(q));
+        const c = document.createElement('canvas').getContext('2d'); const s = getComputedStyle(word); c.font = `${s.fontStyle} ${s.fontSize} ${s.fontFamily}`;
+        const range = document.createRange(); range.selectNodeContents(word); const line = range.getBoundingClientRect(); const m = c.measureText(word.textContent);
+        const base = line.top + (line.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+        return way.getBoundingClientRect().top - (base + m.actualBoundingBoxDescent);
+      });
+      if (gap < 4) say(`${day}: ${Math.round(gap)} px between the weekday and the words below it`);
+    });
+  }
+});
+
+// "Bauen.", "Essen." and "Singen." may each have a photo or none.
+test('on the page about the brunch no photo ever covers words, with none, one, two or three of them', { skip }, async () => {
+  const brunch = read('content/brunch.md');
+  for (const words of [[], ['Bauen'], ['Essen'], ['Singen'], ['Bauen', 'Essen'], ['Bauen', 'Singen'], ['Bauen', 'Essen', 'Singen']]) {
+    const text = words.reduce((s, w) => s.replace(new RegExp(`^### \\*?${w}\\.\\*?\\n(\\^.*\\n)?`, 'm'), `$&${PHOTO.split('\n')[0]}\n`), brunch);
+    await inWindows({ texts: { 'brunch.md': text } }, [[820, 1180, 'brunch/'], [1440, 900, 'brunch/']], async ({ page, say }) => {
+      const bad = await page.evaluate(() => {
+        const list = document.querySelector('.kh3-steps');
+        const photos = [...list.querySelectorAll('.pane')].map((e) => e.getBoundingClientRect());
+        const lines = [...list.querySelectorAll('.words')].flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e.querySelector('.text')); return [[e.querySelector('h3').textContent, e.querySelector('h3').getBoundingClientRect()], ...[...r.getClientRects()].map((x) => [e.querySelector('h3').textContent, x])]; });
+        const next = document.querySelector('.kh3-large').getBoundingClientRect();
+        const cross = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        return [...new Set(lines.filter(([, r]) => photos.some((p) => cross(p, r)) || cross(next, r)).map(([n]) => n)), ...(photos.some((p) => cross(p, next)) ? ['a photo and the light below'] : [])];
+      });
+      if (bad.length) say(`photos below ${words.join(', ') || 'none'}: covered are ${bad.join(', ')}`);
+    });
+  }
 });

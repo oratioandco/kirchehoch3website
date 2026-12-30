@@ -23,8 +23,7 @@ Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst
 :::
 
 ::: plate both
-*{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
-`{{gemeinde.strasse}}`
+*{{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}*
 `{{gemeinde.plz}} {{gemeinde.ort}}`
 
 ::: when naechster brunch
@@ -57,9 +56,9 @@ Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst
 ## So läuft ein Sonntag ab {#ablauf}
 
 ::: when brunch-kommt
-Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Der nächste ist am {{brunch.kommend}}. Dann läuft der Vormittag anders. An den übrigen Sonntagen gehört das hier dazu:
+Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Da läuft der Vormittag anders. Der nächste Brunch ist am {{brunch.kommend}}. An allen anderen Sonntagen gehört das hier dazu:
 ::: else
-Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Dann läuft der Vormittag anders. An den übrigen Sonntagen gehört das hier dazu:
+Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Da läuft der Vormittag anders. An allen anderen Sonntagen gehört das hier dazu:
 :::
 
 ::: each ausfaelle spaeter

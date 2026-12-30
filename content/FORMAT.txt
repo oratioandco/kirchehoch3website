@@ -80,14 +80,17 @@ TEXT
 ![words](id)      picture; the id is the number of the photo at images.unsplash.com, saved in the own site.
                   In the head of a page it stands below the headline on the paper. The light ends where the photo begins.
                   Its frame follows the photo: 5:4 if it is wider than high, 4:5 otherwise. Nothing is marked here.
-                  Three places have a frame of their own: the head of a page and a question 5:4, "Gottesdienste." and "row" 4:5.
+                  Four places have a frame of their own: the head of a page and a question 5:4, "Gottesdienste." and "row" 4:5.
+                  On a wide screen some frames are lower, so that the photo fills its column: 3:2 in the head and at a question, and
+                  square for an upright photo in a text or on the page about the brunch.
                   ![words](id){Mitte 50 80, näher 1.3}   the point that matters, in percent from the left and from the top, and how
                   much closer the photo is shown, from 1 to 1.6 ("näher" may be left out).
                   A line `in backticks` directly below it is its caption. It says what the photo shows, in a few words.
                   In a section one photo stands below the heading, beside the text; several photos of a section stand side by side on one line,
                   whatever their shapes. Below a word in "steps" or "sunday" it belongs to this word and shows exactly this.
-                  Photos come from phones, so none stands broader than 530 px. Two exceptions: the only photo of a Sunday (660 px) and the
-                  room of the start page (the right half of the window). The room takes only a photo of the church's own, never an example.
+                  Photos come from phones, so none stands broader than its half of the page (660 px). One exception: the room of the start
+                  page (the right half of the window). The room takes only a photo of the church's own, never an example.
+                  Files: <id>-<width>.avif in several widths and the largest as .jpg too (README, "Ein Foto austauschen").
 Large words       "Brunch.", "Gottesdienst." and the date of the closing invitation fill their line on every screen. The build
                   works out how broad a word is (build/breite.mjs), nothing is marked here. A long word is set smaller.
 Short sections    Neighbouring sections of at most 300 characters each, without a box, share one block: rows between

@@ -65,7 +65,7 @@ Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}}
 {{kontakte.alles}}
 {{gemeinde.telefon}}
 
-`Verbinden`
+`Mehr von uns`
 [Instagram]({{links.instagram}})
 [Facebook]({{links.facebook}})
 [App im Browser]({{links.app}})

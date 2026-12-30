@@ -121,15 +121,22 @@ export const stamp = (source, day = today()) => source.replace(/^updated: .*$/m,
 
 // ----- photos
 
-// Which cut a photo needs, by the place it stands in: larger beside a headline, in the room and at the services of the start page, smaller in the row of
-// people, below a word and in the middle of a text. The size between is the one most phones load.
+// Which cut and which sizes a photo needs, by the place it stands in. The room of the start page is the largest, the row of people the smallest. The size
+// between is the one most phones load. In a "fixed" place the page shows every photo in one shape, whatever the photo is: it is cut to this shape
+// here, in sight of the one who chooses it. Everywhere else a photo taken lying stays lying (foto.mjs).
 export function shapeOf(source, line) {
   const lines = source.split('\n');
   const start = /^path: \/$/m.test(source);
-  const section = lines.slice(0, line).filter((l) => l.startsWith('## ')).at(-1) ?? '';
-  const big = start ? /\{#(vision|gatherings)\}/.test(section) : !section;
-  if (start && /\{#menschen\}/.test(section)) return { widths: [432, 864], ratio: [4, 5] };
-  return big ? { widths: [544, 816, 1088], ratio: [4, 5] } : { widths: [432, 864], ratio: [10, 13] };
+  const above = lines.slice(0, line);
+  const section = above.filter((l) => l.startsWith('## ')).at(-1) ?? '';
+  // A question is a heading that is answered in one word, as **Ja.** (build/steps.mjs), whether the photo stands before the answer or behind it.
+  const head = above.findLastIndex((l) => /^##/.test(l));
+  const says = lines.slice(head + 1).find((l) => l.trim() && !/^(!\[|`|>|:::)/.test(l)) ?? '';
+  if (start && section.includes('{#menschen}')) return { widths: [432, 640, 864], ratio: [4, 5], fixed: true };
+  if (start && section.includes('{#gatherings}')) return { widths: [544, 816, 1088], ratio: [4, 5], fixed: true };
+  if (start && section.includes('{#vision}')) return { widths: [544, 816, 1088, 1440], ratio: [4, 5] };
+  if (!section || /^\*\*[^*]+[.!]\*\*$/.test(says)) return { widths: [544, 816, 1088], ratio: [5, 4], fixed: true };
+  return { widths: [432, 864, 1088], ratio: [4, 5] };
 }
 export const setPhoto = (source, line, id, alt) => at(source, (l) => { l[line] = `![${clean(alt).trim()}](${id})`; });
 // Before the field of colour. The build shows the photo in its place, and the field comes back when the photo goes.

@@ -642,7 +642,7 @@ machine('a brunch on another Sunday, and one Sunday at another hour, stand on th
   const moved = page((f) => { f.brunch.termine = ['2027-03-14', '2027-04-04']; });
   assert.match(moved('brunch/index.html'), /14\. März 2027 11 Uhr diesmal am zweiten Sonntag im Monat/);
   assert.equal(moved('brunch/index.html').match(/diesmal/g).length, 1);
-  assert.match(moved('gottesdienst/index.html'), /Am ersten Sonntag im Monat feiern wir um 11 Uhr Brunch-Gottesdienst, am selben Ort\. Der nächste ist am 14\. März/);
+  assert.match(moved('gottesdienst/index.html'), /Am ersten Sonntag im Monat feiern wir um 11 Uhr Brunch-Gottesdienst, am selben Ort\. Da läuft der Vormittag anders\. Der nächste Brunch ist am 14\. März/);
   const early = (sonntag) => page((f) => { f.brunch.termine = ['2027-04-04']; f.besondere_gottesdienste = [{ name: 'Gottesdienst', name_en: '', datum: '2027-03-14', uhrzeit: '10:30', ort: '', text: '', text_en: '', sonntag }]; });
   assert.match(early('entfaellt')('index.html'), /14\. März[^.]{0,12}um 11 Uhr kein Gottesdienst/);
   assert.match(early('entfaellt')('index.html'), /10:30 Uhr/);
@@ -779,4 +779,42 @@ test('every page is light: under 150 KB on the first visit, pictures not counted
     const total = sizeOf(html) + fonts + scripts;
     assert.ok(total < 150 * 1024, `${file}: ${Math.round(total / 1024)} KB`);
   });
+});
+
+test('a photo at a question stands before or behind the answer in the file: the page shows the question, its answer, then the photo', () => {
+  const photo = '![Viele bunte Spielsteine.](1587654780291-39c9404d746b-quer)';
+  const order = (html, head) => {
+    const part = html.split('<div class="kh3-answer').find((x) => x.includes('class="asks"') && textOf(x.slice(0, 900)).includes(head)) ?? '';
+    return ['class="asks"', 'class="says"', '<figure'].map((x) => part.indexOf(x));
+  };
+  const inner = read('content/gottesdienst.md');
+  const [head, answer] = [/^## .*Muss ich mitmachen\?.*$/m.exec(inner)?.[0], '**Nein.**'];
+  assert.ok(head && inner.includes(answer), 'gottesdienst.md no longer asks "Muss ich mitmachen?"');
+  const without = inner.replace(/^!\[[^\n]*\n(`[^\n]*`\n)?/gm, '');
+  const line = without.split('\n').find((l) => l.startsWith(answer));
+  for (const text of [without.replace(line, `${photo}\n\n${line}`), without.replace(line, `${line}\n\n${photo}`)]) {
+    const [asks, says, figure] = order(buildSite({ day: DAY, texts: { 'gottesdienst.md': text } }).out['gottesdienst/index.html'], 'Muss ich mitmachen?');
+    assert.ok(asks > 0 && says > asks && figure > says, `gottesdienst: ${[asks, says, figure]}`);
+  }
+  const start = read('content/start.md');
+  const said = start.split('\n').find((l) => l.startsWith('**Ihr eigenes Programm.**'));
+  for (const text of [start.replace(said, `${photo}\n\n${said}`), start.replace(said, `${said}\n\n${photo}`)]) {
+    const [asks, says, figure] = order(buildSite({ day: DAY, texts: { 'start.md': text } }).out['index.html'], 'Was machen meine Kinder?');
+    assert.ok(asks > 0 && says > asks && figure > says, `start: ${[asks, says, figure]}`);
+  }
+});
+
+test('a photo that its frame cuts off is loaded as large as it is really shown', () => {
+  const lying = '![Viele bunte Spielsteine.](1587654780291-39c9404d746b-quer)';
+  const row = read('content/start.md').replace(/^::: row\n[\s\S]*?^:::$/m, `::: row\n${Array(3).fill(lying).join('\n\n')}\n:::`);
+  const html = buildSite({ day: DAY, texts: { 'start.md': row } }).out['index.html'];
+  const sizes = /class="kh3-row[\s\S]*?sizes="([^"]+)"/.exec(html)?.[1] ?? '';
+  // The frame of the row is 30vw broad and upright. A photo of 930 x 744 that fills its height is 1.56 times as broad.
+  const broad = Number(/\(min-width:44em\) ([\d.]+)vw/.exec(sizes)?.[1]);
+  assert.ok(Math.abs(broad - 30 * (930 / 744 / 0.8)) < 1, `row: ${sizes}`);
+  // A phone with three pixels a point takes 2.2 of them: 251 x 3 = 753, the file with 816 pixels.
+  assert.match(pages['brunch/index.html'], /\(min-resolution:2\.5dppx\) 251px/);
+  // One that has the shape of its frame is not loaded larger, and one shown closer is.
+  const one = (cut) => Number(/\(min-width:44em\) ([\d.]+)vw/.exec(/class="kh3-row[\s\S]*?sizes="([^"]+)"/.exec(buildSite({ day: DAY, texts: { 'start.md': row.replaceAll(lying, `![Viele bunte Spielsteine.](1587654780291-39c9404d746b)${cut}`) } }).out['index.html'])[1])[1]);
+  assert.ok(Math.abs(one('{Mitte 50 50, näher 1.5}') / one('') - 1.5) < 0.02);
 });

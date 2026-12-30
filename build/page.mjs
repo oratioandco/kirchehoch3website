@@ -1,7 +1,7 @@
 // The frame around every page: head, header, menu, letterhead, notice, foot.
 
 import { contains, tableOf, LINK_LINE } from './parse.mjs';
-import { attr, blocks, flat, inline, inlineText, later, link, list, open, paragraph, photo, rows, tie, tieLong, verbatim, formatDate } from './render.mjs';
+import { SIZES, attr, blocks, flat, inline, inlineText, later, link, list, open, paragraph, photo, rows, tie, tieLong, verbatim, formatDate } from './render.mjs';
 import { comingLine, invitation, onNext } from './naechster.mjs';
 import { em } from './breite.mjs';
 import { pull, withDay } from './hoch.mjs';
@@ -182,7 +182,6 @@ function sections(ctx, nodes, closing) {
   return out.filter(Boolean).join('\n');
 }
 
-const IN_TEXT = '(min-width:64em) 520px, (min-width:44em) 60vw, calc(100vw - 48px)';
 const isWide = (n) => isBox('steps')(n) || isBox('large')(n);
 
 // "content" here and "text" in the rows are no styles. The reading view of a browser goes by such names: without them it takes a section
@@ -195,7 +194,7 @@ function section(ctx, { head, body }) {
   const note = figure.length ? body.find(isBox('photo-note')) : undefined;
   const rest = body.filter((n) => n.t !== 'img' && n !== note);
   const h2 = head.up ? withDay(ctx, head) : head.text ? `<h2>${inline(ctx, tie(head.text))}</h2>` : '<div></div>';
-  const pictures = figure.length ? `\n<div class="kh3-figures${figure.length > 1 ? ' several' : ''}">${figure.map((n) => photo(ctx, n, { cls: 'kh3-figure', sizes: IN_TEXT, note: figure.length > 1 ? undefined : note })).join('\n')}${figure.length > 1 && note ? `\n${blocks(ctx, [note])}` : ''}</div>` : '';
+  const pictures = figure.length ? `\n<div class="kh3-figures${figure.length > 1 ? ' several' : ''}">${figure.map((n) => photo(ctx, n, { cls: 'kh3-figure', sizes: SIZES.figure, note: figure.length > 1 ? undefined : note })).join('\n')}${figure.length > 1 && note ? `\n${blocks(ctx, [note])}` : ''}</div>` : '';
   // What happens at the same time, and one sentence said large, take the whole width. What stands behind them stands below.
   const at = rest.findIndex(isWide);
   if (at < 0) return `<section class="kh3-section"${head.id ? ` id="${head.id}"` : ''}><div class="in content">\n${h2}\n<div class="body">${blocks(ctx, rest)}</div>${pictures}\n</div></section>`;
@@ -219,7 +218,7 @@ function photoRow(ctx, { head, body }) {
   if (photos.length > ROW_MOST) throw new BuildError(`content/${ctx.file}: In "::: row" stehen ${photos.length} Fotos. Mehr als ${ROW_MOST} sind zu viele, eine Reihe hat drei bis sechs.`);
   if (photos.length < ROW_LEAST) return '';
   const rest = [...body.filter((n) => n !== box), ...box.body.filter((n) => n.t !== 'img')];
-  const frame = (n) => photo(ctx, n, { sizes: '(min-width:44em) 30vw, 288px' }).replace('class="pane"', 'class="pane upright"');
+  const frame = (n) => photo(ctx, n, { sizes: SIZES.row }).replace('class="pane"', 'class="pane upright"');
   return `<section class="kh3-row" id="${head.id}">
 <div class="in">${withDay(ctx, head, { cls: 'hoch--big' })}</div>
 <div class="scroller" role="group" tabindex="0" aria-label="${attr(inlineText(inline(ctx, head.text)).replace(/[.!]$/, ''))}"><ul>
@@ -237,7 +236,9 @@ const lightOf = (ctx, box, what) => {
   return box.arg || 'both';
 };
 const besideWords = (n) => n.t === 'img' || isBox('photo-note')(n) || isBox('plate')(n);
-const HALF = '(min-width:64em) 520px, (min-width:44em) 44vw, calc(100vw - 48px)';
+// The one fact of the page is a line with something from facts.json in it. On a phone with a photo it alone stays above the photo (.stays).
+const isFact = (n) => n.t === 'p' && n.parts.length === 1 && /^\*[^*]*\{\{[^*]*\*$/.test(n.parts[0]);
+const plate = (ctx, nodes) => nodes.map((n) => { const html = verbatim(ctx, [n]); return isFact(n) ? html.replace('class="kh3-voice"', 'class="kh3-voice stays"') : html; }).join('\n');
 
 export function innerPage(ctx, nodes) {
   const [h1, ...after] = nodes;
@@ -255,8 +256,8 @@ export function innerPage(ctx, nodes) {
   const jump = top.find(isBox('jump'));
   const head = onLight ? `<div class="kh3-head kh3-head--light kh3-light--${box ? lightOf(ctx, box, 'plate') : 'both'}${img ? ' has-photo' : ''}"><div class="field" aria-hidden="true"></div>
 <div class="in">
-${[letterhead(ctx), title, `<div class="facts"><div>${under}</div>${box ? `\n<div class="fact">${verbatim(ctx, box.body)}</div>` : ''}</div>`,
-    img && photo(ctx, img, { cls: 'kh3-plate', sizes: HALF, first: true, note: all.find(isBox('photo-note')) }),
+${[letterhead(ctx), title, `<div class="facts"><div>${under}</div>${box ? `\n<div class="fact">${plate(ctx, box.body)}</div>` : ''}</div>`,
+    img && photo(ctx, img, { cls: 'kh3-plate', sizes: SIZES.head, first: true, note: all.find(isBox('photo-note')) }),
     `<div class="words">\n${blocks(ctx, top.filter((n) => n !== jump))}\n</div>`, jump && blocks(ctx, [jump])].filter(Boolean).join('\n')}
 </div></div>`
     : `<div class="kh3-head"><div class="words">\n${[letterhead(ctx), title, under, blocks(ctx, top)].filter(Boolean).join('\n')}\n</div></div>`;
@@ -321,9 +322,8 @@ ${ctx.now()}`;
     const size = `--em:${most(lines.map((l) => [bare(l), voice(l)]))};--half:${most(halves.flatMap((h, i) => h.map((x) => [x, voice(lines[i])])))};--n:${halves.flat().length}`;
     const words = halves.map((h, i) => { const x = h.map((t) => `<span class="half">${inline(ctx, t)}</span>`).join(' '); return `<span class="line">${voice(lines[i]) === 'italic' ? `<em>${x}</em>` : x}</span>`; }).join(' ');
     const shape = img && (ctx.photo(img.id)?.upright === false ? 'lying' : 'upright');
-    const HALF = '(min-width:44em) and (min-aspect-ratio:1/1) 50vw, (min-width:44em) 60vw, calc(100vw - 48px)';
     return `<section class="kh3-room ${shape ?? 'bare'}" id="${head.id}" style="${size}">
-<h2>${words}</h2>${img ? `\n${photo(ctx, img, { sizes: HALF, note: body.find(isBox('photo-note')) })}` : ''}${rest.length ? `\n<div class="text">${blocks(ctx, rest)}</div>` : ''}
+<h2>${words}</h2>${img ? `\n${photo(ctx, img, { sizes: SIZES.room, note: body.find(isBox('photo-note')) })}` : ''}${rest.length ? `\n<div class="text">${blocks(ctx, rest)}</div>` : ''}
 </section>`;
   },
 
@@ -364,7 +364,7 @@ ${blocks(ctx, body)}
     const at = words.findIndex(isBox('contact'));
     const end = words.findLastIndex(isBox('contact')) + 1;
     return `<section class="kh3-services${img ? ' has-photo' : ''}" id="${head.id}"><div class="in">
-${withDay(ctx, head, { cls: 'hoch--big' })}${img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: '(min-width:64em) 528px, (min-width:44em) 44vw, calc(100vw - 48px)', note: body.find(isBox('photo-note')) })}` : ''}
+${withDay(ctx, head, { cls: 'hoch--big' })}${img ? `\n${photo(ctx, img, { cls: 'kh3-plate', sizes: SIZES.services, note: body.find(isBox('photo-note')) })}` : ''}
 <div class="words">
 ${verbatim(ctx, words.slice(0, at))}${end < words.length ? `\n${blocks(ctx, words.slice(end))}` : ''}</div>
 <div class="where">

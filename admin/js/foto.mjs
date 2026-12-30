@@ -1,4 +1,4 @@
-// A photo from the phone: cut to the place, described, agreed to. The two files the site needs are drawn anew here in the browser.
+// A photo from the phone: cut to the place, described, agreed to. The files the site needs are drawn anew here in the browser.
 // Drawing carries over the picture only: place, time and camera, which a phone writes into every photo, stay behind.
 
 import { el } from './satz.mjs';
@@ -47,8 +47,8 @@ export function askPhoto({ shape, use, alt = '', first = false }) {
       if (!file) return;
       try { img = await createImageBitmap(file); } catch { stop(choose, 'Dieses Foto lässt sich hier nicht öffnen. Mach auf dem Handy ein Bildschirmfoto davon und nimm das, oder wähl ein anderes.'); return; }
       if (Math.min(img.width / ratio[0], img.height / ratio[1]) * ratio[0] < 600) { stop(choose, `Dieses Foto ist zu klein (${img.width} mal ${img.height} Bildpunkte), es würde unscharf. Nimm das Original aus der Fotosammlung, nicht eines aus einem Chat.`); img = null; return; }
-      // A photo taken lying stays lying, one taken upright stays upright: its frame on the page follows it.
-      ratio = img.width > img.height ? [5, 4] : shape.ratio;
+      // A photo taken lying stays lying, one taken upright stays upright: its frame on the page follows it. Only a few places have one shape for all.
+      ratio = img.width > img.height && !shape.fixed ? [5, 4] : shape.ratio;
       H = Math.round((W * ratio[1]) / ratio[0]);
       view.height = H * 2;
       [zoom, x, y] = [1, 0.5, 0.5];
@@ -80,7 +80,8 @@ export function askPhoto({ shape, use, alt = '', first = false }) {
       ready.textContent = 'Einen Moment …';
       try {
         const files = [];
-        for (const w of widths) {
+        // Never larger than the photo is: the largest size falls away where it would only be blown up. Two are always there.
+        for (const w of widths.filter((x, i) => i < 2 || x <= cut()[2] * 1.05)) {
           const c = canvas(w, Math.round((w * ratio[1]) / ratio[0]));
           const ctx = c.getContext('2d');
           ctx.imageSmoothingQuality = 'high';

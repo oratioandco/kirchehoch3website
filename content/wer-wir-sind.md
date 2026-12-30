@@ -13,7 +13,7 @@ show_date: true
 
 # Wer wir sind.
 ^ seit {{gemeinde.seit}}
-*Wer steckt dahinter?*
+*Wer seid ihr?*
 
 Kirchehoch3 ist die Freie evangelische Gemeinde (FeG) in Berlin-Pankow. Es gibt sie seit {{gemeinde.seit}}. Als Freikirche ist sie unabhängig vom Staat und verzichtet auf Kirchensteuer. Sie gehört zum Bund Freier evangelischer Gemeinden.
 
@@ -37,7 +37,7 @@ Fragen, auch aus der Nachbarschaft und von der Presse, beantworten wir unter {{g
 ::: sign both
 Wir heißen Kirchehoch3, weil Glaube, Liebe und Hoffnung für uns im Mittelpunkt stehen und uns zusammenhalten. Wir wollen Raum geben für jeden Menschen, für Begegnung miteinander und mit Gott. Und wir vertrauen auf den dreieinigen Gott, der in Jesus Christus Mensch geworden ist. Dreieinig heißt: Vater, Sohn und Heiliger Geist sind ein Gott.
 
-Unser Zeichen steht für dreierlei: für Vater, Sohn und Heiligen Geist, für eine Krone und für Kirche hoch drei.
+In unserem Zeichen steckt dreierlei: der dreieinige Gott, eine Krone und Kirche hoch drei.
 :::
 
 ## Was wir glauben {#glaube}
@@ -67,7 +67,7 @@ Von ihm bewegt dienen wir den Menschen in unserem Umfeld, suchen das Beste für 
 ## Wie wir leben {#leben}
 
 ::: large
-Wir sind Nachbarn in Pankow.
+Wir sind eine Gemeinde in der Nachbarschaft.
 :::
 
 > Hier darf ein eigenes Foto von euch stehen, zum Beispiel aus dem Stadtteil. Ohne Foto bleibt der Satz allein auf dem Licht.
@@ -106,7 +106,7 @@ Die Gemeindeversammlung wählt die Ältesten. Sie gehören zur Gemeindeleitung.
 
 Beide erreichst du unter {{kontakte.leitung}}.
 
-Zusammen mit den Diakoninnen und Diakonen bilden sie den Gemeinderat. Diakonin oder Diakon ist bei uns, wer berufen wurde, für eine Aufgabe in der Gemeinde Verantwortung zu tragen. Von {{personen.gemeinderat_zeit}} sind das {{personen.gemeinderat}}.
+Die Gemeindeleitung und die Diakoninnen und Diakone bilden zusammen den Gemeinderat. Diakonin oder Diakon ist bei uns, wer berufen wurde, für eine Aufgabe in der Gemeinde Verantwortung zu tragen. Von {{personen.gemeinderat_zeit}} sind das {{personen.gemeinderat}}.
 
 ## Mit wem wir arbeiten {#partner}
 
