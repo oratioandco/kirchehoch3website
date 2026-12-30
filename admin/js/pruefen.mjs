@@ -77,6 +77,11 @@ export function factFaults(f, old = f, now = today()) {
 
   const off = (f.ausfaelle ?? []).map((a) => a.datum);
   off.forEach((_, i) => sunday(`ausfaelle.${i}.datum`, off, i, old.ausfaelle.map((a) => a.datum)));
+  // A special service at the usual hour and place is this Sunday's service under a name of its own. Cancelled and named at once, the pages would say both.
+  off.forEach((d, i) => {
+    const s = (f.besondere_gottesdienste ?? []).find((x) => x.datum === d && x.uhrzeit === f.gottesdienst.uhrzeit && !x.ort);
+    if (s) no(`ausfaelle.${i}.datum`, `Für ${say(d)} steht unten bei „Besondere Gottesdienste“ noch „${s.name}“. Fällt er aus? Dann entfern ihn dort. Findet er statt? Dann entfern den Sonntag hier.`);
+  });
   const brunch = f.brunch.termine ?? [];
   brunch.forEach((_, i) => sunday(`brunch.termine.${i}`, brunch, i, old.brunch.termine));
   time('brunch.uhrzeit', f.brunch.uhrzeit);

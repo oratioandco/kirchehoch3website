@@ -272,6 +272,19 @@ test('Formular: liegt ein besonderer Gottesdienst auf einem Sonntag, sagt man da
   assert.ok(read1.ausfaelle.some((a) => a.datum === '2027-03-07') && !read1.brunch.termine.includes('2027-03-07'));
 });
 
+test('Formular: ein Sonntag fällt nicht aus und hat zugleich einen besonderen Gottesdienst zur gewohnten Zeit', () => {
+  const at = (more) => ({ ...structuredClone(facts), ausfaelle: [{ datum: '2027-03-14' }], besondere_gottesdienste: [{ name: 'Gottesdienst mit Taufe', name_en: 'Service with baptism', datum: '2027-03-14', uhrzeit: facts.gottesdienst.uhrzeit, ort: '', text: '', sonntag: '', ...more }] });
+  const faults = (more) => factFaults(complete(facts, at(more)), facts, '2027-01-04');
+  assert.match(faults({})['ausfaelle.0.datum'], /14\. März 2027 steht unten .* „Gottesdienst mit Taufe“\. Fällt er aus\? Dann entfern ihn dort\. Findet er statt\? Dann entfern den Sonntag hier\./);
+  // The build says the same to whoever writes in the file.
+  assert.throws(() => readFacts(JSON.stringify(at({}))), /2027-03-14 steht bei ausfaelle, und zugleich ist da um 11:00 "Gottesdienst mit Taufe"/);
+  // At another hour, in another place or on another day both are right.
+  for (const more of [{ uhrzeit: '15:00', sonntag: 'entfaellt' }, { ort: 'Beispielkirche, Breite Allee 37, 13187 Berlin' }, { datum: '2027-03-21' }]) {
+    assert.deepEqual(faults(more), {});
+    assert.doesNotThrow(() => readFacts(JSON.stringify(at(more))));
+  }
+});
+
 test('Formular: ein anderer Ort hat Straße und Hausnummer, sonst fragt das Formular nach', () => {
   const at = (ort) => ({ ...structuredClone(facts), besondere_gottesdienste: [{ name: 'Gottesdienst', datum: '2027-03-26', uhrzeit: '10:30', ort }] });
   for (const ort of ['Beispielkirche', 'Waldbühne am See', 'Beispielkirche, 13127 Berlin']) assert.deepEqual(vaguePlaces(at(ort), facts), [ort], ort);

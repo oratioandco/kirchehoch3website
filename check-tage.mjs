@@ -105,6 +105,8 @@ test('without a script the first window names the service somewhere else with it
 // get online, and could not put right either. So the same checks run on calendars somebody may well enter, each built on a day of its own.
 const special = (name, datum, uhrzeit, ort = '', more = {}) => ({ name, name_en: SERVICES[name] ?? 'Service', datum, uhrzeit, ort, text: 'Mit Musik und Stille.', sonntag: '', ...more });
 const AWAY = 'Beispielkirche, Am Beispielplatz 1, 10115 Berlin';
+// The old postcode of the church is a real one of Pankow. Calendar files write the comma before it in another way than the pages do.
+const NEAR_BY = 'Beispielkirche, Breite Allee 37, 13187 Berlin';
 const every = (from, step, n, make) => Array.from({ length: n }, (_, i) => make(addDays(from, step * i), i));
 const names = Object.keys(SERVICES);
 const CALENDARS = {
@@ -112,7 +114,7 @@ const CALENDARS = {
   'services at other hours and places, two of them on one day, and one of which nobody knows what is with eleven o’clock': ['2027-03-10', (f) => {
     f.brunch.termine = ['2027-04-04'];
     f.ausfaelle = [{ datum: '2027-03-14' }];
-    f.besondere_gottesdienste = [special('Gottesdienst an Karfreitag', '2027-03-26', '10:00'), special('Gottesdienst an Karfreitag', '2027-03-26', '15:30', AWAY), special('Andacht zur Osternacht', '2027-03-27', '22:00'), special('Gottesdienst an Ostern', '2027-03-28', '10:00', AWAY, { sonntag: 'entfaellt' }), special('Gottesdienst im Freien', '2027-05-16', '10:30', AWAY, { sonntag: 'offen' })];
+    f.besondere_gottesdienste = [special('Gottesdienst an Karfreitag', '2027-03-26', '10:00'), special('Gottesdienst an Karfreitag', '2027-03-26', '15:30', NEAR_BY), special('Andacht zur Osternacht', '2027-03-27', '22:00'), special('Gottesdienst an Ostern', '2027-03-28', '10:00', AWAY, { sonntag: 'entfaellt' }), special('Gottesdienst im Freien', '2027-05-16', '10:30', AWAY, { sonntag: 'offen' })];
   }],
   'the turn of the year, late in the evening': ['2027-12-20', (f) => {
     f.brunch.termine = ['2028-01-02'];

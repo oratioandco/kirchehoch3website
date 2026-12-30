@@ -163,6 +163,8 @@ export function readFacts(raw) {
     else date(s.datum, 'datum', `"${s.name}"`);
     if (!s.uhrzeit) stop(s.name ?? '', 'name', `Beim Gottesdienst "${s.name}" fehlt die Uhrzeit.`);
     else time(s.uhrzeit, 'uhrzeit', `"${s.name}"`);
+    // Cancelled and named at once, the pages would say both.
+    if (cancelled.has(s.datum) && weekday(s.datum) === 0 && !instead(s)) stop(s.datum, 'datum', `Der ${s.datum} steht bei ausfaelle, und zugleich ist da um ${s.uhrzeit} "${s.name}". Beides kann nicht stimmen: Entfern den Tag bei ausfaelle oder den besonderen Gottesdienst.`);
     // Until somebody has said it, the pages name neither a service at the usual hour on this day nor that there is none.
     s.ungewiss = instead(s) && ['', 'offen'].includes(s.sonntag ?? '') && !cancelled.has(s.datum);
     if (s.ungewiss) {

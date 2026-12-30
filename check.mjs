@@ -150,8 +150,10 @@ machine('a changed fact changes everywhere, also in the structured data and the 
   assert.match(changed['brunch/index.html'], /2027-06-06T09:30:00\+02:00/);
 });
 
-// Mobile numbers in every way people write them, but for those the church has released for the public.
+// A calendar file breaks its long lines and puts a stroke before a comma, so the street before a postcode is found only when it is read as a calendar reads it.
+const plainIcs = (s) => s.replace(/\r\n /g, '').replace(/\\([,;\\])/g, '$1');
 
+// Mobile numbers in every way people write them, but for those the church has released for the public.
 test('old addresses, old times and private numbers appear nowhere', () => {
   for (const n of ['0151 23456789', '0151/23456789', '0151-234 567 89', '0 151 2345678', '(0151) 23 45 67 89', '+49 151 23456789', '+49 (0)151 2345678', '0049 151 23456789', '+49151\u00a023456789']) {
     assert.equal(mobiles(`Ruf an: ${n}.`).length, 1, `${n} should be found`);
@@ -160,7 +162,7 @@ test('old addresses, old times and private numbers appear nowhere', () => {
   assert.equal(mobiles('030 / 40 39 48 06, DE51 4526 0475 0011 9837 00, 0800 111 0 111').length, 0);
   const released = `${facts.offen.vertrauen_telefon.text} ${facts.offen.vertrauen_telefon.text_en}`;
   for (const [p, text] of Object.entries(now.out)) {
-    const s = p.endsWith('.html') ? textOf(text) + textOf(waiting(text)) + JSON.stringify(jsonLd(text)) + all(/(href|src|content)="([^"]*)"/g, text).map((m) => m[2]).join(' ') : text;
+    const s = p.endsWith('.html') ? textOf(text) + textOf(waiting(text)) + JSON.stringify(jsonLd(text)) + all(/(href|src|content)="([^"]*)"/g, text).map((m) => m[2]).join(' ') : p.endsWith('.ics') ? plainIcs(text) : text;
     assert.ok(!outOfDate(s), `${p}: „${outOfDate(s)}“ ist eine alte Adresse oder Uhrzeit und stimmt nicht mehr.`);
     assert.deepEqual(mobiles(s, released), [], `${p}: Hier steht eine Handynummer, die nicht freigegeben ist. Freigeben könnt ihr sie in facts.json bei offen, vertrauen_telefon.`);
   }
