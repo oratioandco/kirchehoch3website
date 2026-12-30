@@ -73,5 +73,5 @@ main .kh3-pages h2{margin-bottom:.35rem;font:400 var(--label)/1.4 var(--sans);le
 
 @media print{.kh3-bar,.kh3-sheet,.kh3-band,.kh3-pages,.kh3-jump,.kh3-invite .kh3-buttons{display:none!important}.kh3-foot,.field{background:none;color:var(--ink)}.kh3-foot .sign img{filter:invert(1)}.rays,.kh3-invite::after{display:none}.waits{clip-path:none;transform:none}
 /* On paper nothing opens (js/scroll.js shuts the door before printing): the opening is as high as its words, the room stands below it. */
-.kh3-opening{height:calc(var(--least) + var(--ground))}.kh3-opening .still{height:var(--least)}.kh3-room.bare::before{display:none}
+.kh3-opening{height:calc(var(--least) + var(--ground))}.kh3-opening .still{height:var(--least)}.kh3-room.bare::before,.kh3-room.bare::after{display:none}
 .kh3-row .scroller{overflow:visible}.kh3-row ul{flex-wrap:wrap;width:auto;transform:none!important}.kh3-row li{width:9rem}}

@@ -126,15 +126,17 @@
 .opens .kh3-room figure{grid-column:2;grid-row:1/3;margin-inline-start:0}
 .opens .kh3-room .pane{width:100%;max-width:none;height:calc(100cqh - var(--under))}
 }
-/* Without a photo the room is not empty: the same light stands in it, later in the morning. */
-.opens .kh3-room.bare::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--bar) - 30vmax) -30vmax -30vmax;rotate:calc(var(--settle,0)*1deg);transform-origin:var(--at);background:var(--grain),conic-gradient(from 180deg at var(--at),var(--mint) 180deg,transparent 180deg),var(--light)}
+/* Without a photo the room is not empty: the same light stands in it, later in the morning. Only the light turns. The grain lies still on a
+   small layer of its own: on the turning one the browser would work the noise out anew all the time, and a phone would stutter. */
+.opens .kh3-room.bare::after{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--bar)) 0 0;background:var(--grain)}
+.opens .kh3-room.bare::before{content:"";position:absolute;z-index:-1;inset:calc(-1*var(--bar) - 30vmax) -30vmax -30vmax;rotate:calc(var(--settle,0)*1deg);transform-origin:var(--at);background:conic-gradient(from 180deg at var(--at),var(--mint) 180deg,transparent 180deg),var(--light)}
 .opens .kh3-room.bare{--a:10deg;--b:26deg;--c:44deg;--at:calc(var(--ox) + 30vmax) calc(100% - 30vmax);isolation:isolate;clip-path:inset(calc(-1*var(--bar)) 0 0)}
 /* While it is shut nobody sees the photo behind it. So it is not painted either, and the page stands sooner. */
 .opens .kh3-entrance:not(.ajar) .kh3-room img{opacity:0}
 .opens .kh3-room img{scale:var(--settle,1)}
 /* While it turns. The sentence of the room is not cut in two by the light: it rises out of its lines when the edge has passed it. */
 .turns :is(.sheet,.still,.trail,.rays i){will-change:transform}
-.turns .kh3-room img{will-change:scale}.turns .kh3-room.bare::before{will-change:rotate}
+.turns .kh3-room img{will-change:scale}.turns .kh3-room.bare::before{will-change:rotate}.turns .kh3-room.bare::after{will-change:transform}
 .kh3-opening .gone{visibility:hidden}
 .kh3-room .line,.kh3-room .half{transition:clip-path .7s var(--rise),transform .7s var(--rise),opacity .25s ease}
 .kh3-room .line+.line :is(.half,em){transition-delay:.08s}
