@@ -4,11 +4,12 @@
 import { attr, flat, formatDate, formatTime, inline, mark } from './render.mjs';
 import { tableOf } from './parse.mjs';
 import { broad } from './breite.mjs';
+import { isOurSunday, overAt } from './days.mjs';
 import { BuildError } from './error.mjs';
 
 const WAY = {
   de: { usual: '/gottesdienst/', brunch: '/brunch/', special: '/gottesdienst/#besondere' },
-  en: { usual: '#sunday', brunch: '#brunch', special: '#sunday' },
+  en: { usual: '#sunday', brunch: '#brunch', special: '#special' },
 };
 export const wayTo = (ctx, kind) => WAY[ctx.lang][kind];
 
@@ -30,13 +31,16 @@ function entryOf(ctx, s) {
 }
 const say = (ctx, moment, words, s) => inline(flat(ctx, dayOf(moment), s ? { entry: entryOf(ctx, s) } : {}), words);
 
-// draw(service) for the next service of one of these kinds, null if none is known. It changes by itself, three hours after that service began.
-export const onNext = (ctx, kinds, draw) => through(ctx, (moment) => draw(ctx.services.find((s) => s.until > moment && kinds.includes(s.kind)) ?? null));
+// draw(service) for the next service that fits, null if none is known. It changes by itself, three hours after that service began.
+export const onNext = (ctx, fits, draw) => through(ctx, (moment) => draw(ctx.services.find((s) => s.until > moment && fits(s)) ?? null));
+// The next brunch, the next Sunday as every Sunday is, or the next service whatever it is.
+export const NEXT = { brunch: () => (s) => s.kind === 'brunch', sonntag: (ctx) => (s) => isOurSunday(ctx.facts, s), gottesdienst: () => () => true };
 
 // "::: when naechster brunch" (render.mjs): yes(context) while the next service is of this kind, no() otherwise.
 export function nextIs(ctx, kind, yes, no) {
-  if (!['brunch', 'usual', 'special'].includes(kind)) throw new BuildError(`"::: when naechster ${kind ?? ''}" gibt es nicht. Dahinter steht brunch, usual oder special.`);
-  const at = (moment) => { const s = nextAt(ctx, moment); return s?.kind === kind ? yes(flat(ctx, dayOf(moment), { entry: entryOf(ctx, s) })) : no(); };
+  if (!['brunch', 'usual', 'special', 'anders'].includes(kind)) throw new BuildError(`"::: when naechster ${kind ?? ''}" gibt es nicht. Dahinter steht brunch, usual, special oder anders.`);
+  const fits = (s) => (kind === 'anders' ? !isOurSunday(ctx.facts, s) : s.kind === kind);
+  const at = (moment) => { const s = nextAt(ctx, moment); return s && fits(s) ? yes(flat(ctx, dayOf(moment), { entry: entryOf(ctx, s) })) : no(); };
   return ctx.flat ? at(ctx.day) : through(ctx, at);
 }
 
@@ -56,6 +60,8 @@ function through(ctx, make, delivered) {
 // The name of a special service may be long: then it breaks like any sentence.
 const whole = (s) => s.split(/(?<=[:,]) (?=\D|\d{5})| (?=am )/).map((x) => (x.replace(/<[^>]+>/g, '').length > 28 ? x : `<span class="nw">${x}</span>`)).join(' ');
 
+// So many days before, a special service is named that is not the next one.
+const NEAR = 14;
 // secondLine(day): what the notice says below "kein Gottesdienst", and targetOff(day): where it leads.
 export function comingLine(ctx, secondLine, targetOff) {
   if (ctx.comingLine) return ctx.comingLine;
@@ -64,27 +70,32 @@ export function comingLine(ctx, secondLine, targetOff) {
   // the map: it stands in the same line, and that page says where it is.
   const [two, place] = row.naechster.target.split(/,\s*(?=\{\{eintrag\.platz)/);
   const open = row['ohne-datum'].target.split(' / ');
-  // also: a line about another day, below all of it.
-  const draw = (href, first, line, { under = false, where = '', also = [] } = {}) => {
+  // also: a line about another day, below all of it. said: the words of the first line on the day it speaks of. They decide how large it stands:
+  // what is written in the file are those of the day it was built.
+  const draw = (href, first, line, { said = first, under = false, where = '', also = [] } = {}) => {
     const words = line && `\n<span>${under ? `<span class="to">${whole(line)}</span>` : whole(where ? `${line},` : line)}</span>`;
-    return `<div class="when${`${first}${line}`.replace(/<[^>]+>/g, '').length > 74 ? ' when--long' : ''}"><a href="${ctx.url(href)}"><strong>${under ? first : `<span class="to">${first}</span>`}</strong>${words}</a>${where && `\n<a class="place" href="${attr(ctx.facts.anfahrt.karte)}" rel="noopener"><span class="to">${whole(where)}</span></a>`}${also.filter(Boolean).map((l) => `\n<span class="also">${whole(l)}</span>`).join('')}</div>`;
+    return `<div class="when${`${said}${line}`.replace(/<[^>]+>/g, '').length > 74 ? ' when--long' : ''}"><a href="${ctx.url(href)}"><strong>${under ? first : `<span class="to">${first}</span>`}</strong>${words}</a>${where && `\n<a class="place" href="${attr(ctx.facts.anfahrt.karte)}" rel="noopener"><span class="to">${whole(where)}</span></a>`}${also.filter(Boolean).map((l) => `\n<span class="also">${whole(l)}</span>`).join('')}</div>`;
   };
   // Day and hour change every week, the words around them seldom: so they are a place of their own.
   const when = through(ctx, (t) => { const s = nextAt(ctx, t); return s ? say(ctx, t, row.naechster.words, s) : ''; });
   const standing = (day) => {
     const st = ctx.stateOf(day);
-    return draw(wayTo(ctx, 'usual'), say(ctx, day, row['ohne-datum'].words), '', { where: say(ctx, day, open[0]), also: [st.off && say(ctx, day, open[1]), st.brunch && say(ctx, day, open[2])] });
+    const special = ctx.services.find((s) => s.kind === 'special' && days(day, s.datum) <= NEAR);
+    const also = [[st.off, open[1]], [special?.datum, row.dazu.words, special], [st.brunch, open[2]]].filter(([d]) => d).sort(([a], [b]) => a.localeCompare(b));
+    return draw(wayTo(ctx, 'usual'), say(ctx, day, row['ohne-datum'].words), '', { where: say(ctx, day, open[0]), also: also.map(([, words, s]) => say(ctx, day, words, s)) });
   };
   const at = (t) => {
     const day = dayOf(t);
-    const { offNear } = ctx.stateOf(day);
+    const { offNear, specialOn } = ctx.stateOf(day);
     const s = nextAt(ctx, t);
+    // A cancelled Sunday is past when its service would be, and one with a special service in its place when that is.
+    const off = offNear && t < overAt(offNear, ctx.facts.gottesdienst.uhrzeit) && !(s && offNear < s.datum && specialOn(offNear)) ? offNear : null;
     // Underlined is the line that names where the link leads.
-    if (offNear && (!s || offNear < s.datum)) return draw(targetOff(day), say(ctx, t, row.ausfall.words), secondLine(day), { under: true });
+    if (off && (!s || off < s.datum)) return draw(targetOff(day), say(ctx, t, row.ausfall.words), secondLine(day), { under: true });
     if (!s) return standing(day);
-    const more = ctx.services.find((x) => x.kind === 'special' && x.until > s.until && days(day, x.datum) <= 14);
-    const also = more ? say(ctx, t, row.dazu.words, more) : offNear ? say(ctx, t, row.ausfall.words) : '';
-    return elsewhere(s) ? draw(wayTo(ctx, s.kind), when, say(ctx, t, `${two}, ${place}`, s), { also: [also] }) : draw(wayTo(ctx, s.kind), when, say(ctx, t, two, s), { where: say(ctx, t, place, s), also: [also] });
+    const more = ctx.services.find((x) => x.kind === 'special' && x.until > s.until && days(day, x.datum) <= NEAR);
+    const rest = { said: say(ctx, t, row.naechster.words, s), also: [more ? say(ctx, t, row.dazu.words, more) : off ? say(ctx, t, row.ausfall.words) : ''] };
+    return elsewhere(s) ? draw(wayTo(ctx, s.kind), when, say(ctx, t, `${two}, ${place}`, s), rest) : draw(wayTo(ctx, s.kind), when, say(ctx, t, two, s), { ...rest, where: say(ctx, t, place, s) });
   };
   // Without a script it says only what stays true for months.
   ctx.comingLine = through(ctx, at, standing(ctx.day));

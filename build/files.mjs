@@ -24,7 +24,8 @@ export function structuredData(ctx, base) {
   const here = { '@type': 'Church', '@id': `${base}#ort`, name: g.name, address: address(g) };
   const event = (page, date, time, more) => ({
     '@type': 'Event',
-    '@id': `${base}${page}/#${date}`,
+    // Two services on one day are two things: the hour belongs to the name.
+    '@id': `${base}${page}/#${date}${time ? `-${time.replace(':', '')}` : ''}`,
     url: `${base}${page}/`,
     startDate: time ? berlinTime(date, time) : date,
     eventStatus: 'https://schema.org/EventScheduled',
@@ -100,7 +101,7 @@ export function calendars(ctx, site, updated) {
   const compact = (d, t) => `${d.replace(/-/g, '')}${t ? `T${t.replace(':', '')}00` : ''}`;
   const host = new URL(site.adresse).host;
   const own = `${g.strasse}, ${g.plz} ${g.stadt}`;
-  const one = (kind, page, d, t, name, about, place) => [`UID:${kind}-${d}@${host}`, `DTSTAMP:${stamp(updated[`/${page}/`])}`, `DTSTART;TZID=Europe/Berlin:${compact(d, t)}`,
+  const one = (kind, page, d, t, name, about, place) => [`UID:${kind}-${d}${kind === 'gottesdienst' ? `-${t.replace(':', '')}` : ''}@${host}`, `DTSTAMP:${stamp(updated[`/${page}/`])}`, `DTSTART;TZID=Europe/Berlin:${compact(d, t)}`,
     `SUMMARY:${text(name)}`, ...(about ? [`DESCRIPTION:${text(about)}`] : []), `LOCATION:${text(place || own)}`, `URL:${site.adresse}${page}/`];
   const files = {};
   // One file for each service the pages may name as the next one: "In den Kalender" is about this one date.
@@ -145,7 +146,7 @@ export function llms(ctx, base, pages) {
   return `# ${g.name}
 
 > ${g.name} ist die ${g.zusatz}. Gottesdienst ${f.gottesdienst.tag} um ${formatTime(f.gottesdienst.uhrzeit, 'de')} in der ${g.strasse}, ${g.plz} ${g.ort}. Telefon ${g.telefon}, E-Mail ${f.kontakte.alles}.
-${off.length ? `\nKein Gottesdienst: ${off.join(', ')}.\n` : ''}${special.map((x) => `\n${x.name} am ${formatDate(x.datum, 'de')} um ${formatTime(x.uhrzeit, 'de')}, ${x.ort || `${g.strasse}, ${g.plz} ${g.ort}`}.${x.text ? ` ${x.text}` : ''}${f.ausfaelle.some((a) => a.datum === x.datum) ? ` An diesem Tag ist um ${formatTime(f.gottesdienst.uhrzeit, 'de')} kein Gottesdienst in der ${g.strasse}.` : ''}\n`).join('')}${brunch.length ? `\nBrunch-Gottesdienst am ersten Sonntag im Monat um ${formatTime(f.brunch.uhrzeit, 'de')}: ${brunch.join(', ')}.\n` : ''}
+${off.length ? `\nKein Gottesdienst: ${off.join(', ')}.\n` : ''}${special.map((x) => `\n${x.name} am ${formatDate(x.datum, 'de')} um ${formatTime(x.uhrzeit, 'de')}, ${x.ort || `${g.strasse}, ${g.plz} ${g.ort}`}.${x.text ? ` ${x.text}` : ''}${f.ausfaelle.some((a) => a.datum === x.datum) ? ` An diesem Tag ist um ${formatTime(f.gottesdienst.uhrzeit, 'de')} kein Gottesdienst in der ${g.strasse}.` : ''}${x.ungewiss ? ` Ob an diesem Tag auch um ${formatTime(f.gottesdienst.uhrzeit, 'de')} in der ${g.strasse} Gottesdienst ist, sagt die Gemeinde.` : ''}\n`).join('')}${brunch.length ? `\nBrunch-Gottesdienst am ersten Sonntag im Monat um ${formatTime(f.brunch.uhrzeit, 'de')}: ${brunch.join(', ')}.\n` : ''}
 ## Seiten
 
 ${pages.map((p) => `- [${p.title}](${base}${p.path.slice(1)}): ${say(p.description)}`).join('\n')}

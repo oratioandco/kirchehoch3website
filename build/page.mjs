@@ -2,7 +2,7 @@
 
 import { contains, tableOf, LINK_LINE } from './parse.mjs';
 import { SIZES, attr, blocks, flat, inline, inlineText, later, link, list, open, paragraph, photo, rows, tie, tieLong, verbatim, formatDate } from './render.mjs';
-import { comingLine, invitation, onNext } from './naechster.mjs';
+import { NEXT, comingLine, invitation, onNext, wayTo } from './naechster.mjs';
 import { em } from './breite.mjs';
 import { pull, withDay } from './hoch.mjs';
 import { answer, isAnswered, readSteps, steps } from './steps.mjs';
@@ -108,20 +108,21 @@ function letterhead(ctx) {
 
 // Where the band and the first line of the opening lead to.
 export const targetOf = (ctx, day) => {
-  const { after } = ctx.stateOf(day);
-  if (ctx.lang === 'en') return !after ? '#sunday' : after.brunch ? '#brunch' : '#sunday';
-  return !after ? '/gottesdienst/' : after.brunch ? '/brunch/' : '/gottesdienst/#besondere';
+  const { after, notice: what } = ctx.stateOf(day);
+  return wayTo(ctx, what === 'anders' ? 'special' : !after ? 'usual' : after.brunch ? 'brunch' : 'special');
 };
-export const noticeLines = (ctx, day) => {
-  const node = ctx.frame.hinweis.find(isBox('when'));
+// The band says that a Sunday is cancelled, or that one is at another hour or place: in _rahmen the box "when ausfall" and the box "when anders".
+export const noticeLines = (ctx, day, what = 'ausfall') => {
+  const node = ctx.frame.hinweis.find((n) => isBox('when')(n) && n.arg === what);
   const c = flat(ctx, day);
   return { first: blocks(c, node.body.slice(0, 1)), second: blocks(c, node.body.slice(1)) };
 };
 function notice(ctx) {
   if (!ctx.meta.notice) return '';
   return later(ctx, (day) => {
-    if (!ctx.stateOf(day).holds('ausfall')) return '';
-    const { first, second } = noticeLines(ctx, day);
+    const what = ctx.stateOf(day).notice;
+    if (!what) return '';
+    const { first, second } = noticeLines(ctx, day, what);
     const target = targetOf(ctx, day);
     const [tag, href] = target === ctx.meta.path ? ['div', ''] : ['a', ` href="${ctx.url(target)}"`];
     // Underlined is the line that names where the link leads.
@@ -379,7 +380,7 @@ ${steps(ctx, items, { note })}
     // Which Sunday it is changes here, and everything inside for itself. So each of the two is drawn once, however often they take turns.
     const drawn = new Map();
     const draw = (which) => drawn.get(which) ?? drawn.set(which, make(which)).get(which);
-    return onNext(ctx, ['usual', 'brunch'], (s) => draw(s?.kind === 'brunch' && brunch ? brunch : usual ?? brunch));
+    return onNext(ctx, NEXT.sonntag(ctx), (s) => draw(s?.kind === 'brunch' && brunch ? brunch : usual ?? brunch));
   },
 
   questions: (ctx, { head, body }) => `<section class="kh3-questions" id="${head.id}">

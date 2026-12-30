@@ -185,7 +185,7 @@ test('Geschlossen: oben auf den Seiten stehen nur Tag, Uhrzeit und feste Worte, 
     // service: the way leads to the page that says where it is.
     const plain = (p) => out[p].replace(/\\u003c/g, '<').replace(/\\"/g, '"').replace(/\\n/g, ' ').replace(/\u00a0|&nbsp;/g, ' ');
     const way = (p) => new RegExp(`<a class="kh3-cta" href="${p}">(?:Wo das ist|Where it is)</a>`);
-    for (const [p, to] of [['index.html', 'gottesdienst/#besondere'], ['kontakt/index.html', '../gottesdienst/#besondere'], ['kinder/index.html', '../gottesdienst/#besondere'], ['wer-wir-sind/index.html', '../gottesdienst/#besondere'], ['english/index.html', '#sunday']]) assert.match(plain(p), way(to), `${day}, ${p}`);
+    for (const [p, to] of [['index.html', 'gottesdienst/#besondere'], ['kontakt/index.html', '../gottesdienst/#besondere'], ['kinder/index.html', '../gottesdienst/#besondere'], ['wer-wir-sind/index.html', '../gottesdienst/#besondere'], ['english/index.html', '#special']]) assert.match(plain(p), way(to), `${day}, ${p}`);
     for (const p of ['kontakt', 'kinder', 'taufe', 'reden', 'spenden']) assert.match(plain(`${p}/index.html`).replace(/<[^>]*>/g, ''), /26\. März, 15 Uhr\s+Gottesdienst an Karfreitag, an einem anderen Ort/, `${day}, ${p}: der Fuß des Menüs`);
     assert.ok(has('an einem anderen Ort').includes('index.html') && has('at another location').includes('english/index.html'), day);
     if (ausfall) for (const words of ['Gottesdienst an Karfreitag', 'an einem anderen Ort']) for (const p of ['kontakt', 'kinder', 'brunch', 'gottesdienst']) assert.ok(has(words).includes(`${p}/index.html`), `${p}: ${words}`);
@@ -202,7 +202,7 @@ test('Geschlossen: was im Rahmen der Seiten steht und was es über Kinder sagt, 
     const one = f.field ?? f;
     return Boolean(one.options) || one.widget === 'number' || ['date', 'time'].includes(one.type) || TYPED.includes(FORM[path.join('.')]);
   };
-  const rows = { eintrag: 'besondere_gottesdienste', danach: 'besondere_gottesdienste', ausfall: 'ausfaelle' };
+  const rows = { eintrag: 'besondere_gottesdienste', danach: 'besondere_gottesdienste', anders: 'besondere_gottesdienste', ausfall: 'ausfaelle' };
   // What the build makes of such an entry: day, hour and fixed words. Anything else must be a field, and then the rule above holds.
   const MADE = ['wann', 'wochentag', 'tag', 'zeit', 'platz', 'woanders', 'um', 'sonst', 'weiterer'];
   const used = ['_rahmen.de', '_rahmen.en'].flatMap((n) => read(`content/${n}.md`).split('\n').filter((l) => !l.startsWith('>')).join('\n').match(/\{\{[a-z][\w.]*/g)).map((x) => x.slice(2));

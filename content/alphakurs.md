@@ -14,7 +14,7 @@ show_date: true
 # Fragen zum Glauben.
 *Muss ich dafür schon glauben?*
 
-Nein. Bei Kirchehoch3 in Berlin-Pankow kannst du über Glauben reden, auch wenn du selbst nicht glaubst: zu zweit im Gespräch oder mit anderen im Alpha-Kurs.
+Nein. Bei Kirchehoch3 in Berlin-Pankow kannst du über Glauben und Zweifel reden, auch wenn du selbst nicht glaubst: zu zweit im Gespräch oder mit anderen im Alpha-Kurs.
 ::: when alpha-termin
 Der nächste Kurs beginnt am {{kurse.alpha.beginn}}.
 ::: else

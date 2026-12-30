@@ -140,7 +140,14 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 :::
 :::
 
-> Die letzte Zeile gibt es nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Wo, steht auf der Seite Gottesdienst: Im Rahmen der Seiten stehen nur Tag, Uhrzeit und feste Worte. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
+::: when anders
+Am {{anders.datum}} feiern wir um {{anders.uhrzeit}} {{anders.woanders}}.
+`{{anders.name}}`
+:::
+
+> Das zweite Band steht da, solange bei einem besonderen Gottesdienst an einem Sonntag noch nicht feststeht, ob es zur gewöhnlichen Uhrzeit auch einen gibt (facts.json, sonntag). Es sagt nur, was sicher ist, und führt zur Seite Gottesdienst. Dort steht, wen man fragen kann.
+
+> Im ersten Band gibt es die letzte Zeile nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Wo, steht auf der Seite Gottesdienst: Im Rahmen der Seiten stehen nur Tag, Uhrzeit und feste Worte. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
 
 ## Der nächste Gottesdienst {#block-termin}
 
@@ -149,11 +156,11 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 | Lage | Erste Zeile | Zweite Zeile |
 |---|---|---|
 | naechster | {{eintrag.wann}} | {{eintrag.name}}, {{eintrag.platz}} |
-| dazu | {{eintrag.wann}}: {{eintrag.name}} | |
+| dazu | {{eintrag.wann}}: {{eintrag.name}}, {{eintrag.platz}} | |
 | ausfall | Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst | dieselbe zweite Zeile wie im Hinweisband |
 | ohne-datum | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}} / Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst / Brunch-Gottesdienst am {{brunch.kommend}} |
 
-> „dazu“ ist eine dritte Zeile: ein besonderer Gottesdienst, der in höchstens 14 Tagen kommt, aber nicht der nächste ist. „ohne-datum“ liest, wer kein JavaScript hat, zum Beispiel eine Suchmaschine: nur, was über Monate wahr bleibt.
+> „dazu“ ist eine dritte Zeile: ein besonderer Gottesdienst, der in höchstens 14 Tagen kommt, aber nicht der nächste ist. Auch dort steht immer der Ort dabei. „ohne-datum“ liest, wer kein JavaScript hat, zum Beispiel eine Suchmaschine: nur, was über Monate wahr bleibt, und darunter mit ihrem Datum die Tage, an denen etwas anders ist.
 
 ## Einladung am Ende der Seite {#einladung}
 
@@ -216,7 +223,7 @@ Bild beim Weiterleiten eines Links, Beschreibung: Das Logo von Kirchehoch3, daru
 Zu uns fahren die Trams {{anfahrt.tram|und}} sowie die Busse {{anfahrt.bus|und}}.
 ::: slot tuer
 ::: else
-Du brauchst einen Weg ohne Stufen oder kommst mit Kinderwagen? Frag uns, wie der Eingang ist: {{gemeinde.telefon}} oder {{kontakte.alles}}.
+Du kommst mit Rollstuhl, Rollator oder Kinderwagen? Frag uns, ob der Weg ohne Stufen geht: {{gemeinde.telefon}} oder {{kontakte.alles}}.
 :::
 
 [Route öffnen (Google Maps)]({{anfahrt.karte}})

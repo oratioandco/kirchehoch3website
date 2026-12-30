@@ -44,6 +44,11 @@ This page is in English. The rest of our website is in German.
 
 ## What happens on a Sunday? {#sunday}
 
+::: each ausfaelle spaeter
+`{{eintrag.datum}}: no service{{eintrag.um}}`
+
+:::
+
 On the first Sunday of the month we have our [brunch service](#brunch). The other Sundays are relaxed and informal:
 
 ::: rows large
@@ -68,24 +73,22 @@ You say what is on your mind. Someone prays with you.
 We drink it standing up. Take your time.
 :::
 
-::: each ausfaelle spaeter
-`{{eintrag.datum}}: no service{{eintrag.um}}`
-
-:::
-
 ::: when besondere-kommt
-`Special services`
+## Special services {#special}
 
 ::: rows
 ::: each besondere_gottesdienste
 ### {{eintrag.name}}
 `{{eintrag.datum}}, {{eintrag.uhrzeit}}`
 `{{eintrag.woanders}}`
+::: when eintrag-offen
+Ask us whether there is also a service at {{gottesdienst.uhrzeit}} at {{gemeinde.strasse}} on that day: {{gemeinde.telefon}} or {{kontakte.alles}}.
+:::
 
 :::
 :::
 
-[Where it is, and more about it (in German)](/gottesdienst/#besondere)
+[Addresses and more about these services (in German)](/gottesdienst/#besondere)
 :::
 
 ::: fest kinderschutz
@@ -138,7 +141,7 @@ Come just as you are. Is it your first time? Ask us whether to bring food or sig
 Trams {{anfahrt.tram|und}} and buses {{anfahrt.bus|und}} bring you here.
 ::: slot tuer
 ::: else
-Do you need step-free access, or are you coming with a stroller? Ask us what the entrance is like: {{gemeinde.telefon}} or {{kontakte.alles}}.
+Are you coming with a wheelchair, a walker or a stroller? Ask us whether there is a way in without steps: {{gemeinde.telefon}} or {{kontakte.alles}}.
 :::
 
 [Open route (Google Maps)]({{anfahrt.karte}})

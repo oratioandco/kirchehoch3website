@@ -45,7 +45,7 @@ Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himme
 ::: else
 ## Was habt ihr vor? {#programm}
 
-Wir reden über Texte aus der Bibel, beten, singen und feiern Gottesdienst. Dazu gibt es Workshops. Mindestens die Nachmittage sind frei.
+Wir reden über Texte aus der Bibel, beten, singen und feiern Gottesdienst. Dazu gibt es Workshops. Die Nachmittage sind auf jeden Fall frei.
 
 ::: large
 Zeit zum Kennenlernen, für Ausflüge *oder für den See in der Nähe.*

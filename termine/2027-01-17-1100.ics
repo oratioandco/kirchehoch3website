@@ -19,11 +19,13 @@ TZOFFSETTO:+0200
 END:DAYLIGHT
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:gottesdienst-2027-01-17@kirchehoch3.berlin
+UID:gottesdienst-2027-01-17-1100@kirchehoch3.berlin
 DTSTAMP:20261230T000000Z
 DTSTART;TZID=Europe/Berlin:20270117T110000
 SUMMARY:Gottesdienst für verfolgte Christen
-DESCRIPTION:Damit endet die Allianz-Gebetswoche.
+DESCRIPTION:Wir denken an Christen\, die wegen ihres Glaubens verfolgt werd
+ en. Damit endet die Woche\, in der Christen aus verschiedenen Kirchen zusa
+ mmen beten.
 LOCATION:Eichenstraße 61\, 13156 Berlin
 URL:https://kirchehoch3.berlin/gottesdienst/
 END:VEVENT

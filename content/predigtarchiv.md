@@ -42,7 +42,7 @@ Ja. Die meisten Predigten von Kirchehoch3 in Berlin-Pankow werden aufgenommen. W
 ### [Apostelgeschichte]({{predigten.2026.apostelgeschichte}})
 Auf den Spuren der ersten Christen: zehn Merkmale einer gesunden Gemeinde, die nicht unter sich bleibt.
 
-### [Einzelne Predigten]({{predigten.2026.einzelne}})
+### [Einzelne Predigten 2026]({{predigten.2026.einzelne}})
 Predigten, die zu keiner Reihe gehören.
 
 ### [Das ganze Jahr 2026]({{predigten.2026.ganzes_jahr}})
@@ -75,7 +75,7 @@ Was Jesus auf einem Berg am See Genezareth gelehrt hat, Matthäus 5 bis 7.
 ### [In Gottes Gegenwart]({{predigten.2024.gottes_gegenwart}})
 Die Andachten von der Gemeindefreizeit 2024.
 
-### [Einzelne Predigten]({{predigten.2024.einzelne}})
+### [Einzelne Predigten 2024]({{predigten.2024.einzelne}})
 Predigten, die zu keiner Reihe gehören.
 
 ### [Das ganze Jahr 2024]({{predigten.2024.ganzes_jahr}})

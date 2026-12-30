@@ -46,12 +46,16 @@ Glaube • Liebe • Hoffnung • Kirchehoch3 •
 ::: row
 :::
 
-> Es folgt der nächste Sonntag: der Brunch oder ein anderer Sonntag. Beide stehen hier, und die Website zeigt von selbst den, der als Nächstes kommt. Der Tag hinter dem Wort kommt aus facts.json. Unter jedes Wort mit ### darf ein Foto, das genau dieses Wort zeigt. Fehlt eines, steht dort das Wort selbst, so groß wie seine Spalte.
+> Es folgt der nächste Sonntag: der Brunch oder ein anderer Sonntag. Beide stehen hier, und die Website zeigt von selbst den, der als Nächstes kommt. Der Tag hinter dem Wort kommt aus facts.json. Ein besonderer Gottesdienst zur gewöhnlichen Zeit in eurem Haus zählt als Sonntag. Findet davor einer zu einer anderen Zeit oder an einem anderen Ort statt, steht er von selbst als kleine Zeile unter Zeit und Straße. Unter jedes Wort mit ### darf ein Foto, das genau dieses Wort zeigt. Fehlt eines, steht dort das Wort selbst, so groß wie seine Spalte.
 
 ::: sunday brunch
 ## Brunch. {#sonntag}
 
 `{{brunch.uhrzeit}}, {{gemeinde.strasse}}`
+
+::: when naechster anders
+[Davor, am {{eintrag.tag}}, {{eintrag.zeit}}: {{eintrag.name}}, {{eintrag.platz}}](/gottesdienst/#besondere)
+:::
 
 ### Bauen.
 ![Viele bunte Spielsteine zum Zusammenstecken liegen durcheinander auf einem Haufen.](1587654780291-39c9404d746b-quer){Mitte 55 35, näher 1.1}
@@ -76,6 +80,10 @@ Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
 ## Sonntag. {#sonntag}
 
 `{{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}`
+
+::: when naechster anders
+[Davor, am {{eintrag.tag}}, {{eintrag.zeit}}: {{eintrag.name}}, {{eintrag.platz}}](/gottesdienst/#besondere)
+:::
 
 ### Singen.
 Wir machen Musik und singen Lieder, die Gott loben.

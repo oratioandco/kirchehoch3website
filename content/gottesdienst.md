@@ -31,7 +31,7 @@ Ja, du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal 
 :::
 
 ::: when naechster special
-[Am {{eintrag.tag}}, {{eintrag.zeit}}: {{eintrag.name}}](#besondere)
+[Am {{eintrag.tag}}, {{eintrag.zeit}}: {{eintrag.name}}, {{eintrag.platz}}](#besondere)
 :::
 :::
 
@@ -46,6 +46,9 @@ Ja, du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal 
 `{{eintrag.datum}}, {{eintrag.uhrzeit}}`
 `{{eintrag.ort}}`
 {{eintrag.text}}
+::: when eintrag-offen
+Ob an diesem Tag auch um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}} Gottesdienst ist, sagen wir dir gern: {{gemeinde.telefon}} oder {{kontakte.alles}}.
+:::
 
 :::
 :::
@@ -55,18 +58,18 @@ Ja, du kannst einfach kommen, auch wenn du kein Christ bist oder zum ersten Mal 
 
 ## So läuft ein Sonntag ab {#ablauf}
 
-::: when brunch-kommt
-Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Da läuft der Vormittag anders. Der nächste Brunch ist am {{brunch.kommend}}. An allen anderen Sonntagen gehört das hier dazu:
-::: else
-Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Da läuft der Vormittag anders. An allen anderen Sonntagen gehört das hier dazu:
-:::
-
 ::: each ausfaelle spaeter
 `{{eintrag.datum}}: {{eintrag.um}}kein Gottesdienst`
 
 :::
 
 > Der nächste Ausfall steht im Band ganz oben. Hier stehen nur die, die noch weiter weg sind.
+
+::: when brunch-kommt
+Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Da läuft der Vormittag anders. Der nächste Brunch ist am {{brunch.kommend}}. An allen anderen Sonntagen gehört das hier dazu:
+::: else
+Am ersten Sonntag im Monat feiern wir um {{brunch.uhrzeit}} [Brunch-Gottesdienst](/brunch/), am selben Ort. Da läuft der Vormittag anders. An allen anderen Sonntagen gehört das hier dazu:
+:::
 
 ::: rows large
 ### Lieder

@@ -12,7 +12,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BuildError } from './build/error.mjs';
 import { readFacts } from './build/facts.mjs';
-import { berlinToday, changeDays, coming, dayState, horizon, services } from './build/days.mjs';
+import { berlinToday, changeDays, coming, dayState, horizon, overAt, services } from './build/days.mjs';
 import { groups, readPage, tableOf } from './build/parse.mjs';
 import { attr, blocks, esc, formatDate, plain } from './build/render.mjs';
 import * as page from './build/page.mjs';
@@ -67,7 +67,7 @@ export function buildSite({ day = berlinToday(), live, factsText = read('content
   const later = ahead ? changeDays(facts, day) : [];
   // The next service changes at the hour, a few hours after the one of today began. Everything else changes at midnight.
   const next = services(facts, day, horizon(facts, day));
-  const moments = ahead ? [...new Set([...later, ...next.map((s) => s.until)])].sort() : [];
+  const moments = ahead ? [...new Set([...later, ...next.map((s) => s.until), ...coming(facts.ausfaelle, day).map((a) => overAt(a.datum, facts.gottesdienst.uhrzeit))])].sort() : [];
   const photo = photosIn(join(ROOT, 'images'));
   const logo = { box: /viewBox="([^"]+)"/.exec(read('images/logo.svg'))[1], path: /<path[^>]*>/.exec(read('images/logo.svg'))[0].replace('<path', '<path fill="currentColor"') };
 

@@ -101,14 +101,19 @@ There is no service{{ausfall.um}} on {{ausfall.datum}}.
 :::
 :::
 
-> In the first case the band leads to #brunch or to the special services under #sunday, otherwise to #sunday.
+::: when anders
+On {{anders.datum}} we have a service at {{anders.uhrzeit}} {{anders.woanders}}.
+`{{anders.name}}`
+:::
+
+> In the first case the band leads to #brunch or #special, otherwise to #sunday. The second box stands there as long as nobody has said yet whether there is a service at the usual hour as well.
 
 ## The next service {#block-termin}
 
 | case | first line | second line |
 |---|---|---|
 | naechster | {{eintrag.wann}} | {{eintrag.name}}, {{eintrag.platz}} |
-| dazu | {{eintrag.wann}}: {{eintrag.name}} | |
+| dazu | {{eintrag.wann}}: {{eintrag.name}}, {{eintrag.platz}} | |
 | ausfall | No service{{ausfall.um}} on {{ausfall.datum}} | the same second line as in the notice |
 | ohne-datum | Service: {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}} | {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}} / No service{{ausfall.um}} on {{ausfall.datum}} / Brunch service on {{brunch.kommend}} |
 

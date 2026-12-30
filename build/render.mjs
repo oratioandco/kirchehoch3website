@@ -136,7 +136,7 @@ function format(v, lang, filter) {
   return filter === 'gross' ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
-const DYNAMIC = /^(ausfall|danach)\.|^brunch\.(kommend|regel)$|^Jahr$|^Year$/;
+const DYNAMIC = /^(ausfall|danach|anders)\.|^brunch\.(kommend|regel)$|^Jahr$|^Year$/;
 
 // What {{path}} says on one day: a text, or null when it says nothing on that day.
 function lookUp(ctx, path, day, entry) {
@@ -153,6 +153,11 @@ function lookUp(ctx, path, day, entry) {
     case 'danach.name': return st.after && (st.after.brunch ? ctx.words['termin-brunch'] : field(st.after, 'name', lang));
     // Whether it is somewhere else. Where, stands on the page Gottesdienst: what somebody has typed never comes into the frame of the pages.
     case 'danach.woanders': return st.after && (st.after.ort ? ctx.words['anderer-ort'] : '');
+    // A Sunday at another hour or place, while nobody has said yet what is with the usual one (days.mjs, dayState).
+    case 'anders.datum': return st.other?.datum ?? null;
+    case 'anders.uhrzeit': return st.other?.uhrzeit ?? null;
+    case 'anders.name': return st.other && field(st.other, 'name', lang);
+    case 'anders.woanders': return st.other && (st.other.ort ? ctx.words['anderer-ort'] : '');
     case 'brunch.kommend': return st.brunch;
     // In a sentence about the first Sunday stands a first Sunday, as long as there is one.
     case 'brunch.regel': return coming(f.brunch.termine, day).find((d) => sundayOf(d) === 1) ?? st.brunch;
@@ -174,8 +179,9 @@ function lookUp(ctx, path, day, entry) {
 const sundayOf = (d) => Math.ceil(Number(d.slice(8)) / 7);
 const field = (o, key, lang) => (lang === 'en' && o[`${key}_en`] ? o[`${key}_en`] : o[key]);
 
-// An address stays in one piece where the line is long enough for it. Otherwise it breaks after the @.
-const mailbox = (v) => `<a href="mailto:${v}" class="mail">${v.replace('@', '@<wbr>')}</a>`;
+// An address stays in one piece where the line is long enough for it. Otherwise it breaks after the @. With letters twice as large that is not
+// always enough: then it may also break before its ending, and never inside a word (.grown in css/1-base.css).
+const mailbox = (v) => `<a href="mailto:${v}" class="mail">${v.replace('@', '@<wbr>').replace(/\.(?=[a-z]+$)/, '<wbr class="e">.')}</a>`;
 // The numbers of helplines and of people stand in sentences the church writes itself (facts.json, "offen").
 const NUMBER = /(?<![\d./])(?:\+49|0)[1-9][\d /-]{4,}\d|\b116 ?\d{3}\b/g;
 // Ordinary spaces: the style sheet keeps a number in one piece as long as a line has room for it.
@@ -220,7 +226,7 @@ export function inline(ctx, text) {
   return withMarks(back(html));
 }
 // A mail address takes its brackets and the mark behind it along, so no line begins with a comma.
-const withMarks = (html) => html.replace(/(\(?)(<a [^>]*class="mail">[^<]*<wbr>[^<]*<\/a>)([.,;:!?)]*)/g,
+const withMarks = (html) => html.replace(/(\(?)(<a [^>]*class="mail">(?:[^<]|<wbr(?: class="e")?>)*<\/a>)([.,;:!?)]*)/g,
   (all, before, piece, after) => (before || after ? `<span class="mail">${before}${piece.replace(' class="mail"', '')}${after}</span>` : all));
 
 export function link(ctx, target, words, extra = '') {
@@ -254,7 +260,10 @@ export const flat = (ctx, day, more = {}) => ({ ...ctx, ...more, flat: true, day
 // ::: when … ::: else …
 function when(ctx, node, draw) {
   // "when naechster brunch": the next service is one of this kind. Inside, {{eintrag}} is that service. It changes when the service is over.
+  // "when naechster anders": a special one that is no Sunday like the others, at another hour or place.
   if (/^naechster\b/.test(node.arg)) return nextIs(ctx, node.arg.split(' ')[1], (c) => draw(c, node.body), () => (node.other ? draw(flat(ctx, ctx.day), node.other) : ''));
+  // "when eintrag-offen", inside "each besondere_gottesdienste": nobody has said yet whether there is a service at the usual hour as well.
+  if (node.arg === 'eintrag-offen') return ctx.entry?.ungewiss ? draw(ctx, node.body) : node.other ? draw(ctx, node.other) : '';
   const [name, arg] = [node.name === 'slot' ? 'slot' : node.arg.split(' ')[0], node.arg.split(' ')[1]];
   const yes = () => draw(ctx, node.body);
   const no = () => (node.other ? draw(ctx, node.other) : '');
@@ -304,7 +313,8 @@ export function paragraph(ctx, node, { cls = '', broken = false } = {}) {
   const out = [];
   let run = '';
   const c = (k) => { const s = [cls, k].filter(Boolean).join(' '); return s ? ` class="${s}"` : ''; };
-  const flush = (k = '') => { if (run) out.push(`<p${c(k)}>${run}</p>`); run = ''; };
+  // A short invitation behind a colon at the very end stays in one piece: "Komm, wie du bist."
+  const flush = (k = '') => { if (run) out.push(`<p${c(k)}>${run.replace(/(?<=: )[^<>:]{4,24}[.!]$/, '<span class="nw">$&</span>')}</p>`); run = ''; };
   let lastText = false;
   node.parts.forEach((part, i) => {
     if (typeof part === 'string') {
@@ -480,7 +490,7 @@ function box(ctx, n, opts) {
     case 'rows': return rows(ctx, n.body, n.arg);
     case 'steps': { const { before, items, note, after } = readSteps(ctx, n.body); return [blocks(ctx, before), steps(ctx, items, { large: true, note }), after.length && `<div class="kh3-steps-end">${blocks(ctx, after)}</div>`].filter(Boolean).join('\n'); }
     case 'answers': return answers(ctx, n.body);
-    case 'large': return `<div class="kh3-large field kh3-light--rose">${opts.head ? `${opts.head}\n` : ''}<p>${inline(ctx, inParts(n.body.flatMap((p) => p.parts).join(' ')))}</p></div>`;
+    case 'large': return `<div class="kh3-large field kh3-light--rose">${opts.head ? `${opts.head}\n` : ''}<p>${inline(ctx, inParts(largeWords(ctx, n)))}</p></div>`;
     case 'jump': return `<nav class="kh3-jump" aria-label="${attr(ctx.words.sprungliste)}">${list(ctx, n.body[0])}</nav>`;
     case 'account': return account(ctx, n.arg);
     case 'button': { const [a, ...rest] = n.body[0].parts; return `<div class="kh3-button"><p>${inline(ctx, a)}</p><p class="kh3-small">${inline(ctx, rest.join(' '))}</p></div>`; }
@@ -493,6 +503,14 @@ function box(ctx, n, opts) {
   }
 }
 
+// The one large sentence of a page. Longer than this it fills the window of a phone and is no single thought any more.
+export const LARGE = 140;
+function largeWords(ctx, n) {
+  const s = n.body.flatMap((p) => p.parts).join(' ');
+  const long = plain(ctx, s).replace(/\*/g, '').length;
+  if (long > LARGE) throw new BuildError(`content/${ctx.file}: Der große Satz "${s.slice(0, 40)}…" ist zu lang: ${long} Zeichen, Platz ist für ${LARGE}.`);
+  return s;
+}
 // One short sentence stands large, a longer one in the size of the text.
 function nextStep(ctx, body) {
   const [head, ...rest] = body;

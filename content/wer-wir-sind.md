@@ -33,7 +33,6 @@ Fragen, auch aus der Nachbarschaft und von der Presse, beantworten wir unter {{g
 :::
 
 ## Warum Kirche hoch drei? {#name}
-> Noch zu bestätigen, bevor die Seite gilt: der letzte Satz, was in unserem Zeichen steckt (der dreieinige Gott, eine Krone, Kirche hoch drei). Er steht bisher nur in diesem Entwurf. Stimmt er nicht, darf er ganz weg.
 
 ::: sign both
 Wir heißen Kirchehoch3, weil Glaube, Liebe und Hoffnung für uns im Mittelpunkt stehen und uns zusammenhalten. Wir wollen Raum geben für jeden Menschen, für Begegnung miteinander und mit Gott. Und wir vertrauen auf den dreieinigen Gott, der in Jesus Christus Mensch geworden ist. Dreieinig heißt: Vater, Sohn und Heiliger Geist sind ein Gott.

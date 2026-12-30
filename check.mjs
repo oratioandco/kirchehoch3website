@@ -17,10 +17,11 @@ import { formatDate, formatTime } from './build/render.mjs';
 import { berlinTime } from './build/files.mjs';
 import { byHand, grown, mobiles, outOfDate } from './build/regeln.mjs';
 import { SERVICES } from './admin/js/felder.mjs';
+import { all, decode, laterOf, noScripts, onDay, textOf, waiting } from './check-lesen.mjs';
 
 // The server that publishes the church's changes checks the pages only. The form, the build and that server's own program were checked
 // before they came there, on facts made up for it. Run on the facts of the day, such a check would refuse something that is right.
-if (!process.env.NUR_SEITEN) for (const part of ['./check-angaben.mjs', './check-formular.mjs', './check-foto.mjs', './check-geschlossen.mjs', './check-notiz.mjs', './check-server.mjs']) await import(part);
+if (!process.env.NUR_SEITEN) for (const part of ['./check-angaben.mjs', './check-formular.mjs', './check-foto.mjs', './check-geschlossen.mjs', './check-notiz.mjs', './check-server.mjs', './check-tage.mjs']) await import(part);
 const machine = process.env.NUR_SEITEN ? test.skip : test;
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -37,18 +38,6 @@ const pageFiles = Object.keys(now.out).filter((p) => p.endsWith('.html') && !lea
 const pages = Object.fromEntries(pageFiles.map((p) => [p, read(p)]));
 const each = (fn) => { for (const [file, html] of Object.entries(pages)) fn(file, html); };
 
-const all = (re, s) => [...s.matchAll(re)];
-const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const noScripts = (html) => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
-const textOf = (html) => decode(noScripts(html).replace(/<!--[\s\S]*?-->/g, '').replace(/<wbr>/g, '').replace(/<[^>]+>/g, ' ')).replace(/[\s\u00a0]+/g, ' ');
-// The sentences that wait for a later day: those of the first window in the head, all others at the end of the page. A number means the words
-// of that step again.
-const laterOf = (html) => {
-  const parts = [/\}\)\((\{"[\s\S]*?\]\]\})\)<\/script>/, /kh3Today\((\{"[\s\S]*?\]\]\})\)<\/script>/].map((re) => JSON.parse(re.exec(html)?.[1] ?? '{}'));
-  for (const n of Object.keys(parts[0])) assert.ok(!(n in parts[1]), `place ${n} is written twice`);
-  return Object.fromEntries(Object.entries({ ...parts[0], ...parts[1] }).map(([n, steps]) => [n, steps.map(([d, w]) => [d, typeof w === 'number' ? steps[w][1] : w])]));
-};
-const waiting = (html) => Object.values(laterOf(html)).flat().map(([, h]) => h).join('\n');
 const jsonLd = (html) => all(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, html).map((m) => JSON.parse(m[1]));
 const entries = (html) => jsonLd(html).flatMap((d) => d['@graph'] ?? [d]);
 const sizeOf = (html) => gzipSync(html).length;
@@ -145,7 +134,7 @@ machine('a changed fact changes everywhere, also in the structured data and the 
   }) }).out;
   const today = [facts.gemeinde.strasse, facts.gemeinde.telefon, facts.gemeinde.telefon_link, facts.kontakte.alles];
   for (const [p, text] of Object.entries(changed)) {
-    const plain = text.replace(/\u00a0/g, ' ').replace(/<wbr>/g, '');
+    const plain = text.replace(/\u00a0/g, ' ').replace(/<wbr[^>]*>/g, '');
     // The Sunday that is no brunch any more is a Sunday still, with a file for the calendar of its own.
     const sunday = p === 'termine/2027-02-07.ics';
     if (sunday) assert.match(text, /SUMMARY:Gottesdienst\r\n/);
@@ -399,7 +388,9 @@ test('every picture exists, has a description, a size and a fallback, and every 
 const examples = JSON.parse(read('images/beispielbilder.json')).bilder;
 const isExample = (file) => examples[file] === createHash('sha256').update(readFileSync(join(ROOT, 'images', file))).digest('hex').slice(0, 12);
 const photosOf = (html) => all(/<picture>[\s\S]*?<\/picture>/g, html).map(([p]) => [...new Set(all(/images\/([\w.-]+\.(?:avif|jpg))/g, p).map((m) => m[1]))]);
-function photoFaults(html, isOne) {
+// resting: files of pages whose text has such a photo, whether it is shown on this day or not. When no brunch is left in the calendar, the start page
+// shows the other Sunday, and the photo of the brunch waits for the next one. It is named in the Impressum all the same.
+function photoFaults(html, isOne, resting = []) {
   const faults = [];
   const credit = all(/[^.]*Unsplash/g, textOf(html['impressum/index.html'])).join();
   for (const [file, h] of Object.entries(html)) {
@@ -412,13 +403,15 @@ function photoFaults(html, isOne) {
     if (photos.length && !says) faults.push(`Auf der Seite ${name} steht noch ein Beispielbild (${photos.map(({ old }) => old.at(-1)).join(', ')}). Dann muss darunter stehen, dass es nicht eure Gemeinde zeigt (::: photo-note).`);
     if (!photos.length && says) faults.push(`Auf der Seite ${name} sind keine Beispielbilder mehr. Streich dort den Satz, dass die Fotos nicht eure Gemeinde zeigen (::: photo-note).`);
     if (photos.length && !credit.includes(name)) faults.push(`Im Impressum fehlt bei den Bildnachweisen die Seite ${name}.`);
-    if (!photos.length && new RegExp(`${name}[, ]`).test(credit)) faults.push(`Im Impressum steht bei den Bildnachweisen noch die Seite ${name}. Dort sind keine Beispielbilder mehr.`);
+    if (!photos.length && !resting.includes(file) && new RegExp(`${name}[, ]`).test(credit)) faults.push(`Im Impressum steht bei den Bildnachweisen noch die Seite ${name}. Dort sind keine Beispielbilder mehr.`);
   }
   return faults;
 }
 
 test('example pictures are named as such, and own photos need no such line', () => {
-  assert.deepEqual(photoFaults(pages, isExample), []);
+  const waits = (text) => all(/^!\[[^\]]*\]\(([^)]+)\)/gm, text).some(([, id]) => Object.keys(examples).some((n) => n.startsWith(`${id}-`) && isExample(n)));
+  const resting = readdirSync(join(ROOT, 'content')).filter((n) => /^[a-z].*\.md$/.test(n) && waits(read(`content/${n}`))).map((n) => `${/^path: \/(.*)$/m.exec(read(`content/${n}`))[1]}index.html`);
+  assert.deepEqual(photoFaults(pages, isExample, resting), []);
 });
 
 // On pages made up for it, so that it holds whatever stands on the real ones.
@@ -442,6 +435,11 @@ machine('the check of the pictures knows what is missing while the church puts i
   assert.match(says({ start: '' }, old('c', 'd')).join(), /Startseite steht noch ein Beispielbild \(c-1088\.jpg\)/);
   assert.deepEqual(says({ start: '', credit: 'Das Foto auf der Seite Brunch stammt von Unsplash.' }, old('d')), []);
   assert.deepEqual(says({ start: '', brunch: '', credit: '' }, () => false), []);
+  // The last brunch is over: its photo is not on the start page now, and still in the file.
+  const over = site0({ brunch: '', credit: only });
+  over['index.html'] = page('Glaube', [], '');
+  assert.deepEqual(photoFaults(over, old('a'), ['index.html']), []);
+  assert.match(photoFaults(over, old('a')).join(), /noch die Seite Startseite/);
   assert.match(says({ credit: only }, old('a', 'b', 'c', 'd')).join(), /^Im Impressum fehlt .*Brunch/);
   // Only the JPG is new: most visitors still see the old picture, so the remark stays.
   const half = says({}, old('a', 'b', 'c', 'd-544.avif', 'd-1088.avif'));
@@ -550,18 +548,6 @@ test('every old address leads to a place that exists', () => {
   }
 });
 
-// What a browser shows on a day: the same steps as js/today.js, without a browser.
-function onDay(html, day) {
-  const later = laterOf(html);
-  let s = noScripts(html).replace(/^[\s\S]*<body/, '<body');
-  for (let m; (m = /<!--(\d+)-->/.exec(s));) {
-    const end = s.indexOf(`<!--/${m[1]}-->`, m.index);
-    const inside = s.slice(m.index + m[0].length, end);
-    const step = later[m[1]].filter(([d]) => d <= day).at(-1);
-    s = s.slice(0, m.index) + (step ? step[1] : inside) + s.slice(end + `<!--/${m[1]}-->`.length);
-  }
-  return s.replace(/<!--.*?-->/g, '').replace(/\s+/g, ' ').replace(/ ?(<[^>]+>) ?/g, '$1');
-}
 const sameEveryDay = (factsText, from) => {
   const first = buildSite({ day: from, factsText });
   const { facts: f } = readFacts(factsText);
@@ -859,12 +845,21 @@ test('the light turns only where it can: the start page is whole without the scr
   assert.ok(textOf(html).indexOf('Ein Raum für Fragen.') > textOf(html).indexOf('Hoffnung.'));
 });
 
-test('every page is light: under 150 KB on the first visit, pictures not counted', () => {
+// 150 KB hold a page with an ordinary calendar. A whole year of services adds up to ten: sentences for days to come, of which every visitor needs a
+// few and nobody is to be refused for them. So the limit for whatever the church enters is 160, and the one for how the page is made stays 150.
+const weigh = (html) => {
+  const fonts = readdirSync(join(ROOT, 'fonts')).filter((n) => n.endsWith('.woff2')).reduce((s, n) => s + statSync(join(ROOT, 'fonts', n)).size, 0);
+  const scripts = ['js/site.js', ...(html.includes('js/scroll.js') ? ['js/scroll.js', 'js/gsap.min.js', 'js/ScrollTrigger.min.js'] : [])].reduce((s, n) => s + sizeOf(read(n)), 0);
+  return (sizeOf(html) + fonts + scripts) / 1024;
+};
+machine('every page as it is made stays under 150 KB on the first visit', () => {
+  const { out } = buildSite({ day: SAMPLE_DAY, factsText: sample() });
+  for (const p of pageFiles) assert.ok(weigh(out[p]) < 150, `${p}: ${Math.round(weigh(out[p]))} KB with an ordinary calendar`);
+});
+test('every page is light: under 160 KB on the first visit, pictures not counted', () => {
   each((file, html) => {
-    const fonts = readdirSync(join(ROOT, 'fonts')).filter((n) => n.endsWith('.woff2')).reduce((s, n) => s + statSync(join(ROOT, 'fonts', n)).size, 0);
-    const scripts = ['js/site.js', ...(html.includes('js/scroll.js') ? ['js/scroll.js', 'js/gsap.min.js', 'js/ScrollTrigger.min.js'] : [])].reduce((s, n) => s + sizeOf(read(n)), 0);
-    const total = sizeOf(html) + fonts + scripts;
-    assert.ok(total < 150 * 1024, `${file}: Die Seite ist zu schwer: ${Math.round(total / 1024)} KB, Platz ist für 150. Auf einem Handy mit schlechtem Netz lädt sie zu lange. Meist sind es zu viele Termine. Nimm die heraus, die erst in vielen Monaten sind.`);
+    const kb = weigh(html);
+    assert.ok(kb < 160, `${file}: Die Seite ist zu schwer: ${Math.round(kb)} KB, Platz ist für 160. Auf einem Handy mit schlechtem Netz lädt sie zu lange. Meist sind es zu viele Termine. Nimm die heraus, die erst in vielen Monaten sind.`);
   });
 });
 

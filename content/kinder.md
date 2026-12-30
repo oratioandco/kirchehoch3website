@@ -16,7 +16,7 @@ show_date: true
 *Was machen meine Kinder?*
 
 ::: fest kinderschutz
-Während des Gottesdienstes haben die Kinder ihr eigenes Programm, mit qualifizierter Betreuung. Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Am ersten Sonntag im Monat ist Brunch, mit Bausteinen zum Spielen.
+Während des Gottesdienstes haben die Kinder ihr eigenes Programm, mit qualifizierter Betreuung. Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Am ersten Sonntag im Monat ist Brunch, mit Bausteinen zum Spielen.
 
 [So schützen wir die Kinder](#wer-passt-auf)
 

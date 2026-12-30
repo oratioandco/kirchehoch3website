@@ -6,7 +6,7 @@
 
 import { esc, formatDate, inline, inlineText, tie } from './render.mjs';
 import { raised } from './breite.mjs';
-import { onNext } from './naechster.mjs';
+import { NEXT, onNext } from './naechster.mjs';
 import { BuildError } from './error.mjs';
 
 const MOST = 18; // letters of a When: more would no longer be a small thing behind a large one
@@ -39,7 +39,6 @@ const dayOf = (s, lang) => ({ text: formatDate(s.datum, lang, 'ohne_jahr').repla
 export function withDay(ctx, head, how = {}) {
   const draw = (up) => hoch(ctx, { text: head.text, up, ...how });
   if (!head.up) return draw(null);
-  const only = { brunch: ['brunch'], sonntag: ['usual', 'brunch'], gottesdienst: ['usual', 'brunch', 'special'] }[head.up];
-  if (only) return onNext(ctx, only, (s) => draw(s ? dayOf(s, ctx.lang) : null));
+  if (Object.hasOwn(NEXT, head.up)) return onNext(ctx, NEXT[head.up](ctx), (s) => draw(s ? dayOf(s, ctx.lang) : null));
   return draw({ text: noLonger(ctx, head.text, inlineText(inline(ctx, head.up))) });
 }

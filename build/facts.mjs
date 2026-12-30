@@ -157,14 +157,16 @@ export function readFacts(raw) {
   // At the usual hour and place it is the usual service under a name of its own, and nothing is cancelled.
   const instead = (s) => isDate(s.datum ?? '') && weekday(s.datum) === 0 && (s.uhrzeit !== f.gottesdienst.uhrzeit || s.ort);
   for (const s of f.besondere_gottesdienste) {
-    if (!['', 'entfaellt', 'bleibt'].includes(s.sonntag ?? '')) stop(s.sonntag, 'sonntag', `"${s.sonntag}" bei sonntag gibt es nicht. Schreib entfaellt oder bleibt.`);
+    if (!['', 'entfaellt', 'bleibt', 'offen'].includes(s.sonntag ?? '')) stop(s.sonntag, 'sonntag', `"${s.sonntag}" bei sonntag gibt es nicht. Schreib entfaellt oder bleibt, und offen, solange es noch nicht feststeht.`);
     if (!s.name) stop(s.datum ?? '', 'datum', 'Ein besonderer Gottesdienst hat keinen Namen.');
     if (!s.datum) stop(s.name ?? '', 'name', `Beim Gottesdienst "${s.name}" fehlt das Datum.`);
     else date(s.datum, 'datum', `"${s.name}"`);
     if (!s.uhrzeit) stop(s.name ?? '', 'name', `Beim Gottesdienst "${s.name}" fehlt die Uhrzeit.`);
     else time(s.uhrzeit, 'uhrzeit', `"${s.name}"`);
-    if (instead(s) && !s.sonntag && !cancelled.has(s.datum)) {
-      warnings.push(`${where(s.datum, 'datum')}"${s.name}" liegt auf einem Sonntag. Findet der Gottesdienst um ${Number(f.gottesdienst.uhrzeit.slice(0, 2))} Uhr trotzdem statt? Schreib bei sonntag: entfaellt oder bleibt.`);
+    // Until somebody has said it, the pages name neither a service at the usual hour on this day nor that there is none.
+    s.ungewiss = instead(s) && ['', 'offen'].includes(s.sonntag ?? '') && !cancelled.has(s.datum);
+    if (s.ungewiss) {
+      warnings.push(`${where(s.datum, 'datum')}"${s.name}" liegt auf einem Sonntag. Findet der Gottesdienst um ${Number(f.gottesdienst.uhrzeit.slice(0, 2))} Uhr trotzdem statt? Bis das feststeht, sagt die Website, wen man fragen kann. Schreib dann bei sonntag: entfaellt oder bleibt.`);
     }
     if (s.name && !s.name_en) warnings.push(`Beim Gottesdienst "${s.name}" fehlt der englische Name (name_en).`);
   }
