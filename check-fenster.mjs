@@ -87,7 +87,7 @@ const see = async (page, what, faults) => {
   faults.push(...shut.bad.map((b) => `${what}: ${b}`));
   if (!shut.opens) return shut;
   const end = await page.evaluate(() => document.querySelector('.kh3-entrance').offsetHeight - innerHeight);
-  for (let i = 1; i <= 6; i += 1) { await page.evaluate((y) => scrollTo(0, y), Math.round((end * i) / 6)); await page.waitForTimeout(40); }
+  for (let i = 1; i <= 6; i += 1) { await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.round((end * i) / 6)); await page.waitForTimeout(40); }
   await page.waitForTimeout(1100);
   const wide = await page.evaluate(look);
   if (!wide.open) faults.push(`${what}: the light has not gone up at the end of its way`);
@@ -164,10 +164,11 @@ const inWindows = async (how, sizes, look) => {
   assert.deepEqual(faults, []);
 };
 const skip = !chromium && 'Playwright is not installed here';
+// Instant, because the page lets every way glide from 0.3 seconds after it stands: a phone turned in the middle of a glide keeps no place.
 const walk = (page, to, steps = 12) => page.evaluate(async ([y, n]) => {
   document.documentElement.classList.remove('glides');
   const from = scrollY;
-  for (let i = 1; i <= n; i += 1) { scrollTo(0, Math.round(from + ((y - from) * i) / n)); await new Promise((ok) => { setTimeout(ok, 40); }); }
+  for (let i = 1; i <= n; i += 1) { scrollTo({ top: Math.round(from + ((y - from) * i) / n), behavior: 'instant' }); await new Promise((ok) => { setTimeout(ok, 40); }); }
 }, [to, steps]);
 // The share of the points at which two pictures of the same place clearly differ, 0 to 1.
 const differ = (page, a, b) => page.evaluate(async (list) => {
