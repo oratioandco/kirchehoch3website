@@ -45,7 +45,7 @@
 .kh3-entrance{--logo:min(24vw,30svh);--paper-least:9.75rem}
 .kh3-entrance:has(.when--long){--paper-least:14rem}
 .kh3-opening:has(.when--long) .name{display:block}
-.kh3-opening .ground{display:grid;grid-template-columns:var(--logo) minmax(0,1fr) fit-content(9.5rem);column-gap:2rem;padding-block:1.25rem 0;align-items:baseline;align-content:start}
+.kh3-opening .ground{display:grid;grid-template-columns:var(--logo) minmax(0,1fr) fit-content(9.5rem);column-gap:2rem;padding-block:1.25rem 1rem;align-items:baseline;align-content:start}
 .kh3-opening .when{grid-column:2;justify-self:end;margin-inline-end:auto}
 .kh3-opening .name{grid-column:3;justify-self:end;text-align:end;margin:0;padding:0}
 .kh3-opening .when strong{font-size:1.625rem}}

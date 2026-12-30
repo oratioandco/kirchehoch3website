@@ -462,3 +462,15 @@ test('on a wide window the end of a page begins at the left like every section',
   const { head, line, text, go } = await page.evaluate(() => { const left = (q) => Math.round(document.querySelector(q).getBoundingClientRect().left); return { head: left('.kh3-closing .kh3-next>p:first-child'), line: left('main .kh3-section h2, main .kh3-short h2'), text: left('.kh3-closing .kh3-next>:nth-child(2)'), go: document.querySelector('.kh3-closing .kh3-next .kh3-go a') !== null }; });
   if (Math.abs(head - line) > 1 || text <= head + 300 || !go) say(`the closing begins at ${head}, the sections at ${line}, what to do at ${text}`);
 }));
+
+// On paper no script measures again: whatever the paper below the edge has to hold, the sign stays clear of the words above it.
+test('on paper the sign never runs into the words, and a question stays with its answer', { skip }, () => inWindows({}, [[680, 500], [680, 1000], [1040, 700]], async ({ page, say }) => {
+  await page.emulateMedia({ media: 'print' });
+  const { apart, split } = await page.evaluate(() => {
+    document.querySelector('.kh3-opening .ground').append(Object.assign(document.createElement('p'), { style: 'height:16rem' }));
+    const [sign, words] = ['.logo-whole', 'h1'].map((q) => document.querySelector(`.kh3-opening ${q}`).getBoundingClientRect());
+    return { apart: Math.round(sign.top - words.bottom), split: [...document.querySelectorAll('.kh3-answer,.hoch')].filter((e) => getComputedStyle(e).breakInside !== 'avoid').length };
+  });
+  if (apart < -8) say(`the sign reaches ${-apart} px into the words`);
+  if (split) say(`${split} questions or days can lose what belongs to them at the end of a sheet`);
+}));
