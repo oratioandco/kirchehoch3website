@@ -290,9 +290,9 @@ test('Formular: Ankündigung und besonderer Gottesdienst sind eine Auswahl, der 
 
 test('Texte: zwei Angaben tauschen nicht den Platz, und ein Foto ist ein Foto', () => {
   const gruppen = page('gruppen');
-  const [x, y] = ['{{gruppen.karow.von|zahl}} bis', 'Schreib vorher an {{kontakte.gruppen}}'];
+  const [x, y] = ['{{gruppen.karow.von|zahl}} bis', 'Frag bitte vorher nach: {{kontakte.karow}}'];
   assert.ok(gruppen.includes(x) && gruppen.includes(y));
-  assert.ok(builtAnew(gruppen, gruppen.replace(x, '{{kontakte.gruppen}} bis').replace(y, 'Schreib vorher an {{gruppen.karow.von|zahl}}')));
+  assert.ok(builtAnew(gruppen, gruppen.replace(x, '{{kontakte.karow}} bis').replace(y, 'Frag bitte vorher nach: {{gruppen.karow.von|zahl}}')));
   const brunch = page('brunch');
   const foto = places(brunch).find((p) => p.kind === 'foto');
   assert.equal(builtAnew(brunch, setPhoto(brunch, foto.line, 'foto-brunch-abcdefgh', 'Ein Tisch mit bunten Steinen')), false);

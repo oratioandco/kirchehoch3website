@@ -531,7 +531,8 @@ test('Formular: wie viel Platz ein großes Wort hat, wissen das Formular und der
   // What the build says to it, and how many very large answers the page then has.
   const builds = (name, text) => { try { const { out } = buildSite({ day: '2027-01-04', texts: { [`${name}.md`]: text } }); return ['', out[`${name}/index.html`]?.match(/<p class="word /g)?.length ?? 0]; } catch (e) { return [e.message, 0]; } };
   const seen = new Map();
-  for (const [name, text] of pages) for (const p of places(text).filter((x) => x.most && !chipsOf(x.text).length && !/LEGO/.test(x.text))) {
+  // A year raised behind a theme (Predigten) is a value: the form shows it and has no field for it, so nobody writes there.
+  for (const [name, text] of pages) for (const p of places(text).filter((x) => x.most && x.kind !== 'wert' && !chipsOf(x.text).length && !/LEGO/.test(x.text))) {
     // As many letters as fit and one more, in words, so that nothing else is wrong with them.
     const fill = (n) => { const end = p.answer ? 1 : 0; const w = 'Wir sind da und singen und essen und reden und '.repeat(9).slice(0, n - end); return `${w.endsWith(' ') ? `${w.slice(0, -1)}n` : w}${end ? '.' : ''}`; };
     const [fits, not] = [p.most, p.most + 1].map((n) => change(text, p, fill(n)));
