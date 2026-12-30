@@ -51,7 +51,7 @@
 .has-photo .fact .kh3-voice{font-size:var(--voice)}
 .kh3-head--light .fact .kh3-go a{padding:.5625rem 0;margin:-.2625rem 0}
 /* On a phone the photo comes first: of the fact only the line about the next service stands above it. */
-@media(max-width:43.99em){.has-photo .fact>:not(.kh3-go,.stays){display:none}.has-photo .facts:not(:has(.kh3-go,.stays)){gap:0}
+@media(max-width:43.99em){.has-photo .fact>:not(.kh3-go,.stays,.kh3-voice:has(+.kh3-go)){display:none}.has-photo .facts:not(:has(.kh3-go,.stays)){gap:0}
 .has-photo .facts:has(.stays){gap:.5rem}.kh3-head--light .fact .stays{font:400 var(--text)/1.5 var(--sans)}.kh3-head--light .fact .stays+.kh3-go{margin-top:.25rem}}
 .kh3-head--light .kh3-plate{grid-row:3}
 .kh3-head--light .kh3-plate .pane.upright{aspect-ratio:5/4}
@@ -111,6 +111,15 @@ figcaption{margin-top:.5rem}
 /* A closing that a date takes away later is a part of its own; both read as one. */
 .kh3-closing:has(+.kh3-closing) .in{padding-bottom:0}
 .kh3-closing+.kh3-closing .in{padding-top:3rem}
+/* On every window the end of a page is calm and large: what it says in the voice of a section, where to go below it, and the neighbours below a
+   hairline. No upright line: there is nothing beside it that it would have to be told from. */
+@media(max-width:63.99em){
+.kh3-closing .kh3-next{border:0;padding:0}
+.kh3-closing .kh3-next:not(.kh3-next--long)>p:first-child:not(.kh3-go){font:400 var(--h2)/1.2 var(--serif);margin-bottom:1rem}
+.kh3-closing .kh3-also:not(:first-child),.kh3-closing+.kh3-closing .in>.kh3-also:first-child{border-top:1px solid var(--hair);padding-top:1.5rem;margin-top:2.5rem}
+.kh3-closing+.kh3-closing .in>.kh3-also:first-child{margin-top:0}
+.kh3-closing .in>.kh3-stand{margin-top:1.5rem}
+}
 @media(min-width:64em){
 .kh3-section .in,.kh3-short section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem;align-items:start}
 .kh3-section .kh3-figures{grid-column:2}.kh3-section .kh3-figures.several{grid-column:1/-1}
@@ -128,7 +137,7 @@ figcaption{margin-top:.5rem}
 /* The end of a page is built as every section above it: what it says at the left, where to go beside it, and below a hairline the neighbours. */
 .kh3-closing .in>*{margin-inline-start:var(--axis)}
 .kh3-closing .in>:is(.kh3-next,.kh3-also){margin-inline-start:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
-.kh3-closing .in>.kh3-also{align-items:baseline;border-top:1px solid var(--hair);padding-top:1.5rem}.kh3-closing .in>.kh3-also:first-child{border:0;padding:0}.kh3-also ul{margin-top:0}
+.kh3-closing .in>.kh3-also{align-items:baseline;border-top:1px solid var(--hair);padding-top:1.5rem}.kh3-closing:not(.kh3-closing+.kh3-closing) .in>.kh3-also:first-child{border:0;padding:0}.kh3-also ul{margin-top:0}.kh3-closing .kh3-also li{vertical-align:baseline}
 .kh3-closing .in>.kh3-stand{margin-top:1rem}.kh3-closing .in>.kh3-stand:first-child{margin-top:0}
 .kh3-closing .in>.kh3-next{border:0;padding:0;align-items:start}
 .kh3-closing .kh3-next>*{grid-column:2}
@@ -143,6 +152,8 @@ figcaption{margin-top:.5rem}
 .quiet .kh3-head .title>.kh3-voice{font-size:var(--voice);line-height:1.3;margin-top:.35rem}
 .quiet .kh3-head .title+.words{margin-top:1rem}
 .quiet .kh3-head .kh3-reach{margin-top:1.25rem}
+/* On a very low phone the number for an emergency is still whole in the first window. The sheet of the church gives way to it. */
+@media(max-width:47.99em) and (max-height:37.49em){.quiet .kh3-letterhead{display:none}.quiet .kh3-head .kh3-letterhead+.title{margin-top:0}.quiet .kh3-head .title+.words{margin-top:.6rem}}
 @media(min-width:48em){.quiet .kh3-head{padding-bottom:6rem}.quiet .kh3-head .kh3-letterhead+.title{margin-top:3rem}.quiet .kh3-head .title>.kh3-voice{font-size:min(7.4vw,2.25rem);line-height:1.2;margin-top:.6rem}.quiet .kh3-head .title+.words{margin-top:1.75rem}}
 @media(min-width:64em){.quiet .kh3-head .title+.words{margin-top:3rem}}
 

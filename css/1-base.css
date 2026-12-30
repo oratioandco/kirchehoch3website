@@ -65,6 +65,8 @@ h3{font-weight:700}
 :is(h1,h2,h3) em{font-weight:400}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;text-decoration-color:var(--ink-50);transition:text-decoration-color .3s ease}
 a:hover{text-decoration-color:currentColor}
+/* A link inside a sentence is as high as a finger needs at least (24 px), and the lines stay where they are. */
+:where(main :is(p,li) a:not([class])){padding-block:.2rem}
 :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 [id]{scroll-margin-top:1rem}
 [hidden]{display:none}
@@ -74,7 +76,11 @@ a:hover{text-decoration-color:currentColor}
 .nw,.tel,.tie{white-space:nowrap}
 /* One breath of a sentence said large (build/render.mjs, inParts). */
 .part{display:inline-block;max-width:100%}
+/* In such a sentence a small word stays with its neighbour as long as both fit on a line. */
+.kh3-large .tie{display:inline-block;white-space:normal;max-width:100%}
 .mail{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+/* With letters twice as large an address may also break before its ending, and so never inside a word. */
+.e{display:none}.grown .e{display:inline}
 @media(max-width:22.4em){.kh3-go a,li .nw{white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:19.99em){.nw:not(.when *),.tie{white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:16.5em){.nw,.tel{white-space:normal;overflow-wrap:anywhere}}
@@ -148,6 +154,8 @@ background:var(--grain),var(--light)}
 .hoch .tag{flex:none;font:italic 400 .46em/1 var(--serif);letter-spacing:-.01em;margin-inline-start:.19em;white-space:nowrap;margin-top:-.04em}
 .grown .hoch{flex-wrap:wrap}
 .grown .hoch>:is(h1,h2,h3){white-space:normal}
+/* There the When stands on a line of its own below the word. It keeps clear of the tail of a g. */
+.grown .hoch .tag{margin-top:.2em}
 /* Whoever sets the letters further apart gets the word as much smaller as that needs, not cut at the edge. */
 .grown .hoch:is(.hoch--big,.hoch--title){font-size:min(.76*var(--room)/var(--em),30vw,24svh)}
 @media(max-width:43.99em){

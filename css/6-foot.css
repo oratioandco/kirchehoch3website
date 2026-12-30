@@ -72,7 +72,7 @@ html:not(.grown) .kh3-foot :is(.ways,.kh3-pages){display:contents}
 main .kh3-pages{margin:3.5rem 0 0;padding:0;border:0}
 main .kh3-pages h2{margin-bottom:.35rem;font:400 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-65)}
 
-@media print{.kh3-bar,.kh3-sheet,.kh3-band,.kh3-pages,.kh3-jump,.kh3-invite .kh3-buttons{display:none!important}.kh3-foot,.field{background:none;color:var(--ink)}.kh3-foot .sign img{filter:invert(1)}.rays,.kh3-invite::after{display:none}.waits{clip-path:none;transform:none}
+@media print{.kh3-bar,.kh3-sheet,.kh3-band,.kh3-pages,.kh3-jump,.kh3-copy,.kh3-invite .kh3-buttons{display:none!important}.kh3-foot,.field{background:none;color:var(--ink)}.kh3-foot .sign img{filter:invert(1)}.rays,.kh3-invite::after{display:none}.waits{clip-path:none;transform:none}
 /* On paper nothing opens (js/scroll.js shuts the door before printing): the opening is as high as its words, the room stands below it. */
 .kh3-entrance{--logo:6.5rem}.kh3-opening{--size:5.5rem;--least:calc(var(--bar) + var(--lines)*var(--size) + var(--logo));height:auto;min-height:0;padding-top:var(--least)}.kh3-opening .ground{position:relative;min-height:0}.kh3-opening .sky{bottom:auto;height:var(--least)}.kh3-opening .still{height:var(--least)}.kh3-room.bare::before,.kh3-room.bare::after{display:none}
 .kh3-row .scroller{overflow:visible}.kh3-row ul{flex-wrap:wrap;width:auto;transform:none!important}.kh3-row li{width:9rem}

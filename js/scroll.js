@@ -89,9 +89,9 @@
     const turn = ScrollTrigger.create({ trigger: entrance, start: 'top top', end: () => `+=${entrance.offsetHeight - innerHeight}`, onUpdate: see, onRefresh: (t) => { ox = parseFloat(getComputedStyle(still).transformOrigin); see(t); }, invalidateOnRefresh: true });
     ScrollTrigger.addEventListener('scrollEnd', settle);
     // While one looks into the room and goes on, the photo comes to rest, or without one the light in the room goes on rising. So nothing on
-    // the way stands dead.
+    // the way stands dead, and every push of a thumb is answered. The way itself is not made shorter: one flick would carry past the sentence.
     const img = photo?.querySelector('img') ?? entrance.querySelector('.kh3-room.bare');
-    const rest = img && gsap.fromTo(img, { '--settle': photo ? 1.12 : 24 }, { '--settle': photo ? 1 : 0, ease: 'none', scrollTrigger: { trigger: entrance, start: 'top top', end: 'bottom 40%', scrub: true, invalidateOnRefresh: true } });
+    const rest = img && gsap.fromTo(img, { '--settle': photo ? 1.2 : 40 }, { '--settle': photo ? 1 : 0, ease: 'none', scrollTrigger: { trigger: entrance, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
     return () => { gsap.killTweensOf(now); rest?.scrollTrigger.kill(); rest?.kill(); img?.style.removeProperty('--settle'); ScrollTrigger.removeEventListener('scrollEnd', settle); turn.kill(); root.classList.remove('turns', 'opens'); bar.classList.remove('solid'); draw(0); entrance.classList.remove('passed'); };
   };
   // Behind the sign and in the closing invitation the light goes up while it comes into view, and its three beams stand at last in the three
@@ -119,7 +119,8 @@
         const side = parseFloat(getComputedStyle(list).paddingInlineEnd);
         const far = Math.min(0, innerWidth - list.offsetWidth + Math.max(0, side - 48)); // the last photo stands 48 px from the edge
         // It is through a little before the photos leave the window, so the last one is seen too, also by somebody who scrolls fast.
-        go(progress < whole ? innerWidth * 0.08 * (1 - progress / whole) : far * Math.min(1, (progress - whole) / (1 - whole) / 0.85));
+        // What a mouse or the arrow keys have moved is there already: the row never runs on until nothing of it is left in the window.
+        go(Math.max(far + list.parentElement.scrollLeft, progress < whole ? innerWidth * 0.08 * (1 - progress / whole) : far * Math.min(1, (progress - whole) / (1 - whole) / 0.85)));
       };
       ScrollTrigger.create({ trigger: list, start: 'top bottom', end: () => `top ${header}px`, onUpdate: move, onRefresh: move, invalidateOnRefresh: true });
     }

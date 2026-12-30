@@ -80,7 +80,8 @@ body:not(:has(.kh3-invite)) .kh3-sheet::backdrop{background:#f7f6f2}
 .when strong+span{margin-top:.25rem}
 /* The place is 44 px high for a thumb, and yet stands right below the name. */
 .when .place{position:relative;padding:.3rem 0 .95rem;margin:-.3rem 0 -.95rem;z-index:1}
-.when .also{display:block}
+/* Another service, or a Sunday without one, stands a little apart: it has its own place, and that is not the one above it. */
+.when .also{display:block;margin-top:.5rem}
 /* The line that names where the link leads to is the one underlined. */
 .to{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:var(--stroke)}
 a:hover>.to,a:hover>*>.to{text-decoration-color:var(--ink)}
