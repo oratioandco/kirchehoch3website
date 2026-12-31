@@ -3,7 +3,7 @@ path: /kontakt/
 language: de
 title: "Kontakt und Anfahrt: {{gemeinde.strasse}}, Berlin-Pankow – Kirchehoch3"
 description: "Du erreichst Kirchehoch3 unter {{gemeinde.telefon}} und {{kontakte.alles}}. Gottesdienst ist {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.ort}}."
-updated: 2026-12-29
+updated: 2026-12-30
 area: /kontakt/
 letterhead: none
 notice: true
@@ -12,8 +12,9 @@ show_date: true
 ---
 
 # Kontakt.
-`Telefon, E-Mail, Anfahrt`
+*Wie erreiche ich euch?*
 
+::: fest kontakt
 ::: contact big
 {{gemeinde.telefon}}
 {{kontakte.alles}}
@@ -21,7 +22,7 @@ show_date: true
 
 [Du brauchst jemanden zum Reden?](/reden/)
 
-Kirchehoch3 feiert Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Hier sind wir seit {{gemeinde.dort_seit}}, und das ist auch unsere Postanschrift. Frühere Adressen gelten nicht mehr.
+Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Hier sind wir seit {{gemeinde.dort_seit}}, und das ist auch unsere Postanschrift. Frühere Adressen gelten nicht mehr.
 
 ::: jump
 - [So kommst du hin](#anfahrt)
@@ -30,19 +31,22 @@ Kirchehoch3 feiert Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}}
 :::
 
 ::: plate both
-*{{gemeinde.strasse}}*
-`{{gemeinde.plz}} {{gemeinde.ort}}`
+*{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
+`{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}`
 :::
 
-## So kommst du hin {#anfahrt}
+## Wo finde ich euch? {#anfahrt}
+
+**In Pankow.**
 
 {{block.anfahrt}}
 
 ## Wem du schreibst {#wer-antwortet}
 
 ::: rows
-### Allgemein
-Fragen aller Art, auch aus der Nachbarschaft und von der Presse.
+### Allgemein und Nachbarschaft
+Fragen aller Art, auch von der Presse.
+{{gemeinde.telefon}}
 {{kontakte.alles}}
 
 ### Jemand zum Reden
@@ -90,6 +94,9 @@ In unserer App stehen Termine, Kontakte und kurzfristige Änderungen. Such im Ap
 :::
 
 ::: next-step
-Wenn du nicht weißt, wem du schreiben sollst, nimm diese Adresse:
+Du weißt nicht, wem du schreiben sollst?
+
+Nimm diese Adresse:
 {{kontakte.alles}}
+:::
 :::

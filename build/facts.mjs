@@ -157,16 +157,20 @@ export function readFacts(raw) {
   // At the usual hour and place it is the usual service under a name of its own, and nothing is cancelled.
   const instead = (s) => isDate(s.datum ?? '') && weekday(s.datum) === 0 && (s.uhrzeit !== f.gottesdienst.uhrzeit || s.ort);
   for (const s of f.besondere_gottesdienste) {
-    if (!['', 'entfaellt', 'bleibt'].includes(s.sonntag ?? '')) stop(s.sonntag, 'sonntag', `"${s.sonntag}" bei sonntag gibt es nicht. Schreib entfaellt oder bleibt.`);
+    if (!['', 'entfaellt', 'bleibt', 'offen'].includes(s.sonntag ?? '')) stop(s.sonntag, 'sonntag', `"${s.sonntag}" bei sonntag gibt es nicht. Schreib entfaellt oder bleibt, und offen, solange es noch nicht feststeht.`);
     if (!s.name) stop(s.datum ?? '', 'datum', 'Ein besonderer Gottesdienst hat keinen Namen.');
     if (!s.datum) stop(s.name ?? '', 'name', `Beim Gottesdienst "${s.name}" fehlt das Datum.`);
     else date(s.datum, 'datum', `"${s.name}"`);
     if (!s.uhrzeit) stop(s.name ?? '', 'name', `Beim Gottesdienst "${s.name}" fehlt die Uhrzeit.`);
     else time(s.uhrzeit, 'uhrzeit', `"${s.name}"`);
-    if (instead(s) && !s.sonntag && !cancelled.has(s.datum)) {
-      warnings.push(`${where(s.datum, 'datum')}"${s.name}" liegt auf einem Sonntag. Findet der Gottesdienst um ${Number(f.gottesdienst.uhrzeit.slice(0, 2))} Uhr trotzdem statt? Schreib bei sonntag: entfaellt oder bleibt.`);
+    // Cancelled and named at once, the pages would say both.
+    if (cancelled.has(s.datum) && weekday(s.datum) === 0 && !instead(s)) stop(s.datum, 'datum', `Der ${s.datum} steht bei ausfaelle, und zugleich ist da um ${s.uhrzeit} "${s.name}". Beides kann nicht stimmen: Entfern den Tag bei ausfaelle oder den besonderen Gottesdienst.`);
+    // Until somebody has said it, the pages name neither a service at the usual hour on this day nor that there is none.
+    s.ungewiss = instead(s) && ['', 'offen'].includes(s.sonntag ?? '') && !cancelled.has(s.datum);
+    if (s.ungewiss) {
+      warnings.push(`${where(s.datum, 'datum')}"${s.name}" liegt auf einem Sonntag. Findet der Gottesdienst um ${Number(f.gottesdienst.uhrzeit.slice(0, 2))} Uhr trotzdem statt? Bis das feststeht, sagt die Website, wen man fragen kann. Schreib dann bei sonntag: entfaellt oder bleibt.`);
     }
-    if ((s.name && !s.name_en) || (s.text && !s.text_en)) warnings.push(`Beim Gottesdienst "${s.name}" fehlt die englische Fassung (name_en, text_en).`);
+    if (s.name && !s.name_en) warnings.push(`Beim Gottesdienst "${s.name}" fehlt der englische Name (name_en).`);
   }
   for (const o of [...f.besondere_gottesdienste, f.gast]) {
     for (const [k, v] of Object.entries(o)) {
@@ -174,8 +178,10 @@ export function readFacts(raw) {
     }
   }
   if (f.gast.text) {
-    if (!f.gast.bis) stop('', 'bis', 'Die Ankündigung bei gast hat keinen letzten Tag. Trag bei bis ein Datum ein.');
-    else date(f.gast.bis, 'bis', 'gast');
+    const [day, hour] = ['tag', 'uhrzeit'].map((k) => f.gast.text.includes(`{{gast.${k}`));
+    if (day && !f.gast.tag) stop('', 'tag', 'Bei der Ankündigung auf der Startseite fehlt der Tag.'); else if (day) date(f.gast.tag, 'tag', 'gast');
+    if (hour && !f.gast.uhrzeit) stop('', 'uhrzeit', 'Bei der Ankündigung auf der Startseite fehlt die Uhrzeit.'); else if (hour) time(f.gast.uhrzeit, 'uhrzeit', 'gast');
+    if (!f.gast.bis) { if (!day) stop('', 'bis', 'Die Ankündigung auf der Startseite hat keinen letzten Tag. Trag bei bis ein Datum ein.'); } else date(f.gast.bis, 'bis', 'gast');
   }
   const z = f.freizeit;
   for (const k of ['beginn', 'ende', 'fruehpreis_bis', 'spaeter_ab', 'bezahlt_bis']) date(z[k], k, `freizeit.${k}`);
@@ -200,7 +206,7 @@ export function readFacts(raw) {
   }
   const al = f.kurse.alpha;
   const filled = ['beginn', 'uhrzeit', 'ort'].filter((k) => al[k]);
-  if (filled.length && filled.length < 3) stop('', 'beginn', 'Beim Alpha-Kurs müssen beginn, uhrzeit und ort alle drei ausgefüllt sein oder alle drei leer.');
+  if (filled.length && filled.length < 3) stop('', 'beginn', 'Beim Alpha-Kurs gehören Tag, Uhrzeit und Ort zusammen. Füll alle drei aus oder lass alle drei leer.');
   if (al.beginn) date(al.beginn, 'beginn', 'kurse.alpha');
   if (al.uhrzeit) time(al.uhrzeit, 'uhrzeit', 'kurse.alpha');
   if (al.wann_gilt_bis) date(al.wann_gilt_bis, 'wann_gilt_bis', 'kurse.alpha');
@@ -221,7 +227,9 @@ export function readFacts(raw) {
   // What follows from street, town and phone number is worked out, so nobody can forget it.
   const abroad = g.telefon.replace(/^0/, '+49 ').replace(' / ', ' ');
   Object.assign(g, { telefon_en: abroad, telefon_link: abroad.replace(/ /g, '') });
-  f.anfahrt.karte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${g.strasse}, ${g.plz} ${g.stadt}`)}`;
+  const home = `${g.strasse}, ${g.plz} ${g.stadt}`;
+  // karte shows the place, route the way there from wherever somebody is, by bus and tram.
+  Object.assign(f.anfahrt, { karte: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(home)}`, route: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(home)}&travelmode=transit` });
 
   // A special service in place of the usual one on a Sunday: the usual one is cancelled, with everything that follows from it.
   for (const s of f.besondere_gottesdienste) if (s.sonntag === 'entfaellt' && instead(s) && !cancelled.has(s.datum)) { cancelled.add(s.datum); f.ausfaelle.push({ datum: s.datum }); }

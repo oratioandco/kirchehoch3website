@@ -9,17 +9,20 @@ import { gzipSync } from 'node:zlib';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSite, openingMark } from './build.mjs';
+import { buildSite } from './build.mjs';
+import { pictureOf } from './build/teilen.mjs';
 import { BuildError } from './build/error.mjs';
 import { FactsError, readFacts } from './build/facts.mjs';
 import { addDays, changeDays } from './build/days.mjs';
 import { formatDate, formatTime } from './build/render.mjs';
 import { berlinTime } from './build/files.mjs';
 import { byHand, grown, mobiles, outOfDate } from './build/regeln.mjs';
+import { SERVICES } from './admin/js/felder.mjs';
+import { all, decode, laterOf, noScripts, onDay, textOf, waiting } from './check-lesen.mjs';
 
 // The server that publishes the church's changes checks the pages only. The form, the build and that server's own program were checked
 // before they came there, on facts made up for it. Run on the facts of the day, such a check would refuse something that is right.
-if (!process.env.NUR_SEITEN) for (const part of ['./check-formular.mjs', './check-server.mjs']) await import(part);
+if (!process.env.NUR_SEITEN) for (const part of ['./check-angaben.mjs', './check-formular.mjs', './check-foto.mjs', './check-geschlossen.mjs', './check-notiz.mjs', './check-server.mjs', './check-tage.mjs']) await import(part);
 const machine = process.env.NUR_SEITEN ? test.skip : test;
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -36,13 +39,6 @@ const pageFiles = Object.keys(now.out).filter((p) => p.endsWith('.html') && !lea
 const pages = Object.fromEntries(pageFiles.map((p) => [p, read(p)]));
 const each = (fn) => { for (const [file, html] of Object.entries(pages)) fn(file, html); };
 
-const all = (re, s) => [...s.matchAll(re)];
-const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const noScripts = (html) => html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
-const textOf = (html) => decode(noScripts(html).replace(/<!--[\s\S]*?-->/g, '').replace(/<wbr>/g, '').replace(/<[^>]+>/g, ' ')).replace(/[\s\u00a0]+/g, ' ');
-// The sentences that wait for a later day.
-const laterOf = (html) => { const m = /\}\)\((\[\[\[[\s\S]*?\]\]\])\)<\/script>/.exec(html); return m ? JSON.parse(m[1]) : []; };
-const waiting = (html) => laterOf(html).flat().map(([, h]) => h).join('\n');
 const jsonLd = (html) => all(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, html).map((m) => JSON.parse(m[1]));
 const entries = (html) => jsonLd(html).flatMap((d) => d['@graph'] ?? [d]);
 const sizeOf = (html) => gzipSync(html).length;
@@ -105,6 +101,12 @@ test('every link inside the website leads somewhere, today and on every later da
   });
 });
 
+test('the point that matters in a photo is no number typed by hand, and nothing hides behind it', () => {
+  const photo = '![Bunte Steine.](1587654780291-39c9404d746b-quer)';
+  for (const cut of ['', '{Mitte 55 35, näher 1.1}', '{Mitte 40 70}', '{näher 1.3}']) assert.equal(byHand(`${photo}${cut}`), null, cut);
+  for (const more of ['{030 40 39 48 07}', '{Mitte 55 35} 030 / 40 39 48 07', '{Mitte 55 35, näher 1.1} 11 Uhr']) assert.ok(byHand(`${photo}${more}`), more);
+});
+
 test('no fact is written by hand: times, dates, prices, addresses, numbers and links stand in facts.json only', () => {
   for (const n of readdirSync(join(ROOT, 'content')).filter((x) => x.endsWith('.md'))) {
     read(`content/${n}`).split('\n').forEach((line, i) => {
@@ -118,7 +120,7 @@ test('no fact is written by hand: times, dates, prices, addresses, numbers and l
 
 machine('no fact stands in the program itself', () => {
   const values = [facts.gemeinde.strasse, facts.gemeinde.telefon, facts.gemeinde.telefon_link, facts.gemeinde.plz, facts.konten.gemeinde.iban, ...Object.values(facts.kontakte)];
-  for (const n of ['build.mjs', ...readdirSync(join(ROOT, 'build')).map((x) => `build/${x}`), 'js/site.js', 'js/start.js', 'js/today.js']) {
+  for (const n of ['build.mjs', ...readdirSync(join(ROOT, 'build')).map((x) => `build/${x}`), 'js/site.js', 'js/scroll.js', 'js/today.js']) {
     for (const v of values) assert.ok(!read(n).includes(v), `${n}: "${v}" belongs into facts.json`);
   }
 });
@@ -133,9 +135,12 @@ machine('a changed fact changes everywhere, also in the structured data and the 
   }) }).out;
   const today = [facts.gemeinde.strasse, facts.gemeinde.telefon, facts.gemeinde.telefon_link, facts.kontakte.alles];
   for (const [p, text] of Object.entries(changed)) {
-    const plain = text.replace(/\u00a0/g, ' ').replace(/<wbr>/g, '');
+    const plain = text.replace(/\u00a0/g, ' ').replace(/<wbr[^>]*>/g, '');
+    // The Sunday that is no brunch any more is a Sunday still, with a file for the calendar of its own.
+    const sunday = p === 'termine/2027-02-07.ics';
+    if (sunday) assert.match(text, /SUMMARY:Gottesdienst\r\n/);
     for (const old of ['11 Uhr', '11 am', 'T11:00', 'T110000', 'Alte Allee', 'Alte%20Allee', '40 39 48', '40394806', '7. Februar 2027', '20270207', ...today]) {
-      assert.ok(!plain.includes(old), `${p} still says "${old}" after facts.json was changed`);
+      assert.ok(!plain.includes(old) || (sunday && old === '20270207'), `${p} still says "${old}" after facts.json was changed`);
     }
   }
   assert.match(changed['kontakt/index.html'], /query=Beispielweg%207%2C%2010999%20Berlin"/);
@@ -145,8 +150,10 @@ machine('a changed fact changes everywhere, also in the structured data and the 
   assert.match(changed['brunch/index.html'], /2027-06-06T09:30:00\+02:00/);
 });
 
-// Mobile numbers in every way people write them, but for those the church has released for the public.
+// A calendar file breaks its long lines and puts a stroke before a comma, so the street before a postcode is found only when it is read as a calendar reads it.
+const plainIcs = (s) => s.replace(/\r\n /g, '').replace(/\\([,;\\])/g, '$1');
 
+// Mobile numbers in every way people write them, but for those the church has released for the public.
 test('old addresses, old times and private numbers appear nowhere', () => {
   for (const n of ['0151 23456789', '0151/23456789', '0151-234 567 89', '0 151 2345678', '(0151) 23 45 67 89', '+49 151 23456789', '+49 (0)151 2345678', '0049 151 23456789', '+49151\u00a023456789']) {
     assert.equal(mobiles(`Ruf an: ${n}.`).length, 1, `${n} should be found`);
@@ -155,7 +162,7 @@ test('old addresses, old times and private numbers appear nowhere', () => {
   assert.equal(mobiles('030 / 40 39 48 06, DE51 4526 0475 0011 9837 00, 0800 111 0 111').length, 0);
   const released = `${facts.offen.vertrauen_telefon.text} ${facts.offen.vertrauen_telefon.text_en}`;
   for (const [p, text] of Object.entries(now.out)) {
-    const s = p.endsWith('.html') ? textOf(text) + textOf(waiting(text)) + JSON.stringify(jsonLd(text)) + all(/(href|src|content)="([^"]*)"/g, text).map((m) => m[2]).join(' ') : text;
+    const s = p.endsWith('.html') ? textOf(text) + textOf(waiting(text)) + JSON.stringify(jsonLd(text)) + all(/(href|src|content)="([^"]*)"/g, text).map((m) => m[2]).join(' ') : p.endsWith('.ics') ? plainIcs(text) : text;
     assert.ok(!outOfDate(s), `${p}: „${outOfDate(s)}“ ist eine alte Adresse oder Uhrzeit und stimmt nicht mehr.`);
     assert.deepEqual(mobiles(s, released), [], `${p}: Hier steht eine Handynummer, die nicht freigegeben ist. Freigeben könnt ihr sie in facts.json bei offen, vertrauen_telefon.`);
   }
@@ -174,7 +181,8 @@ function leaks(out, raw) {
     for (const [k, v] of Object.entries(o)) {
       const n = note || k.startsWith('_') || k === 'wo';
       if (typeof v === 'object' && v) walk(v, n);
-      else if (n && typeof v === 'string' && v.length > 25 && !released.includes(v) && online.includes(v)) found.push(`a note reached the website: ${v.slice(0, 60)}`);
+      // What the form offers to choose from is named in the notes as well. On the website it is what the church has chosen.
+      else if (n && typeof v === 'string' && v.length > 25 && !Object.hasOwn(SERVICES, v) && !released.includes(v) && online.includes(v)) found.push(`a note reached the website: ${v.slice(0, 60)}`);
     }
   };
   walk(JSON.parse(raw));
@@ -200,6 +208,17 @@ test('notes, examples and proposals of facts.json stay out of the website, also 
   assert.match(leaks({ a: JSON.parse(FACTS)._lies_mich[0] }, FACTS).join(), /a note/);
 });
 
+// "Gottesdienst zur Allianz-Gebetswoche" stands in the notes of facts.json too, as one of the names to choose from. A church that chose it was refused.
+machine('every name the form offers for a special service can be chosen', () => {
+  const names = Object.entries(SERVICES);
+  assert.ok(names.length > 20);
+  // All of them at once, one a week.
+  const raw = sample((f) => { f._namen = names.map(([n]) => n); f.ausfaelle = []; f.besondere_gottesdienste = names.map(([name, name_en], i) => ({ name, name_en, datum: addDays('2027-01-06', 7 * i), uhrzeit: '19:00', ort: '', text: '' })); });
+  const { out } = buildSite({ day: '2026-12-30', factsText: raw, ahead: false });
+  for (const [name] of names) assert.ok(textOf(out['gottesdienst/index.html']).includes(` ${name} `), name);
+  assert.deepEqual(leaks(out, raw), []);
+});
+
 test('every page has a title and a description of its own, in a length that is shown', () => {
   const seen = new Map();
   each((file, html) => {
@@ -213,6 +232,35 @@ test('every page has a title and a description of its own, in a length that is s
       seen.set(s, file);
     }
   });
+});
+
+// In a chat the title of the draft looked like that of the real website, and nobody opens a page to find out.
+machine('the title in a forwarded link says that this is a draft, as long as it is one', () => {
+  for (const live of [false, true]) {
+    const { out, draft } = buildSite({ day: DAY, live, ahead: false });
+    assert.equal(draft, !live);
+    for (const [p, html] of Object.entries(out)) if (p.endsWith('.html') && html.includes('og:title')) assert.equal(/property="og:title" content="Entwurf: /.test(html), draft, p);
+  }
+});
+
+test('the menu leads to the Impressum, and the way to the church starts wherever somebody is', () => {
+  each((file, html) => {
+    const sheet = /<dialog[\s\S]*?<\/dialog>/.exec(html)[0];
+    if (file !== '404.html') assert.match(sheet, /href="[^"]*impressum\/"/, file);
+    for (const [, href] of all(/href="(https:\/\/www\.google\.com\/maps\/[^"]*)"[^>]*>(?=Route|Directions|Open route)/g, noScripts(html))) assert.match(href, /\/maps\/dir\/\?api=1&amp;destination=[^&]+&amp;travelmode=transit$/, file);
+  });
+});
+
+test('without a photo the question of a page stands directly above its answer, after the hour and the place', () => {
+  let seen = 0;
+  each((file, html) => {
+    const facts = /<div class="facts asks">([\s\S]*?)<\/div>\n?<div class="words">/.exec(noScripts(html))?.[1];
+    if (!facts) return;
+    seen += 1;
+    const parts = facts.split(/<div class="fact">/)[1].split(/<\/div>/);
+    assert.ok(!textOf(parts[0]).includes('?') && textOf(parts.slice(1).join('')).trim().endsWith('?'), `${file}: ${textOf(facts)}`);
+  });
+  assert.ok(seen > 3 || process.env.NUR_SEITEN, `nur ${seen} Seiten`);
 });
 
 test('the skeleton of every page is right: language, one h1, no skipped heading, ids once, no leftovers', () => {
@@ -291,9 +339,38 @@ test('the words of the church itself stay as they are', () => {
   for (const n of readdirSync(join(ROOT, 'content')).filter((x) => x.endsWith('.md'))) assert.equal(/^::: verbatim$/m.test(read(`content/${n}`)), n in agreed, n);
 });
 
-test('the picture shown with a forwarded link is a picture of the opening as it is', () => {
-  const now0 = openingMark(read);
-  assert.equal(JSON.parse(read('images/vorschau.json')).auftakt, now0, `Farben, Worte oder Zeichen der Eröffnung haben sich geändert, images/vorschau.jpg zeigt noch die alten. Mach ein neues Bild (README, Teil 1) und trag in images/vorschau.json ein: ${now0}`);
+// Each page people send each other has its own picture, made of its own words (build/teilen.mjs, vorschau.mjs).
+const pictureIn = (html) => { const [, path] = /<meta property="og:image" content="https?:\/\/[^"]*?\/(images\/[^"]+)">/.exec(html) ?? []; return { path, about: decode(/<meta property="og:image:alt" content="([^"]*)">/.exec(html)?.[1] ?? '') }; };
+test('every page is forwarded with a picture that is there, small enough and described as it is', () => {
+  const words = Object.fromEntries(now.shares.map((s) => [pictureOf(s.name), s]));
+  each((file, html) => {
+    const { path, about } = pictureIn(html);
+    assert.ok(words[path] && existsSync(join(ROOT, path)), `${file}: ${path}`);
+    const jpg = readFileSync(join(ROOT, path));
+    assert.ok(jpg.length < 100000, `${path}: ${jpg.length} Bytes, WhatsApp lässt so schwere Bilder weg`);
+    let at = 2;
+    while (jpg[at + 1] < 0xc0 || jpg[at + 1] > 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
+    assert.deepEqual([jpg.readUInt16BE(at + 7), jpg.readUInt16BE(at + 5)], [1200, 630], path);
+    // What is said about it are the words on it, in the order in which they stand there.
+    const { words: said, facts: under } = words[path];
+    assert.ok(about.includes(said) && about.indexOf(said) < about.indexOf('Kirchehoch3') && about.indexOf('Kirchehoch3') < about.indexOf(under.join(', ')) && !/[{}*]/.test(about), `${file}: ${about}`);
+    assert.ok(!/20\d\d|\d\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)/.test(about), `${file}: ein Datum auf dem Bild wird alt: ${about}`);
+  });
+});
+machine('each of the six main pages has a picture of its own that shows what the page says', () => {
+  assert.deepEqual(now.shares.map((s) => s.name).sort(), ['brunch', 'english', 'gottesdienst', 'kinder', 'reden', 'start']);
+  const old = now.shares.filter((s) => !s.fits).map((s) => s.name);
+  assert.deepEqual(old, [], `Worte, Licht oder Schrift haben sich geändert, und diese Vorschaubilder zeigen noch die alten: ${old.join(', ')}. Mach neue: node vorschau.mjs`);
+  for (const s of now.shares) assert.equal(pictureIn(pages[s.name === 'start' ? 'index.html' : `${s.name}/index.html`]).path, pictureOf(s.name));
+  // The light belongs to an invitation. A page for a hard moment has none, and so has its picture.
+  assert.deepEqual(now.shares.filter((s) => !s.light).map((s) => s.name), ['reden']);
+  // No photo, and nothing on it that a stranger could take for one of the church.
+  for (const s of now.shares) assert.ok(!/<img|<picture|url\([^)]*\.(jpg|avif|png)/.test(s.html), s.name);
+  // When a fact on it changes, the old picture is no longer shown: the page goes with the one of the start page, which holds no fact.
+  const later = JSON.parse(FACTS); later.gottesdienst.uhrzeit = '10:00';
+  const { out } = buildSite({ day: DAY, factsText: JSON.stringify(later) });
+  assert.deepEqual(['index.html', 'gottesdienst/index.html', 'kinder/index.html', 'english/index.html', 'reden/index.html', 'brunch/index.html'].map((p) => pictureIn(out[p]).path), ['images/vorschau.jpg', 'images/vorschau.jpg', 'images/vorschau.jpg', 'images/vorschau.jpg', 'images/vorschau-reden.jpg', 'images/vorschau-brunch.jpg']);
+  assert.ok(pictureIn(out['gottesdienst/index.html']).about.includes('Glaube. Liebe. Hoffnung.'));
 });
 
 test('the structured data is valid and says what facts.json says', () => {
@@ -330,9 +407,26 @@ test('nothing is loaded from another server, and nothing is stored on the device
     for (const [, u] of all(/url\((["']?[^)]{0,40})/g, html)) assert.ok(!/^["']?(https?:)?\/\//.test(u), `${file}: style loads ${u}`);
     assert.ok(!/<iframe|@import|<form/.test(html), `${file}: iframe, import or form`);
   });
-  for (const n of ['js/site.js', 'js/start.js', 'js/today.js']) {
+  for (const n of ['js/site.js', 'js/scroll.js', 'js/today.js']) {
     assert.ok(!/localStorage|sessionStorage|document\.cookie|indexedDB|https?:|fetch\(|sendBeacon/.test(read(n)), n);
   }
+});
+
+// Safari cuts a light off at the edge of its box all the same; Chromium does not, so no picture from there shows it. A letter may reach over by a hair (em).
+test('no light reaches out of its box by a clip-path', () => {
+  for (const n of readdirSync(join(ROOT, 'css'))) for (const [, value] of all(/clip-path:([^;}]+)/g, read(`css/${n}`))) assert.doesNotMatch(value, /inset\((?:[^)]*\s)?(?:calc\(\s*-|-[\d.]+(?:px|v\w+|%|rem))/, `css/${n}: clip-path:${value}`);
+});
+
+test('a long word in the headline of the start page becomes smaller instead of running off the screen', () => {
+  // Measured in a browser (check-fenster.mjs). Here only that both halves are still there: the headline is as wide as the screen, and the
+  // script looks at it, line by line, and may make it smaller.
+  const css = readdirSync(join(ROOT, 'css')).map((n) => read(`css/${n}`)).join('\n');
+  assert.match(css, /\.kh3-opening h1\{position:absolute;[^}]*inset-inline:var\(--side\);[^}]*white-space:nowrap\}/);
+  assert.match(css, /\.kh3-opening h1 \.line\{display:block\}/);
+  assert.match(read('js/site.js'), /const large = '[^']*\.kh3-opening h1/);
+  assert.match(read('js/site.js'), /const shrinks = 'h1, /);
+  assert.match(read('js/site.js'), /heads = \[\.\.\.document\.querySelectorAll\(large\)\]/);
+  assert.match(read('index.html'), /<h1><span class="line"><span>/);
 });
 
 test('every picture exists, has a description, a size and a fallback, and every face of type its licence', () => {
@@ -355,25 +449,30 @@ test('every picture exists, has a description, a size and a fallback, and every 
 const examples = JSON.parse(read('images/beispielbilder.json')).bilder;
 const isExample = (file) => examples[file] === createHash('sha256').update(readFileSync(join(ROOT, 'images', file))).digest('hex').slice(0, 12);
 const photosOf = (html) => all(/<picture>[\s\S]*?<\/picture>/g, html).map(([p]) => [...new Set(all(/images\/([\w.-]+\.(?:avif|jpg))/g, p).map((m) => m[1]))]);
-function photoFaults(html, isOne) {
+// resting: files of pages whose text has such a photo, whether it is shown on this day or not. When no brunch is left in the calendar, the start page
+// shows the other Sunday, and the photo of the brunch waits for the next one. It is named in the Impressum all the same.
+function photoFaults(html, isOne, resting = []) {
   const faults = [];
   const credit = all(/[^.]*Unsplash/g, textOf(html['impressum/index.html'])).join();
   for (const [file, h] of Object.entries(html)) {
     if (file === 'impressum/index.html') continue;
-    const photos = photosOf(h).map((files) => ({ files, old: files.filter(isOne) })).filter(({ old }) => old.length);
-    const says = /Unsplash|zeig(t|en) nicht unsere Gemeinde/.test(textOf(h));
+    // A photo of the Sunday after this one is not on the page yet. It counts all the same.
+    const photos = [...new Set(photosOf(h + waiting(h)).map(String))].map((s) => s.split(',')).map((files) => ({ files, old: files.filter(isOne) })).filter(({ old }) => old.length);
+    const says = /Unsplash|zeig(t|en) nicht unsere Gemeinde/.test(textOf(h) + textOf(waiting(h)));
     const name = file === 'index.html' ? 'Startseite' : textOf(/<h1[^>]*>([\s\S]*?)(?:<em|<\/h1>)/.exec(h)[1]).trim().replace(/\.$/, '');
     for (const { files, old } of photos) if (old.length < files.length) faults.push(`Auf der Seite ${name} ist ein Foto erst zum Teil ausgetauscht. Diese Dateien im Ordner images zeigen noch das Beispielbild: ${old.join(', ')}. Ein Foto besteht aus drei Dateien, und die meisten Browser zeigen eine AVIF-Datei.`);
     if (photos.length && !says) faults.push(`Auf der Seite ${name} steht noch ein Beispielbild (${photos.map(({ old }) => old.at(-1)).join(', ')}). Dann muss darunter stehen, dass es nicht eure Gemeinde zeigt (::: photo-note).`);
     if (!photos.length && says) faults.push(`Auf der Seite ${name} sind keine Beispielbilder mehr. Streich dort den Satz, dass die Fotos nicht eure Gemeinde zeigen (::: photo-note).`);
     if (photos.length && !credit.includes(name)) faults.push(`Im Impressum fehlt bei den Bildnachweisen die Seite ${name}.`);
-    if (!photos.length && new RegExp(`${name}[, ]`).test(credit)) faults.push(`Im Impressum steht bei den Bildnachweisen noch die Seite ${name}. Dort sind keine Beispielbilder mehr.`);
+    if (!photos.length && !resting.includes(file) && new RegExp(`${name}[, ]`).test(credit)) faults.push(`Im Impressum steht bei den Bildnachweisen noch die Seite ${name}. Dort sind keine Beispielbilder mehr.`);
   }
   return faults;
 }
 
 test('example pictures are named as such, and own photos need no such line', () => {
-  assert.deepEqual(photoFaults(pages, isExample), []);
+  const waits = (text) => all(/^!\[[^\]]*\]\(([^)]+)\)/gm, text).some(([, id]) => Object.keys(examples).some((n) => n.startsWith(`${id}-`) && isExample(n)));
+  const resting = readdirSync(join(ROOT, 'content')).filter((n) => /^[a-z].*\.md$/.test(n) && waits(read(`content/${n}`))).map((n) => `${/^path: \/(.*)$/m.exec(read(`content/${n}`))[1]}index.html`);
+  assert.deepEqual(photoFaults(pages, isExample, resting), []);
 });
 
 // On pages made up for it, so that it holds whatever stands on the real ones.
@@ -397,6 +496,11 @@ machine('the check of the pictures knows what is missing while the church puts i
   assert.match(says({ start: '' }, old('c', 'd')).join(), /Startseite steht noch ein Beispielbild \(c-1088\.jpg\)/);
   assert.deepEqual(says({ start: '', credit: 'Das Foto auf der Seite Brunch stammt von Unsplash.' }, old('d')), []);
   assert.deepEqual(says({ start: '', brunch: '', credit: '' }, () => false), []);
+  // The last brunch is over: its photo is not on the start page now, and still in the file.
+  const over = site0({ brunch: '', credit: only });
+  over['index.html'] = page('Glaube', [], '');
+  assert.deepEqual(photoFaults(over, old('a'), ['index.html']), []);
+  assert.match(photoFaults(over, old('a')).join(), /noch die Seite Startseite/);
   assert.match(says({ credit: only }, old('a', 'b', 'c', 'd')).join(), /^Im Impressum fehlt .*Brunch/);
   // Only the JPG is new: most visitors still see the old picture, so the remark stays.
   const half = says({}, old('a', 'b', 'c', 'd-544.avif', 'd-1088.avif'));
@@ -413,7 +517,8 @@ machine('the build leaves nothing behind when a remark under a photo or a photo 
     assert.ok(!/<figcaption>\s*<\/figcaption>|<p[^>]*><\/p>/.test(html), 'an empty remark is left behind');
   }
   const last = all(/^!\[.*$/gm, start).at(-1)?.[0];
-  if (last) assert.equal(inPictures(buildSite({ day: DAY, texts: { 'start.md': start.replace(last, '') } }).out['index.html']), inPictures(now.out['index.html']) - 1);
+  const inPicturesNow = inPictures(now.out['index.html']);
+  if (last && inPicturesNow) assert.equal(inPictures(buildSite({ day: DAY, texts: { 'start.md': start.replace(last, '') } }).out['index.html']), inPicturesNow - 1);
 });
 
 machine('the draft says that it is one and keeps out of search engines, the real website does neither', () => {
@@ -453,8 +558,19 @@ test('LEGO is named once per page at most, as a thing, with the line about the b
 
 test('the calendar files can be read and hold the dates of facts.json', () => {
   const calendars = (out) => Object.entries(out).filter(([p]) => p.endsWith('.ics'));
-  const example = process.env.NUR_SEITEN ? {} : buildSite({ day: SAMPLE_DAY, factsText: sample((f) => { f.besondere_gottesdienste = [{ name: 'Gottesdienst an Karfreitag', datum: '2027-03-26', uhrzeit: '15:00', ort: '', text: 'Mit Abendmahl, Stille; und Musik.' }]; }) }).out;
-  if (!process.env.NUR_SEITEN) assert.deepEqual(calendars(example).map(([p]) => p).sort(), ['termine/besondere.ics', 'termine/brunch.ics', 'termine/freizeit.ics']);
+  const example = process.env.NUR_SEITEN ? {} : buildSite({ day: SAMPLE_DAY, factsText: sample((f) => { f.besondere_gottesdienste = [{ name: 'Gottesdienst an Karfreitag', datum: '2027-03-26', uhrzeit: '15:00', ort: '', text: 'Mit Abendmahl, Stille; und Musik.' }, { name: 'Andacht', datum: '2027-03-26', uhrzeit: '18:00', ort: 'Beispielkirche, Am Beispielplatz 1, 10115 Berlin', text: '' }]; }) }).out;
+  // Three with all dates of their kind, and one for each service the pages may name as the next one.
+  const single = /^termine\/(\d{4}-\d\d-\d\d)(-\d{4})?\.ics$/;
+  if (!process.env.NUR_SEITEN) {
+    const names = calendars(example).map(([p]) => p).sort();
+    assert.deepEqual(names.filter((p) => !single.test(p)), ['termine/besondere.ics', 'termine/brunch.ics', 'termine/freizeit.ics']);
+    assert.deepEqual(names.slice(0, 2), ['termine/2027-01-03.ics', 'termine/2027-01-10.ics'], 'no file for a Sunday without a service');
+    // Two on one day are two entries, in the calendar and for a search engine: whoever saves the second does not lose the first.
+    for (const p of ['termine/2027-03-26-1500.ics', 'termine/2027-03-26-1800.ics']) assert.ok(names.includes(p), p);
+    const ids = all(/"@id":"([^"]*\/gottesdienst\/#[^"]*)"/g, example['gottesdienst/index.html']).map((m) => m[1]);
+    assert.ok(ids.length > 2 && new Set(ids).size === ids.length, ids.join(' '));
+    assert.equal(ids.filter((x) => x.includes('#2027-03-26')).length, 2);
+  }
   const ics = [...calendars(now.out), ...calendars(example)];
   for (const [p, s] of ics) {
     assert.ok(s.endsWith('\r\n') && !/[^\r]\n/.test(s), `${p}: line ends`);
@@ -462,6 +578,7 @@ test('the calendar files can be read and hold the dates of facts.json', () => {
     const uids = all(/^UID:(.*)\r$/gm, s).map((m) => m[1]);
     assert.equal(uids.length, all(/BEGIN:VEVENT/g, s).length);
     assert.equal(new Set(uids).size, uids.length);
+    if (single.test(p)) assert.deepEqual(all(/DTSTART;TZID=Europe\/Berlin:(\d{8})T/g, s).map((m) => m[1]), [single.exec(p)[1].replace(/-/g, '')], p);
     for (const k of ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:', 'END:VCALENDAR', 'DTSTAMP:', 'SUMMARY:']) assert.ok(s.includes(k), `${p}: ${k}`);
   }
   const days = all(/DTSTART;TZID=Europe\/Berlin:(\d{8})T/g, now.out['termine/brunch.ics'] ?? '').map((m) => m[1]);
@@ -496,18 +613,6 @@ test('every old address leads to a place that exists', () => {
   }
 });
 
-// What a browser shows on a day: the same steps as js/today.js, without a browser.
-function onDay(html, day) {
-  const later = laterOf(html);
-  let s = noScripts(html).replace(/^[\s\S]*<body/, '<body');
-  for (let m; (m = /<!--(\d+)-->/.exec(s));) {
-    const end = s.indexOf(`<!--/${m[1]}-->`, m.index);
-    const inside = s.slice(m.index + m[0].length, end);
-    const step = later[m[1]].filter(([d]) => d <= day).at(-1);
-    s = s.slice(0, m.index) + (step ? step[1] : inside) + s.slice(end + `<!--/${m[1]}-->`.length);
-  }
-  return s.replace(/<!--.*?-->/g, '').replace(/\s+/g, ' ').replace(/ ?(<[^>]+>) ?/g, '$1');
-}
 const sameEveryDay = (factsText, from) => {
   const first = buildSite({ day: from, factsText });
   const { facts: f } = readFacts(factsText);
@@ -527,8 +632,8 @@ machine('that also holds with a special service, two cancelled Sundays, an Alpha
   const f = JSON.parse(sample());
   f.ausfaelle = [{ datum: '2027-02-07' }, { datum: '2027-02-14' }, { datum: '2027-03-28' }];
   f.besondere_gottesdienste = [
-    { name: 'Gottesdienst an Karfreitag', name_en: 'Good Friday service', datum: '2027-03-26', uhrzeit: '15:00', ort: '', text: 'Mit Abendmahl.', text_en: 'With communion.' },
-    { name: 'Ostergottesdienst', name_en: 'Easter service', datum: '2027-03-28', uhrzeit: '10:00', ort: 'Am Beispielplatz 1, 10115 Berlin', text: 'Draußen.', text_en: 'Outside.' }];
+    { name: 'Gottesdienst an Karfreitag', name_en: 'Good Friday service', datum: '2027-03-26', uhrzeit: '15:00', ort: '', text: 'Mit Abendmahl.' },
+    { name: 'Gottesdienst an Ostern', name_en: 'Easter service', datum: '2027-03-28', uhrzeit: '10:00', ort: 'Am Beispielplatz 1, 10115 Berlin', text: 'Draußen.' }];
   Object.assign(f.kurse.alpha, { beginn: '2027-04-13', uhrzeit: '19:00', ort: 'Beispielort' });
   f.kurse.ehekurs.beginn = '2027-04-20';
   f.gruppen.hauskreis.termine = ['2027-01-15', '2027-01-29'];
@@ -536,19 +641,41 @@ machine('that also holds with a special service, two cancelled Sundays, an Alpha
   const says = (p, d) => textOf(onDay(out[p], d));
   assert.match(says('index.html', '2027-02-05'), /Am 7\. Februar 2027 kein Gottesdienst Auch am 14\. Februar 2027 kein Gottesdienst/);
   assert.doesNotMatch(says('brunch/index.html', '2027-01-20'), /7\. Februar 2027 (11 Uhr|7\.)/);
-  assert.match(says('index.html', '2027-03-20'), /26\. März 2027, 15 Uhr Gottesdienst an Karfreitag/);
-  assert.match(says('gottesdienst/index.html', '2027-03-27'), /Am 28\. März 2027 ist um 11 Uhr kein Gottesdienst\. 28\. März 2027, 10 Uhr: Ostergottesdienst Am Beispielplatz 1/);
-  assert.match(says('english/index.html', '2027-03-27'), /28 March 2027, 10 am: Easter service/);
+  assert.match(says('index.html', '2027-03-20'), /Sonntag, 21\. März, 11 Uhr Gottesdienst, \S+ \S+ \S+ Freitag, 26\. März, 15 Uhr: Gottesdienst an Karfreitag/);
+  assert.match(says('index.html', '2027-03-22'), /Freitag, 26\. März, 15 Uhr Gottesdienst an Karfreitag, /);
+  assert.match(says('index.html', '2027-03-27'), /Sonntag, 28\. März, 10 Uhr Gottesdienst an Ostern, an einem anderen Ort/);
+  assert.match(says('gottesdienst/index.html', '2027-03-27'), /Am 28\. März 2027 ist um 11 Uhr kein Gottesdienst\. 28\. März 2027, 10 Uhr: Gottesdienst an Ostern an einem anderen Ort/);
+  assert.match(says('gottesdienst/index.html', '2027-03-27'), /28\. März 2027 Gottesdienst an Ostern 10 Uhr Am Beispielplatz 1, 10115 Berlin Draußen\./);
+  assert.match(says('english/index.html', '2027-03-27'), /28 March 2027, 10 am: Easter service at another location/);
   assert.match(says('alphakurs/index.html', '2027-04-13'), /13\. April 2027/);
   assert.doesNotMatch(says('alphakurs/index.html', '2027-04-14'), /13\. April 2027/);
   assert.match(out['termine/besondere.ics'], /LOCATION:Am Beispielplatz 1/);
-  assert.equal(entries(out['gottesdienst/index.html']).length, 2);
+  // The two special services, and the four ordinary Sundays that come next: none that is cancelled, no brunch, and all in the order of the calendar.
+  const events = entries(out['gottesdienst/index.html']);
+  assert.deepEqual(events.map((e) => e.startDate.slice(0, 10)), ['2027-01-24', '2027-01-31', '2027-02-21', '2027-02-28', '2027-03-26', '2027-03-28']);
+  assert.equal(events[0].name, `Gottesdienst in ${JSON.parse(sample()).gemeinde.ort}`);
+  assert.equal(events[5].location.name, 'Am Beispielplatz 1');
+  for (const e of events) assert.ok(e.location && e.image && e.eventAttendanceMode && e.description && e.endDate !== e.startDate, e.name);
+  // Whoever asks a machine about the Sunday of Easter hears where the service is, and not that there is none.
+  const { out: live } = buildSite({ day: '2027-01-20', factsText: JSON.stringify(f), live: true, ahead: false });
+  assert.match(live['llms.txt'], /Kein Gottesdienst: 7\. Februar 2027, 14\. Februar 2027\./);
+  assert.match(live['llms.txt'], /Gottesdienst an Ostern am 28\. März 2027 um 10 Uhr, Am Beispielplatz 1, 10115 Berlin\. Draußen\./);
+});
+
+// On a bad night somebody opens this page and reads the first lines, or has them read aloud. The number that answers at once comes before the
+// mailbox that may answer tomorrow.
+test('on the page for somebody to talk to, the emergency number stands before the ways to write to the church', () => {
+  const html = noScripts(pages['reden/index.html']);
+  const [title, call, mail, next] = ['<h1', 'href="tel:112"', 'href="mailto:', '<h2'].map((x, i, l) => html.indexOf(x, i ? html.indexOf(l[0]) : 0));
+  assert.ok(title > 0 && call > title && call < mail && call < next, 'reden: Der Notruf 112 steht nicht mehr vor der E-Mail-Adresse und vor der ersten Zwischenüberschrift.');
 });
 
 test('the first page names the next service, and stays true without scripts', () => {
   const look = (html, f, from) => {
     const on = (d) => textOf(onDay(html, d)).slice(0, 400);
     const day = (d) => formatDate(d, 'de').replace(/\u00a0/g, ' ');
+    // The weekday always, the year never: "Sonntag, 3. Januar, 11 Uhr".
+    const spoken = (d) => `${formatDate(d, 'de', 'wochentag')}, ${formatDate(d, 'de', 'ohne_jahr')}`;
     const cancelled = f.ausfaelle.map((a) => a.datum);
     const special = f.besondere_gottesdienste.map((x) => x.datum);
     const brunch = f.brunch.termine.filter((d) => d >= from && !cancelled.includes(d) && !special.includes(d));
@@ -556,13 +683,39 @@ test('the first page names the next service, and stays true without scripts', ()
     // With another service on the same day, the page says which one is cancelled.
     const none = off && `Am ${day(off)} ${special.includes(off) ? `um ${formatTime(f.gottesdienst.uhrzeit, 'de')} ` : ''}kein Gottesdienst`;
     if (off && off <= addDays(from, 8) && ![...brunch, ...special].some((d) => d >= from && d <= off)) assert.ok(on(from).includes(none), on(from));
-    for (const b of brunch) assert.ok(on(b).includes(`${day(b)}, ${formatTime(f.brunch.uhrzeit, 'de')}`), on(b));
+    for (const b of brunch) assert.ok(on(b).includes(`${spoken(b)}, ${formatTime(f.brunch.uhrzeit, 'de')}`), on(b));
+    // Three hours after it began the next service stands there.
+    for (const b of brunch) assert.ok(!on(`${b} 23:00`).includes(`${spoken(b)},`), on(`${b} 23:00`));
     const plain = textOf(html).slice(0, 500);
     assert.ok(plain.includes(`Gottesdienst ${f.gottesdienst.tag} um ${formatTime(f.gottesdienst.uhrzeit, 'de')}`), plain);
     if (off) assert.ok(plain.includes(none), plain);
   };
   look(pages['index.html'], facts, DAY);
   if (!process.env.NUR_SEITEN) look(buildSite({ day: SAMPLE_DAY, factsText: sample() }).out['index.html'], JSON.parse(sample()), SAMPLE_DAY);
+});
+
+test('a page that invites ends with the next service, a page for a hard moment or a legal one does not', () => {
+  const quiet = ['reden', 'paare', 'kinder-schuetzen', 'spenden', 'impressum', 'datenschutz'].map((n) => `${n}/index.html`).concat('404.html');
+  const next = (html, d) => /<section class="kh3-invite[\s\S]*?datetime="([^"]+)"/.exec(onDay(html, d))?.[1];
+  each((file, html) => {
+    assert.equal(all(/class="kh3-invite /g, noScripts(html)).length, quiet.includes(file) ? 0 : 1, file);
+    if (quiet.includes(file)) assert.ok(!/class="[^"]*\bfield\b/.test(html), `${file}: the light does not belong on this page`);
+  });
+  if (process.env.NUR_SEITEN) return;
+  const { out } = buildSite({ day: SAMPLE_DAY, factsText: sample() });
+  assert.deepEqual(['2026-12-31', '2027-01-03', '2027-01-03 13:59', '2027-01-03 14:00', '2027-01-11'].map((d) => next(out['index.html'], d)), ['2027-01-03', '2027-01-03', '2027-01-03', '2027-01-10', '2027-01-17']);
+  assert.equal(next(out['brunch/index.html'], '2027-01-11'), '2027-02-07', 'the page about the brunch invites to the next brunch');
+});
+
+// "Komm, wie / du bist." The one invitation of the first paragraph once broke in its middle.
+test('the short invitation at the end of the first paragraph stays in one piece', () => {
+  assert.match(pages['index.html'], /<span class="nw">Komm, wie du bist\.<\/span><\/p>/);
+});
+
+test('a photo decides its frame: lying or standing', () => {
+  each((file, html) => {
+    for (const [, upright, w, h] of all(/<div class="pane( upright)?"><picture>[\s\S]*?width="(\d+)" height="(\d+)"/g, html)) assert.equal(Boolean(upright), Number(h) >= Number(w), `${file}: ${w} x ${h}`);
+  });
 });
 
 function mistakes(raw) {
@@ -599,8 +752,8 @@ machine('a brunch on another Sunday, and one Sunday at another hour, stand on th
   const moved = page((f) => { f.brunch.termine = ['2027-03-14', '2027-04-04']; });
   assert.match(moved('brunch/index.html'), /14\. März 2027 11 Uhr diesmal am zweiten Sonntag im Monat/);
   assert.equal(moved('brunch/index.html').match(/diesmal/g).length, 1);
-  assert.match(moved('gottesdienst/index.html'), /Am ersten Sonntag im Monat feiern wir um 11 Uhr Brunch-Gottesdienst, am gleichen Ort, zum Beispiel am 4\. April/);
-  const early = (sonntag) => page((f) => { f.brunch.termine = ['2027-04-04']; f.besondere_gottesdienste = [{ name: 'Gottesdienst', name_en: '', datum: '2027-03-14', uhrzeit: '10:30', ort: '', text: '', text_en: '', sonntag }]; });
+  assert.match(moved('gottesdienst/index.html'), /Am ersten Sonntag im Monat feiern wir um 11 Uhr Brunch-Gottesdienst, am selben Ort\. Da läuft der Vormittag anders\. Der nächste Brunch ist am 14\. März/);
+  const early = (sonntag) => page((f) => { f.brunch.termine = ['2027-04-04']; f.besondere_gottesdienste = [{ name: 'Gottesdienst', name_en: '', datum: '2027-03-14', uhrzeit: '10:30', ort: '', text: '', sonntag }]; });
   assert.match(early('entfaellt')('index.html'), /14\. März[^.]{0,12}um 11 Uhr kein Gottesdienst/);
   assert.match(early('entfaellt')('index.html'), /10:30 Uhr/);
   assert.doesNotMatch(early('bleibt')('index.html'), /kein Gottesdienst/);
@@ -631,6 +784,14 @@ machine('a slip in a text stops the build too, in German, with the file', () => 
   }
 });
 
+machine('no placeholder ever stands on a page: not in a table, and half of one stops the build', () => {
+  const { out } = buildSite({ day: DAY });
+  for (const [file, html] of Object.entries(out)) assert.doesNotMatch(String(html), /\{\{\w/, file);
+  assert.match(textOf(out['freizeit/index.html']), /Frühbucher, bis 31\.\s*März\s+ab 1\.\s*April/);
+  const text = read('content/taufe.md').replace('{{links.taufformular}}) kannst', '{{links.taufformular}) kannst');
+  assert.throws(() => buildSite({ day: DAY, texts: { 'taufe.md': text } }), (e) => e instanceof BuildError && /taufe\.md: .*\{\{links\.taufformular/.test(e.message));
+});
+
 machine('the build says when the last brunch dates are running out', () => {
   const warned = (day) => buildSite({ day, factsText: sample(), ahead: false }).warnings.join();
   assert.doesNotMatch(warned('2027-03-07'), /Brunch/);
@@ -638,11 +799,180 @@ machine('the build says when the last brunch dates are running out', () => {
   assert.match(warned('2027-04-05'), /kein Brunch-Termin/);
 });
 
-test('every page is light: under 150 KB on the first visit, pictures not counted', () => {
+/* ---- the design ------------------------------------------------------------- */
+
+const START = read('content/start.md');
+const startWith = (change, more = {}) => { const text = change(START); assert.notEqual(text, START); return buildSite({ day: '2026-12-30', factsText: sample(), texts: { 'start.md': text }, ...more }).out['index.html']; };
+
+test('raised behind the headline of the brunch stands the next brunch there is', () => {
+  const day = (file, d) => /class="hoch hoch--title"[\s\S]*?<\/h1>\s*<p class="tag"><span><time datetime="([\d-]+)">/.exec(onDay(now.out[file], d))?.[1];
+  const next = facts.brunch.termine.find((d) => d >= DAY && !(facts.ausfaelle ?? []).some((a) => a.datum === d));
+  assert.equal(day('brunch/index.html', DAY), next);
+});
+
+machine('raised behind a word stands its When: the words of the file, and never too much of it', () => {
+  assert.match(textOf(now.out['wer-wir-sind/index.html']), new RegExp(`Wer wir sind\\. seit ${facts.gemeinde.seit} `));
+  assert.throws(() => startWith((t) => t.replace('^ gleichzeitig', '^ zur gleichen Zeit wie das Bauen')), (e) => e instanceof BuildError && /start\.md: Hinter "Essen\." steht hochgestellt .* zu lang/.test(e.message));
+  assert.throws(() => startWith((t) => t.replace('Es gibt, was alle mitgebracht haben.', 'Es gibt, was alle mitgebracht haben.\n^ danach')), (e) => e instanceof BuildError && /start\.md, Zeile \d+: Eine Zeile mit \^ steht direkt unter einer Überschrift/.test(e.message));
+});
+
+machine('the start page shows the Sunday that comes next: a brunch before the first Sunday, any other one after it', () => {
+  const html = buildSite({ day: '2026-12-30', factsText: sample((f) => { f.brunch.termine = ['2027-01-03', '2027-02-07']; f.ausfaelle = []; }) }).out['index.html'];
+  const word = (d) => /class="kh3-sunday[\s\S]*?<h2[^>]*>([^<]+)<\/h2>[\s\S]*?datetime="([\d-]+)"/.exec(onDay(html, d))?.slice(1);
+  assert.deepEqual(word('2027-01-02'), ['Brunch.', '2027-01-03']);
+  assert.deepEqual(word('2027-01-04'), ['Sonntag.', '2027-01-10']);
+  assert.deepEqual(word('2027-02-01'), ['Brunch.', '2027-02-07']);
+});
+
+machine('the parts of the start page stand in the order of the file, and a new section needs no line of code', () => {
+  const ids = (html) => all(/<section class="[^"]*"[^>]*? id="([\w-]+)"/g, noScripts(html)).map((m) => m[1]);
+  assert.deepEqual(ids(startWith((t) => `${t}\n## Etwas Neues {#neu}\n\nEin Satz, den jemand dazugeschrieben hat.\n`)).slice(-2), ['gatherings', 'neu']);
+  const [a, b] = [START.indexOf('## Vielleicht fragst du dich'), START.indexOf('## *Mitten im')];
+  const moved = ids(startWith((t) => `${t.slice(0, a)}${t.slice(b)}\n${t.slice(a, b)}`));
+  assert.equal(moved.at(-1), 'fragen');
+});
+
+machine('a photo is never needed: without any the words stand alone, and a word takes the place of a photo that is missing', () => {
+  const drop = (t) => t.replace(/!\[[^\]]*\]\([^)]+\)(\{[^}]*\})?\n(`[^`]*`\n)?/g, '').replace(/::: photo-note\n[\s\S]*?\n:::\n/g, '');
+  const none = noScripts(startWith(drop));
+  assert.doesNotMatch(none, /<picture|Unsplash/);
+  assert.match(none, /class="kh3-room bare"/);
+  assert.match(none, /kh3-steps--words/);
+  // One photo stands large beside the three words, and there is no empty frame for the other two.
+  const [bricks] = /^!\[Viele bunte Spielsteine[^\n]*$/m.exec(START) ?? [`![Viele bunte Spielsteine zum Zusammenstecken.](1587654780291-39c9404d746b-quer)`];
+  const put = (...words) => (t) => words.reduce((s, w) => s.replace(new RegExp(`^### \\*?${w}\\.\\*?\\n(\\^.*\\n)?`, 'm'), `$&${bricks}\n`), drop(t));
+  const [one, two, three] = [put('Bauen'), put('Bauen', 'Essen'), put('Bauen', 'Essen', 'Singen')].map((f) => noScripts(startWith(f)));
+  assert.match(one, /class="kh3-sunday[^"]* has-photos has-one"/);
+  assert.match(two, /class="kh3-sunday[^"]* has-photos"[\s\S]*<li[^>]*class="without"/);
+  assert.match(three, /class="kh3-sunday[^"]* has-photos"/);
+  assert.doesNotMatch(three, /<li[^>]*class="without"/);
+  for (const html of [one, two, three]) assert.equal(photosOf(/class="kh3-sunday[\s\S]*?<\/ol>/.exec(html)[0]).length, [one, two, three].indexOf(html) + 1);
+});
+
+machine('a row of people begins with three photos and ends with six, and a photo may be cut around a point', () => {
+  const people = (n, cut = '') => startWith((t) => t.replace(/^::: row\n[\s\S]*?^:::$/m, `::: row\n${Array(n).fill(`![Viele bunte Spielsteine zum Zusammenstecken.](1587654780291-39c9404d746b-quer)${cut}`).join('\n\n')}\n:::`));
+  assert.doesNotMatch(noScripts(pages['index.html']), /class="kh3-row"|>Menschen\.</);
+  assert.doesNotMatch(noScripts(people(2)), /class="kh3-row"|>Menschen\.</);
+  assert.equal(all(/<li><figure/g, noScripts(people(3)).match(/class="kh3-row"[\s\S]*?<\/section>/)[0]).length, 3);
+  const german = (says) => (e) => e instanceof BuildError && says.test(e.message);
+  assert.throws(() => people(7), german(/start\.md: In "::: row" stehen 7 Fotos/));
+  assert.match(people(3, '{Mitte 40 70, näher 1.3}'), /style="--x:40%;--y:70%;--near:1.3"/);
+  for (const cut of ['{Mitte 40 170}', '{näher 3}', '{links}']) assert.throws(() => people(3, cut), german(/start\.md/), cut);
+});
+
+// The caption of an example photo once said "coffee after the service", and the line below it that the photo does not show the church.
+test('no caption tells of the church under a photo that does not show it', () => {
+  const OWN = /Gottesdienst|Brunch|Gemeinde|Kirche|Hauskreis|Taufe|Freizeit|Alpha|bei uns|\bunser|\bwir\b/i;
   each((file, html) => {
-    const fonts = readdirSync(join(ROOT, 'fonts')).filter((n) => n.endsWith('.woff2')).reduce((s, n) => s + statSync(join(ROOT, 'fonts', n)).size, 0);
-    const scripts = ['js/site.js', ...(file === 'index.html' ? ['js/start.js', 'js/gsap.min.js', 'js/ScrollTrigger.min.js'] : [])].reduce((s, n) => s + sizeOf(read(n)), 0);
-    const total = sizeOf(html) + fonts + scripts;
-    assert.ok(total < 150 * 1024, `${file}: ${Math.round(total / 1024)} KB`);
+    for (const [figure] of all(/<figure[\s\S]*?<\/figure>/g, html + waiting(html))) {
+      const example = photosOf(figure).flat().some(isExample);
+      const caption = textOf(/<figcaption>([\s\S]*?)<\/figcaption>/.exec(figure)?.[1] ?? '').replace(/[^.]*(Unsplash|nicht unsere Gemeinde)[^.]*\./g, '');
+      assert.ok(!example || !OWN.test(caption), `${file}: Unter einem Beispielbild steht „${caption.trim()}“. Das Foto zeigt aber nicht eure Gemeinde. Nimm die Unterschrift heraus oder setz ein eigenes Foto ein.`);
+    }
   });
+});
+
+// What stands before the first words are the styles and the sentences for the days to come. With an ordinary calendar the page keeps to a size in letters.
+// With every day the church enters it grows, by sentences that are alike and weigh little on their way. So there the weight counts, as a phone loads it,
+// and as many days as the form takes always have room: nobody is refused for a calendar that is filled in well.
+machine('the start page stays small: under 160 KB, and its first words come early', () => {
+  const html = Buffer.from(buildSite({ day: SAMPLE_DAY, factsText: sample() }).out['index.html']);
+  assert.ok(html.length < 160 * 1024, `index.html: ${Math.round(html.length / 1024)} KB`);
+  // 82 and not 80 since a service at another place always stands with its place in the first window: how much paper it needs there is written
+  // down for every window, so that the edge of the light stands still from the first moment. As a phone loads it that is 0.4 KB more.
+  assert.ok(html.indexOf('<h1') < 82 * 1024, `the first words begin after ${Math.round(html.indexOf('<h1') / 1024)} KB`);
+});
+const heavy = (page) => {
+  const html = Buffer.from(page);
+  const kb = (part) => Math.round(gzipSync(part).length / 102.4) / 10;
+  const [whole, before] = [kb(html), kb(html.subarray(0, html.indexOf('<h1')))];
+  const less = 'Meist sind es zu viele Termine. Nimm die heraus, die erst in vielen Monaten sind.';
+  return whole >= 36 ? `Die Startseite ist zu schwer: ${whole} KB, Platz ist für 36. ${less}` : before >= 22 ? `Auf der Startseite kommen die ersten Worte zu spät: nach ${before} KB, Platz ist für 22. ${less}` : '';
+};
+test('the start page is light on its way, and its first words come early', () => assert.equal(heavy(pages['index.html']), ''));
+machine('as many days as the form takes have room on the start page', () => {
+  const names = Object.entries(SERVICES);
+  const many = (step, from, make) => Array.from({ length: 20 }, (_, i) => make(addDays(from, step * i), i));
+  const f = JSON.parse(sample());
+  f.ausfaelle = many(28, '2027-01-10', (datum) => ({ datum }));
+  f.brunch.termine = many(28, '2027-01-17', (d) => d);
+  f.besondere_gottesdienste = many(14, '2027-01-06', (datum, i) => { const [name, name_en] = names[(3 * i) % names.length]; return { name, name_en, datum, uhrzeit: '19:00', ort: i % 2 ? 'Beispielkirche, Am Beispielplatz 1, 10115 Berlin' : '', text: 'Mit Musik.' }; });
+  assert.equal(heavy(buildSite({ day: SAMPLE_DAY, factsText: JSON.stringify(f) }).out['index.html']), '');
+});
+
+machine('a word that stands very large has a limit, and the build says so in German', () => {
+  const no = (a, b, says) => assert.throws(() => startWith((t) => t.replace(a, b)), (e) => e instanceof BuildError && says.test(e.message), b);
+  no('### Bauen.', '### Miteinander spielen und bauen.', /start\.md: "Miteinander spielen und bauen\." ist zu lang/);
+  no('## Sonntag. {#sonntag}', '## Am nächsten Sonntag bei uns. {#sonntag}', /start\.md: Die Überschrift "Am nächsten Sonntag bei uns\." ist zu lang/);
+  no('## Gottesdienste. {#gatherings}', '## Gottesdienste und Brunch. {#gatherings}', /start\.md: Die Überschrift "Gottesdienste und Brunch\." ist zu lang/);
+  no('**Nein.**', '**Nein, das musst du ganz bestimmt nicht.**', /start\.md: Unter ".*Muss ich mitmachen\?.*" steht zuerst die Antwort/);
+});
+
+test('the light turns only where it can: the start page is whole without the script and for whoever wants no motion', () => {
+  const html = pages['index.html'];
+  assert.match(html, /<script>\(window\.kh3Door=function\(r\)\{[^<]*!\(matchMedia\('\(prefers-reduced-motion:reduce\)'\)\.matches\|\|innerHeight<544/);
+  assert.match(html, /js\/scroll\.js[^>]*onerror="document\.documentElement\.classList\.remove\('opens'\)"/);
+  each((file, h) => { if (file !== 'index.html') assert.doesNotMatch(h, /kh3Door/, file); });
+  // What lies behind the light stands in the page as words, before anything turns.
+  assert.ok(textOf(html).indexOf('Ein Raum für Fragen.') > textOf(html).indexOf('Hoffnung.'));
+});
+
+// 150 KB hold a page with an ordinary calendar. A whole year of services adds up to ten: sentences for days to come, of which every visitor needs a
+// few and nobody is to be refused for them. So the limit for whatever the church enters is 160, and the one for how the page is made stays 150.
+const weigh = (html) => {
+  const fonts = readdirSync(join(ROOT, 'fonts')).filter((n) => n.endsWith('.woff2')).reduce((s, n) => s + statSync(join(ROOT, 'fonts', n)).size, 0);
+  const scripts = ['js/site.js', ...(html.includes('js/scroll.js') ? ['js/scroll.js', 'js/gsap.min.js', 'js/ScrollTrigger.min.js'] : [])].reduce((s, n) => s + sizeOf(read(n)), 0);
+  return (sizeOf(html) + fonts + scripts) / 1024;
+};
+machine('every page as it is made stays under 150 KB on the first visit', () => {
+  const { out } = buildSite({ day: SAMPLE_DAY, factsText: sample() });
+  for (const p of pageFiles) assert.ok(weigh(out[p]) < 150, `${p}: ${Math.round(weigh(out[p]))} KB with an ordinary calendar`);
+});
+test('every page is light: under 160 KB on the first visit, pictures not counted', () => {
+  each((file, html) => {
+    const kb = weigh(html);
+    assert.ok(kb < 160, `${file}: Die Seite ist zu schwer: ${Math.round(kb)} KB, Platz ist für 160. Auf einem Handy mit schlechtem Netz lädt sie zu lange. Meist sind es zu viele Termine. Nimm die heraus, die erst in vielen Monaten sind.`);
+  });
+});
+
+test('a number in an answer said large stands on the line of its word', () => {
+  for (const [file, html] of Object.entries(pages)) for (const [, line] of all(/<span class="line">([^<]*)<\/span>/g, html)) assert.doesNotMatch(line.trim(), /^\d+\D?$/, file);
+});
+
+machine('a photo at a question stands before or behind the answer in the file: the page shows the question, its answer, then the photo', () => {
+  const photo = '![Viele bunte Spielsteine.](1587654780291-39c9404d746b-quer)';
+  const order = (html, head) => {
+    const part = html.split('<div class="kh3-answer').find((x) => x.includes('class="asks"') && textOf(x.slice(0, 900)).includes(head)) ?? '';
+    return ['class="asks"', 'class="says"', '<figure'].map((x) => part.indexOf(x));
+  };
+  const inner = read('content/gottesdienst.md');
+  const [head, answer] = [/^## .*Muss ich mitmachen\?.*$/m.exec(inner)?.[0], '**Nein.**'];
+  assert.ok(head && inner.includes(answer), 'gottesdienst.md no longer asks "Muss ich mitmachen?"');
+  const without = inner.replace(/^!\[[^\n]*\n(`[^\n]*`\n)?/gm, '');
+  const line = without.split('\n').find((l) => l.startsWith(answer));
+  for (const text of [without.replace(line, `${photo}\n\n${line}`), without.replace(line, `${line}\n\n${photo}`)]) {
+    const [asks, says, figure] = order(buildSite({ day: DAY, texts: { 'gottesdienst.md': text } }).out['gottesdienst/index.html'], 'Muss ich mitmachen?');
+    assert.ok(asks > 0 && says > asks && figure > says, `gottesdienst: ${[asks, says, figure]}`);
+  }
+  const start = read('content/start.md');
+  const said = start.split('\n').find((l) => l.startsWith('**Ihr eigenes Programm.**'));
+  for (const text of [start.replace(said, `${photo}\n\n${said}`), start.replace(said, `${said}\n\n${photo}`)]) {
+    const [asks, says, figure] = order(buildSite({ day: DAY, texts: { 'start.md': text } }).out['index.html'], 'Was machen meine Kinder?');
+    assert.ok(asks > 0 && says > asks && figure > says, `start: ${[asks, says, figure]}`);
+  }
+});
+
+machine('a photo that its frame cuts off is loaded as large as it is really shown', () => {
+  const lying = '![Viele bunte Spielsteine.](1587654780291-39c9404d746b-quer)';
+  const row = read('content/start.md').replace(/^::: row\n[\s\S]*?^:::$/m, `::: row\n${Array(3).fill(lying).join('\n\n')}\n:::`);
+  const html = buildSite({ day: DAY, texts: { 'start.md': row } }).out['index.html'];
+  const sizes = /class="kh3-row[\s\S]*?sizes="([^"]+)"/.exec(html)?.[1] ?? '';
+  // The frame of the row is 30vw broad and upright. A photo of 930 x 744 that fills its height is 1.56 times as broad.
+  const broad = Number(/\(min-width:44em\) ([\d.]+)vw/.exec(sizes)?.[1]);
+  assert.ok(Math.abs(broad - 30 * (930 / 744 / 0.8)) < 1, `row: ${sizes}`);
+  // A phone with three pixels a point takes 2.2 of them: 251 x 3 = 753, the file with 816 pixels.
+  assert.match(pages['brunch/index.html'], /\(min-resolution:2\.5dppx\) 251px/);
+  // One that has the shape of its frame is not loaded larger, and one shown closer is.
+  const one = (cut) => Number(/\(min-width:44em\) ([\d.]+)vw/.exec(/class="kh3-row[\s\S]*?sizes="([^"]+)"/.exec(buildSite({ day: DAY, texts: { 'start.md': row.replaceAll(lying, `![Viele bunte Spielsteine.](1587654780291-39c9404d746b)${cut}`) } }).out['index.html'])[1])[1]);
+  assert.ok(Math.abs(one('{Mitte 50 50, näher 1.5}') / one('') - 1.5) < 0.02);
 });

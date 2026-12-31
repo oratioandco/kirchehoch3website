@@ -1,7 +1,7 @@
 ---
 kind: frame
 language: en
-updated: 2026-12-26
+updated: 2026-12-30
 ---
 
 # Frame of the English page
@@ -41,15 +41,9 @@ Small:
 - [Getting here](#getting-here)
 - [Has someone harmed you?](#worried)
 - [All pages in German](/)
+- [Impressum (in German)](/impressum/)
 
-At the foot of the menu:
-
-**Service: {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}}**
-`{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}`
-
-::: when ausfall
-{{ausfall.datum}}: no service{{ausfall.um}}
-:::
+> At the foot of the menu stands the next service.
 
 ## Foot {#fuss}
 
@@ -98,7 +92,7 @@ Draft, not yet reviewed by the church. The official website is [kirchehoch3.berl
 There is no service{{ausfall.um}} on {{ausfall.datum}}.
 ::: when danach
 `{{danach.datum}}, {{danach.uhrzeit}}: {{danach.name}}`
-`{{danach.ort}}`
+`{{danach.woanders}}`
 ::: else
 ::: when ausfall-weiter
 `No service on {{ausfall.weiterer}} either`
@@ -108,16 +102,45 @@ There is no service{{ausfall.um}} on {{ausfall.datum}}.
 :::
 :::
 
-> In the first case the band leads to #brunch or to the special services under #sunday, otherwise to #sunday.
+::: when anders
+On {{anders.datum}} we have a service at {{anders.uhrzeit}} {{anders.woanders}}.
+`{{anders.name}}`
+:::
+
+> In the first case the band leads to #brunch or #special, otherwise to #sunday. The second box stands there as long as nobody has said yet whether there is a service at the usual hour as well.
+
+## The next service {#block-termin}
+
+| case | first line | second line |
+|---|---|---|
+| naechster | {{eintrag.wann}} | {{eintrag.name}}, {{eintrag.platz}} |
+| dazu | {{eintrag.wann}}: {{eintrag.name}}, {{eintrag.platz}} | |
+| ausfall | No service{{ausfall.um}} on {{ausfall.datum}} | the same second line as in the notice |
+| ohne-datum | Service: {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}} | {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}} / No service{{ausfall.um}} on {{ausfall.datum}} / Brunch service on {{brunch.kommend}} |
+
+## Invitation at the end of the page {#einladung}
+
+| key | words |
+|---|---|
+| tag | Sunday |
+| gottesdienst | {{eintrag.zeit}}, {{eintrag.platz}}. You can just come as you are. |
+| brunch | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. Come as you are. |
+| besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. You can just come as you are. |
+| ohne-datum | {{gottesdienst.tag}} at {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. You can just come as you are. |
+| route | Directions |
+| woanders | Where it is |
+| kalender | Add to calendar |
 
 ## Small words {#worte}
 
 | key | words |
 |---|---|
+| termin-usual | service |
 | termin-brunch | brunch service |
+| anderer-ort | at another location |
 | sprungliste | Quick links |
 | stand | Last updated: {{seite.stand}} |
 
 ## Preview picture {#vorschau}
 
-Description of the picture that appears when a link is forwarded: The sign of Kirchehoch3 with the words “Glaube. Liebe. Hoffnung.” (faith, love, hope) below it.
+Description of the picture that appears when a link is forwarded: The words “{Worte}”, below them the logo of Kirchehoch3 and “{Angabe}”.

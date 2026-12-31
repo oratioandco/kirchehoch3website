@@ -1,0 +1,8 @@
+# Vorlage für /etc/systemd/system/website-notiz.service. Noch nicht auf einem echten Server ausprobiert.
+[Unit]
+Description=Verschickt die Notizen, was auf der Website neu ist
+
+[Service]
+Type=oneshot
+User=git
+ExecStart=/bin/sh /srv/website/programm/umzug/server/notiz-senden.sh /srv/website

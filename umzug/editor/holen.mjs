@@ -81,6 +81,8 @@ const WEG = [
   ['Frage vor dem Neuladen', 'get okLabel(){return R(t)},onOk:async()=>{await l()}', 'okLabel:`Ja, neu laden`,cancelLabel:`Nein, behalten`,onOk:async()=>{await l()}'],
   // The editor tidies up half a second after something was thrown away. Whoever left sooner read that it was kept.
   ['Gemerkt, was verworfen ist', '&&e&&!XW.current.saved&&await cxt(e)', '&&e&&$V(e)&&!XW.current.saved&&await cxt(e)'],
+  // Enlarged with two fingers, for tired eyes. An iPhone enlarges by itself where letters are below 16 px: stil.css.
+  ['Vergrößern mit zwei Fingern', 'width=device-width, initial-scale=1, maximum-scale=1,', 'width=device-width, initial-scale=1,'],
   ['Konto auf dem Server', 'get disabled(){return R(t)},onclick:()=>{QR(gM.account?.profileURL)}', 'disabled:!0'],
 ];
 for (const [what, from, to] of WEG) {

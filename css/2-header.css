@@ -1,58 +1,91 @@
-/* Block: header (kh3-bar) */
+/* Block: header (kh3-bar): solid paper on every page, also over the black foot. Nothing is blurred: that costs a slow phone too much. */
 .kh3-skip{position:absolute;inset-inline-start:var(--edge);top:-5rem;z-index:60;background:var(--ink);color:var(--paper);padding:.75rem 1.25rem}
 .kh3-skip:not(:focus){transform:translateY(-100%)}
 .kh3-skip:focus{top:.75rem}
-.kh3-bar{--ground:var(--paper);position:sticky;top:0;z-index:40;background:var(--ground);border-bottom:1px solid var(--edge-line)}
-/* What passes under it melts into the paper. On a phone it is plain paper: blurring costs a slow one too much. */
-@media(min-width:64em){@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.kh3-bar{--ground:rgba(247,246,242,.85)}.inner .kh3-bar,.start .kh3-bar.down{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}}
-/* On a very low screen every line counts: it scrolls away with the page. */
-@media(max-height:30em){.kh3-bar{position:relative}}
-.kh3-bar nav{position:relative;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge)}
-.kh3-bar nav div{display:flex;gap:2rem}
-.kh3-bar nav a:not(.logo),.kh3-bar button,.kh3-sheet .top>a:not(.logo),.kh3-sheet button{font:500 .75rem/44px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-80);min-width:44px;text-decoration:none;white-space:nowrap}
-.kh3-bar nav a:not(.logo):hover,.kh3-bar button:hover,.kh3-sheet button:hover{color:#000}
+.kh3-bar{position:sticky;top:0;z-index:40;color:var(--ink);background:var(--paper);border-bottom:1px solid var(--hair)}
+/* On a very low screen every line counts: it scrolls away with the page. In pixels: somebody with larger letters keeps it in every other window. */
+@media(max-height:480px){.kh3-bar{position:relative}}
+/* Its two upper pixels let the finger through to the page. When a phone is turned, the browser holds on to what lies in the middle of the upper edge: if that
+   is a header that stands still, it loses the place where somebody reads and goes to the top of the page. */
+.kh3-bar{pointer-events:none}
+.kh3-bar nav>*{pointer-events:auto}
+.kh3-bar nav::before{content:"";position:absolute;inset:2px 0 0;z-index:-1;pointer-events:auto}
+.kh3-bar nav{position:relative;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 var(--side)}
+.kh3-bar nav div{display:flex;gap:1.75rem}
+.kh3-bar nav a:not(.logo),.kh3-bar button,.kh3-sheet .top>a:not(.logo),.kh3-sheet .top button{font:400 var(--fact)/44px var(--sans);min-width:44px;text-decoration:none;white-space:nowrap}
+.kh3-bar nav a:not(.logo):hover,.kh3-bar button:hover,.kh3-sheet .top :is(a:not(.logo),button):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.4em}
 .kh3-bar .menu{text-align:end}
 .kh3-bar .wide{display:none}
-.kh3-bar .wide[aria-current]{text-decoration:underline;text-decoration-color:var(--ink);text-underline-offset:.7em}
-.logo{position:absolute;inset-inline-start:50%;margin-inline-start:-28px;width:56px;padding:6px 8px;color:var(--ink)}
-.logo svg{width:100%;height:auto}
+.kh3-bar .wide[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--ink);text-underline-offset:.4em}
+.logo{position:absolute;inset-inline-start:50%;margin-inline-start:-34px;width:68px;padding:6px 4px;color:var(--ink)}
+.logo svg{width:60px;height:48px}
 @media(min-width:64em){.kh3-bar .wide{display:block}:is(.grown,.short) .kh3-bar .wide{display:none}}
-@media(max-width:63.99em){.grown .kh3-bar .logo{display:none}}
-@media(max-width:19.99em){.kh3-bar .logo,.kh3-sheet .logo{display:none}}
+/* The sign is the way to the start page. It goes only where the two words beside it need its place, in the menu a little earlier, for "schließen"
+   is longer than "Menü". Where the words alone are enlarged js/site.js finds out (.tight). */
+@media(max-width:14.5em){.kh3-bar .logo{display:none}}
+@media(max-width:16.5em){.kh3-sheet .logo{display:none}}
+.tight>.logo{display:none}
 
-/* On the start page the header lies clear on the colours, then settles on paper. */
-.start .kh3-bar{position:absolute;inset-inline:0;background:none;border-color:transparent;transition:background .7s ease,border-color .7s ease}
-.start .kh3-bar nav{height:clamp(64px,12svh,120px);transition:height .7s ease}
-.start .kh3-bar nav a:not(.logo),.start .kh3-bar button{color:var(--ink)}
-.start .kh3-bar .logo{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s}
-@media(min-height:30.01em){.js .start .kh3-bar{position:fixed}}
-.start .kh3-bar.down{background:var(--ground);border-color:var(--edge-line)}
-.start .kh3-bar.down nav{height:var(--bar)}
-.start .kh3-bar.down .logo,.start .kh3-bar .logo:focus-visible{opacity:1;visibility:visible}
+/* On the start page it lies clear on the light as long as the large sign stands there. It takes its paper when the light has turned up
+   (.solid, js/scroll.js), and the small sign when the large one has gone up out of sight (.down): one sign at a time. */
+.start .kh3-bar{position:absolute;inset-inline:0;background:none;border-color:transparent}
+.start .kh3-bar .logo{opacity:0;visibility:hidden}
+@media(min-height:480.1px){.js .start .kh3-bar{position:fixed}
+/* Where nothing opens (no movement wanted, a low window, large type) the words of the opening scroll. There the clear header goes up with them,
+   and comes back on paper when they have gone: words never run through it. */
+.js:not(.opens) .start .kh3-bar:not(.down){position:absolute}}
+.start .kh3-bar:is(.down,.solid){background:var(--paper)}
+.start .kh3-bar.down{border-color:var(--hair)}
+.start .kh3-bar.down:not(.beside) .logo{opacity:1;visibility:visible}
+@media(max-width:43.99em){.start:has(.kh3-room figure) .kh3-bar.solid:not(.beside) .logo{opacity:1;visibility:visible}}
+/* One sign at a time holds on every page: while a whole one stands in sight, the small one steps back. */
+.kh3-bar.beside .logo{opacity:0;visibility:hidden}
+.kh3-bar .logo:focus-visible{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:no-preference){.start .kh3-bar,.kh3-bar .logo{transition:background .3s ease,border-color .3s ease,opacity .3s ease,visibility .3s}}
 
-/* Block: menu (kh3-sheet), one full sheet of paper */
+/* Block: menu (kh3-sheet), one full sheet of paper. It opens like everything here: the light goes up from the lower left corner, and the
+   paper follows it. It closes at once. */
 .kh3-sheet{width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--paper);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
-.kh3-sheet[open]{display:flex;flex-direction:column;animation:kh3-sheet .5s ease}
-.kh3-sheet::backdrop{background:var(--paper)}
-@keyframes kh3-sheet{from{opacity:0}}
-.kh3-sheet .top{position:relative;flex:none;min-height:var(--bar);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 var(--edge)}
-.kh3-sheet nav,.kh3-sheet>.kh3-reach{width:100%;max-width:80rem;margin:0 auto;padding:0 var(--edge)}
+.kh3-sheet[open]{display:flex;flex-direction:column;animation:kh3-sheet .5s cubic-bezier(.5,0,.15,1) .06s backwards}
+.kh3-sheet::backdrop{background:conic-gradient(from 0deg at 0 100%,#a5c9c4 24deg,#d6e3da 38deg,#cbddd5 47deg,#f5ece0 57deg,#f0e2d4 65deg,#f4e6db 74deg,#e6c0b5 90deg);animation:kh3-sheet .42s cubic-bezier(.35,0,.15,1) backwards}
+@keyframes kh3-sheet{from{clip-path:polygon(0 100%,300% 100%,300% 100%)}to{clip-path:polygon(0 100%,300% 100%,0 -200%)}}
+@media(prefers-reduced-motion:reduce){.kh3-sheet::backdrop{animation:none}}
+/* The pages without the light have none here either. */
+body:not(:has(.kh3-invite)) .kh3-sheet::backdrop{background:#f7f6f2}
+.kh3-sheet .top{position:relative;flex:none;min-height:var(--bar);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 var(--side)}
+.kh3-sheet nav,.kh3-sheet>.kh3-coming{width:100%;max-width:var(--page);margin:0 auto;padding:0 var(--edge)}
 .kh3-sheet li a{display:block;text-decoration:none}
+.kh3-sheet li a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
 .kh3-sheet .big{border-bottom:1px solid var(--hair)}
-.kh3-sheet .big a{border-top:1px solid var(--hair);padding:.4rem 0;min-height:44px;font:700 1.5rem/1.33 var(--serif)}
+.kh3-sheet .big a{border-top:1px solid var(--hair);padding:.4rem 0;min-height:44px;font:400 1.75rem/1.33 var(--serif)}
+.kh3-sheet .big a[aria-current]{font-style:italic}
+@media(hover:hover){.kh3-sheet .big a:hover{font-style:italic;text-decoration:none}}
 .kh3-sheet .small{display:flex;flex-wrap:wrap;gap:0 2rem;margin-top:.75rem}
 .kh3-sheet .small ul{max-width:100%}
-.kh3-sheet .small a{padding:.6rem 0;font-size:1rem;line-height:1.55}
-.kh3-sheet li a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
-.kh3-sheet>.kh3-reach{border:0;margin:auto auto 0;padding-block:1.5rem 1.25rem}
-.kh3-sheet>.kh3-reach>div{border-inline-start:1px solid var(--stroke);padding-inline-start:1.25rem}
-.kh3-sheet .kh3-name{font-size:1.25rem}
-.kh3-sheet .kh3-fact~p{font-size:1rem}
-@media(min-width:48em){.kh3-sheet .big a{padding:.8rem 0;font-size:1.75rem}}
+.kh3-sheet .small a{padding:.6rem 0;font-size:var(--fact);line-height:1.55}
+.kh3-sheet li a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+.kh3-sheet>.kh3-coming{margin-top:auto;padding-block:1.5rem}
+@media(min-width:48em){.kh3-sheet .big a{padding:.8rem 0;font-size:2.25rem}}
 @media(min-width:64em){
-.kh3-sheet nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6rem;padding-top:clamp(1rem,6vh,4rem)}
-.kh3-sheet .big a{font-size:clamp(1.75rem,5.2vh,3rem);padding:.6rem 0}
+.kh3-sheet nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;padding-top:clamp(1rem,6vh,4rem)}
+.kh3-sheet .big a{font-size:clamp(1.75rem,6.4vh,3.75rem);line-height:1.1;padding:.5rem 0 .6rem}
 .kh3-sheet .small{align-content:flex-start;gap:0 4rem;margin-top:0}
-.kh3-sheet>.kh3-reach{padding-block:2rem 3rem}
+.kh3-sheet>.kh3-coming{padding-block:2rem 3rem}
 }
-@media(prefers-reduced-motion:reduce){.start .kh3-bar,.start .kh3-bar *{transition:none}}
+
+/* Block: the next service in plain words (kh3-coming): day and name lead to the page about it, the place opens the map. It changes by
+   itself (js/today.js). A long name of a special service takes two or three lines of its own column. */
+.when{width:fit-content;max-width:100%}
+.when a{display:block;width:fit-content;max-width:100%;color:inherit;text-decoration:none}
+.when a>*{display:block}
+.when strong{font:italic 400 var(--voice)/1.3 var(--serif);text-wrap:balance}
+.when :is(a>span,.also){font-size:var(--fact);line-height:1.5;text-wrap:balance}
+.when strong+span{margin-top:.25rem}
+/* The place is 44 px high for a thumb, and yet stands right below the name. */
+.when .place{position:relative;padding:.3rem 0 .95rem;margin:-.3rem 0 -.95rem;z-index:1}
+/* Another service, or a Sunday without one, stands a little apart: it has its own place, and that is not the one above it. */
+.when .also{display:block;margin-top:.5rem}
+.when a.also>*{display:inline}.when a.also{padding-bottom:.75rem;margin-bottom:-.75rem}
+/* The line that names where the link leads to is the one underlined. */
+.to{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:var(--stroke)}
+a:hover>.to,a:hover>*>.to{text-decoration-color:var(--ink)}

@@ -3,12 +3,13 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { complete, inOrder, write } from './admin/js/fakten.mjs';
 import { change, places } from './admin/js/text.mjs';
+import { addAvif, canAvif, forgetAvif, pointsOf } from './umzug/server/avif.mjs';
 import { plainPhoto } from './umzug/server/foto.mjs';
 
 const ROOT = import.meta.dirname;
@@ -25,18 +26,18 @@ test('Server: was das Formular erlaubt, geht online, alles andere nicht', async 
   git('init', '-q', '-b', 'main');
   writeFileSync(join(dir, 'e.json'), JSON.stringify({ ablage: join(store, '.git'), programm, ordner }));
   // Saves files into the store, lets the program run once and says what became of it.
-  const save = (files) => {
+  const save = (files, path = process.env.PATH) => {
     for (const [p, s] of Object.entries(files)) writeFileSync(join(store, p), s);
     git('add', '-A');
     git('commit', '-qm', 'Im Formular geändert', '--allow-empty');
-    const r = spawnSync(process.execPath, [join(programm, 'umzug/server/veroeffentlichen.mjs'), join(dir, 'e.json'), '--einmal'], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+    const r = spawnSync(process.execPath, [join(programm, 'umzug/server/veroeffentlichen.mjs'), join(dir, 'e.json'), '--einmal'], { encoding: 'utf8', env: { PATH: path } });
     return { ...JSON.parse(readFileSync(join(ordner, 'stand/stand.json'), 'utf8')), log: r.stdout + r.stderr };
   };
   const live = (p) => readFileSync(join(ordner, 'live', p), 'utf8').replace(/\u00a0/g, ' ');
   const facts = (make) => { const old = JSON.parse(read('content/facts.json')); const f = structuredClone(old); make(f); return write(inOrder(complete(old, f))); };
 
-  await t.test('gewöhnliche Änderungen: Abreise um 11, dieselbe Adresse für die Gruppen, eine ungerade Summe', () => {
-    const s = save({ 'content/facts.json': facts((f) => { f.freizeit.abreise_gegen = '11:00'; f.kontakte.gruppen = f.kontakte.alles; f.freizeit.preise.kinder_2_bis_5.frueh += 1; }) });
+  await t.test('gewöhnliche Änderungen: Abreise um 11, eine andere Uhrzeit für die Gruppen, eine ungerade Summe', () => {
+    const s = save({ 'content/facts.json': facts((f) => { f.freizeit.abreise_gegen = '11:00'; f.gruppen.musikteam.von = '19:30'; f.freizeit.preise.kinder_2_bis_5.frueh += 1; }) });
     assert.equal(s.zustand, 'online', s.log);
     assert.match(live('freizeit/index.html'), /Die Hälfte, \d+,50 Euro/);
   });
@@ -110,16 +111,57 @@ test('Server: was das Formular erlaubt, geht online, alles andere nicht', async 
     git('reset', '-q', '--hard', 'HEAD~1');
   });
 
+  // A stand-in for avifenc, so that this is looked at on every computer: it writes down every call and gives back half of the photo.
+  await t.test('ein Foto aus dem Formular geht auch als AVIF online, jedes nur einmal gemacht, und ohne das Programm als JPG', () => {
+    const text = read('content/brunch.md');
+    const foto = places(text).find((p) => p.kind === 'foto');
+    const page = (id) => text.split('\n').with(foto.line, `![Ein Tisch mit bunten Steinen](${id})`).join('\n');
+    const [wide, small] = ['1088', 'quer-930'].map((n) => readFileSync(join(ROOT, 'images', `1587654780291-39c9404d746b-${n}.jpg`)));
+    const files = (id, more = {}) => ({ 'content/brunch.md': page(id), [`images/${id}-544.jpg`]: small, [`images/${id}-1088.jpg`]: wide, ...more });
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    const calls = () => (existsSync(join(dir, 'calls')) ? readFileSync(join(dir, 'calls'), 'utf8').split('\n').length - 1 : 0);
+    writeFileSync(join(bin, 'avifenc'), `#!/bin/sh\n[ "$1" = --version ] && exit 0\nwhile [ $# -gt 2 ]; do shift; done\necho "$1" >> "${dir}/calls"\nhead -c 40000 "$1" > "$2"\n`);
+    chmodSync(join(bin, 'avifenc'), 0o755);
+    const path = `${bin}:${process.env.PATH}`;
+    const shown = () => /<picture><source type="image\/avif"[^>]*>/.exec(live('brunch/index.html'))?.[0] ?? '';
+
+    const s = save(files('foto-brunch-abcdefgh'), path);
+    assert.equal(s.zustand, 'online', s.log);
+    assert.match(shown(), /foto-brunch-abcdefgh-544\.avif 544w, [^"]*foto-brunch-abcdefgh-1088\.avif 1088w/);
+    assert.ok(existsSync(join(ordner, 'live/images/foto-brunch-abcdefgh-544.avif')) && existsSync(join(ordner, 'live/images/foto-brunch-abcdefgh-1088.jpg')));
+    assert.equal(calls(), 2);
+    save({}, path);
+    assert.equal(calls(), 2, 'Dasselbe Foto wurde noch einmal gemacht.');
+
+    // Another photo comes in its place: nothing of the first one stays, neither online nor kept.
+    save(files('foto-brunch-zweitesx', { 'images/foto-brunch-zweitesx-544.jpg': wide }), path);
+    assert.match(shown(), /foto-brunch-zweitesx-1088\.avif/);
+    assert.deepEqual(readdirSync(join(ordner, 'live/images')).filter((n) => n.includes('abcdefgh')), []);
+    assert.equal(readdirSync(join(ordner, 'stand/avif')).length, 1);
+
+    // Without the program the JPG goes online, and the log says what is missing. Only node and git are there.
+    const bare = join(dir, 'bare');
+    mkdirSync(bare);
+    for (const n of ['node', 'git']) symlinkSync(execFileSync('sh', ['-c', `command -v ${n}`], { encoding: 'utf8' }).trim(), join(bare, n));
+    const without = save(files('foto-brunch-drittesx'), bare);
+    assert.equal(without.zustand, 'online', without.log);
+    assert.match(without.log, /avifenc fehlt.*libavif-bin/);
+    assert.match(live('brunch/index.html'), /srcset="[^"]*foto-brunch-drittesx-544\.jpg 544w/);
+    assert.equal(shown().includes('drittesx'), false);
+    git('reset', '-q', '--hard', 'HEAD~4');
+  });
+
   await t.test('klemmt der Server, ist die Änderung nicht abgelehnt und geht beim nächsten Versuch online', () => {
-    const kinder = read('content/kinder.md');
-    const p = places(kinder).find((x) => x.kind === 'absatz');
+    const brunch = read('content/brunch.md');
+    const p = places(brunch).find((x) => x.kind === 'absatz');
     renameSync(join(programm, 'js'), join(programm, 'js-weg'));
-    const s = save({ 'content/facts.json': read('content/facts.json'), 'content/kinder.md': change(kinder, p, `${p.text} Bringt gern alle mit.`) });
+    const s = save({ 'content/facts.json': read('content/facts.json'), 'content/brunch.md': change(brunch, p, `${p.text} Bringt gern alle mit.`) });
     assert.equal(s.zustand, 'stoerung', s.log);
     renameSync(join(programm, 'js-weg'), join(programm, 'js'));
     const again = save({});
     assert.equal(again.zustand, 'online', again.log);
-    assert.match(live('kinder/index.html'), /Bringt gern alle mit\./);
+    assert.match(live('brunch/index.html'), /Bringt gern alle mit\./);
   });
 });
 
@@ -191,6 +233,31 @@ test('Server: ein Foto verliert alles, was nicht Bild ist, auch wenn es am Formu
   for (const bad of [Buffer.from('%PDF-1.4'), Buffer.alloc(0), real.subarray(0, 400), Buffer.concat([real, Buffer.alloc(2e6)])]) assert.equal(plainPhoto(bad), null);
 });
 
+test('Server: aus einem Foto wird ein leichtes AVIF, und was damit nicht geht, bleibt ein JPG', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'avif-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const real = readFileSync(join(ROOT, 'images', '1587654780291-39c9404d746b-1088.jpg'));
+  assert.equal(pointsOf(real), 1088 * 1360);
+  assert.equal(pointsOf(Buffer.from('%PDF-1.4')), Infinity);
+  // A small file that claims to be 60000 points wide and high.
+  const huge = Buffer.from(real);
+  for (let i = 2; ; i += 2 + huge.readUInt16BE(i + 2)) if ([0xc0, 0xc1, 0xc2].includes(huge[i + 1])) { huge.writeUInt16BE(60000, i + 5); huge.writeUInt16BE(60000, i + 7); break; }
+  assert.equal(pointsOf(huge), 36e8);
+  const names = ['foto-a-544.jpg', 'foto-a-1088.jpg', 'foto-b-544.jpg', 'foto-b-1088.jpg'];
+  for (const [n, bytes] of [[names[0], real], [names[1], real], [names[2], real], [names[3], huge]]) writeFileSync(join(dir, n), bytes);
+  const kept = join(dir, 'kept');
+  if (!canAvif()) { t.skip('avifenc ist hier nicht installiert (Paket libavif-bin).'); return; }
+  assert.deepEqual(addAvif(dir, names, kept), ['foto-b']);
+  assert.ok(!existsSync(join(dir, 'foto-b-544.avif')), 'Von einem Foto gibt es alle Größen oder keine.');
+  const avif = readFileSync(join(dir, 'foto-a-1088.avif'));
+  assert.equal(avif.toString('latin1', 4, 12), 'ftypavif');
+  assert.ok(avif.length < 90e3 && avif.length < real.length * 0.6, `${avif.length} von ${real.length}`);
+  forgetAvif(dir, [names[0]], kept);
+  assert.equal(readdirSync(kept).length, 1);
+  forgetAvif(dir, [], kept);
+  assert.equal(readdirSync(kept).length, 0);
+});
+
 test('Server: die Vorlage für den Webserver hat einen festen Platz für jede Datei, die nur auf dem Server liegt', () => {
   const own = JSON.parse(read('site.json')).adresse;
   const only = Object.values(JSON.parse(read('content/facts.json')).links).filter((u) => u.startsWith(own)).map((u) => u.slice(own.length - 1));
@@ -198,6 +265,18 @@ test('Server: die Vorlage für den Webserver hat einen festen Platz für jede Da
   const caddy = read('umzug/server/Caddyfile');
   for (const p of only) assert.ok([...caddy.matchAll(/handle (\/[\w/-]+\/)\* \{\s*root \* (\S+)/g)].some(([, from, root]) => p.startsWith(from) && root === '/srv/website/dateien'), p);
   assert.match(read('umzug/BEARBEITEN.md'), /\/srv\/website\/dateien/);
+});
+
+test('Server: jede alte Adresse führt weiter, mit und ohne den letzten Strich, und www auf die eine Adresse', () => {
+  const caddy = read('umzug/server/Caddyfile');
+  assert.match(caddy, /^www\.beispiel\.de \{\n\tredir https:\/\/beispiel\.de\{uri\} 301\n\}$/m);
+  assert.match(caddy, /^\timport \/srv\/website\/programm\/umzug\/weiterleitungen\.caddy$/m);
+  const text = read('umzug/weiterleitungen.caddy');
+  assert.match(text, /^\tdefault ""\n\}\n@umzug expression `\{umzug\} != ""`\nredir @umzug \{umzug\} 301$/m);
+  const map = new Map([...text.matchAll(/^\t(\/\S*) (\S+)$/gm)].map((m) => m.slice(1)));
+  for (const [from, to] of JSON.parse(read('umzug/weiterleitungen.json'))) for (const f of new Set([from, from.replace(/\/$/, '')])) assert.equal(map.get(f), to, f);
+  // Nothing that exists is sent away.
+  for (const f of map.keys()) assert.ok(!existsSync(join(ROOT, f, 'index.html')), f);
 });
 
 test('Server: wer Passwörter rät, kann keine fremde Adresse vorschieben', () => {

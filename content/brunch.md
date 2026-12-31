@@ -1,9 +1,9 @@
 ---
 path: /brunch/
 language: de
-title: "Brunch-Gottesdienst in Berlin-Pankow – Kirchehoch3"
+title: "Brunch-Gottesdienst mit Kindern in Berlin-Pankow – Kirchehoch3"
 description: "Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in {{gemeinde.ort}}: Die Kinder spielen mit Bausteinen, alle bringen etwas zu essen mit."
-updated: 2026-12-26
+updated: 2026-12-30
 area: /brunch/
 letterhead: none
 notice: true
@@ -12,17 +12,24 @@ show_date: true
 ---
 
 # Brunch.
-`Erster Sonntag im Monat, {{brunch.uhrzeit}}`
+^ brunch
+`Erster Sonntag im Monat`
 
-Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder spielen mit Tausenden Bausteinen, und alle bringen etwas zu essen mit. Gegen Ende loben wir Gott mit Musik und hören eine kurze Predigt für Kinder.
+Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uhrzeit}} in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder spielen mit Tausenden LEGO® Steinen, und alle bringen etwas zu essen mit. Gegen Ende singen wir Lieder, die Gott loben, und es gibt eine kurze Predigt für Kinder.
 
 ::: jump
 - [Ablauf](#was-passiert)
-- [Essen und Kosten](#frage)
+- [Termine](#termine)
+- [Fragen](#frage)
 - [Anfahrt](#anfahrt)
 :::
 
-> Hier passt ein eigenes Foto: Hände bauen an einem Tisch, daneben Teller und Tassen, kein Karton und kein Schriftzug der Marke. Beschreibung dann: Kinder und Erwachsene bauen an einem Tisch mit bunten Steinen.
+::: plate both
+*{{brunch.uhrzeit}}, {{gemeinde.strasse}}*
+`{{gemeinde.plz}} {{gemeinde.ort}}`
+:::
+
+> Hier passt ein eigenes Foto: der volle Tisch oder die Bausteine, ohne Karton und ohne Schriftzug der Marke. Es steht unter dem Licht, neben dem Text. Ohne Foto fehlt nichts.
 
 ![Viele bunte Spielsteine zum Zusammenstecken liegen durcheinander auf einem Haufen.](1587654780291-39c9404d746b)
 
@@ -30,10 +37,34 @@ Kirchehoch3 feiert Brunch-Gottesdienst am ersten Sonntag im Monat um {{brunch.uh
 Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
 :::
 
+## Was passiert da? {#was-passiert}
+
+::: steps
+### Bauen.
+^ ab {{brunch.uhrzeit}}
+Tausende Bausteine liegen für die Kinder bereit: große für kleine Hände und kleine für alle, die es genauer nehmen. Mitbauen dürfen auch Erwachsene. Und Geschichten aus der Bibel sind aus den Steinen nachgebaut.
+
+### Essen.
+^ gleichzeitig
+Wir brunchen. Es gibt, was alle mitgebracht haben.
+
+### *Singen.*
+^ gegen Ende
+Wir singen Lieder, die Gott loben, und es gibt eine Predigt für Kinder. Beides ist kurz.
+:::
+
+::: large
+Noch wichtiger ist uns, was am Tisch passiert: *Leute lernen sich kennen und reden miteinander.*
+:::
+
+Wir wünschen uns, dass alle etwas Ermutigendes aus der guten Nachricht von Jesus mit in die Woche nehmen. Denn auch hier, zwischen Tellern und Bausteinen, lässt sich Gott finden.
+
+> Unter jedes der drei Worte darf ein eigenes Foto, das genau dieses Wort zeigt. Hier unten darf eines von den Leuten am Tisch stehen.
+
 ## Wann ist Brunch? {#termine}
 
 ::: when brunch-kommt
-::: rows
+::: rows days
 ::: each brunch.termine
 ### {{eintrag}}
 `{{brunch.uhrzeit}}`
@@ -47,21 +78,11 @@ Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
 An jedem ersten Sonntag im Monat um {{brunch.uhrzeit}}.
 :::
 
-## Was passiert da? {#was-passiert}
-
-Auf den Tischen liegen Tausende LEGO® Steine, mit denen die Kinder spielen: große für kleine Hände und kleine für alle, die es genauer nehmen. Mitbauen dürfen auch Erwachsene. Und Geschichten aus der Bibel sind aus den Steinen nachgebaut.
-
-Gleichzeitig brunchen wir. Es gibt, was alle mitgebracht haben.
-
-Gegen Ende loben wir eine kurze Zeit lang Gott mit Musik und hören eine kurze Predigt für Kinder.
-
-Noch wichtiger ist uns, was an den Tischen passiert: Leute lernen sich kennen und reden miteinander. Wir wünschen uns, dass alle etwas Ermutigendes aus der guten Nachricht von Jesus mit in die Woche nehmen. Denn auch hier, zwischen Tellern und Bausteinen, lässt sich Gott finden.
-
-## Essen, Anmeldung, Kosten {#frage}
+## Noch Fragen? {#frage}
 
 ::: slot brunch_praktisch
 ::: else
-Komm einfach, wie du bist. Ob du auch beim ersten Mal schon etwas zu essen mitbringen sollst, sagen wir dir gern: {{gemeinde.telefon}} oder {{kontakte.alles}}. Frag uns auch, ob du dich anmelden sollst, ob der Brunch etwas kostet und wie lange er dauert.
+Ob du beim ersten Mal schon etwas zu essen mitbringen sollst, ob du dich anmelden musst, was der Brunch kostet und wie lange er dauert: Frag uns einfach unter {{gemeinde.telefon}} oder {{kontakte.alles}}.
 :::
 
 ## So kommst du hin {#anfahrt}
@@ -71,18 +92,6 @@ Komm einfach, wie du bist. Ob du auch beim ersten Mal schon etwas zu essen mitbr
 ## Woher kommt die Idee? {#idee}
 
 Die Evangelische Kulturwerkstatt hat diese Form von Gottesdienst vor einigen Jahren entwickelt.
-
-::: when brunch-kommt
-::: next-step
-Trag dir den ersten Sonntag im Monat ein.
-[In den Kalender übernehmen (Datei)](/termine/brunch.ics)
-:::
-::: else
-::: next-step
-Komm am ersten Sonntag im Monat vorbei.
-[Route öffnen (Google Maps)]({{anfahrt.karte}})
-:::
-:::
 
 ::: also-asked
 - [Was machen meine Kinder?](/kinder/)

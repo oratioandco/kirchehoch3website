@@ -3,7 +3,7 @@ path: /impressum/
 language: de
 title: "Impressum – Kirchehoch3"
 description: "Impressum von Kirchehoch3, Freie evangelische Gemeinde Berlin-Pankow, {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}: Anschrift, Vertretung, Kontakt und Bankverbindung."
-updated: 2026-12-26
+updated: 2026-12-30
 area: ""
 letterhead: legal
 notice: false
@@ -11,6 +11,7 @@ switch: /english/
 show_date: true
 ---
 
+::: fest recht
 # Impressum.
 
 ::: when entwurf
@@ -64,6 +65,7 @@ Unsere Seiten enthalten Links zu Websites anderer Anbieter. Auf deren Inhalte ha
 
 ## Urheberrecht {#urheberrecht}
 
-Die Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Wer sie außerhalb seiner Grenzen vervielfältigen, bearbeiten, verbreiten oder verwerten will, braucht die Zustimmung der jeweiligen Autorin oder des jeweiligen Autors. Falls dir trotz unserer Sorgfalt eine Verletzung von Urheberrechten auffällt, gib uns bitte einen Hinweis.
+Die Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Wer sie vervielfältigen, bearbeiten, verbreiten oder verwerten will, ohne dass dieses Recht es erlaubt, braucht die Zustimmung der jeweiligen Autorin oder des jeweiligen Autors. Falls dir trotz unserer Sorgfalt eine Verletzung von Urheberrechten auffällt, gib uns bitte einen Hinweis.
 
 Die Informationen auf dieser Website dürfen, falls nicht anders beschrieben, nur mit schriftlicher Genehmigung der Kirchehoch3 – Freie evangelische Gemeinde Berlin-Pankow weiterverbreitet oder anderweitig genutzt werden.
+:::

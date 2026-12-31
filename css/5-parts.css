@@ -1,8 +1,10 @@
 /* Block: rows between hairlines (kh3-rows) */
 .kh3-rows{border-bottom:1px solid var(--hair)}
+/* The last list of a section needs no line below it: the next section begins with one, or with light. */
+.kh3-questions .kh3-rows,.body>.kh3-rows:last-child,.kh3-short section:last-child{border-bottom:0}
 .body>.kh3-rows{max-width:none}
-.kh3-rows>li{border-top:1px solid var(--hair);padding:1.25rem 0;color:var(--ink-80);position:relative}
-.kh3-rows h3{font-size:min(1.5rem,10vw);line-height:1.33;color:var(--ink)}
+.kh3-rows>li{border-top:1px solid var(--hair);padding:1.25rem 0;position:relative}
+.kh3-rows h3{font-size:var(--name);line-height:1.25}
 .kh3-rows li>div>*{max-width:36rem}
 .kh3-rows p{text-wrap:pretty}
 .kh3-rows h3+div{margin-top:.35rem}
@@ -11,7 +13,9 @@
 .kh3-rows h3:only-child{grid-column:1/-1}
 @media(min-width:48em){.body .kh3-rows>li{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:0 1.5rem;padding:1.5rem 0}.kh3-rows h3+div{margin-top:.2rem}.kh3-rows h3+div>.kh3-go:first-child{margin-top:-.5rem}
 /* One short entry beside one name or date: both stand on one line. */
-.kh3-rows h3+div>.kh3-fact:only-child{margin-top:.43rem}}
+.kh3-rows h3+div>.kh3-fact:only-child{margin-top:.2rem}}
+/* Time and place step back where a text follows them. */
+:is(.kh3-rows,.body) .kh3-fact:has(~p:not([class])){color:var(--ink-65)}
 /* A long text needs the whole width: the name stands above it, not beside it. */
 .kh3-rows.kh3-rows--stacked>li{display:block;padding:2rem 0}
 .kh3-rows--stacked li>div>*{max-width:38rem}
@@ -25,30 +29,68 @@
 
 /* Block: a photo in the middle of a text (kh3-figure) */
 .kh3-figure{margin-top:2.5rem}
-.kh3-figure img{width:100%;max-width:27rem;height:auto;background:var(--frame);filter:grayscale(.2)}
+/* Several photos stand on one ground line, each in its own shape, side by side where there is room. */
+.kh3-figure+.kh3-figure{margin-top:2rem}
+.kh3-figures>.kh3-photo-note{margin-top:.75rem}
+@media(min-width:48em){.kh3-figures.several{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.5rem;margin-top:3.5rem}.several .kh3-figure{flex:5 1 0;margin:0}.several>.kh3-photo-note{flex:0 0 100%}.several .kh3-figure:has(.upright){flex-grow:3.2}}
+@media(min-width:64em){.kh3-section--wide .kh3-figure{margin-top:0}}
+/* Dates ("rows days"): the day as a large numeral, month and year raised behind it, the hour below. */
+.body>.kh3-rows--days{border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1rem}
+.body .kh3-rows--days>li{display:block;border:0;padding:0}
+.kh3-rows--days h3{font-weight:400;font-size:var(--name);line-height:1.1}
+.kh3-rows--days time{display:flex;align-items:flex-start;font-variant-numeric:lining-nums}
+.kh3-rows--days .day{font-size:min(17vw,5.5rem);line-height:.95;letter-spacing:-.02em}
+.kh3-rows--days .tag{font-style:italic;width:min-content;overflow-wrap:normal;margin-inline-start:.35em;line-height:1.15;padding-top:.1em}
+/* With very large letters month and year need the whole line. */
+@media(max-width:19.99em){.body>.kh3-rows--days{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:44em){.body>.kh3-rows--days{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:1.5rem}}
+/* A day with a name and a place of its own has more to say: one below the other on a phone, two side by side on a wide window. */
+.body>.kh3-rows--days:has(.kh3-name){grid-template-columns:minmax(0,1fr);row-gap:3rem}
+.kh3-rows--days .kh3-name{margin-top:.75rem}
+.kh3-rows--days .kh3-name~.kh3-fact{color:var(--ink-65)}
+.kh3-rows--days .text>p:not([class]){margin-top:.75rem;max-width:34rem}
+@media(min-width:44em){.body>.kh3-rows--days:has(.kh3-name){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:64em){.kh3-section:has(>.in>.body>.kh3-rows--days) .in{display:block}.kh3-section .body:has(>.kh3-rows--days){margin-top:2.5rem}.kh3-rows--days .day{font-size:9rem}}
+/* "rows large": what comes one after the other, each with a large word or year. */
+.kh3-rows--large h3{font-weight:400;font-size:min(10.6vw,2.75rem);line-height:1.05;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+.kh3-rows--large li>div{margin-top:.6rem}
+/* *Its When* below such a name or below a heading, spoken: "Montags, 19 Uhr". */
+:is(.kh3-rows--large .text,.body)>.kh3-voice{font:italic 400 var(--voice)/1.3 var(--serif);text-wrap:balance}
+:is(.kh3-rows--large .text,.body)>.kh3-voice+.kh3-fact{margin-top:.15rem;color:var(--ink-65)}
+.kh3-rows.kh3-rows--large{border-bottom:0}
+.body>.kh3-rows--large>li{padding-block:1.5rem 1.75rem}
+@media(min-width:48em){.body>.kh3-rows--large>li{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}}
+@media(min-width:64em){.kh3-section .body:has(>.kh3-rows--large){display:contents}
+/* What stands before and behind such a list stands where all words of the page stand, and the list takes the whole width. */
+.kh3-section:has(>.in>.body>.kh3-rows--large) h2{grid-row:1/span 3;margin-bottom:2.5rem}
+.body:has(>.kh3-rows--large)>:not(.kh3-rows--large){grid-column:2}.body:has(>.kh3-rows--large)>:first-child:not(.kh3-rows--large){margin-top:.2rem}
+.body>.kh3-rows--large{grid-column:1/-1;margin-top:0}.body>:not(.kh3-rows--large)+.kh3-rows--large{margin-top:2.5rem}
+.body>.kh3-rows--large>li{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:1.75rem 2rem}.kh3-rows--large h3{font-size:min(5.2vw,4.5rem);line-height:1}.kh3-rows--large h3+div{margin-top:.5rem}}
 
 /* Block: upright line (kh3-reach, kh3-next), always there, or the one next step */
 .kh3-reach,.kh3-next{border-inline-start:1px solid var(--stroke);padding:.35rem 0 .35rem 1.5rem}
-.kh3-reach h3,.kh3-name{font:700 1.5rem/1.33 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
+.kh3-reach h3,.kh3-name{font:700 var(--name)/1.25 var(--serif);color:var(--ink)}
 .kh3-reach h3+*{margin-top:.35rem}
 .kh3-reach .kh3-name+*{margin-top:.15rem}
 .kh3-head .kh3-reach{margin-top:1.75rem}
 .kh3-head .kh3-reach .kh3-name{font-size:1.25rem}
 .kh3-reach .kh3-go+.kh3-name{margin-top:.75rem}
 /* Phone and mail, spoken large, on the page that exists for them. */
-.kh3-reach--big .kh3-go a{font:700 clamp(1.25rem,5.9vw,1.5rem)/1.33 var(--serif);font-variant-numeric:lining-nums;padding:.45rem 0}
+.kh3-reach--big .kh3-go a{font:700 clamp(1.25rem,5.9vw,1.5rem)/1.33 var(--serif);padding:.45rem 0}
+@media(min-width:44em){.kh3-reach--big .kh3-go a{font-size:min(3.4vw,2.125rem);line-height:1.2}}
 @media(max-width:16em){.kh3-reach,.kh3-next{padding-inline-start:.75rem}.kh3-reach--big .kh3-go a{font-size:1rem}}
 @media(max-width:47.99em){.grown :is(.kh3-reach,.kh3-next){padding-inline-start:.75rem}}
 .kh3-next .kh3-name{font-size:1.25rem}
 .kh3-next .kh3-go+.kh3-name{margin-top:.75rem}
-.kh3-next p:first-child:not(.kh3-go){font:700 1.375rem/1.36 var(--serif);font-variant-numeric:lining-nums;max-width:30rem;text-wrap:balance;margin-bottom:.75rem}
+.kh3-next p:first-child:not(.kh3-go){font:700 1.375rem/1.36 var(--serif);max-width:30rem;text-wrap:balance;margin-bottom:.75rem}
 @media(min-width:30em){.kh3-next p:first-child:not(.kh3-go){font-size:1.5rem;line-height:1.33}}
 /* The sentence is for all the people named below it, so it stands a little away from the first. */
 .kh3-next p:first-child:not(.kh3-go)+.kh3-name{margin-top:1.5rem}
-.kh3-next--long p:first-child:not(.kh3-go){font:400 var(--text)/1.6 var(--sans);max-width:36rem;text-wrap:pretty}
+.kh3-next--long p:first-child:not(.kh3-go){font:400 var(--text)/var(--lead) var(--sans);max-width:36rem;text-wrap:pretty}
 /* Links that stand alone are high enough for a thumb: 44 px. */
-.kh3-go a{display:inline-block;max-width:100%;padding:.5rem 0}
-:is(.kh3-reach,.kh3-rows) h3 a{display:inline-block;padding:.4rem 0;margin:-.4rem 0}
+.kh3-go a{display:inline-block;max-width:100%;padding:.5625rem 0}
+:is(.kh3-reach,.kh3-rows,.kh3-answer) h3 a{display:inline-block;padding:.65rem 0;margin:-.65rem 0}
+.kh3-answer h3 a{padding-top:1.125rem;margin-top:-1.125rem}
 
 /* Block: jump links (kh3-jump) and neighbours (kh3-also). They run like words in a line, so if there are too many for one line,
    the browser shares them out evenly and none is left alone. */
@@ -58,8 +100,8 @@
 .kh3-also ul{margin-top:.5rem}
 
 /* Block: the one framed link (kh3-button) */
-.kh3-button a{display:inline-block;padding:1.05rem 2rem;border:1px solid var(--ink);color:var(--ink);font:500 .8125rem/1.45 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-align:center;text-decoration:none;transition:background .3s ease,color .3s ease}
-.kh3-button a:hover{background:var(--ink);color:var(--paper)}
+.kh3-button a{display:inline-block;padding:.75rem 1.5rem;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:400 var(--fact)/1.4 var(--sans);text-align:center;text-decoration:none;transition:background .2s ease,color .2s ease}
+.kh3-button a:hover{background:var(--paper);color:var(--ink)}
 .kh3-button .kh3-small{margin-top:.9rem}
 @media(max-width:19.99em){.kh3-button a{padding-inline:1.25rem;hyphens:auto}}
 .grown .kh3-button a{hyphens:auto}
@@ -69,17 +111,17 @@
 .kh3-head .kh3-account{margin-top:1.75rem}
 .kh3-account .iban{font-size:min(1.25rem,7.4vw);line-height:1.6;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:.35rem}
 .kh3-account .iban span{white-space:nowrap}
-.kh3-copy button{font:500 .75rem/1.8 var(--sans);text-align:start;letter-spacing:.16em;text-transform:uppercase;min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.5em;text-decoration-color:var(--ink-50)}
-.kh3-copy span{font-size:1rem;margin-inline-start:1rem;color:var(--ink-70)}
-.kh3-account dl{margin-top:.5rem;font-size:1rem;line-height:1.6;color:var(--ink-70)}
+.kh3-copy button{font:400 var(--fact)/1.5 var(--sans);text-align:start;min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.5em;text-decoration-color:var(--ink-50)}
+.kh3-copy span{font-size:var(--fact);margin-inline-start:1rem;color:var(--ink-65)}
+.kh3-account dl{margin-top:.5rem;font-size:var(--fact);line-height:1.6;color:var(--ink-65)}
 .kh3-account dt,.kh3-account dd{display:inline}
 .kh3-account dt::after{content:":"}
 
 /* Block: table of prices (kh3-prices) */
-.kh3-prices{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums}
+.kh3-prices{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .body>.kh3-prices{max-width:none}
 .kh3-prices th,.kh3-prices td{padding:.85rem 0;border-bottom:1px solid var(--hair);text-align:start;vertical-align:baseline;font-weight:400}
-.kh3-prices thead th{font-size:.8125rem;line-height:1.5;color:var(--ink-70);vertical-align:bottom}
+.kh3-prices thead th{font-size:.9375rem;line-height:1.5;color:var(--ink-65);vertical-align:bottom}
 .kh3-prices :is(th,td):not(:first-child){text-align:end;padding-inline-start:1rem}
 .kh3-prices td{white-space:nowrap;color:var(--ink)}
 /* On a phone the prices take no more than they need, so the names of the rooms have the rest and stay whole. */
@@ -98,9 +140,27 @@
 .body>ul:not([class]) li::before,.kh3-verbatim ul li::before{content:"";position:absolute;inset-inline-start:0;top:.85em;width:.75rem;height:1px;background:var(--ink-50)}
 .body>ul:not([class]) li.kh3-go::before{top:calc(.85em + .5rem)}
 .body ol{counter-reset:n}
-.body ol li::before{counter-increment:n;content:counter(n);position:absolute;inset-inline-start:0;font:400 1.125rem/1.65 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
+.body ol li::before{counter-increment:n;content:counter(n);position:absolute;inset-inline-start:0;font:400 1.125rem/1.65 var(--serif)}
 .kh3-verbatim>*+*{margin-top:1.25em}
-.kh3-verbatim .kh3-voice{font:italic 400 1.5rem/1.4 var(--serif);color:var(--ink);margin-top:2.5rem}
+.kh3-verbatim .kh3-voice{font:italic 400 var(--voice)/1.3 var(--serif);margin-top:2.5rem}
 .kh3-verbatim .kh3-voice:first-child{margin-top:0}
-.kh3-verbatim .kh3-big{font:700 1.5rem/1.4 var(--serif);color:var(--ink);margin-top:2.5rem}
+.kh3-verbatim .kh3-big{font:700 var(--name)/1.3 var(--serif);margin-top:2.5rem}
 .kh3-verbatim :is(.kh3-voice,.kh3-big){text-wrap:balance}
+
+/* Block: the closing invitation (kh3-invite), at the end of every page that invites: the next service as large as the opening, the way
+   there, the date for the calendar. The light comes out of the sign in the foot below: there its three lines begin, and here they run on. */
+.kh3-invite{--foot-logo:7.5rem;background:var(--grain),var(--mint)}
+.kh3-invite::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--grain)}
+.kh3-invite .rays{z-index:-2;left:calc(var(--side) + var(--foot-logo)*.0142);bottom:calc(-1*(var(--foot-top) + var(--foot-logo)*.7855))}
+.kh3-invite .in{max-width:var(--page);margin:0 auto;padding:3rem var(--edge) 3.5rem;min-height:min(60svh,27rem);display:flex;flex-direction:column}
+.kh3-invite .date{display:block;font-size:min(var(--big)/var(--em,4.2),11rem,20svh);line-height:1;letter-spacing:-.02em;margin-inline-start:-.035em}
+/* The slanted numeral begins further right than the letter above it. */
+.kh3-invite time{display:block;font-style:italic;white-space:nowrap;margin-inline-start:-.02em}
+.kh3-invite .way{margin-top:1.75rem}
+.kh3-invite p{max-width:34rem;text-wrap:balance}
+/* A line breaks between two sentences first. */
+.kh3-invite .way p>span{display:inline-block}
+.kh3-invite .kh3-buttons{margin-top:1.5rem;max-width:none}
+@media(min-width:44em){.kh3-invite{--foot-logo:8.5rem}.kh3-invite .in{padding-block:3.5rem 3.5rem;min-height:0}}
+/* Wide: the day stands at the right edge, and the way there beside it, below its weekday. */
+@media(min-width:64em){.kh3-invite .in{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:3rem;align-items:end;padding-block:3.5rem 4rem}.kh3-invite h2{display:contents}.kh3-invite .date{font-size:min(.58*var(--big)/var(--em,4.2),11rem,20svh)}.kh3-invite .date{grid-area:1/1/2/-1}.kh3-invite .date:has(time){display:contents}.kh3-invite .weekday{grid-area:1/1/2/-1;margin-inline-start:-.035em;padding-bottom:.16em}.kh3-invite time{grid-area:2/2;padding-inline-end:.045em}.kh3-invite .way{grid-area:2/1;margin:0 0 .75rem}.kh3-invite .date:not(:has(time))+*{margin-top:1rem}}

@@ -20,6 +20,10 @@ html,body{margin:0;height:100%}
 .kh3 .fehler,.foto-fenster .fehler{color:#a3241c;font-weight:600}
 .kh3 .fest,.kh3 .gesperrt{background:#f3f1ec;border-radius:8px;padding:10px 12px;margin:12px 0;color:#55524d}
 .kh3 .gesperrt{background:#fbeee6;color:#2b2a28}
+.kh3 .zu{border-left:4px solid #c9c4ba;border-radius:0 8px 8px 0}
+.kh3 .zu .warum{font-weight:600;color:#2b2a28;margin:0 0 8px}
+.kh3 .zu .worte{border-color:transparent;background:none;padding-inline:0}
+.kh3 .zu .fest{background:none;padding:0}
 .kh3 .titel{font-size:26px;margin:20px 0 8px}
 .kh3 .titel div{font-size:16px}
 .kh3 .foto{margin:16px 0}
@@ -27,7 +31,7 @@ html,body{margin:0;height:100%}
 .kh3 button,.foto-fenster button,.foto-fenster .waehlen{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #2f6f5e;background:#fff;color:#1f5446;cursor:pointer}
 .kh3 button.leise{font-size:15px;border-color:#c9c4ba}
 .foto-fenster button.haupt,.foto-fenster .waehlen:not(.leise),.kh3 button.haupt{background:#1f5446;color:#fff}
-.foto-fenster .waehlen{text-align:center;font-weight:400;margin:16px 0}
+.foto-fenster .waehlen{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-align:center;font-weight:400;margin:16px 0}
 .foto-fenster input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0}
 .foto-fenster input[type=file]:focus-visible+.waehlen{outline:3px solid #2f6f5e;outline-offset:2px}
 .kh3 button.weg{display:block;margin-top:8px}
@@ -40,12 +44,36 @@ html,body{margin:0;height:100%}
 .foto-fenster input[type=range]{margin-inline:0}
 .foto-fenster [hidden]{display:none}
 .foto-fenster::backdrop{background:#0008}
-.foto-fenster canvas{display:block;border-radius:8px;touch-action:none;cursor:grab;width:100%;height:auto}
+.foto-fenster canvas{display:block;border-radius:8px;width:100%;height:auto}
+.foto-fenster h2{margin:0}
+.foto-fenster h3{font-size:19px;margin:22px 0 0}
+/* The whole photo, never higher than half a window, so that what one changes with it stays in sight. */
+.foto-fenster .ganz{cursor:pointer;width:min(100%,calc(46vh * var(--form,1)));margin:8px auto 0;touch-action:manipulation}
+.foto-fenster :is(.ganz,input,textarea,button):focus-visible{outline:3px solid #2f6f5e;outline-offset:2px}
+.foto-fenster .formen{display:flex;gap:8px 20px;margin-top:4px}
+.foto-fenster .formen:empty{display:none}
+.foto-fenster .formen label,.foto-fenster .licht span{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;font-weight:400}
+.foto-fenster input[type=radio]{width:22px;height:22px;flex:none;margin:0}
+/* Original and corrected stand beside each other, on a phone too: only so one sees the difference. */
+.foto-fenster .paar{display:flex;gap:10px;margin-top:8px}
+.foto-fenster .licht{flex:1 1 0;max-width:20rem;margin:0;cursor:pointer}
+.foto-fenster .licht:has(:checked) canvas{outline:3px solid #1f5446;outline-offset:2px}
+.foto-fenster .licht:has(:checked) span{font-weight:600}
+.foto-fenster .licht:only-child span,.foto-fenster .licht:has([hidden]) span{font-weight:400}
+.foto-fenster .licht:has([hidden]) canvas{outline:0}
+.foto-fenster .hinweis{background:#fdf3d3;border-radius:8px;padding:2px 12px;margin-top:10px}
+.foto-fenster .hinweis:empty{display:none}
+.foto-fenster .hinweis p{margin:8px 0}
+.foto-fenster .klein{margin:4px 0}
+.foto-fenster fieldset{border:0;padding:0;margin:18px 0 0;min-width:0}
+.foto-fenster legend{font-weight:600;padding:0}
+@media(min-width:60em){.foto-fenster.offen{width:min(94vw,60rem)}.foto-fenster .schritte:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 32px}}
 .foto-fenster label{display:block;font-weight:600;margin-top:14px}
 .foto-fenster textarea,.foto-fenster input[type=range]{font:inherit;width:100%;box-sizing:border-box;min-height:44px}
 .foto-fenster textarea{background:#fff;color:#2b2a28;border:1px solid #8a867f;border-radius:8px;padding:10px 12px}
 .foto-fenster .haken{display:flex;gap:10px;align-items:flex-start;font-weight:400}
-.foto-fenster .haken input{width:24px;height:24px;flex:none}
+.foto-fenster .haken{margin:0;padding:9px 0;min-height:44px;box-sizing:border-box}
+.foto-fenster .haken input{margin-top:2px}
 .kh3.hilfe,.kh3.leer{padding:24px;margin:0 auto}
 /* Two rows on a phone: what is, and where to go. */
 #stand{position:fixed;inset:auto 0 0;z-index:900;padding:8px 14px calc(2px + env(safe-area-inset-bottom));font:16px/1.4 system-ui,sans-serif;color:#2b2a28;background:#eef4f0;border-top:1px solid #bcd3c8}
@@ -121,9 +149,14 @@ button[aria-label="Website ansehen"]:has(>.logo){width:auto!important;padding-in
 .field::after,.field::before{display:none!important}
 .field[data-field-type=object] .field{padding-inline:0}
 .sui.button.primary:not([disabled]){background:#1f5446;color:#fff}
+/* What a field is for is said in the colour and the size of every other explanation here. The editor had it too pale and too small. */
+.hint{color:#55524d!important;font-size:15px!important}
+:root{--sui-textbox-font-size:16px!important}
 .field>header h4{font-size:16px;color:#2b2a28}
 .field:not([data-key-path*="."])>header h4{font-size:21px}
 section.field:not([data-key-path*="."]):not(:first-child){margin-top:20px;border-top:1px solid #e4dfd5;padding-top:20px}
+/* Who changes the e-mail addresses is said before them, not after nine fields nobody can write in. */
+section.field[data-key-path="kontakte"]{display:flex;flex-direction:column;&>*{width:100%;box-sizing:border-box}&>.field-wrapper{order:1}}
 [data-field-type=seite]>header,[data-key-path="brunch.termine"]>header{display:none!important}
 /* What is always open needs no bar for folding. Prices, groups and open answers keep theirs, with their summary in it. */
 .field[data-field-type=object]:not([data-key-path^="gruppen."],[data-key-path^="offen."],[data-key-path^="freizeit.preise."])>.field-wrapper>.wrapper{border:0;&>.header{display:none}&>.item-list{padding:0}}

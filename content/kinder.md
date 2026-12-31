@@ -3,7 +3,7 @@ path: /kinder/
 language: de
 title: "Gottesdienst mit Kindern in Berlin-Pankow – Kirchehoch3"
 description: "Während des Gottesdienstes von Kirchehoch3 in Berlin-Pankow haben die Kinder ihr eigenes Programm mit qualifizierter Betreuung. So sorgen wir für ihren Schutz."
-updated: 2026-12-26
+updated: 2026-12-30
 area: /kinder/
 letterhead: none
 notice: true
@@ -12,17 +12,24 @@ show_date: true
 ---
 
 # Kinder.
+^ {{gottesdienst.tag}}
 *Was machen meine Kinder?*
 
-Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Die Kinder haben in dieser Zeit ihr eigenes Programm, mit qualifizierter Betreuung. Am ersten Sonntag im Monat ist Brunch, mit Bausteinen zum Spielen. Wir nehmen kleine Leute genauso ernst wie große.
+::: fest kinderschutz
+Während des Gottesdienstes haben die Kinder ihr eigenes Programm, mit qualifizierter Betreuung. Kirchehoch3 feiert {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} Gottesdienst in der {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}. Am ersten Sonntag im Monat ist Brunch, mit Bausteinen zum Spielen.
+
+[So schützen wir die Kinder](#wer-passt-auf)
 
 ::: plate rose
-*{{gottesdienst.tag|gross}}, {{gottesdienst.uhrzeit}}*
-`{{gemeinde.strasse}}`
+*{{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}*
 `{{gemeinde.plz}} {{gemeinde.ort}}`
 :::
 
 ## Vor dem ersten Mal {#sonntag}
+
+::: large
+Wir nehmen kleine Leute *genauso ernst wie große.*
+:::
 
 ::: slot kinder_alter
 ::: else
@@ -33,7 +40,7 @@ Ihr könnt einfach kommen. Wenn du vorher wissen möchtest, für welches Alter d
 
 ## Und beim Brunch? {#brunch}
 
-Beim Brunch liegen Tausende Bausteine auf den Tischen, auch große, die kleine Hände gut greifen können. Gegen Ende gibt es eine kurze Predigt für Kinder. [Termine und Ort](/brunch/)
+Beim Brunch liegen Tausende Bausteine bereit, auch große, die kleine Hände gut greifen können. Gegen Ende gibt es eine kurze Predigt für Kinder. [Termine und Ort](/brunch/)
 
 ::: slot kinder_brunch
 ::: else
@@ -42,7 +49,7 @@ Ob an diesem Vormittag auch das Kinderprogramm läuft, erfährst du unter {{geme
 
 ## Was gibt es für Teenager? {#teenager}
 
-Für Teenager gibt es einen eigenen Kreis, der sich abends in {{gruppen.teenagerkreis.ort}} trifft (Angaben vom {{gruppen.angaben_vom}}). [Tag, Uhrzeit und Kontakt](/gruppen/#termine)
+Für Teenager gibt es einen eigenen Kreis, der sich abends in {{gruppen.teenagerkreis.ort}} trifft (Angaben vom {{gruppen.angaben_vom}}). [Tag, Uhrzeit und Kontakt](/gruppen/#teenagerkreis)
 
 ## Wie schützt ihr die Kinder? {#wer-passt-auf}
 
@@ -61,4 +68,5 @@ Frag uns alles, was du vor dem ersten Besuch wissen möchtest.
 ::: also-asked
 - [Was passiert beim Brunch?](/brunch/)
 - [Was steht im Schutzkonzept?](/kinder-schuetzen/#konzept)
+:::
 :::

@@ -3,6 +3,7 @@
 
 import { chipsOf, pieces, words } from './text.mjs';
 import { valueOf } from './angaben.mjs';
+import { care } from './betreuung.mjs';
 import { homeOf } from './felder.mjs';
 import { wayTo } from './wege.mjs';
 
@@ -18,7 +19,7 @@ export const chip = (raw, lang) => el('span', { class: 'angabe', contenteditable
 export function hintFor(raw, lang) {
   const path = pathOf(raw);
   const value = valueOf(raw, lang);
-  return [`${value ? `„${value}“` : 'Das'} kommt von selbst. ${homeOf(path) ? 'Hier änderst du es für alle Seiten zugleich:' : 'Das ändert, wer eure Website betreut.'}`, ...[wayTo(path)].filter(Boolean)];
+  return [`${value ? `„${value}“` : 'Das'} kommt von selbst. ${homeOf(path) ? 'Hier änderst du es für alle Seiten zugleich:' : care()}`, ...[wayTo(path)].filter(Boolean)];
 }
 
 const toNodes = (list, lang) => list.map((p) => {
@@ -35,7 +36,7 @@ const toPieces = (node) => [...node.childNodes].flatMap((n) => {
   return toPieces(n);
 });
 
-export function wordBox({ text, kind = 'absatz', lang = 'de', label, lines = false, locked = false, onChange, onHint }) {
+export function wordBox({ text, kind = 'absatz', lang = 'de', label, hintId, lines = false, locked = false, onChange, onHint }) {
   const fill = (s) => (lines ? s.split('\n') : [s]).flatMap((l, i) => [...(i ? [document.createTextNode('\n')] : []), ...toNodes(pieces(l), lang)]);
   const read = (box) => (lines ? words3(box) : words(toPieces(box), kind));
   // Several lines: every line by itself, so that a break stays a break.
@@ -48,7 +49,7 @@ export function wordBox({ text, kind = 'absatz', lang = 'de', label, lines = fal
     return rows.map((r) => words(r)).join('\n').trimEnd();
   };
   let last = text;
-  const box = el('div', { class: `worte ${kind}`, contenteditable: locked ? 'false' : 'true', role: 'textbox', 'aria-label': label, 'aria-multiline': 'true', lang, spellcheck: 'true', tabindex: '0' }, ...fill(text));
+  const box = el('div', { class: `worte ${kind}`, contenteditable: locked ? 'false' : 'true', role: 'textbox', 'aria-label': label, 'aria-multiline': 'true', ...(hintId ? { 'aria-describedby': hintId } : {}), lang, spellcheck: 'true', tabindex: '0' }, ...fill(text));
   const needed = chipsOf(text).sort().join();
   box.addEventListener('beforeinput', (e) => {
     if (/^format/.test(e.inputType)) e.preventDefault();

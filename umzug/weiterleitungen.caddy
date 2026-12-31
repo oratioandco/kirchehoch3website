@@ -1,0 +1,51 @@
+# Weiterleitungen für den Umzug von der alten auf die neue Website, für den Webserver Caddy.
+# Erzeugt von build.mjs aus umzug/weiterleitungen.json. umzug/server/Caddyfile holt diese Datei selbst.
+
+map {path} {umzug} {
+	/alpha-ehe-kurs /paare/#ehekurs
+	/alpha-ehe-kurs/ /paare/#ehekurs
+	/buecher /kontakt/#wer-antwortet
+	/buecher/ /kontakt/#wer-antwortet
+	/datenschutzerklaerung-2 /datenschutz/
+	/datenschutzerklaerung-2/ /datenschutz/
+	/ehekurs /paare/#ehekurs
+	/ehekurs/ /paare/#ehekurs
+	/ehekurs-feedback /paare/#ehekurs
+	/ehekurs-feedback/ /paare/#ehekurs
+	/en-vision /english/#about
+	/en-vision/ /english/#about
+	/events /english/
+	/events/ /english/
+	/freizeit-feedback /freizeit/
+	/freizeit-feedback/ /freizeit/
+	/getting-in-touch /english/#contact
+	/getting-in-touch/ /english/#contact
+	/gottesdienste-predigten /gottesdienst/
+	/gottesdienste-predigten/ /gottesdienst/
+	/infoseite-mitglieder-test /
+	/infoseite-mitglieder-test/ /
+	/karow-buch /gruppen/#karow
+	/karow-buch/ /gruppen/#karow
+	/kleingruppen /gruppen/
+	/kleingruppen/ /gruppen/
+	/lego-brunch /brunch/
+	/lego-brunch/ /brunch/
+	/mitgestalten-formular /gruppen/#dazukommen
+	/mitgestalten-formular/ /gruppen/#dazukommen
+	/paare-starken /paare/
+	/paare-starken/ /paare/
+	/spenden-home /spenden/
+	/spenden-home/ /spenden/
+	/startseite /
+	/startseite/ /
+	/willkommen-zu-hause /
+	/willkommen-zu-hause/ /
+	/wordpress/angebote /gottesdienst/
+	/wordpress/angebote/ /gottesdienst/
+	/wordpress/wer-wir-sind /wer-wir-sind/
+	/wordpress/wer-wir-sind/ /wer-wir-sind/
+	/wp-content/uploads/2019/05/Unsere-Vision-Stand-31.1.2019.docx.pdf /wer-wir-sind/#vision
+	default ""
+}
+@umzug expression `{umzug} != ""`
+redir @umzug {umzug} 301

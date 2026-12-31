@@ -3,7 +3,7 @@ path: /kinder-schuetzen/
 language: de
 title: "Kinderschutz: Vertrauenspersonen, Schutzkonzept – Kirchehoch3"
 description: "Kinderschutz bei Kirchehoch3 in Berlin-Pankow: So erreichst du unsere Vertrauenspersonen und Hilfe außerhalb der Gemeinde. Mit Schutzkonzept und Kodex."
-updated: 2026-12-26
+updated: 2026-12-30
 area: /kinder/
 letterhead: name
 notice: false
@@ -11,6 +11,7 @@ switch: /english/#worried
 show_date: true
 ---
 
+::: fest kinderschutz
 # Kinder schützen.
 
 Hat jemand dir oder einem Kind etwas angetan, oder machst du dir Sorgen? Schreib unseren Vertrauenspersonen.
@@ -43,7 +44,7 @@ Deine E-Mail an {{kontakte.kinderschutz}} geht an beide Vertrauenspersonen, {{pe
 **Geht es um eine der beiden Vertrauenspersonen?** Dann schreib nicht an diese Adresse, sondern wende dich gleich an N.I.N.A.: [nina-info.de]({{links.nina}}). Das kannst du auch tun, wenn du lieber mit jemandem redest, der uns nicht kennt, oder wenn es um jemanden geht, der hier Verantwortung trägt.
 
 ::: when vertrauen-telefon-fehlt
-Telefonnummern folgen hier. Bis dahin findest du die Nummern der beiden auf der ersten Seite unseres [Handouts (PDF auf kirchehoch3.berlin)]({{links.handout_kinderschutz}}).
+Die Telefonnummern der beiden stehen auf der ersten Seite unseres [Handouts (PDF auf kirchehoch3.berlin)]({{links.handout_kinderschutz}}).
 :::
 
 ::: jump
@@ -120,4 +121,5 @@ Wie gehen wir in vertrauensvolle Gespräche:
 ::: next-step
 Du bist dir nicht sicher, ob es schlimm genug ist? Schreib trotzdem.
 {{kontakte.kinderschutz}}
+:::
 :::

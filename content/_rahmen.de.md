@@ -1,7 +1,7 @@
 ---
 kind: frame
 language: de
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 # Rahmen aller deutschen Seiten
@@ -47,15 +47,9 @@ Klein, rechts:
 - [Freizeit](/freizeit/)
 - [Predigten](/predigtarchiv/)
 - [Spenden](/spenden/)
+- [Impressum](/impressum/)
 
-Am Fuß des Menüs:
-
-**Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}}**
-`{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}`
-
-::: when ausfall
-{{ausfall.datum}}: {{ausfall.um}}kein Gottesdienst
-:::
+> Am Fuß des Menüs steht der nächste Gottesdienst, derselbe wie in der Eröffnung.
 
 ## Fuß {#fuss}
 
@@ -72,7 +66,7 @@ Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}}
 {{kontakte.alles}}
 {{gemeinde.telefon}}
 
-`Verbinden`
+`Mehr von uns`
 [Instagram]({{links.instagram}})
 [Facebook]({{links.facebook}})
 [App im Browser]({{links.app}})
@@ -137,7 +131,7 @@ Kirchehoch3, Freie evangelische Gemeinde Berlin-Pankow
 Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 ::: when danach
 `{{danach.datum}}, {{danach.uhrzeit}}: {{danach.name}}`
-`{{danach.ort}}`
+`{{danach.woanders}}`
 ::: else
 ::: when ausfall-weiter
 `Auch am {{ausfall.weiterer}} kein Gottesdienst`
@@ -147,28 +141,50 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 :::
 :::
 
-> Die Zeile mit dem Ort gibt es nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
+::: when anders
+Am {{anders.datum}} feiern wir um {{anders.uhrzeit}} Gottesdienst {{anders.woanders}}.
+`{{anders.name}}`
+:::
 
-## Termin in der Eröffnung {#block-termin}
+> Das zweite Band steht da, solange bei einem besonderen Gottesdienst an einem Sonntag noch nicht feststeht, ob es zur gewöhnlichen Uhrzeit auch einen gibt (facts.json, sonntag). Es sagt nur, was sicher ist, und führt zur Seite Gottesdienst. Dort steht, wen man fragen kann.
 
-> Drei Zeilen, ein Link. Die dritte Zeile ist `{{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}}`. Nur wenn ein besonderer Gottesdienst einen eigenen Ort hat, steht dort `{{eintrag.ort}}`. Das Wort Gottesdienst steht in jeder Lage dabei, damit niemand rät, was um diese Zeit stattfindet. Auf schmalen Geräten bricht die zweite Zeile nach dem Doppelpunkt oder vor „am“ um.
+> Im ersten Band gibt es die letzte Zeile nur, wenn ein besonderer Gottesdienst woanders gefeiert wird. Wo, steht auf der Seite Gottesdienst: Im Rahmen der Seiten stehen nur Tag, Uhrzeit und feste Worte. Im ersten Fall führt das Band zur Seite dieses Termins (Brunch: /brunch/, besonderer Gottesdienst: /gottesdienst/#besondere), sonst zu /gottesdienst/. Ein Termin, der mehr als sieben Tage nach dem Ausfall liegt, steht hier nicht. Sonst sieht es aus, als wäre bis dahin geschlossen.
 
-| Lage | Erste Zeile | Zweite Zeile | Ziel |
-|---|---|---|---|
-| ausgeliefertes HTML | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst / Brunch-Gottesdienst am {{brunch.kommend}} | /gottesdienst/ |
-| Ausfall in höchstens 8 Tagen | Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst | dieselbe zweite Zeile wie im Hinweisband | dasselbe Ziel wie im Hinweisband |
-| Brunch in höchstens 7 Tagen | {{brunch.kommend}}, {{brunch.uhrzeit}} | Brunch-Gottesdienst | /brunch/ |
-| sonst | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | Brunch-Gottesdienst am {{brunch.kommend}} | /gottesdienst/ |
-| kein Brunch-Termin mehr in der Datei | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | Brunch-Gottesdienst am ersten Sonntag im Monat | /gottesdienst/ |
-| besonderer Gottesdienst in höchstens 14 Tagen | {{eintrag.datum}}, {{eintrag.uhrzeit}} | {{eintrag.name}} | /gottesdienst/#besondere |
+## Der nächste Gottesdienst {#block-termin}
 
-> Treffen mehrere Lagen zugleich zu, gewinnt das früheste Datum. Am selben Tag gewinnt der besondere Gottesdienst. Ein Beispiel: ein Gottesdienst an Heiligabend und ein Ausfall am Sonntag danach. Bis Heiligabend steht hier Heiligabend, danach der Ausfall. Das Hinweisband zeigt den Ausfall schon vorher.
+> Steht in der Eröffnung und am Fuß des Menüs, als ein Link, und wechselt von selbst: drei Stunden nach dem Beginn eines Gottesdienstes steht dort der nächste. Ein ausgefallener Sonntag wird übersprungen. Fällt der nächste Sonntag aus und sind es bis dahin höchstens 8 Tage, steht zuerst das dort. Der Wochentag steht immer dabei, das Jahr nicht. `{{eintrag.platz}}` ist unsere Straße, nur bei einem besonderen Gottesdienst mit eigenem Ort steht dort `an einem anderen Ort`. Wo das ist, steht auf der Seite Gottesdienst, und dorthin führt die Zeile.
+
+| Lage | Erste Zeile | Zweite Zeile |
+|---|---|---|
+| naechster | {{eintrag.wann}} | {{eintrag.name}}, {{eintrag.platz}} |
+| dazu | {{eintrag.wann}}: {{eintrag.name}}, {{eintrag.platz}} | |
+| ausfall | Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst | dieselbe zweite Zeile wie im Hinweisband |
+| ohne-datum | Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}} | {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.ort}} / Am {{ausfall.datum}} {{ausfall.um}}kein Gottesdienst / Brunch-Gottesdienst am {{brunch.kommend}} |
+
+> „dazu“ ist eine dritte Zeile: ein besonderer Gottesdienst, der in höchstens 14 Tagen kommt, aber nicht der nächste ist. Auch dort steht immer der Ort dabei. „ohne-datum“ liest, wer kein JavaScript hat, zum Beispiel eine Suchmaschine: nur, was über Monate wahr bleibt, und darunter mit ihrem Datum die Tage, an denen etwas anders ist.
+
+## Einladung am Ende der Seite {#einladung}
+
+> Steht am Ende jeder Seite, die einlädt, und nennt denselben Gottesdienst wie die Eröffnung, auf der Seite Brunch den nächsten Brunch. Auf den Seiten für schwere Momente, bei den Spenden und auf den rechtlichen Seiten steht sie nicht. „woanders“ steht statt „route“, wenn ein besonderer Gottesdienst einen eigenen Ort hat: Der Knopf führt dann zur Seite Gottesdienst.
+
+| Schlüssel | Worte |
+|---|---|
+| tag | Sonntag |
+| gottesdienst | {{eintrag.zeit}}, {{eintrag.platz}}. Du kannst einfach kommen. |
+| brunch | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. Komm, wie du bist. |
+| besonderer | {{eintrag.name}}, {{eintrag.zeit}}, {{eintrag.platz}}. Du kannst einfach kommen. |
+| ohne-datum | {{gottesdienst.tag\|gross}} um {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}. Du kannst einfach kommen. |
+| route | Route |
+| woanders | Wo das ist |
+| kalender | In den Kalender |
 
 ## Kleine Worte {#worte}
 
 | Schlüssel | Worte |
 |---|---|
+| termin-usual | Gottesdienst |
 | termin-brunch | Brunch-Gottesdienst |
+| anderer-ort | an einem anderen Ort |
 | sprungliste | Auf dieser Seite |
 | auch-gefragt | Auch gefragt |
 | stand | Stand: {{seite.stand}} |
@@ -177,8 +193,6 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 | konto-kopieren-geht-nicht | Bitte markiere die Nummer und kopiere sie selbst. |
 | konto-inhaber | Inhaber |
 | konto-bank | Bank |
-| bewegung-aus | Bewegung anhalten |
-| bewegung-an | Bewegung starten |
 | bilderreihe | Bilderreihe, seitlich zu verschieben |
 | foto-eines | Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde. |
 | foto-eines-davon | Eines dieser Fotos ist von Unsplash und zeigt nicht unsere Gemeinde. |
@@ -190,12 +204,13 @@ Am {{ausfall.datum}} ist {{ausfall.um}}kein Gottesdienst.
 
 ## Vorschaubild {#vorschau}
 
-Bild beim Weiterleiten eines Links, Beschreibung: Das Zeichen von Kirchehoch3, darunter die Worte „Glaube. Liebe. Hoffnung.“
+Bild beim Weiterleiten eines Links, Beschreibung: Die Worte „{Worte}“, darunter das Logo von Kirchehoch3 und „{Angabe}“.
 
 ## Kalender und Termindaten {#kalender}
 
 | Schlüssel | Worte |
 |---|---|
+| gottesdienst-name | Gottesdienst |
 | brunch-name | Brunch-Gottesdienst |
 | brunch-text | Bausteine zum Spielen für die Kinder, gleichzeitig ein Brunch, zu dem alle etwas mitbringen, und gegen Ende Musik und eine kurze Predigt für Kinder. |
 | freizeit-name | Himmelfahrt-Freizeit von Kirchehoch3 |
@@ -209,10 +224,10 @@ Bild beim Weiterleiten eines Links, Beschreibung: Das Zeichen von Kirchehoch3, d
 Zu uns fahren die Trams {{anfahrt.tram|und}} sowie die Busse {{anfahrt.bus|und}}.
 ::: slot tuer
 ::: else
-Du brauchst einen Weg ohne Stufen oder kommst mit Kinderwagen? Frag uns, wie der Eingang ist: {{gemeinde.telefon}} oder {{kontakte.alles}}.
+Du kommst mit Rollstuhl, Rollator oder Kinderwagen? Frag uns, ob der Weg ohne Stufen geht: {{gemeinde.telefon}} oder {{kontakte.alles}}.
 :::
 
-[Route öffnen (Google Maps)]({{anfahrt.karte}})
+[Route mit Bus und Tram (Google Maps)]({{anfahrt.route}})
 [Verbindung suchen (bvg.de)]({{anfahrt.bvg}})
 
 > Linien und Eingang stehen mit Absicht in einem Absatz. Programme, die nur die Sätze einer Seite lesen, lassen einzelne Zeilen mit Linien weg.

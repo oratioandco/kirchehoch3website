@@ -3,20 +3,25 @@ path: /wer-wir-sind/
 language: de
 title: "Wer wir sind: Freikirche in Berlin-Pankow seit {{gemeinde.seit}} – Kirchehoch3"
 description: "Kirchehoch3 ist die Freie evangelische Gemeinde (FeG) in Berlin-Pankow: eine Freikirche seit {{gemeinde.seit}}, unabhängig vom Staat und ohne Kirchensteuer."
-updated: 2026-12-29
+updated: 2026-12-30
 area: /wer-wir-sind/
-letterhead: full
+letterhead: none
 notice: false
 switch: /english/#about
 show_date: true
 ---
 
 # Wer wir sind.
-*Wer steckt dahinter?*
+^ seit {{gemeinde.seit}}
+`Gottesdienst {{gottesdienst.tag}} um {{gottesdienst.uhrzeit}}, {{gemeinde.strasse}}`
 
 Kirchehoch3 ist die Freie evangelische Gemeinde (FeG) in Berlin-Pankow. Es gibt sie seit {{gemeinde.seit}}. Als Freikirche ist sie unabhängig vom Staat und verzichtet auf Kirchensteuer. Sie gehört zum Bund Freier evangelischer Gemeinden.
 
 Fragen, auch aus der Nachbarschaft und von der Presse, beantworten wir unter {{gemeinde.telefon}} und {{kontakte.alles}}.
+
+::: when gast /wer-wir-sind/
+**{{gast.text}}.**
+:::
 
 ::: jump
 - [Der Name](#name)
@@ -28,12 +33,14 @@ Fragen, auch aus der Nachbarschaft und von der Presse, beantworten wir unter {{g
 
 ::: plate mint
 *Glaube, Liebe, Hoffnung*
-`Seit {{gemeinde.seit}} in {{gemeinde.ort}}`
+`Freikirche in {{gemeinde.ort}}`
 :::
 
 ## Warum Kirche hoch drei? {#name}
 
+::: sign both
 Wir heißen Kirchehoch3, weil Glaube, Liebe und Hoffnung für uns im Mittelpunkt stehen und uns zusammenhalten. Wir wollen Raum geben für jeden Menschen, für Begegnung miteinander und mit Gott. Und wir vertrauen auf den dreieinigen Gott, der in Jesus Christus Mensch geworden ist. Dreieinig heißt: Vater, Sohn und Heiliger Geist sind ein Gott.
+:::
 
 ## Was wir glauben {#glaube}
 
@@ -61,13 +68,19 @@ Von ihm bewegt dienen wir den Menschen in unserem Umfeld, suchen das Beste für 
 
 ## Wie wir leben {#leben}
 
-Wir sind eine junge Gemeinde für alle Generationen. Singles und Paare, Alleinerziehende und Familien haben hier Platz, und sie kommen aus verschiedenen Kulturen. Kinder nehmen wir ernst, und Eltern möchten wir den Rücken stärken. Auch die Gemeinde ist für uns eine Familie: Wir halten zusammen und helfen einander im Alltag.
+::: large
+Wir sind eine Gemeinde in der Nachbarschaft.
+:::
 
-Wir sind Nachbarn in Pankow. Wir möchten, dass die Menschen hier von Jesus hören, und wir möchten mit anpacken, wo es dem Stadtteil hilft.
+> Hier darf ein eigenes Foto von euch stehen, zum Beispiel aus dem Stadtteil. Ohne Foto bleibt der Satz allein auf dem Licht.
+
+Wir möchten, dass die Menschen hier von Jesus hören, und wir möchten mit anpacken, wo es dem Stadtteil hilft.
+
+Wir sind eine junge Gemeinde für alle Generationen. Singles und Paare, Alleinerziehende und Familien haben hier Platz, und sie kommen aus verschiedenen Kulturen. Kinder nehmen wir ernst, und Eltern möchten wir den Rücken stärken. Auch die Gemeinde ist für uns eine Familie: Wir halten zusammen und helfen einander im Alltag.
 
 ## Unser Weg {#weg}
 
-::: rows
+::: rows large
 ### {{gemeinde.seit}}
 Seitdem gibt es die Freie evangelische Gemeinde in Pankow.
 
@@ -80,6 +93,8 @@ Wir haben uns den Namen Kirchehoch3 gegeben und unsere Vision neu formuliert.
 ### {{gemeinde.dort_seit}}
 Nach mehreren anderen Orten im Stadtteil feiern wir jetzt Gottesdienst in der {{gemeinde.strasse}}.
 :::
+
+> Unter der letzten Zeile darf ein eigenes Foto stehen: das Haus von der Straße aus, bei Tageslicht, so dass man es wiedererkennt. Es steht gleich unter dem Satz, vor den drei Doppelpunkten.
 
 ## Wer Verantwortung trägt {#leitung}
 
@@ -95,16 +110,11 @@ Die Gemeindeversammlung wählt die Ältesten. Sie gehören zur Gemeindeleitung.
 
 Beide erreichst du unter {{kontakte.leitung}}.
 
-Zusammen mit den Diakoninnen und Diakonen bilden sie den Gemeinderat. Diakonin oder Diakon ist bei uns, wer berufen wurde, für eine Aufgabe in der Gemeinde Verantwortung zu tragen. Von {{personen.gemeinderat_zeit}} sind das {{personen.gemeinderat}}.
+Die Gemeindeleitung und die Diakoninnen und Diakone bilden zusammen den Gemeinderat. Diakonin oder Diakon ist bei uns, wer berufen wurde, für eine Aufgabe in der Gemeinde Verantwortung zu tragen. Von {{personen.gemeinderat_zeit}} sind das {{personen.gemeinderat}}.
 
 ## Mit wem wir arbeiten {#partner}
 
 Wir arbeiten mit Christen anderer Konfessionen zusammen, unter anderem im [Ökumenischen Rat Berlin-Brandenburg (oerbb.de)]({{links.oekumenischer_rat}}) und bei [Gemeinsam für Berlin (gfberlin.de)]({{links.gemeinsam_fuer_berlin}}). Zum Bund Freier evangelischer Gemeinden findest du mehr unter [feg.de]({{links.feg}}).
-
-::: next-step
-Lern uns an einem Sonntag kennen.
-[Wann und wo](/gottesdienst/)
-:::
 
 ::: also-asked
 - [Kann ich einfach kommen?](/gottesdienst/)

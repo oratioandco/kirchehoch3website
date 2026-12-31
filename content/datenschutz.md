@@ -3,7 +3,7 @@ path: /datenschutz/
 language: de
 title: "Datenschutz auf dieser Website – Kirchehoch3"
 description: "Die Website von Kirchehoch3 setzt keine Cookies und lädt nichts von anderen Anbietern. Hier steht, was beim Besuch passiert und wen du fragen kannst."
-updated: 2026-12-26
+updated: 2026-12-30
 area: ""
 letterhead: legal
 notice: false
@@ -11,7 +11,12 @@ switch: /english/
 show_date: true
 ---
 
+::: fest recht
 # Datenschutz.
+
+::: when entwurf
+**Diese Datenschutzerklärung ist ein Vorschlag.** Die Gemeinde hat den Text noch nicht geprüft. Die gültige Datenschutzerklärung steht auf [kirchehoch3.berlin]({{website.adresse}}datenschutzerklaerung-2/).
+:::
 
 Die Website von Kirchehoch3 setzt keine Cookies, zählt keine Besuche und lädt nichts von anderen Anbietern. Trotzdem hinterlässt jeder Besuch im Internet Spuren. Hier steht, welche das bei uns sind.
 
@@ -38,6 +43,9 @@ Auch die übrigen Links nach außen, zum Beispiel zu Beratungsstellen, tragen de
 
 Dann erreicht uns, was du uns mitteilst, dazu deine E-Mail-Adresse oder deine Nummer. Auf dieser Website wird davon nichts gespeichert.
 
-## Wen kann ich fragen? {#fragen}
+## Wer ist verantwortlich, und welche Rechte habe ich? {#fragen}
 
-Kirchehoch3, Freie evangelische Gemeinde Berlin-Pankow, {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}, {{gemeinde.telefon}}, {{kontakte.alles}}. Dort erfährst du auch, was wir über dich gespeichert haben.
+Verantwortlich ist: Kirchehoch3, Freie evangelische Gemeinde Berlin-Pankow, {{gemeinde.strasse}}, {{gemeinde.plz}} {{gemeinde.stadt}}, {{gemeinde.telefon}}, {{kontakte.alles}}.
+
+Dort erfährst du jederzeit und kostenlos, was wir über dich gespeichert haben, woher wir es haben und wofür. Du kannst verlangen, dass wir es berichtigen oder löschen, und unter bestimmten Umständen auch, dass wir es nur noch eingeschränkt verwenden. Du kannst widersprechen. Und du kannst dich bei der zuständigen Aufsichtsbehörde für den Datenschutz beschweren.
+:::

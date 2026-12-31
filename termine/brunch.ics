@@ -20,7 +20,7 @@ END:DAYLIGHT
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:brunch-2027-01-03@kirchehoch3.berlin
-DTSTAMP:20261226T000000Z
+DTSTAMP:20261230T000000Z
 DTSTART;TZID=Europe/Berlin:20270103T110000
 SUMMARY:Brunch-Gottesdienst
 DESCRIPTION:Bausteine zum Spielen für die Kinder\, gleichzeitig ein Brunch
@@ -31,7 +31,7 @@ URL:https://kirchehoch3.berlin/brunch/
 END:VEVENT
 BEGIN:VEVENT
 UID:brunch-2027-02-07@kirchehoch3.berlin
-DTSTAMP:20261226T000000Z
+DTSTAMP:20261230T000000Z
 DTSTART;TZID=Europe/Berlin:20270207T110000
 SUMMARY:Brunch-Gottesdienst
 DESCRIPTION:Bausteine zum Spielen für die Kinder\, gleichzeitig ein Brunch
@@ -42,7 +42,7 @@ URL:https://kirchehoch3.berlin/brunch/
 END:VEVENT
 BEGIN:VEVENT
 UID:brunch-2027-03-07@kirchehoch3.berlin
-DTSTAMP:20261226T000000Z
+DTSTAMP:20261230T000000Z
 DTSTART;TZID=Europe/Berlin:20270307T110000
 SUMMARY:Brunch-Gottesdienst
 DESCRIPTION:Bausteine zum Spielen für die Kinder\, gleichzeitig ein Brunch
@@ -53,7 +53,7 @@ URL:https://kirchehoch3.berlin/brunch/
 END:VEVENT
 BEGIN:VEVENT
 UID:brunch-2027-04-04@kirchehoch3.berlin
-DTSTAMP:20261226T000000Z
+DTSTAMP:20261230T000000Z
 DTSTART;TZID=Europe/Berlin:20270404T110000
 SUMMARY:Brunch-Gottesdienst
 DESCRIPTION:Bausteine zum Spielen für die Kinder\, gleichzeitig ein Brunch

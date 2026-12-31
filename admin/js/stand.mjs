@@ -2,12 +2,12 @@
 // stand.json. It holds no names, because anybody can read it.
 
 import { help } from './hilfe.mjs';
-import { newest } from './ablage.mjs';
+import { changes, me, newest } from './ablage.mjs';
 import { toSpot, wrong } from './nein.mjs';
 import { saved as forget, unsaved } from './offen.mjs';
 import { el } from './satz.mjs';
 import { goOn } from './wege.mjs';
-import { behind, sentence } from './zeile.mjs';
+import { behind, sentence, whose } from './zeile.mjs';
 
 const bar = document.getElementById('stand');
 new ResizeObserver(() => document.documentElement.style.setProperty('--stand', `${bar.offsetHeight}px`)).observe(bar);
@@ -15,6 +15,7 @@ let timer = 0;
 let until = 0;
 let expected = false;
 let last = null;
+let theirs = '';
 // The help opens over the form. So nobody leaves a change behind for it, and "Schließen" leads back to where one was.
 function openHelp() {
   const close = () => { box.close(); box.remove(); };
@@ -35,15 +36,26 @@ const show = (kind, ...parts) => {
   if (now !== shown) { shown = now; bar.className = kind; said.replaceChildren(...parts); said.scrollTop = 0; }
   bar.hidden = false;
 };
-const part = (p) => (p.strong ? el('strong', {}, p.strong) : p.list ? el('ul', {}, ...p.list.map((g) => el('li', {}, g))) : p.row ? el('p', {}, ...p.row.map(part)) : p.to ? el('a', { href: `#/collections/_singletons/entries/${p.to}`, onclick: goOn }, p.text) : p.spot ? el('button', { type: 'button', onclick: toSpot }, p.spot) : p);
+const part = (p) => (p.strong ? el('strong', {}, p.strong) : p.list ? el('ul', {}, ...p.list.map((g) => el('li', {}, g))) : p.row ? el('p', {}, ...p.row.map(part)) : p.to ? el('a', { href: `#/collections/_singletons/entries/${p.to}`, onclick: goOn }, p.text) : p.changes ? el('a', { href: '#/pages/aenderungen' }, p.changes) : p.spot ? el('button', { type: 'button', onclick: toSpot }, p.spot) : p);
 
 function draw() {
   if (!last) { bar.hidden = true; return; }
-  const [kind, ...parts] = sentence(last, { ...unsaved(), wrong: wrong() }, expected);
+  const [kind, ...parts] = sentence(last, { ...unsaved(), wrong: wrong(), theirs }, expected);
   show(kind, ...parts.map(part));
 }
 // Whoever throws something away and leaves at once must not read afterwards that it is still open.
 document.addEventListener('click', () => { draw(); for (const ms of [50, 250]) setTimeout(draw, ms); }, true);
+
+// Asked once for every answer of the server. Without a list nobody is told that it was somebody else.
+let asked = '';
+async function blame(s) {
+  if (s?.zustand !== 'abgelehnt') { asked = theirs = ''; return; }
+  const now = `${s.fassung} ${s.von}`;
+  if (now === asked) return;
+  const list = await changes(1, 50).catch(() => null);
+  theirs = list ? whose(s, list, me()) : '';
+  if (list) asked = now;
+}
 
 let round = 0;
 export async function look() {
@@ -52,6 +64,7 @@ export async function look() {
   // Only the store knows whether something was saved after the version the server speaks of. Without an answer nothing is called online
   // that was saved here just now.
   const head = s && s.zustand !== 'prueft' ? await newest() : '';
+  if (head && head === s.fassung) await blame(s);
   // Saved while this was on its way: the answer is about the time before.
   if (mine !== round) return last;
   if (head) expected = behind(s, head);

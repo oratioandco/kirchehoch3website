@@ -1,5 +1,6 @@
 // Turns a content file into a tree. The format is described in content/FORMAT.txt.
 
+import { BOX, unmarked } from './bereiche.mjs';
 import { BuildError } from './error.mjs';
 
 export function readPage(source, name) {
@@ -16,10 +17,20 @@ export function readPage(source, name) {
 
 const PLAIN = new Set(['when', 'slot', 'each']);
 export const LINK_LINE = /^\[[^\]]+\]\([^)]*\)$/;
+// ![what is to be seen](name){Mitte 50 80, näher 1.3}: the brackets at the end say which point of the photo matters, in percent from the left
+// and from above, and how much closer it is shown. Both may be missing.
+export const PHOTO_LINE = /^!\[([^\]]*)\]\(([^)]+)\)(?:\{([^}]*)\})?$/;
+const CUT = /^(?:Mitte (\d{1,3}) (\d{1,3}))?(?:, )?(?:näher (\d(?:[.,]\d+)?))?$/;
+function cutOf(words, at) {
+  const [all, x, y, near = '1'] = CUT.exec(words.trim()) ?? [];
+  const scale = Number(near.replace(',', '.'));
+  if (!all || x > 100 || y > 100 || scale < 1 || scale > 1.6) throw new BuildError(`${at}: Mit "{${words}}" ist nichts anzufangen. Hinter einem Foto steht zum Beispiel {Mitte 50 80, näher 1.3}: der Punkt, auf den es ankommt, in Prozent von links und von oben, und wie viel näher es gezeigt wird, von 1 bis 1.6.`);
+  return { x: Number(x ?? 50), y: Number(y ?? 50), scale };
+}
 
 // above: how many lines of the file stand over this text.
 export function parse(text, name = '', above = 0) {
-  const lines = text.split('\n');
+  const lines = unmarked(text, (n, what) => new BuildError(`${name}, Zeile ${n + 1 + above}: ${what}`)).split('\n');
   let i = 0;
 
   function block(open) {
@@ -35,7 +46,7 @@ export function parse(text, name = '', above = 0) {
         if (!open) throw new BuildError(`${at}: Zu "${line}" fehlt der Anfang, eine Zeile wie "::: rows".`);
         return { nodes, stop: line };
       }
-      const box = /^::: ([\w-]+)\s*(.*)$/.exec(line);
+      const box = BOX.exec(line);
       if (box) {
         i += 1;
         const node = { t: 'box', name: box[1], arg: box[2].trim(), body: [], other: null };
@@ -62,11 +73,18 @@ export function parse(text, name = '', above = 0) {
       }
       const h = /^(#{1,3}) (.*?)(?:\s*\{#([\w-]+)\})?$/.exec(line);
       const one = /^`([^`]+)`$/.exec(line);
-      const img = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(line);
+      const img = PHOTO_LINE.exec(line);
       const include = /^\{\{block\.([\w-]+)\}\}$/.exec(line);
+      // Right below a headline: what stands raised behind its word, always a When ("^ brunch", "^ seit {{gemeinde.seit}}").
+      if (line.startsWith('^ ')) {
+        if (nodes.at(-1)?.t !== 'h' || lines[i - 1].trim().startsWith('^ ')) throw new BuildError(`${at}: Eine Zeile mit ^ steht direkt unter einer Überschrift. Was in ihr steht, erscheint hochgestellt hinter dem Wort.`);
+        nodes.at(-1).up = line.slice(2).trim(); i += 1; continue;
+      }
       if (h) { end(); nodes.push({ t: 'h', level: h[1].length, text: h[2], id: h[3] ?? '' }); i += 1; continue; }
+      // In the line right below a photo it is the caption of the photo.
+      if (one && nodes.at(-1)?.t === 'img' && lines[i - 1].trim().startsWith('![')) { nodes.at(-1).caption = one[1]; i += 1; continue; }
       if (one) { end(); nodes.push({ t: 'fact', text: one[1] }); i += 1; continue; }
-      if (img) { end(); nodes.push({ t: 'img', alt: img[1], id: img[2] }); i += 1; continue; }
+      if (img) { end(); nodes.push({ t: 'img', alt: img[1], id: img[2], ...(img[3] && { cut: cutOf(img[3], at) }) }); i += 1; continue; }
       if (include) { end(); nodes.push({ t: 'include', name: include[1] }); i += 1; continue; }
       if (/^(- |\d+\. )/.test(line)) {
         end();
@@ -83,7 +101,7 @@ export function parse(text, name = '', above = 0) {
         end();
         const rows = [];
         while (i < lines.length && lines[i].trim().startsWith('|')) {
-          rows.push(lines[i].trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|')));
+          rows.push(lines[i].trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|(?![^{}]*\}\})/).map((c) => c.trim().replace(/\\\|/g, '|')));
           i += 1;
         }
         nodes.push({ t: 'table', head: rows[0], rows: rows.slice(2) });

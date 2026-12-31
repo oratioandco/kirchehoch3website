@@ -21,7 +21,7 @@ export function valueOf(chip, lang = 'de', now = facts) {
   if (!facts) return '…';
   const day = today();
   try {
-    const s = plain({ file: '', facts: now, lang, day, address: '', words: { 'termin-brunch': 'Brunch-Gottesdienst' }, meta: { updated: day }, stateOf: (d) => dayState(now, d) }, chip);
+    const s = plain({ file: '', facts: now, lang, day, address: '', words: { 'termin-brunch': 'Brunch-Gottesdienst', 'anderer-ort': 'an einem anderen Ort' }, meta: { updated: day }, stateOf: (d) => dayState(now, d) }, chip);
     if (/^\{\{(ausfall|danach)\./.test(chip)) return s || (now === facts ? valueOf(chip, lang, example(day)) : '');
     return s || 'noch leer';
   } catch { return 'kommt von selbst'; }

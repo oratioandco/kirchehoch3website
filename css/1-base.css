@@ -1,47 +1,57 @@
 /* Paper, ink, two typefaces, hairlines. Every value that returns has a name here. */
 @font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"KH3 Serif";src:url(../fonts/kh3-serif-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"KH3 Sans";src:url(../fonts/inter-300.woff2) format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"KH3 Sans";src:url(../fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"KH3 Sans";src:url(../fonts/inter-500.woff2) format("woff2");font-weight:500;font-display:swap}
 /* Until the own typefaces have arrived, a system font stands in: A Apple and Windows, B Android, C the rest.
    Each is brought to the same width and height, so the lines do not jump. Measured with the words of this website. */
-@font-face{font-family:"Serif A";src:local("Georgia"),local("Gelasio");size-adjust:101.6%;ascent-override:106.5%;descent-override:24.7%;line-gap-override:0%}
-@font-face{font-family:"Serif A";font-style:italic;src:local("Georgia Italic"),local("Gelasio Italic");size-adjust:94.7%;ascent-override:114.2%;descent-override:26.5%;line-gap-override:0%}
-@font-face{font-family:"Serif B";src:local("Noto Serif");size-adjust:94.4%;ascent-override:114.6%;descent-override:26.6%;line-gap-override:0%}
+@font-face{font-family:"Serif A";font-weight:400;src:local("Georgia"),local("Gelasio");size-adjust:101.1%;ascent-override:107%;descent-override:24.8%;line-gap-override:0%}
+@font-face{font-family:"Serif A";font-weight:700;src:local("Georgia Bold"),local("Gelasio Bold");size-adjust:86.2%;ascent-override:125.5%;descent-override:29.1%;line-gap-override:0%}
+@font-face{font-family:"Serif A";font-style:italic;src:local("Georgia Italic"),local("Gelasio Italic");size-adjust:94.7%;ascent-override:114.3%;descent-override:26.5%;line-gap-override:0%}
+@font-face{font-family:"Serif B";font-weight:400;src:local("Noto Serif");size-adjust:94%;ascent-override:115.1%;descent-override:26.7%;line-gap-override:0%}
+@font-face{font-family:"Serif B";font-weight:700;src:local("Noto Serif Bold");size-adjust:88%;ascent-override:123%;descent-override:28.5%;line-gap-override:0%}
 @font-face{font-family:"Serif B";font-style:italic;src:local("Noto Serif Italic");size-adjust:91.9%;ascent-override:117.7%;descent-override:27.3%;line-gap-override:0%}
-@font-face{font-family:"Serif C";src:local("Times New Roman"),local("Liberation Serif");size-adjust:111.2%;ascent-override:97.3%;descent-override:22.6%;line-gap-override:0%}
-@font-face{font-family:"Serif C";font-style:italic;src:local("Times New Roman Italic"),local("Liberation Serif Italic");size-adjust:105%;ascent-override:103.1%;descent-override:23.9%;line-gap-override:0%}
-@font-face{font-family:"Sans A";font-weight:300;src:local("Arial"),local("Liberation Sans");size-adjust:104.4%;ascent-override:92.8%;descent-override:23.1%;line-gap-override:0%}
+@font-face{font-family:"Serif C";font-weight:400;src:local("Times New Roman"),local("Liberation Serif");size-adjust:110.5%;ascent-override:97.9%;descent-override:22.7%;line-gap-override:0%}
+@font-face{font-family:"Serif C";font-weight:700;src:local("Times New Roman Bold"),local("Liberation Serif Bold");size-adjust:102.7%;ascent-override:105.4%;descent-override:24.4%;line-gap-override:0%}
+@font-face{font-family:"Serif C";font-style:italic;src:local("Times New Roman Italic"),local("Liberation Serif Italic");size-adjust:105.1%;ascent-override:102.9%;descent-override:23.9%;line-gap-override:0%}
 @font-face{font-family:"Sans A";font-weight:400 500;src:local("Arial"),local("Liberation Sans");size-adjust:106%;ascent-override:91.4%;descent-override:22.7%;line-gap-override:0%}
-@font-face{font-family:"Sans B";font-weight:300;src:local("Roboto");size-adjust:105.5%;ascent-override:91.8%;descent-override:22.9%;line-gap-override:0%}
 @font-face{font-family:"Sans B";font-weight:400 500;src:local("Roboto");size-adjust:107.1%;ascent-override:90.4%;descent-override:22.5%;line-gap-override:0%}
 
 :root{
-  --paper:#f7f6f2; --warm:#ebe7e0; --ink:#1a1a1a; --frame:#e0ded8;
-  --ink-80:rgba(26,26,26,.8); --ink-70:rgba(26,26,26,.7); --ink-50:rgba(26,26,26,.5);
-  --stroke:rgba(26,26,26,.3); --hair:rgba(26,26,26,.12); --edge-line:rgba(26,26,26,.05);
+  /* Colours. The three of the light are ground only, never text and never a button. */
+  --paper:#f7f6f2; --ink:#1a1a1a; --mint:#a5c9c4; --licht:#f0e2d4; --rose:#e6c0b5;
+  --ink-65:rgba(26,26,26,.65); /* the second line and captions, on paper only: on the light it is too pale */
+  --ink-50:rgba(26,26,26,.5); --stroke:rgba(26,26,26,.3); --hair:rgba(26,26,26,.12); --wait:rgba(26,26,26,.06);
   --serif:"KH3 Serif","Serif A","Serif B","Serif C",serif;
   --sans:"KH3 Sans","Sans A","Sans B",sans-serif;
-  --edge:1.5rem; --section:6rem; --bar:72px;
-  /* Headlines are bound to the width of a phone: whoever sets larger type gets larger text, but no headline that breaks inside a word. */
-  --display:min(12.3vw,3rem); --second:min(8vw,1.875rem); --h2:min(8vw,1.875rem); --text:1.0625rem;
-  --axis:0px; /* where the words of a section begin, measured from its left edge */
+  /* Voices, from loud to quiet. Headlines are bound to the width of a phone: whoever sets larger type gets larger text, but no headline
+     that breaks inside a word. */
+  --title:min(12.3vw,3rem);           /* one per page */
+  --h2:max(min(8vw,1.875rem),1.35rem);     /* a section. None of these three is ever smaller than the text below it, however large it is set */
+  --name:max(min(6vw,1.375rem),1.12rem);   /* a question, an entry, a date in a list */
+  --voice:max(min(6.4vw,1.5rem),1.2rem);   /* italic: what somebody asks or says, the next service */
+  --text:1.0625rem; --lead:1.55;
+  --fact:1rem;                        /* header, times, addresses, captions, buttons */
+  --label:.8125rem;                   /* small capitals: at most three words, never a fact */
+  --edge:1.5rem; --section:3rem; --bar:72px; --foot-top:2.5rem;
+  --page:90rem; --side:max(var(--edge),(100vw - var(--bars,0px) - var(--page))/2 + var(--edge)); /* the left axis of everything, the header included; --bars is a scroll bar */
+  --big:min(100vw - 2*var(--side),84rem); /* the whole line, for a word that fills it */
+  --photo:41.25rem; /* half of the page: no photo stands broader, it comes from a phone. It fills its column, so it ends on a line of the page
+                       and never somewhere in between. Only the room behind the light stands larger */
+  --axis:0px; /* where words and pictures of the right half begin, measured from the left edge: on a wide screen the middle, on every page */
+  --rise:cubic-bezier(.16,1,.3,1);
 }
 /* All widths are in em, so that whoever sets large type in the browser gets the layout that has room for it. */
 @media(max-width:19.99em){:root{--edge:1rem}}
-@media(min-width:48em){:root{--edge:3rem;--section:8rem;--bar:80px;--display:4.5rem;--second:3rem;--h2:2.25rem;--text:1.125rem}}
-@media(min-width:64em){:root{--h2:1.875rem;--axis:calc((100% - 6rem)/3 + 6rem)}}
-@media(min-width:80em){:root{--h2:2.25rem}}
+@media(min-width:48em){:root{--edge:3rem;--section:4.5rem;--bar:80px;--foot-top:3rem;--title:4.5rem;--h2:2.5rem;--name:1.5rem;--voice:1.875rem;--text:1.125rem;--lead:1.65}}
+@media(min-width:64em){:root{--axis:calc(50% + .75rem)}}
 
 *,::before,::after{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 1rem);background:var(--paper)}
+html{font-synthesis:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 1rem);background:var(--fibre),var(--paper)}
 /* Set by the script after the page has loaded. A page opened at one of its places is simply there. */
 html.glides{scroll-behavior:smooth}
-body{font:400 var(--text)/1.7 var(--sans);color:var(--ink);overflow-x:clip;overflow-wrap:break-word}
-/* The fine grain over everything makes pictures and paper one thing. */
-body::after,.kh3-sheet::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px 120px}
+body{font:400 var(--text)/var(--lead) var(--sans);color:var(--ink);overflow-x:clip;overflow-wrap:break-word}
 ::selection{background:var(--ink);color:var(--paper)}
 img,svg{display:block}
 picture{display:contents}
@@ -49,9 +59,14 @@ ul,ol{list-style:none}
 em{font-style:italic}
 strong{font-weight:500;color:var(--ink)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-h1,h2,h3{font-family:var(--serif);font-weight:700;font-variant-numeric:lining-nums;text-wrap:balance}
+/* What is large is light, what is small is bold. */
+h1,h2,h3{font-family:var(--serif);font-weight:400;text-wrap:balance}
+h3{font-weight:700}
+:is(h1,h2,h3) em{font-weight:400}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;text-decoration-color:var(--ink-50);transition:text-decoration-color .3s ease}
 a:hover{text-decoration-color:currentColor}
+/* A link inside a sentence is as high as a finger needs at least (24 px), and the lines stay where they are. */
+:where(main :is(p,li) a:is(:not([class]),.nw,.tel)){padding-block:.2rem}
 :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 [id]{scroll-margin-top:1rem}
 [hidden]{display:none}
@@ -59,14 +74,21 @@ a:hover{text-decoration-color:currentColor}
    longer than a whole line: then it breaks after the @. With very large type or on a very narrow screen everything may break between
    its words, so nothing is cut off. */
 .nw,.tel,.tie{white-space:nowrap}
+/* One breath of a sentence said large (build/render.mjs, inParts). */
+.part{display:inline-block;max-width:100%}
+/* In such a sentence a small word stays with its neighbour as long as both fit on a line. */
+.kh3-large .tie{display:inline-block;white-space:normal;max-width:100%}
 .mail{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+/* With letters twice as large an address may also break before its ending, and so never inside a word. */
+.e{display:none}.grown .e{display:inline}
+@media(max-width:16.5em){.e{display:inline}}
 @media(max-width:22.4em){.kh3-go a,li .nw{white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:19.99em){.nw:not(.when *),.tie{white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:16.5em){.nw,.tel{white-space:normal;overflow-wrap:anywhere}}
 .grown :is(.nw,.tel,.kh3-go a,td,th,p,h3){white-space:normal;overflow-wrap:anywhere}
 /* Words spoken large: js/site.js measures them with .whole. If two that belong together no longer fit on a line, they part (.loose).
    If a single word does not fit, it gets a hyphen (.splits). */
-.whole :is(h1,h2,h3,.kh3-voice,.kh3-big,.kh3-name,.kh3-fact,.kh3-label,.kh3-next p,.kh3-notice,.kh3-foot .columns *,.kh3-pages a){overflow-wrap:normal}
+.whole :is(h1,h2,h3,.kh3-voice,.kh3-big,.kh3-name,.kh3-fact,.kh3-label,.kh3-next p,.kh3-notice,.kh3-pages a){overflow-wrap:normal}
 .loose :is(.tie,.nw){white-space:normal}
 :where(h1,h2,h3,.kh3-voice,.kh3-big,.kh3-name,.kh3-fact,.kh3-label,.kh3-next:not(.kh3-next--long) p:first-child){hyphens:manual}
 .splits,.grown th{hyphens:auto}
@@ -76,16 +98,91 @@ a:hover{text-decoration-color:currentColor}
 .mail,.tel,.iban,.nw{hyphens:none}
 .kh3-sign{position:absolute}
 
-/* Three small voices: a label, a fact, a remark. */
-.kh3-label{font:400 .75rem/1.5 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--ink-70)}
-.kh3-fact{font:400 .8125rem/1.65 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-70)}
-.kh3-small,.kh3-photo-note,.kh3-stand{font-size:1rem;line-height:1.55;color:var(--ink-70)}
+/* The small voices: a label, a fact, a remark. */
+.kh3-label{font:400 var(--label)/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.kh3-fact{font-size:var(--fact);line-height:1.5}
+.kh3-small,.kh3-photo-note,.kh3-stand{font-size:var(--fact);line-height:1.5;color:var(--ink-65)}
 .kh3-photo-note{text-wrap:pretty}
-@media(max-height:30em){html{scroll-padding-top:1rem}}
+/* Read aloud, not shown. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:480px){html{scroll-padding-top:1rem}}
 @media(prefers-reduced-motion:reduce){html.glides{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}}
 
-/* The light field of colour, mint into rose: in the opening, and as a plate where a page still waits for its own photo.
-   --at says which part of it shows. */
-.field{position:absolute;inset:0;z-index:-1;overflow:hidden}
-.mesh{position:absolute;inset:0 auto auto 0;width:200%;height:200%;opacity:.9;mix-blend-mode:multiply;transform:var(--at,translate(-30%,-30%));background:radial-gradient(circle at 15% 20%,rgba(61,124,127,.7),transparent 60%),radial-gradient(circle at 85% 75%,rgba(167,93,77,.6),transparent 60%),radial-gradient(circle at 50% 50%,rgba(124,137,115,.5),transparent 70%)}
-.veil{position:absolute;inset:0;background:linear-gradient(rgba(247,246,242,.3) 0 0)}
+/* The light. It comes from one point, the lower left corner of the church's sign, and opens three times, at the three angles in which the
+   lines of the sign rise: 61.7, 49 and 38.2 degrees. Above the first beam lies mint, between the beams warm light, below the third rosé, so
+   mint and rosé meet in light and never blend into grey. A beam has no edge at all: it comes up over a wide angle, as light does in morning
+   mist, and is half there where the line of the sign points. It is never a line, never crossed, never cut out of the middle. It stands where
+   one can come: in the opening, behind the word of a page, behind the next Sunday, in the closing invitation. Never where somebody looks for
+   help, and never behind or on a photo: it ends where the photo begins. A fine grain keeps it from showing steps.
+   --ray1 to --ray3 are the three beams, counted from where each begins: it comes up as softly as it ends, so there is no crease in the light,
+   and goes over into what follows it. The first of them is pale mint before it is warm: mint that met cream at once would look grey. A phone
+   stands upright, so most of its light is mint. A wide window is mostly the lower half of the light: there the first beam stays pale mint,
+   and rosé comes only at the ground. */
+:root{--ray1:#d3e0d600,#d3e0d60f 2.8deg,#d3e0d637 5.6deg,#d3e0d66c 8.4deg,#d3e0d6a5 11.2deg,#d3e0d6d7 14deg,#d3e0d6f5 16.4deg,#d3e0d6 18.6deg,#f1e8db 30deg,#ecdccd 40deg;
+--ray2:#f3e4d800,#f3e4d80f 1.9deg,#f3e4d837 3.9deg,#f3e4d86c 5.9deg,#f3e4d8a5 7.8deg,#f3e4d8d7 9.8deg,#f3e4d8f5 11.4deg,#f3e4d8 13deg,#ebcfc2 22deg;
+--ray3:#f1dad000,#f1dad00f 1.9deg,#f1dad037 3.9deg,#f1dad06c 5.9deg,#f1dad0a5 7.8deg,#f1dad0d7 9.8deg,#f1dad0f5 11.4deg,#f1dad0 13deg,#ecccc1 25deg,#e6c0b5 41deg;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.7' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 .22 .22 0 0 -.19'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/400px 400px;
+/* The paper has a grain too, five times fainter: one feels it beside the light rather than sees it. The header stays plain. */
+--fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.7' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .1 .045 .045 0 0 -.035'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/400px 400px}
+@media(min-width:44em){:root{--ray1:#d6e3da00,#d6e3da0f 2.4deg,#d6e3da37 4.8deg,#d6e3da6c 7.2deg,#d6e3daa5 9.6deg,#d6e3dad7 12deg,#d6e3daf5 14.1deg,#d6e3da 16deg,#cfdfd7 30deg;
+--ray2:#f4ebdf00,#f4ebdf0f 2.2deg,#f4ebdf37 4.5deg,#f4ebdf6c 6.8deg,#f4ebdfa5 9deg,#f4ebdfd7 11.2deg,#f4ebdff5 13.2deg,#f4ebdf 15deg,#f0e2d4 26deg;
+--ray3:#f3e4d900,#f3e4d90f 2.1deg,#f3e4d937 4.2deg,#f3e4d96c 6.3deg,#f3e4d9a5 8.4deg,#f3e4d9d7 10.5deg,#f3e4d9f5 12.3deg,#f3e4d9 14deg,#efdacd 26deg,#e6c0b5 41deg}}
+/* The corner of the sign itself shines a little, as a source does: in the opening and behind the sign. */
+.kh3-entrance,.kh3-horizon{--glow:radial-gradient(circle at var(--ox) 100%,rgb(255 250 242/.5),rgb(255 250 242/.18) 26vw,rgb(255 250 242/0) 62vw)}
+/* A field stands still. --a, --b and --c are its beams, counted from the upright, where each is half there. No sign stands in it to say where
+   the light comes from, so its source (--at) lies outside, below the left corner: nowhere does the light run into a point. */
+.field{--a:28.3deg;--b:41deg;--c:51.8deg;--at:-5rem calc(100% + 4rem);position:relative;isolation:isolate;overflow:hidden;color:var(--ink);background:var(--licht);
+background:var(--grain),var(--light)}
+.field,.bare::before{--light:conic-gradient(from calc(var(--c) - 6deg) at var(--at),var(--ray3),transparent 180deg),conic-gradient(from calc(var(--b) - 6deg) at var(--at),var(--ray2),transparent 180deg),conic-gradient(from calc(var(--a) - 6deg) at var(--at),var(--ray1),transparent 180deg),var(--mint)}
+/* Three moments of the same light: still low (mint), as in the sign (both), and gone up far (rose). A wide field shows only the lower half of
+   it, so there all three stand lower, and mint has its place in every one. */
+.kh3-light--mint .field{--a:52deg;--b:63deg;--c:72deg}
+:is(.kh3-light--rose .field,.kh3-light--rose.field){--a:12deg;--b:22deg;--c:32deg}
+@media(min-width:44em){.field{--at:-9rem calc(100% + 7rem);--a:45deg;--b:54deg;--c:59deg}.kh3-light--mint .field{--a:53deg;--b:62deg;--c:69deg}:is(.kh3-light--rose .field,.kh3-light--rose.field){--a:36deg;--b:46deg;--c:54deg}}
+/* The same light where it moves: three half planes that turn about the point (left and bottom of .rays). Each is a small picture, enlarged,
+   so it costs a phone little. In a low window with letters twice as large the section is higher than the window is: --far reaches over that too. */
+.rays{--far:max(145vmax,60rem);position:absolute;width:0;height:0}
+.rays i{position:absolute;top:0;left:calc(var(--far)/-4);width:calc(var(--far)/2);height:calc(var(--far)/4);transform-origin:50% 0;transform:rotate(calc(-1*var(--turn))) scale(4)}
+.rays i:nth-child(1){--turn:68deg;background:conic-gradient(from 90deg at 50% 0,var(--ray1),transparent 180deg)}
+.rays i:nth-child(2){--turn:54deg;background:conic-gradient(from 90deg at 50% 0,var(--ray2),transparent 180deg)}
+.rays i:nth-child(3){--turn:43deg;background:conic-gradient(from 90deg at 50% 0,var(--ray3),transparent 180deg)}
+.kh3-light--rose .rays i:nth-child(1){--turn:80deg}.kh3-light--rose .rays i:nth-child(2){--turn:69deg}.kh3-light--rose .rays i:nth-child(3){--turn:58deg}
+/* Hoch: a word on its line, and raised behind it its When (build/hoch.mjs). --size is as large as both fit on one line; --alone is the word
+   by itself. On a phone the largest words take their whole line, and the When stands above their end. */
+.hoch{--room:var(--big);--most-size:13.75rem;font-size:min(var(--room)/var(--one),var(--most-size));display:flex;align-items:flex-start;max-width:100%}
+.hoch>:is(h1,h2,h3){font-size:1em;font-weight:400;line-height:1;letter-spacing:-.02em;text-indent:var(--pull,0);white-space:nowrap}
+.hoch em{letter-spacing:-.025em}
+.hoch .tag{flex:none;font:italic 400 .46em/1 var(--serif);letter-spacing:-.01em;margin-inline-start:.19em;white-space:nowrap;margin-top:-.04em}
+.grown .hoch{flex-wrap:wrap}
+.grown .hoch>:is(h1,h2,h3){white-space:normal}
+/* There the When stands on a line of its own below the word. It keeps clear of the tail of a g. */
+.grown .hoch .tag{margin-top:.2em}
+/* Whoever sets the letters further apart gets the word as much smaller as that needs, not cut at the edge. */
+.grown .hoch:is(.hoch--big,.hoch--title){font-size:min(.76*var(--room)/var(--em),30vw,24svh)}
+@media(max-width:43.99em){
+.hoch:is(.hoch--big,.hoch--title){font-size:min(var(--room)/var(--em),30vw,24svh);flex-direction:column-reverse;align-items:stretch;width:fit-content}
+.hoch:is(.hoch--big,.hoch--title) .tag{text-align:end;margin:0 0 -.02em}
+}
+
+/* Block: buttons (kh3-cta). The first says what to do now, the second stands beside it. */
+.kh3-buttons{display:flex;flex-wrap:wrap;gap:.75rem}
+.kh3-cta{display:inline-flex;align-items:center;min-height:48px;padding:.5rem 1.5rem;border:1px solid var(--ink);font:400 var(--fact)/1.4 var(--sans);text-decoration:none;transition:background .2s ease,color .2s ease}
+.kh3-cta:not(.kh3-cta--second),.kh3-cta--second:hover{background:var(--ink);color:var(--paper)}
+.kh3-cta:not(.kh3-cta--second):hover{background:var(--paper);color:var(--ink)}
+
+/* Headlines rise out of their line, and the When climbs up behind its word. A photo waits under the light, and the light goes up about its
+   lower left corner, as in the opening, with a soft seam of rosé at its edge. When it stands still nothing of it lies on the photo. All of it
+   happens once and takes a second at most, and what one reads never moves. The script hides only what lies below the first screen, so
+   without it everything simply stands there. */
+/* A browser keeps the place of whoever comes back by the first thing in sight. That is never a word that still waits below its line. */
+.rise,.rise *{overflow-anchor:none}
+.waits:not(.pane,.hoch){clip-path:inset(-.3em -1em 100%)}
+.comes:not(.pane,.hoch){animation:kh3-line .7s var(--rise) backwards}
+.hoch.waits .tag{opacity:0}
+.hoch.comes .tag{animation:kh3-climb .7s var(--rise) .12s backwards}
+@keyframes kh3-climb{from{opacity:0;transform:translateY(.75em)}}
+@media(prefers-reduced-motion:no-preference){.hoch--title .tag{animation:kh3-climb .7s var(--rise) .15s backwards}}
+.pane:is(.waits,.comes)::after{content:"";position:absolute;inset:50% 50% -50% -50%;transform:scale(4);will-change:transform;background:conic-gradient(from 0deg,var(--mint) 14deg,#cfdcd2 26deg,#efe7da 38deg,#f3e4d8 50deg,#ecccc1 70deg,var(--rose) 90deg,#e6c0b5d0 94deg,#e6c0b570 100deg,#e6c0b524 107deg,#e6c0b500 114deg,transparent 270deg,var(--mint) 270deg)}
+/* Where the photo stands right below a light, the light that uncovers it begins in the colour that light ends in: no mint beside rosé. */
+:is(.kh3-sunday,.kh3-section--wide .has-photo) .pane:is(.waits,.comes)::after{background:conic-gradient(from 0deg,#f3e4d8 20deg,#efd9cd 45deg,#ecccc1 70deg,var(--rose) 90deg,#e6c0b5d0 94deg,#e6c0b570 100deg,#e6c0b524 107deg,#e6c0b500 114deg,transparent 270deg,#f3e4d8 270deg)}
+.pane.comes::after{transform:rotate(-116deg) scale(4);visibility:hidden;transition:transform .95s cubic-bezier(.45,0,.45,1) calc(var(--i,0)*.08s),visibility 0s calc(.95s + var(--i,0)*.08s)}

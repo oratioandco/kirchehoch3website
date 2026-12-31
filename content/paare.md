@@ -3,9 +3,9 @@ path: /paare/
 language: de
 title: "Paarberatung und Ehekurs in Berlin-Pankow – Kirchehoch3"
 description: "Paar- und Eheberatung bei Kirchehoch3 in Berlin-Pankow, vor der Hochzeit und danach, mit und ohne kirchlichen Hintergrund. Eine kurze E-Mail genügt."
-updated: 2026-12-29
+updated: 2026-12-30
 area: ""
-letterhead: full
+letterhead: name
 notice: false
 switch: /english/#couples
 show_date: true
@@ -14,7 +14,8 @@ show_date: true
 # Paare.
 *Wer hilft uns als Paar?*
 
-Bei Kirchehoch3 in Berlin-Pankow könnt ihr euch als Paar beraten lassen, vor der Hochzeit und danach, mit und ohne kirchlichen Hintergrund. Die Paar- und Eheberatung übernehmen {{personen.paarberatung_1}} oder {{personen.paarberatung_2}}. Dazu gibt es einen [Ehekurs](#ehekurs). Eine kurze E-Mail genügt.
+::: fest hilfe
+Bei Kirchehoch3 in Berlin-Pankow könnt ihr euch als Paar beraten lassen, vor der Hochzeit und danach, mit und ohne kirchlichen Hintergrund. Die Paar- und Eheberatung übernehmen {{personen.paarberatung_1}} oder {{personen.paarberatung_2}}. Dazu gibt es einen [Ehekurs](#ehekurs). Eine kurze E-Mail genügt, und es reicht, wenn erst einmal einer von euch schreibt.
 
 ::: contact
 **{{personen.paarberatung_1}}**
@@ -69,7 +70,7 @@ Ihr müsst weder verheiratet sein noch einen kirchlichen Hintergrund haben. Der 
 **Was der Ehekurs kostet:** {{kurse.ehekurs.preis_von}} bis {{kurse.ehekurs.preis_bis}} Euro pro Paar, je nachdem, was ihr zahlen könnt. Kursmaterial und Abendessen sind dabei. Fest angemeldet seid ihr mit einer Anzahlung von {{kurse.ehekurs.anzahlung}} Euro. Der Kurs findet statt, wenn sich mindestens {{kurse.ehekurs.paare_mindestens}} Paare anmelden.
 
 ::: next-step
-Es reicht, wenn erst einmal einer von euch schreibt.
+Schreibt, wenn ihr so weit seid.
 **{{personen.paarberatung_1}}**
 {{kontakte.heimlich}}
 **{{personen.paarberatung_2}}**
@@ -78,4 +79,5 @@ Es reicht, wenn erst einmal einer von euch schreibt.
 
 ::: also-asked
 - [Wer hört mir zu?](/reden/)
+:::
 :::

@@ -2,53 +2,61 @@
 path: /freizeit/
 language: de
 title: "Himmelfahrt-Freizeit vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} – Kirchehoch3"
-description: "Himmelfahrt-Freizeit von Kirchehoch3 aus Berlin-Pankow: {{freizeit.beginn|tag}} bis {{freizeit.ende}} im {{freizeit.haus}} in Wünsdorf, mit Bibel, Workshops und freien Nachmittagen."
-updated: 2026-12-26
+description: "Himmelfahrt-Freizeit von Kirchehoch3 aus Berlin-Pankow: {{freizeit.beginn|tag}} bis {{freizeit.ende}} im {{freizeit.haus}} in {{freizeit.haus_ort|ort}}, mit Bibel, Workshops und freien Nachmittagen."
+updated: 2026-12-30
 area: ""
-letterhead: full
+letterhead: none
 notice: false
 switch: /english/
 show_date: true
 ---
 
 # Freizeit.
-`{{freizeit.beginn|tag}} bis {{freizeit.ende}}, Wünsdorf`
+^ {{freizeit.beginn|tag}} bis {{freizeit.ende|ohne_jahr}}
 
 ::: when freizeit-vorbei
 Die Himmelfahrt-Freizeit von Kirchehoch3 vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} ist vorbei. Nach der nächsten kannst du unter {{kontakte.alles}} fragen.
 ::: else
 ::: when fruehpreis
-Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himmelfahrt ins {{freizeit.haus}} nach Wünsdorf: vier Tage zusammen, außerhalb von Berlin. Erwachsene zahlen als Frühbucher ab {{freizeit.preise.mehrbett_gemeinschaftsbad.frueh}} Euro, Kinder von 2 bis 5 Jahren {{freizeit.preise.kinder_2_bis_5.frueh}} Euro. Diese Preise gelten bis {{freizeit.fruehpreis_bis}}. Anmelden kannst du dich ab {{freizeit.anmeldung_ab}}.
+Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himmelfahrt ins {{freizeit.haus}} nach {{freizeit.haus_ort|ort}}: vier Tage zusammen, außerhalb von Berlin. Erwachsene zahlen als Frühbucher ab {{freizeit.preise.mehrbett_gemeinschaftsbad.frueh}} Euro, Kinder von 2 bis 5 Jahren {{freizeit.preise.kinder_2_bis_5.frueh}} Euro. Diese Preise gelten bis {{freizeit.fruehpreis_bis}}. Anmelden kannst du dich ab {{freizeit.anmeldung_ab}}.
 ::: else
-Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himmelfahrt ins {{freizeit.haus}} nach Wünsdorf: vier Tage zusammen, außerhalb von Berlin. Erwachsene zahlen ab {{freizeit.preise.mehrbett_gemeinschaftsbad.spaeter}} Euro, Kinder von 2 bis 5 Jahren {{freizeit.preise.kinder_2_bis_5.spaeter}} Euro.
+Vom {{freizeit.beginn|tag}} bis {{freizeit.ende}} fährt Kirchehoch3 über Himmelfahrt ins {{freizeit.haus}} nach {{freizeit.haus_ort|ort}}: vier Tage zusammen, außerhalb von Berlin. Erwachsene zahlen ab {{freizeit.preise.mehrbett_gemeinschaftsbad.spaeter}} Euro, Kinder von 2 bis 5 Jahren {{freizeit.preise.kinder_2_bis_5.spaeter}} Euro.
 :::
 :::
 
 ::: when freizeit-vorbei
 ::: else
 ::: jump
+- [Was wir vorhaben](#programm)
 - [Preise](#preise)
 - [Anmelden und bezahlen](#anmelden)
-- [Was wir vorhaben](#programm)
 - [Hinkommen](#anreise)
 :::
 :::
 
-![Viele Hände liegen nebeneinander auf einem Baumstamm.](1527525443983-6e60c75fff46)
-
-::: photo-note
-Dieses Foto ist von Unsplash und zeigt nicht unsere Gemeinde.
+::: plate rose
+*{{freizeit.haus_ort|ort}}*
+`{{freizeit.haus}}`
 :::
 
-> Zuerst durch ein eigenes Foto von einer Freizeit ersetzen, auf dem niemand zu erkennen ist, der nicht zugestimmt hat.
+> Hier passt ein eigenes Foto von einer Freizeit, auf dem niemand zu erkennen ist, der nicht zugestimmt hat.
 
 ::: when freizeit-vorbei
 ::: else
+## Was habt ihr vor? {#programm}
+
+Wir reden über Texte aus der Bibel, beten, singen und feiern Gottesdienst. Dazu gibt es Workshops. Die Nachmittage sind auf jeden Fall frei.
+
+::: large
+Zeit zum Kennenlernen, für Ausflüge *oder für den See in der Nähe.*
+:::
+
+::: fest geld
 ## Was kostet das? {#preise}
 
 Im Preis enthalten sind drei Nächte und das Essen: Abendessen am {{freizeit.beginn|wochentag}}, alle Mahlzeiten am Freitag und Samstag, Frühstück am {{freizeit.ende|wochentag}}.
 
-| Pro Person | Frühbucher, bis {{freizeit.fruehpreis_bis}} | ab {{freizeit.spaeter_ab}} |
+| Pro Person | Frühbucher, bis {{freizeit.fruehpreis_bis|ohne_jahr}} | ab {{freizeit.spaeter_ab|ohne_jahr}} |
 |---|---|---|
 | Einzelzimmer mit Bad | {{freizeit.preise.einzelzimmer.frueh}} Euro | {{freizeit.preise.einzelzimmer.spaeter}} Euro |
 | Mehrbettzimmer mit Bad | {{freizeit.preise.mehrbett_eigenes_bad.frueh}} Euro | {{freizeit.preise.mehrbett_eigenes_bad.spaeter}} Euro |
@@ -80,10 +88,7 @@ Anmeldung ab {{freizeit.anmeldung_ab}}. Öffnet ein Formular bei Microsoft Forms
 :::
 
 Wenn du dich wieder abmeldest, können Stornogebühren anfallen. Wir empfehlen dir dringend eine Reiserücktrittsversicherung.
-
-## Was habt ihr vor? {#programm}
-
-Wir reden über Texte aus der Bibel, beten, singen und feiern Gottesdienst. Dazu gibt es Workshops. Mindestens die Nachmittage sind frei: zum Kennenlernen, für Ausflüge oder für den See in der Nähe.
+:::
 
 ## Wie kommen wir hin? {#anreise}
 
@@ -103,7 +108,7 @@ Wir reden über Texte aus der Bibel, beten, singen und feiern Gottesdienst. Dazu
 [In den Kalender übernehmen (Datei)](/termine/freizeit.ics)
 
 ::: next-step
-Fragen zur Anmeldung beantworten wir hier:
+Fragen zur Anmeldung?
 {{kontakte.alles}}
 :::
 :::
